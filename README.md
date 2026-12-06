@@ -8,10 +8,9 @@ I’m a Christchurch-based web developer with commercial experience delivering W
 
 ## Featured work
 
-The portfolio currently presents ten projects across commercial delivery, product development and front-end experimentation:
+The homepage features nine projects across commercial delivery and front-end experimentation.
 
 - Waikato Diocesan School for Girls
-- [BeWriteBack](https://dottereldesign.github.io/portfolio/projects/bewriteback/) — first-party React and TypeScript PWA case study
 - Schooled’s Election Pilot
 - Wairarapa Cobham Intermediate
 - Darfield High School
@@ -20,6 +19,8 @@ The portfolio currently presents ten projects across commercial delivery, produc
 - Southern Health School
 - Pepa Kutikuti Kōura
 - Christchurch Girls’ High School — Past, Present, Future
+
+The [BeWriteBack case study](https://dottereldesign.github.io/portfolio/projects/bewriteback/) documents a separate React and TypeScript PWA.
 
 ## Architecture
 
