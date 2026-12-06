@@ -1,41 +1,6 @@
-.capability-card__visual--design {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  container-type: inline-size;
-  color: #ece8df;
-  background: radial-gradient(ellipse at 50% 40%, #303238, #191b20 78%);
-}
-.design-stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background-image: radial-gradient(#ffffff24 .8px, transparent 1px);
-  background-size: 14px 14px;
-}
-.design-stage:has(canvas.is-rendered) .design-fan { display: none; }
-.design-controls[hidden] { display: none; }
-.design-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 .35rem;
-  border-top: 1px solid #ffffff20;
-  background: #191b20;
-  font: .68rem "DM Mono", monospace;
-}
-.design-controls button {
-  width: 44px;
-  height: 44px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: 1.2rem/1 sans-serif;
-  cursor: pointer;
-}
-.design-controls button:hover { color: #ff9977; }
-.design-controls button:focus-visible { outline: 2px solid #ff9977; outline-offset: -4px; }
-.design-fan { position: relative; width: 11cqw; height: 26cqw; }
+.capability-card__visual--design { display: grid; place-items: center; container-type: inline-size; }
+.capability-card__visual--design:has(canvas.is-rendered) .design-fan { display: none; }
+.design-fan { position: relative; width: 13cqw; height: 31cqw; }
 .design-fan i {
   position: absolute;
   inset: 0;
@@ -51,5 +16,5 @@
 @keyframes design-fan { 0%, 100% { transform: rotate(0); } 48%, 72% { transform: rotate(var(--angle)); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .design-stage * { animation: none !important; }
+  .design-fan i { animation: none !important; }
 }

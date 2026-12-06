@@ -6,4 +6,3 @@ import "./src/js/github-activity.js?v=20261109-1";
 import "./src/js/codex-activity.js?v=20260810-1";
 import "./src/js/toolkit-carousel.js?v=20261109-1";
 import "./src/js/motion-lab/loader.js";
-import "./src/js/design-preview.js";

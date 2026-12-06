@@ -29,28 +29,20 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
 });
 
-test("Design preview cycles through three animations in both directions", async ({ page }) => {
+test("the Studio paper fan fills its transparent Design visual", async ({ page }) => {
   await page.goto("/");
-  const preview = page.locator("[data-design-preview]");
-  const next = preview.getByRole("button", { name: "Next Design animation" });
-  const previous = preview.getByRole("button", { name: "Previous Design animation" });
-  const fan = preview.locator("canvas[data-colour-fan]");
-  await preview.scrollIntoViewIfNeeded();
-  await expect(fan).toHaveClass(/is-rendered/);
+  const visual = page.locator(".capability-card__visual--design");
+  const fan = visual.locator("canvas");
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    const images = new Set();
-    for (const [index, name] of [[1, "Sea glass"], [2, "Metallic sunset"], [0, "Studio paper"]]) {
-      await next.click();
-      await expect(fan).toHaveAttribute("data-colour-fan", String(index));
-      await expect(preview.locator("[aria-live]")).toContainText(name);
-      images.add((await fan.screenshot()).toString("base64"));
-    }
-    expect(images.size).toBe(3);
-    await previous.focus();
-    await page.keyboard.press("Enter");
-    await expect(fan).toHaveAttribute("data-colour-fan", "2");
-    await next.click();
+    await visual.scrollIntoViewIfNeeded();
+    await expect(fan).toHaveClass(/is-rendered/);
+    await expect(visual.locator("button")).toHaveCount(0);
+    await expect(visual).toHaveCSS("background-image", "none");
+    await expect(visual).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(visual).toHaveCSS("border-top-width", "0px");
+    expect(await fan.boundingBox()).toEqual(await visual.boundingBox());
+    expect(await fan.evaluate(el => el.getContext("webgl2").getContextAttributes().alpha)).toBe(true);
   }
 });
 

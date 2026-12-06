@@ -194,7 +194,7 @@ if (motionStudy) {
 
   const resizeThreeDemos = () => {
     resizeThreeViewport(threeDemo, threeRenderer, threeCamera);
-    resizeThreeViewport(fanCanvas, designRenderer, designCamera);
+    resizeThreeViewport(fanCanvas, designRenderer, designCamera, 2.55);
     resizeThreeViewport(developAssemblyDemo, developRenderer, developCamera, 4.35);
     resizeThreeViewport(laptopThreeDemo, laptopThreeRenderer, laptopThreeCamera, 3.35);
   };
@@ -271,7 +271,7 @@ if (motionStudy) {
 
   const renderDesignDemo = (phase) => {
     if (!updateFan) return;
-    updateFan(Number(fanCanvas.dataset.colourFan), phase);
+    updateFan(phase);
     designRenderer.render(designScene, designCamera);
     fanCanvas.classList.add("is-rendered");
   };
@@ -383,8 +383,6 @@ if (motionStudy) {
   const requestMotionFrame = () => {
     if (!animationFrame) animationFrame = window.requestAnimationFrame(renderFrame);
   };
-
-  fanCanvas?.addEventListener("fanchange", requestMotionFrame);
 
   const updateMotionState = () => {
     const shouldAnimate = studyIsVisible

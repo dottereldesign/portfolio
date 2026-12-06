@@ -1,4 +1,4 @@
-import { createColourFans } from "./colour-fan-scene.js";
+import { createStudioPaperFan } from "./colour-fan-scene.js";
 import { invertMoveToken } from "../lib/motion.js";
 
 export const createMotionScenes = ({
@@ -123,7 +123,7 @@ export const createMotionScenes = ({
       designScene = new Scene();
       designCamera = new OrthographicCamera(-2, 2, 1.3, -1.3, 0.1, 10);
       designCamera.position.z = 5;
-      updateFan = createColourFans(designScene);
+      updateFan = createStudioPaperFan(designScene);
     }
 
     developRenderer = new WebGLRenderer({
