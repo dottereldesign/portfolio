@@ -752,6 +752,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .capabilities--reveal-ready.is-flow-visible .capability-card h3 { transition-delay: calc(var(--capability-reveal-delay) + 250ms); }
 .capabilities--reveal-ready.is-flow-visible .capability-card__description { transition-delay: calc(var(--capability-reveal-delay) + 340ms); }
 .work-placeholder { position: relative; min-height: 80vh; overflow: hidden; margin-top: -1px; padding: 0 var(--page-section-inline) clamp(5rem, 10vw, 10rem); padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
+.work-placeholder { scroll-margin-top: calc(var(--site-header-height) + 1.5rem); }
 .work-placeholder::before {
   background:
     radial-gradient(ellipse 56% 58% at 82% 14%, rgba(150, 40, 106, 0.2) 0%, rgba(76, 17, 59, 0.13) 42%, transparent 72%),

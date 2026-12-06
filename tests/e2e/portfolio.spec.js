@@ -29,6 +29,30 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
 });
 
+test("selected work lands below the header and the desktop rail stays connected", async ({ page }) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await page.getByRole("link", { name: "View selected work" }).click();
+    await expect(page).toHaveURL(/#work$/);
+    const header = page.locator(".site-header");
+    await expect(header).toHaveClass(/site-header--docked/);
+    const headerBottom = () => header.evaluate((el) => el.getBoundingClientRect().bottom);
+    const eyebrow = page.locator("#work .work-heading .eyebrow");
+    await expect.poll(async () => (await eyebrow.boundingBox()).y - await headerBottom()).toBeGreaterThan(8);
+    expect((await eyebrow.boundingBox()).y).toBeLessThan(150);
+
+    if (width > 1024) {
+      const rail = page.locator(".hero__side-rail");
+      const seam = async () => Math.abs((await rail.boundingBox()).y - await headerBottom());
+      await expect.poll(seam).toBeLessThanOrEqual(1.5);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(header).not.toHaveClass(/site-header--docked/);
+      await expect.poll(seam).toBeLessThanOrEqual(1.5);
+    }
+  }
+});
+
 test("the toolkit carousel reveals in sequence and keeps looping on hover", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
