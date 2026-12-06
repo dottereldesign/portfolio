@@ -472,9 +472,20 @@ test("the hero uses one front-facing laptop with a covered webcam and compact do
     const header = await page.locator(".site-header").boundingBox();
     const study = await page.locator(".hero__study").boundingBox();
     expect(image.x).toBeGreaterThanOrEqual(0);
-    expect(image.x + image.width).toBeLessThanOrEqual(width);
-    expect(image.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
-    expect(image.y + image.height).toBeLessThanOrEqual(study.y);
+    if (width > 800 && width > height) {
+      const croppedFraction = (image.x + image.width - width) / image.width;
+      expect(croppedFraction).toBeGreaterThan(0.15);
+      expect(croppedFraction).toBeLessThan(0.2);
+      const dock = await laptop.locator("[data-laptop-dock]").boundingBox();
+      expect(dock.x + dock.width).toBeLessThan(width);
+      // The opaque laptop occupies the middle 70% of the padded image.
+      expect(image.y + image.height * 0.15).toBeGreaterThan(header.y + header.height);
+      expect(image.y + image.height * 0.85).toBeLessThan(study.y);
+    } else {
+      expect(image.x + image.width).toBeLessThanOrEqual(width);
+      expect(image.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+      expect(image.y + image.height).toBeLessThanOrEqual(study.y);
+    }
   }
 
   const figma = laptop.locator('.hero__dock-item[data-label="Figma"]');
