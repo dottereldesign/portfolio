@@ -387,7 +387,39 @@
 
       <div class="capabilities__flow">
         <article class="capability-card">
-          <div class="capability-card__visual capability-card__visual--design" aria-hidden="true">
+          <div class="capability-card__visual capability-card__visual--design" data-design-preview>
+            <div class="design-stage" aria-hidden="true">
+              <svg data-design-scene="Pen tool" viewBox="0 0 300 124">
+                <g fill="none" stroke="currentColor" stroke-width=".8" opacity=".5">
+                  <path d="M42 95 107 10 M193 114 258 29" />
+                  <circle cx="107" cy="10" r="3"/><circle cx="193" cy="114" r="3"/>
+                </g>
+                <path class="design-curve" d="M42 95 C107 10 193 114 258 29" pathLength="1" fill="none" stroke="#ff754d" stroke-width="5" stroke-linecap="round"/>
+                <g fill="#191b20" stroke="#ffc0a8" stroke-width="2">
+                  <rect x="38" y="91" width="8" height="8"/><rect x="254" y="25" width="8" height="8"/>
+                </g>
+                <g class="design-nib"><path d="m0 0 2 17 4-5 6-2Z" fill="#fff4df" stroke="#191b20"/></g>
+              </svg>
+              <div data-design-scene="Colour fan" hidden>
+                <div class="design-fan">
+                  <i style="--angle:-48deg; --swatch:#7996dc"></i>
+                  <i style="--angle:-24deg; --swatch:#83b7b5"></i>
+                  <i style="--angle:0deg; --swatch:#b7bd80"></i>
+                  <i style="--angle:24deg; --swatch:#f0bb6c"></i>
+                  <i style="--angle:48deg; --swatch:#f78564"></i>
+                </div>
+              </div>
+              <div data-design-scene="Responsive layout" hidden>
+                <div class="design-window"><div class="design-toolbar"><i></i><i></i><i></i></div>
+                  <div class="design-layout"><div class="design-poster"></div><div class="design-lines"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="design-controls" hidden>
+              <button type="button" data-step="-1" aria-label="Previous Design animation">←</button>
+              <span aria-live="polite" aria-atomic="true">1 / 3 · Pen tool</span>
+              <button type="button" data-step="1" aria-label="Next Design animation">→</button>
+            </div>
           </div>
           <p class="capability-card__index"><span>01</span><span>/ Direction</span></p>
           <h3>Design</h3>

@@ -29,6 +29,33 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
 });
 
+test("Design preview cycles through three animations in both directions", async ({ page }) => {
+  await page.goto("/");
+  const preview = page.locator("[data-design-preview]");
+  const next = preview.getByRole("button", { name: "Next Design animation" });
+  const previous = preview.getByRole("button", { name: "Previous Design animation" });
+  const scene = preview.locator("[data-design-scene]:visible");
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const name of ["Colour fan", "Responsive layout", "Pen tool"]) {
+      await next.click();
+      await expect(scene).toHaveAttribute("data-design-scene", name);
+      await expect(preview.locator("[aria-live]")).toContainText(name);
+    }
+    await previous.focus();
+    await page.keyboard.press("Enter");
+    await expect(scene).toHaveAttribute("data-design-scene", "Responsive layout");
+    await expect(scene.locator(".design-window")).toHaveCSS("animation-name", "none");
+    await next.click();
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(scene.locator(".design-curve")).toHaveCSS("animation-name", "design-draw");
+  await next.click();
+  await expect(scene.locator("i").first()).toHaveCSS("animation-name", "design-fan");
+  await next.click();
+  await expect(scene.locator(".design-window")).toHaveCSS("animation-name", "design-resize");
+});
+
 test("selected work lands below the header and the desktop rail stays connected", async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
