@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 
 import { getNextTheme, getThemeColour, normaliseTheme } from "../../src/js/lib/theme-state.js";
 
-test("normaliseTheme accepts light and defaults every other value to dark", () => {
+test("normaliseTheme accepts dark and defaults every other value to light", () => {
   assert.equal(normaliseTheme("light"), "light");
   assert.equal(normaliseTheme("dark"), "dark");
-  assert.equal(normaliseTheme("system"), "dark");
-  assert.equal(normaliseTheme(undefined), "dark");
+  assert.equal(normaliseTheme("system"), "light");
+  assert.equal(normaliseTheme(undefined), "light");
 });
 
 test("theme helpers return the next state and matching browser colour", () => {

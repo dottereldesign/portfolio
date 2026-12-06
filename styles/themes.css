@@ -93,9 +93,8 @@ html[data-theme="light"] .hero::after { background: none; opacity: 0; }
 
 html[data-theme="light"] .hero__title {
   width: max-content;
-  color: #f8f4eb;
+  color: var(--ink);
   background: none;
-  mix-blend-mode: difference;
   -webkit-text-fill-color: currentColor;
 }
 
@@ -109,8 +108,7 @@ html[data-theme="light"] .hero__title .scramble-character:not(.is-resolved) {
 }
 
 html[data-theme="light"] .hero__role {
-  color: #f8f4eb;
-  mix-blend-mode: difference;
+  color: var(--ink);
 }
 
 html[data-theme="light"] .hero__role .slash { color: inherit; }
@@ -125,7 +123,7 @@ html[data-theme="light"] .hero__side-rail {
   color: rgba(25, 26, 23, 0.62);
 }
 
-html[data-theme="light"] .hero__content .eyebrow--availability { color: #358743; }
+html[data-theme="light"] .hero__content .eyebrow--availability { color: #2e773b; }
 html[data-theme="light"] .hero__content .eyebrow--availability .status-dot { background: #57b85c; box-shadow: 0 0 0.85rem rgba(87, 184, 92, 0.55); }
 
 html[data-theme="light"] .capabilities::before {

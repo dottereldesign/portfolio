@@ -1,4 +1,4 @@
-export const normaliseTheme = (theme) => (theme === "light" ? "light" : "dark");
+export const normaliseTheme = (theme) => (theme === "dark" ? "dark" : "light");
 
 export const getNextTheme = (theme) => (normaliseTheme(theme) === "dark" ? "light" : "dark");
 

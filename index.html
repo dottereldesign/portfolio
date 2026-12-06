@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en-NZ">
+<html lang="en-NZ" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Jamie Wilson is a Christchurch web developer with commercial experience in WordPress, CMS, UI and front-end delivery across New Zealand and Australia." />
     <meta name="author" content="Jamie Wilson" />
-    <meta name="theme-color" content="#10110f" />
+    <meta name="theme-color" content="#efebe2" />
     <link rel="canonical" href="https://dottereldesign.github.io/portfolio/" />
     <meta property="og:type" content="profile" />
     <meta property="og:locale" content="en_NZ" />
@@ -89,7 +89,7 @@
     <script>
       (() => {
         document.documentElement.classList.add("js");
-        let theme = "dark";
+        let theme = "light";
         try {
           const savedTheme = window.localStorage.getItem("jw-theme");
           if (savedTheme === "light" || savedTheme === "dark") theme = savedTheme;
@@ -109,8 +109,8 @@
         <button
           class="theme-switcher-grid theme-switcher-grid--compact"
           type="button"
-          aria-label="Switch to light theme"
-          aria-pressed="true"
+          aria-label="Switch to dark theme"
+          aria-pressed="false"
           data-theme-toggle
         >
           <svg class="orb" aria-hidden="true" viewBox="0 0 20 20">

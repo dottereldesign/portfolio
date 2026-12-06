@@ -128,26 +128,27 @@ test("the toolkit carousel surface follows the selected theme", async ({ page })
     surface: getComputedStyle(element).backgroundColor,
     tile: getComputedStyle(element.querySelector(".toolkit-carousel__icon")).backgroundColor,
   }));
-  const darkPalette = await palette();
-  expect(darkPalette.border).toBe("0px");
+  const lightPalette = await palette();
+  expect(lightPalette.border).toBe("0px");
 
-  await page.getByRole("button", { name: "Switch to light theme" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect.poll(async () => JSON.stringify(await palette())).not.toBe(JSON.stringify(darkPalette));
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect.poll(async () => JSON.stringify(await palette())).not.toBe(JSON.stringify(lightPalette));
   expect((await palette()).border).toBe("0px");
 });
 
 test("theme state is announced and persists across a reload", async ({ page }) => {
   await page.goto("/");
-  const toggle = page.getByRole("button", { name: "Switch to light theme" });
+  const toggle = page.getByRole("button", { name: "Switch to dark theme" });
 
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.getByRole("button", { name: "Switch to dark theme" })).toHaveAttribute("aria-pressed", "false");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Switch to light theme" })).toHaveAttribute("aria-pressed", "true");
 
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
 test("the Jamie Wilson scramble animation runs on mobile and tablet", async ({ page }) => {
@@ -168,7 +169,6 @@ test("the Jamie Wilson scramble animation runs on mobile and tablet", async ({ p
 
 test("light mode uses a clean hero surface and a distinct contribution scale", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Switch to light theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect.poll(
     () => page.locator(".hero").evaluate((hero) => getComputedStyle(hero).backgroundColor),
@@ -193,8 +193,8 @@ test("light mode uses a clean hero surface and a distinct contribution scale", a
 
   expect(palette.heroBackground).toBe("none");
   expect(palette.heroTitleBackground).toBe("none");
-  expect(palette.heroTitleBlend).toBe("difference");
-  expect(palette.heroRoleBlend).toBe("difference");
+  expect(palette.heroTitleBlend).toBe("normal");
+  expect(palette.heroRoleBlend).toBe("normal");
   expect(new Set(palette.levelColours).size).toBe(5);
   expect(palette.levelColours[0]).not.toBe(palette.panelBackground);
   expect(palette.panelBorder).not.toBe("rgba(0, 0, 0, 0)");
@@ -465,12 +465,17 @@ test("the hero uses one front-facing laptop with a covered webcam and compact do
   expect(dockScale.x).toBeCloseTo(1, 3);
   expect(dockScale.y).toBeCloseTo(1, 3);
 
-  const crop = await laptop.evaluate((element) => {
-    const box = element.getBoundingClientRect();
-    return (box.right - window.innerWidth) / box.width;
-  });
-  expect(crop).toBeGreaterThan(0.15);
-  expect(crop).toBeLessThan(0.3);
+  for (const [width, height] of [[1911, 903], [1366, 768], [1024, 768], [768, 1024], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const image = await artwork.boundingBox();
+    const header = await page.locator(".site-header").boundingBox();
+    const study = await page.locator(".hero__study").boundingBox();
+    expect(image.x).toBeGreaterThanOrEqual(0);
+    expect(image.x + image.width).toBeLessThanOrEqual(width);
+    expect(image.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+    expect(image.y + image.height).toBeLessThanOrEqual(study.y);
+  }
 
   const figma = laptop.locator('.hero__dock-item[data-label="Figma"]');
   const figmaScale = await figma.evaluate((element) => {
