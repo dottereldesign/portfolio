@@ -1,7 +1,8 @@
+import { createColourFans } from "./colour-fan-scene.js";
 import { invertMoveToken } from "../lib/motion.js";
 
 export const createMotionScenes = ({
-  designBoardDemo,
+  fanCanvas,
   developAssemblyDemo,
   developCubeStep,
   developScrambleTokens,
@@ -13,14 +14,12 @@ export const createMotionScenes = ({
   BackSide,
   BoxGeometry,
   CatmullRomCurve3,
-  CanvasTexture,
   DirectionalLight,
   Group,
   Mesh,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   OrthographicCamera,
-  PlaneGeometry,
   PointLight,
   Quaternion,
   RoundedBoxGeometry,
@@ -40,7 +39,7 @@ export const createMotionScenes = ({
   let designRenderer;
   let designScene;
   let designCamera;
-  let designNotes = [];
+  let updateFan;
   let developRenderer;
   let developScene;
   let developCamera;
@@ -119,218 +118,12 @@ export const createMotionScenes = ({
     threeScene.add(threeBall, threeBallLight);
     }
 
-    const createNoteTexture = ({
-      background,
-      title,
-      subtitle,
-      accent,
-      kind,
-    }) => {
-      const noteCanvas = document.createElement("canvas");
-      noteCanvas.width = 512;
-      noteCanvas.height = 320;
-      const context = noteCanvas.getContext("2d");
-      context.fillStyle = background;
-      context.fillRect(0, 0, noteCanvas.width, noteCanvas.height);
-      context.fillStyle = accent;
-      context.fillRect(0, 0, 18, noteCanvas.height);
-      context.fillStyle = "#242522";
-      context.font = "700 34px Arial, sans-serif";
-      context.fillText(title, 48, 64);
-      context.fillStyle = "rgba(36, 37, 34, 0.62)";
-      context.font = "600 18px Arial, sans-serif";
-      context.fillText(subtitle, 48, 94);
-
-      if (kind === "flow") {
-        context.strokeStyle = "#535650";
-        context.lineWidth = 6;
-        context.beginPath();
-        context.moveTo(72, 196);
-        context.lineTo(205, 150);
-        context.lineTo(334, 208);
-        context.lineTo(444, 158);
-        context.stroke();
-        [72, 205, 334, 444].forEach((x, index) => {
-          const y = [196, 150, 208, 158][index];
-          context.fillStyle = index === 2 ? accent : "#f7f2df";
-          context.beginPath();
-          context.arc(x, y, 18, 0, Math.PI * 2);
-          context.fill();
-          context.strokeStyle = "#535650";
-          context.lineWidth = 4;
-          context.stroke();
-        });
-      } else if (kind === "wireframe") {
-        context.strokeStyle = "#565852";
-        context.lineWidth = 5;
-        context.strokeRect(58, 124, 394, 154);
-        context.beginPath();
-        context.moveTo(58, 158);
-        context.lineTo(452, 158);
-        context.moveTo(172, 158);
-        context.lineTo(172, 278);
-        context.stroke();
-        context.fillStyle = accent;
-        context.fillRect(196, 184, 214, 38);
-        context.fillStyle = "rgba(86, 88, 82, 0.45)";
-        context.fillRect(196, 236, 96, 18);
-        context.fillRect(304, 236, 106, 18);
-      } else if (kind === "type") {
-        context.fillStyle = "#343632";
-        context.font = "700 92px Georgia, serif";
-        context.fillText("Aa", 58, 232);
-        context.fillStyle = accent;
-        [0, 1, 2, 3].forEach((index) => {
-          context.fillRect(230, 142 + index * 34, 192 - index * 25, 12);
-        });
-      } else {
-        context.strokeStyle = "#50524d";
-        context.lineWidth = 8;
-        context.beginPath();
-        context.arc(116, 201, 58, 0, Math.PI * 2);
-        context.stroke();
-        context.strokeStyle = accent;
-        context.beginPath();
-        context.moveTo(82, 201);
-        context.lineTo(108, 226);
-        context.lineTo(154, 174);
-        context.stroke();
-        context.fillStyle = "#343632";
-        context.font = "700 34px Arial, sans-serif";
-        context.fillText("7.2 : 1", 222, 198);
-        context.fillStyle = "rgba(36, 37, 34, 0.62)";
-        context.font = "600 18px Arial, sans-serif";
-        context.fillText("CONTRAST PASSES", 222, 228);
-      }
-
-      const texture = new CanvasTexture(noteCanvas);
-      texture.colorSpace = SRGBColorSpace;
-      return texture;
-    };
-
-    if (designBoardDemo) {
-      designRenderer = new WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      canvas: designBoardDemo,
-      powerPreference: "high-performance",
-      });
-      designRenderer.setClearColor(0x000000, 0);
-      designRenderer.outputColorSpace = SRGBColorSpace;
-
+    if (fanCanvas) {
+      designRenderer = new WebGLRenderer({ alpha: true, antialias: true, canvas: fanCanvas });
       designScene = new Scene();
       designCamera = new OrthographicCamera(-2, 2, 1.3, -1.3, 0.1, 10);
       designCamera.position.z = 5;
-
-    const designBoardFrame = new Mesh(
-      new BoxGeometry(3.55, 2.1, 0.14),
-      new MeshStandardMaterial({
-        color: 0x73777d,
-        metalness: 0.7,
-        roughness: 0.52,
-      }),
-    );
-    const designBoardSurface = new Mesh(
-      new PlaneGeometry(3.34, 1.89),
-      new MeshStandardMaterial({
-        color: 0x1c1e1c,
-        metalness: 0.05,
-        roughness: 0.94,
-      }),
-    );
-    designBoardSurface.position.z = 0.075;
-    designScene.add(designBoardFrame, designBoardSurface);
-
-    const notePinGeometry = new SphereGeometry(0.072, 20, 14);
-    const noteSpecs = [
-      {
-        title: "USER FLOW",
-        subtitle: "UX / JOURNEY",
-        background: "#efe2a8",
-        accent: "#e16030",
-        kind: "flow",
-        x: -1.03,
-        y: 0.47,
-        rotation: -0.045,
-        entryX: -2.2,
-        entryY: 0.65,
-      },
-      {
-        title: "HOMEPAGE",
-        subtitle: "UI / WIREFRAME",
-        background: "#dce7e3",
-        accent: "#4f70bb",
-        kind: "wireframe",
-        x: 0.87,
-        y: 0.49,
-        rotation: 0.05,
-        entryX: 2.25,
-        entryY: 0.5,
-      },
-      {
-        title: "TYPE + SPACE",
-        subtitle: "UI / SYSTEM",
-        background: "#ece8dc",
-        accent: "#d15a36",
-        kind: "type",
-        x: -0.86,
-        y: -0.47,
-        rotation: 0.035,
-        entryX: -2.1,
-        entryY: -0.7,
-      },
-      {
-        title: "ACCESSIBILITY",
-        subtitle: "UX / CHECK",
-        background: "#d8ded0",
-        accent: "#5b7160",
-        kind: "access",
-        x: 0.96,
-        y: -0.45,
-        rotation: -0.04,
-        entryX: 2.2,
-        entryY: -0.65,
-      },
-    ];
-    designNotes = noteSpecs.map((spec, index) => {
-      const group = new Group();
-      const note = new Mesh(
-        new PlaneGeometry(1.32, 0.82),
-        new MeshStandardMaterial({
-          color: 0xffffff,
-          map: createNoteTexture(spec),
-          metalness: 0,
-          roughness: 0.88,
-        }),
-      );
-      const pin = new Mesh(
-        notePinGeometry,
-        new MeshStandardMaterial({
-          color: index % 2 === 0 ? 0xff5a24 : 0xfff3d2,
-          metalness: 0.12,
-          roughness: 0.28,
-        }),
-      );
-      pin.position.set(0.5, 0.3, 0.11);
-      group.add(note, pin);
-      designScene.add(group);
-      return {
-        group,
-        pin,
-        targetX: spec.x,
-        targetY: spec.y,
-        targetRotation: spec.rotation,
-        entryX: spec.entryX,
-        entryY: spec.entryY,
-      };
-    });
-
-    const designAmbientLight = new AmbientLight(0xf2eee4, 1.8);
-    const designKeyLight = new DirectionalLight(0xffffff, 3.8);
-    const designWarmLight = new DirectionalLight(0xff7a45, 0.7);
-    designKeyLight.position.set(-2, 3, 5);
-    designWarmLight.position.set(4, -1, 3);
-      designScene.add(designAmbientLight, designKeyLight, designWarmLight);
+      updateFan = createColourFans(designScene);
     }
 
     developRenderer = new WebGLRenderer({
@@ -678,7 +471,7 @@ export const createMotionScenes = ({
 
   return {
     designCamera,
-    designNotes,
+    updateFan,
     designRenderer,
     designScene,
     developCamera,

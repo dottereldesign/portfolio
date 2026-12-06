@@ -34,26 +34,24 @@ test("Design preview cycles through three animations in both directions", async 
   const preview = page.locator("[data-design-preview]");
   const next = preview.getByRole("button", { name: "Next Design animation" });
   const previous = preview.getByRole("button", { name: "Previous Design animation" });
-  const scene = preview.locator("[data-design-scene]:visible");
+  const fan = preview.locator("canvas[data-colour-fan]");
+  await preview.scrollIntoViewIfNeeded();
+  await expect(fan).toHaveClass(/is-rendered/);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const name of ["Colour fan", "Responsive layout", "Pen tool"]) {
+    const images = new Set();
+    for (const [index, name] of [[1, "Sea glass"], [2, "Metallic sunset"], [0, "Studio paper"]]) {
       await next.click();
-      await expect(scene).toHaveAttribute("data-design-scene", name);
+      await expect(fan).toHaveAttribute("data-colour-fan", String(index));
       await expect(preview.locator("[aria-live]")).toContainText(name);
+      images.add((await fan.screenshot()).toString("base64"));
     }
+    expect(images.size).toBe(3);
     await previous.focus();
     await page.keyboard.press("Enter");
-    await expect(scene).toHaveAttribute("data-design-scene", "Responsive layout");
-    await expect(scene.locator(".design-window")).toHaveCSS("animation-name", "none");
+    await expect(fan).toHaveAttribute("data-colour-fan", "2");
     await next.click();
   }
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(scene.locator(".design-curve")).toHaveCSS("animation-name", "design-draw");
-  await next.click();
-  await expect(scene.locator("i").first()).toHaveCSS("animation-name", "design-fan");
-  await next.click();
-  await expect(scene.locator(".design-window")).toHaveCSS("animation-name", "design-resize");
 });
 
 test("selected work lands below the header and the desktop rail stays connected", async ({ page }) => {

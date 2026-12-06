@@ -7,14 +7,14 @@ if (motionStudy) {
   const svgDemo = motionStudy.querySelector("[data-track-svg]");
   const canvasDemo = motionStudy.querySelector("[data-track-canvas]");
   const threeDemo = motionStudy.querySelector("[data-track-three]");
-  const designBoardDemo = motionStudy.querySelector("[data-design-board]");
+  const fanCanvas = motionStudy.querySelector("[data-colour-fan]");
   const developAssemblyDemo = motionStudy.querySelector("[data-develop-assembly]");
   const laptopThreeDemo = motionStudy.querySelector("[data-track-laptop]");
   const motionRegions = [
     svgDemo,
     canvasDemo,
     threeDemo,
-    designBoardDemo,
+    fanCanvas,
     developAssemblyDemo,
     laptopThreeDemo,
   ]
@@ -62,7 +62,7 @@ if (motionStudy) {
   let designRenderer;
   let designScene;
   let designCamera;
-  let designNotes = [];
+  let updateFan;
   let developRenderer;
   let developScene;
   let developCamera;
@@ -194,7 +194,7 @@ if (motionStudy) {
 
   const resizeThreeDemos = () => {
     resizeThreeViewport(threeDemo, threeRenderer, threeCamera);
-    resizeThreeViewport(designBoardDemo, designRenderer, designCamera);
+    resizeThreeViewport(fanCanvas, designRenderer, designCamera);
     resizeThreeViewport(developAssemblyDemo, developRenderer, developCamera, 4.35);
     resizeThreeViewport(laptopThreeDemo, laptopThreeRenderer, laptopThreeCamera, 3.35);
   };
@@ -270,38 +270,10 @@ if (motionStudy) {
   };
 
   const renderDesignDemo = (phase) => {
-    if (!designRenderer || !designScene || !designCamera) return;
-    designNotes.forEach((note, index) => {
-      const {
-        group,
-        pin,
-        targetX,
-        targetY,
-        targetRotation,
-        entryX,
-        entryY,
-      } = note;
-      const start = 0.04 + index * 0.085;
-      const enter = smoothStep((phase - start) / 0.13);
-      const pinProgress = smoothStep((phase - start - 0.075) / 0.065);
-      const leave = smoothStep((phase - 0.86) / 0.11);
-      const presence = enter * (1 - leave);
-
-      group.visible = presence > 0.001;
-      group.position.set(
-        targetX + entryX * (1 - enter) + entryX * 0.3 * leave,
-        targetY + entryY * (1 - enter) + 0.5 * leave,
-        0.15 + 0.9 * (1 - enter) + 0.4 * leave,
-      );
-      group.rotation.z = targetRotation
-        + Math.sign(entryX) * 0.24 * (1 - enter)
-        - Math.sign(entryX) * 0.12 * leave;
-      group.scale.setScalar(Math.max(0.001, (0.84 + enter * 0.16) * (1 - leave)));
-      pin.scale.setScalar(Math.max(0.001, pinProgress * (1 - leave)));
-      pin.position.z = 0.11 + 0.42 * (1 - pinProgress);
-    });
-
+    if (!updateFan) return;
+    updateFan(Number(fanCanvas.dataset.colourFan), phase);
     designRenderer.render(designScene, designCamera);
+    fanCanvas.classList.add("is-rendered");
   };
 
   const renderDevelopDemo = (phase) => {
@@ -412,6 +384,8 @@ if (motionStudy) {
     if (!animationFrame) animationFrame = window.requestAnimationFrame(renderFrame);
   };
 
+  fanCanvas?.addEventListener("fanchange", requestMotionFrame);
+
   const updateMotionState = () => {
     const shouldAnimate = studyIsVisible
       && !document.hidden
@@ -442,7 +416,7 @@ if (motionStudy) {
   });
   if (canvasDemo) resizeObserver.observe(canvasDemo);
   if (threeDemo) resizeObserver.observe(threeDemo);
-  if (designBoardDemo) resizeObserver.observe(designBoardDemo);
+  if (fanCanvas) resizeObserver.observe(fanCanvas);
   resizeObserver.observe(developAssemblyDemo);
   resizeObserver.observe(laptopThreeDemo);
 
@@ -468,7 +442,7 @@ if (motionStudy) {
 
 
   createMotionScenes({
-    designBoardDemo,
+    fanCanvas,
     developAssemblyDemo,
     developCubeStep,
     developScrambleTokens,
@@ -478,7 +452,7 @@ if (motionStudy) {
   }).then((scenes) => {
     ({
       designCamera,
-      designNotes,
+      updateFan,
       designRenderer,
       designScene,
       developCamera,
@@ -511,7 +485,7 @@ if (motionStudy) {
   }).catch((error) => {
     console.error("Capability motion scenes failed to initialise.", error);
     threeDemo?.classList.add("is-unavailable");
-    designBoardDemo?.classList.add("is-unavailable");
+    fanCanvas?.classList.add("is-unavailable");
     developAssemblyDemo.classList.add("is-unavailable");
     laptopThreeDemo.classList.add("is-unavailable");
   });
