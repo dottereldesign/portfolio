@@ -38,7 +38,6 @@
     margin-bottom: var(--space);
   }
   .hero__title { font-size: min(99cqi / var(--name-width, 6.6), 10svh); }
-  .eclipse-picker:not([hidden]) { width: min(17rem, 100vw - 2.5rem); margin-top: 0; }
   .hero__content .eyebrow--availability {
     order: 1;
     gap: 0.55rem;
@@ -55,8 +54,4 @@
     --space: 1.65svh;
   }
   .hero__content .eyebrow--availability { font-size: 0.625rem; }
-}
-
-@media (max-width: 1024px) and (max-height: 390px) and (prefers-reduced-motion: no-preference) {
-  .hero__stage { width: min(80cqi, 34svh); }
 }
