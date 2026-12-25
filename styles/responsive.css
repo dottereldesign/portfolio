@@ -187,11 +187,6 @@
   .quick-links__arrow { display: inline; color: var(--accent-secondary); font-size: 0.9rem; }
 }
 
-@media (max-width: 800px), (pointer: coarse) {
-  .capabilities--reveal-ready .capability-card__visual,
-  .project-card--reveal-ready { --project-reveal-delay: 0ms !important; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .toolkit-carousel__viewport { scroll-behavior: auto; }
@@ -218,12 +213,6 @@
   .work--reveal-ready .work-heading h2 span,
   .work--reveal-ready .work-heading h2 em,
   .work--reveal-ready .work-heading__note,
-  .project-card--reveal-ready .project-card__visual,
-  .project-card--reveal-ready .project-card__visual--image img,
-  .project-card--reveal-ready .visual-mark,
-  .project-card--reveal-ready .project-card__index,
-  .project-card--reveal-ready h3,
-  .project-card--reveal-ready .project-card__description,
   .codex-activity__identity,
   .codex-activity__brand,
   .codex-activity__stats > div {

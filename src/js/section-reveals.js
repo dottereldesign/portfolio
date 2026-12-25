@@ -2,13 +2,8 @@ const workSection = document.querySelector("#work[data-section-reveal]");
 
 if (workSection) {
   const workHeading = workSection.querySelector(".work-heading");
-  const projectCards = [...workSection.querySelectorAll(".project-card")];
 
   workSection.classList.add("work--reveal-ready");
-  projectCards.forEach((card, index) => {
-    card.classList.add("project-card--reveal-ready");
-    card.style.setProperty("--project-reveal-delay", `${(index % 3) * 110}ms`);
-  });
 
   if ("IntersectionObserver" in window) {
     const revealWorkHeading = new IntersectionObserver(([entry]) => {
@@ -17,19 +12,9 @@ if (workSection) {
       revealWorkHeading.disconnect();
     }, { threshold: 0.3, rootMargin: "0px 0px -8% 0px" });
 
-    const revealProjects = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        revealProjects.unobserve(entry.target);
-      });
-    }, { threshold: 0.18, rootMargin: "0px 0px -7% 0px" });
-
     if (workHeading) revealWorkHeading.observe(workHeading);
-    projectCards.forEach((card) => revealProjects.observe(card));
   } else {
     workSection.classList.add("is-visible");
-    projectCards.forEach((card) => card.classList.add("is-visible"));
   }
 }
 
