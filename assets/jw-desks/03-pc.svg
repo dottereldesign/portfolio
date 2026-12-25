@@ -289,13 +289,6 @@
 </g>
 </g>
 </g>
-<g data-part="mat">
-<g transform="translate(146,418.51) scale(1)" >
-<ellipse cx="0" cy="1.8" rx="40" ry="23.09" fill="#636363" stroke="#191a17" stroke-width="1"/>
-<ellipse cx="0" cy="0" rx="40" ry="23.09" fill="#b2b2b2" stroke="#191a17" stroke-width="1.2"/>
-<ellipse cx="0" cy="0" rx="37.5" ry="21.65" fill="#b2b2b2" stroke="#191a17" stroke-width="0.5"/>
-</g>
-</g>
 <g data-part="chair">
 <g transform="translate(146,418.51) scale(1)" >
 <g transform="translate(-1.01,-18.47) scale(1)" >

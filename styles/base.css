@@ -192,27 +192,12 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 .hero__stage {
   grid-area: 1 / 2 / -1;
   place-self: center;
-  /* Leave room for the full Eclipse ring around the shorter, single JW. */
   width: min(90%, calc(clamp(22rem, 58svh, 40rem) / 1.21));
   aspect-ratio: 100 / 121;
   display: grid;
   align-items: center;
   user-select: none;
 }
-.hero__stage::before,
-.hero__stage::after {
-  position: absolute;
-  z-index: -1;
-  top: 50%;
-  left: 50%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  content: "";
-}
-.hero__stage::before { width: 112%; background: #191a17; }
-html[data-theme="dark"] .hero__stage::before { background: #363733; }
-.hero__stage::after { width: 121%; border: 1px solid var(--line); }
 .hero__mark { display: block; width: 100%; height: auto; }
 .hero__stage > svg.hero__motion {
   position: absolute;

@@ -505,7 +505,7 @@ test("old screen links show only Spectrum without a picker or preview", async ({
   await expect(screen.locator("title")).toHaveText(["Spectrum"]);
 });
 
-test("old chair links show the fixed mesh chair on its mat without chair controls", async ({ page }) => {
+test("old chair links keep the mesh chair in place without a mat or controls", async ({ page }) => {
   await page.goto("/?chair=5");
   await expect(page.locator(".chair-picker, .hero__chair")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /previous chair|next chair/i })).toHaveCount(0);
@@ -515,29 +515,26 @@ test("old chair links show the fixed mesh chair on its mat without chair control
   const chair = page.locator('[data-part="chair"]');
   await expect(chair).toBeVisible();
   await expect(chair.locator('[fill="url(#weave)"]')).toBeVisible();
-  const { height, bottom, matTop, matHeight } = await chair.evaluate(element => {
+  await expect(page.locator('[data-part="mat"]')).toHaveCount(0);
+  const { height, bottom } = await chair.evaluate(element => {
     const seat = element.getBBox();
-    const mat = document.querySelector('[data-part="mat"]').getBBox();
-    return { height: seat.height, bottom: seat.y + seat.height, matTop: mat.y, matHeight: mat.height };
+    return { height: seat.height, bottom: seat.y + seat.height };
   });
   expect(height).toBeGreaterThan(85);
   expect(height).toBeLessThan(150);
-  expect(bottom).toBeGreaterThan(matTop + matHeight / 2);
-  expect(bottom).toBeLessThanOrEqual(matTop + matHeight);
+  // The lowest caster still touches the original floor in SVG coordinates.
+  expect(Math.abs(bottom - 433.79)).toBeLessThan(1);
 });
 
-test("legacy links play Assembly over a static Eclipse and work links skip it", async ({ page }) => {
+test("legacy links play Assembly without the mat or backdrop and work links skip it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/?intro=4&eclipse=5&screen=20", { waitUntil: "domcontentloaded" });
   const stage = page.locator(".hero__stage");
   await expect(stage.locator("svg.hero__motion")).toBeVisible();
   await expect(stage).toHaveClass(/is-playing/);
   await expect(page.locator(".eclipse-motion, .eclipse-picker")).toHaveCount(0);
-  const backdrop = await stage.evaluate(element => ["::before", "::after"].map(pseudo => {
-    const style = getComputedStyle(element, pseudo);
-    return [style.visibility, style.opacity, style.animationName];
-  }));
-  expect(backdrop).toEqual([["visible", "1", "none"], ["visible", "1", "none"]]);
+  await expect(stage.locator('[data-part="mat"]')).toHaveCount(0);
+  await expect(stage.locator('[data-part="chair"]')).toHaveCount(1);
   await expect(stage.locator('[data-part="lower"] > g > g')).toHaveCount(3);
   await expect(stage.locator('[data-part="upper"], [data-part="leg"], [data-part="top"]')).toHaveCount(0);
   const equipment = await stage.locator('[data-part="studio"] > [data-part]').evaluateAll(
@@ -567,7 +564,7 @@ test("legacy links play Assembly over a static Eclipse and work links skip it", 
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
 });
 
-test("Eclipse stacks the JW, name and availability on phones and tablets", async ({ page }) => {
+test("the hero stacks the JW, name and availability on phones and tablets", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".hero__title > span")).toHaveClass(/is-scramble-ready/);
   for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 1200], [844, 390], [800, 600]]) {
@@ -587,33 +584,19 @@ test("Eclipse stacks the JW, name and availability on phones and tablets", async
   }
 });
 
-test("Eclipse keeps its disc and ring on every screen, including old layout links", async ({ page }) => {
+test("the JW has no disc or ring on any screen, including old layout links", async ({ page }) => {
   await page.goto("/?layout=5");
   await expect(page.locator(".hero__controls")).toHaveCount(0);
   for (const theme of ["light", "dark"]) {
     if (theme === "dark") await page.locator("[data-theme-toggle]").click();
     for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
       await resizeHero(page, width, height);
-      const [disc, ring] = await page.locator(".hero__stage").evaluate(stage => {
-        const box = stage.getBoundingClientRect();
-        return ["::before", "::after"].map(pseudo => {
-          const style = getComputedStyle(stage, pseudo);
-          return {
-            colour: style.backgroundColor,
-            border: style.borderTopStyle,
-            radius: style.borderRadius,
-            width: parseFloat(style.width) / box.width,
-            height: parseFloat(style.height) / box.width,
-          };
-        });
-      });
-      expect(disc.colour).toBe(theme === "light" ? "rgb(25, 26, 23)" : "rgb(54, 55, 51)");
-      expect(ring.border).toBe("solid");
-      for (const [circle, size] of [[disc, 1.12], [ring, 1.21]]) {
-        expect(circle.radius).toBe("50%");
-        expect(circle.width).toBeCloseTo(size);
-        expect(circle.height).toBeCloseTo(size);
-      }
+      const stage = page.locator(".hero__stage");
+      await expect(stage.locator("img.hero__mark")).toBeVisible();
+      const backdrop = await stage.evaluate(element =>
+        ["::before", "::after"].map(pseudo => getComputedStyle(element, pseudo).content),
+      );
+      expect(backdrop, `${theme} at ${width}px`).toEqual(["none", "none"]);
     }
   }
 });
@@ -625,7 +608,6 @@ test("the yellow lamp responds to the portfolio theme without changing images", 
   // Keep the transparent parts of the SVG identical in both screenshots.
   await page.addStyleTag({ content: `
     .hero { background: #888 !important; }
-    .hero__stage::before, .hero__stage::after { display: none; }
   ` });
   await image.evaluate(img => img.decode());
   const src = await image.getAttribute("src");

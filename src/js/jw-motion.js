@@ -79,14 +79,13 @@ function boot({ screen, lamp }) {
 }
 
 function assembly(parts) {
-  const { svg, lower, keys, monitor, tower, lamp, mat, chair } = parts;
+  const { svg, lower, keys, monitor, tower, lamp, chair } = parts;
   const base = splitPlate(svg, lower).reverse();
   const tracks = [
     ...base.map((piece, i) => {
       const start = 0.045 * i;
       return arrive(piece, start, start + 0.31, (i - 1) * 60, 44 - 18 * i);
     }),
-    arrive(mat, 0.25, 0.48, -42, 42 / Math.sqrt(3)),
     arrive(monitor, 0.29, 0.6, 0, -165),
     arrive(tower, 0.35, 0.66, 0, -144),
     arrive(lamp, 0.41, 0.71, -54, -31),

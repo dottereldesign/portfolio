@@ -213,13 +213,8 @@ function lamp() {
   });
 }
 
-// Keep the castors and mat at the underside of the J, facing the display.
+// Keep the castors at the underside of the J, facing the display.
 const swivel = project(33, centre, -62.05);
-function mat() {
-  oval(0, 1.8, 40, n(40 * k), steel, ink, 1);
-  oval(0, 0, 40, n(40 * k), shade, ink, 1.2);
-  oval(0, 0, 37.5, n(37.5 * k), shade, ink, 0.5);
-}
 
 function chairBase() {
   const feet = Array.from({ length: 5 }, (_, i) => {
@@ -279,7 +274,6 @@ part("studio", () => {
   part("lamp", lamp);
   part("tower", tower);
 });
-part("mat", () => at(...swivel, mat));
 part("chair", () => at(...swivel, meshChair));
 
 const illustration = source
