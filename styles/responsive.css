@@ -53,15 +53,10 @@
   .capabilities__intro { gap: 2rem; padding-block: 3.25rem; }
   .location-study figcaption { top: 0.85rem; right: 0.85rem; }
   .location-study__marker > span { right: 1.1rem; padding-right: 0.65rem; }
-  .capabilities__github-activity { margin-bottom: 0; }
   .capability-card { min-height: 0; padding: 0; }
-  .github-activity__panel-header,
-  .github-activity__panel-footer { align-items: flex-start; flex-direction: column; }
-  .github-activity__panel-footer { gap: 1rem; }
-  .github-activity__scroll { margin-right: -1px; padding-right: 1rem; direction: rtl; }
-  .github-calendar { min-width: 27rem; justify-content: start; direction: ltr; }
-  .codex-activity__scroll { margin-inline: calc(-1 * clamp(1.5rem, 2.7vw, 2.5rem)); padding-inline: clamp(1.5rem, 2.7vw, 2.5rem); direction: rtl; }
-  .codex-calendar { min-width: 27rem; justify-content: start; direction: ltr; }
+  .activity-panel__brand { gap: 0.4rem; }
+  .activity-panel__brand svg { width: 1.75rem; height: 1.75rem; }
+  .activity-panel__brand strong { font-size: 1.1rem; }
   .capability-card h3 { font-size: clamp(1.8rem, 8vw, 2.4rem); }
   .capability-card__description { font-size: 0.8rem; }
   .project-grid { grid-template-columns: 1fr; }
@@ -182,9 +177,9 @@
   .capabilities--reveal-ready .capability-card__index span,
   .capabilities--reveal-ready .capability-card h3,
   .capabilities--reveal-ready .capability-card__description,
-  .codex-activity__identity,
-  .codex-activity__brand,
-  .codex-activity__stats > div {
+  .codex-activity .activity-panel__identity,
+  .codex-activity .activity-panel__brand,
+  .codex-activity .activity-panel__stats > div {
     opacity: 1 !important;
     clip-path: none !important;
     filter: none !important;

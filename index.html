@@ -99,7 +99,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=perf-3" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=activity-3" />
     <link rel="modulepreload" href="src/js/text-scramble.js?v=perf-1" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=perf-1" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
@@ -156,7 +156,7 @@
       <nav class="social-rail" id="quick-links-menu" aria-label="Portfolio links" data-quick-links-menu>
         <a href="https://github.com/dottereldesign" target="_blank" rel="noreferrer" aria-label="GitHub">
           <span class="quick-links__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.74.08-.74 1.2.09 1.84 1.23 1.84 1.23 1.07 1.83 2.8 1.3 3.48.99.11-.77.42-1.3.76-1.6-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.23-3.22-.12-.3-.53-1.52.12-3.17 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.47 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg>
+            <svg viewBox="0 0 24 24"><path id="github-mark" d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.74.08-.74 1.2.09 1.84 1.23 1.84 1.23 1.07 1.83 2.8 1.3 3.48.99.11-.77.42-1.3.76-1.6-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.23-3.22-.12-.3-.53-1.52.12-3.17 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.47 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/></svg>
           </span>
           <span class="quick-links__copy"><strong>GitHub</strong><span>dottereldesign</span></span>
           <span class="quick-links__arrow" aria-hidden="true">↗</span>
@@ -285,16 +285,20 @@
       <div class="section-frame" aria-hidden="true"></div>
 
       <div class="contribution-activity-grid">
-        <div class="capabilities__github-activity" data-github-activity aria-label="GitHub contribution activity">
-          <div class="github-activity__panel">
-            <div class="github-activity__panel-header">
-              <p class="github-activity__total" data-github-total>GitHub contributions</p>
-              <a class="github-activity__profile-link" href="https://github.com/dottereldesign" target="_blank" rel="noreferrer">
-                View GitHub profile <span aria-hidden="true">↗</span>
+        <section class="capabilities__github-activity" data-github-activity aria-label="GitHub contribution activity">
+          <div class="activity-panel github-activity__panel">
+            <header class="activity-panel__header">
+              <div class="activity-panel__identity">
+                <strong>Jamie</strong>
+                <span>@dottereldesign</span>
+              </div>
+              <a class="activity-panel__brand github-activity__profile-link" href="https://github.com/dottereldesign" target="_blank" rel="noreferrer" aria-label="View Jamie’s GitHub profile">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#github-mark" /></svg>
+                <strong>GitHub</strong>
               </a>
-            </div>
+            </header>
 
-            <div class="github-activity__scroll" data-github-scroll>
+            <div class="activity-panel__scroll github-activity__scroll" data-github-scroll>
               <div
                 class="github-calendar"
                 role="img"
@@ -303,9 +307,9 @@
               ></div>
             </div>
 
-            <div class="github-activity__panel-footer">
-              <p aria-live="polite" data-github-status>Public activity · last six months</p>
-              <div class="github-activity__legend" aria-label="Contribution intensity from less to more">
+            <div class="activity-panel__key">
+              <p aria-live="polite" data-github-status>Last six months</p>
+              <div class="activity-panel__legend github-activity__legend" aria-hidden="true">
                 <span>Less</span>
                 <i data-level="0" aria-hidden="true"></i>
                 <i data-level="1" aria-hidden="true"></i>
@@ -316,20 +320,28 @@
               </div>
             </div>
 
+            <dl class="activity-panel__stats github-activity__stats" aria-label="GitHub activity in the last six months">
+              <div><dt>contributions</dt><dd data-github-total>—</dd></div>
+              <div><dt>peak day</dt><dd data-github-peak>—</dd></div>
+              <div><dt>active days</dt><dd data-github-days>—</dd></div>
+              <div><dt>longest streak</dt><dd data-github-longest>—</dd></div>
+              <div><dt>current streak</dt><dd data-github-current>—</dd></div>
+            </dl>
+
             <noscript>
               <p class="github-activity__fallback">JavaScript is required for the live calendar. <a href="https://github.com/dottereldesign">View the contribution graph on GitHub.</a></p>
             </noscript>
           </div>
-        </div>
+        </section>
 
-        <section class="codex-activity" data-codex-activity aria-label="Codex token activity, January to December">
-          <div class="codex-activity__panel">
-            <header class="codex-activity__header">
-              <div class="codex-activity__identity">
+        <section class="codex-activity" data-codex-activity aria-label="Codex token activity, July to December">
+          <div class="activity-panel codex-activity__panel">
+            <header class="activity-panel__header">
+              <div class="activity-panel__identity">
                 <strong>Jamie</strong>
                 <span>@dotterel</span>
               </div>
-              <div class="codex-activity__brand">
+              <div class="activity-panel__brand">
                 <svg viewBox="0 0 64 64" aria-hidden="true">
                   <path d="M32 5.5c5.3 0 9.8 2.8 12.3 7.1 4.8-.8 9.7 1.6 12.2 5.9 2.6 4.5 2.1 9.9-.8 13.8 3.2 3.8 3.8 9.3 1.2 13.8-2.6 4.4-7.5 6.7-12.3 5.8-2.4 4.4-7 7.3-12.3 7.3-5.2 0-9.7-2.8-12.2-7-5 .9-10-1.5-12.6-6-2.6-4.4-2-9.9 1.1-13.8-3.1-3.9-3.6-9.4-1-13.8 2.5-4.4 7.4-6.8 12.3-6C22.3 8.3 26.8 5.5 32 5.5Z" />
                   <path d="m24.1 24.2 7.4 7.7-7.4 7.8M35.8 40h7.9" />
@@ -338,16 +350,29 @@
               </div>
             </header>
 
-            <div class="codex-activity__scroll">
+            <div class="activity-panel__scroll codex-activity__scroll">
               <div
                 class="github-calendar codex-calendar"
                 role="img"
-                aria-label="Jamie’s Codex token activity from January to December"
+                aria-label="Jamie’s Codex token activity from July to December"
                 data-codex-calendar
               ></div>
             </div>
 
-            <dl class="codex-activity__stats">
+            <div class="activity-panel__key">
+              <p>July – December</p>
+              <div class="activity-panel__legend codex-activity__legend" aria-hidden="true">
+                <span>Less</span>
+                <i data-level="0"></i>
+                <i data-level="1"></i>
+                <i data-level="2"></i>
+                <i data-level="3"></i>
+                <i data-level="4"></i>
+                <span>More</span>
+              </div>
+            </div>
+
+            <dl class="activity-panel__stats codex-activity__stats">
               <div>
                 <dt>lifetime tokens</dt>
                 <dd>20.6B</dd>
@@ -387,6 +412,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=perf-3"></script>
+    <script type="module" src="script.js?v=activity-3"></script>
   </body>
 </html>

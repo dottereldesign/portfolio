@@ -207,11 +207,26 @@ for (const [width, height] of [[1366, 768], [1716, 1270], [390, 640]]) {
       });
     }
 
-    await expect(page.locator("[data-github-total]")).toHaveText("359 contributions in the last six months");
+    await expect(page.locator(".github-activity__stats dd")).toHaveText(["359", "4", "143", "4 days", "4 days"]);
+    await expect(github).toHaveAccessibleName("359 GitHub contributions by Jamie Wilson in the last six months");
+    await expect(page.getByRole("link", { name: "View Jamie’s GitHub profile" })).toHaveAttribute("href", "https://github.com/dottereldesign");
     await expect(github).toHaveCSS("--week-count", "26");
-    await expect(github.locator(".github-calendar__month").first()).toBeAttached();
-    await expect(codex.locator(".codex-calendar__month")).toHaveCount(12);
-    await expect(codex.locator(".codex-calendar__cell")).toHaveCount(364);
+    await expect(github.locator(".github-calendar__month")).toHaveText(["Mar", "Apr", "May", "Jun", "Jul", "Aug"]);
+    await expect(codex.locator(".codex-calendar__month")).toHaveCount(6);
+    await expect(codex.locator(".codex-calendar__cell")).toHaveCount(182);
+    const panels = await page.locator(".activity-panel").evaluateAll(cards => cards.map(card => {
+      const grid = card.querySelector(".github-calendar");
+      const stats = card.querySelector("dl");
+      const bounds = grid.getBoundingClientRect();
+      return {
+        offset: Math.round(bounds.top - card.getBoundingClientRect().top),
+        size: [bounds.width, bounds.height],
+        statsOffset: Math.round(stats.getBoundingClientRect().top - bounds.bottom),
+        overflow: grid.scrollWidth > grid.clientWidth || stats.scrollWidth > stats.clientWidth,
+      };
+    }));
+    expect(panels[0].overflow).toBe(false);
+    expect(panels[0]).toEqual(panels[1]);
     expect(contributionRequests).toBe(1);
     expect(modules.sort()).toEqual(["codex", "github"]);
   });
@@ -242,7 +257,7 @@ test("GitHub activity updates saved data and retains it when the live refresh fa
   await page.goto("/");
   let activity = page.locator("[data-github-activity]");
   await activity.scrollIntoViewIfNeeded();
-  await expect(activity.locator("[data-github-total]")).toHaveText("359 contributions in the last six months");
+  await expect(activity.locator("[data-github-total]")).toHaveText("359");
   await expect.poll(() => page.evaluate(() => (
     JSON.parse(localStorage.getItem("jw-github-contributions-v1"))?.data?.contributions?.at(-1)?.count
   ))).toBe(4);
@@ -251,7 +266,8 @@ test("GitHub activity updates saved data and retains it when the live refresh fa
   await page.reload();
   activity = page.locator("[data-github-activity]");
   await activity.scrollIntoViewIfNeeded();
-  await expect(activity.locator("[data-github-total]")).toHaveText("367 contributions in the last six months");
+  await expect(activity.locator("[data-github-total]")).toHaveText("367");
+  await expect(activity.locator("[data-github-peak]")).toHaveText("12");
   await expect.poll(() => page.evaluate(() => (
     JSON.parse(localStorage.getItem("jw-github-contributions-v1"))?.data?.contributions?.at(-1)?.count
   ))).toBe(12);
@@ -263,7 +279,8 @@ test("GitHub activity updates saved data and retains it when the live refresh fa
   await expect(activity).toHaveClass(/is-ready/);
   await expect(activity).toHaveClass(/is-stale/);
   await expect(activity).not.toHaveClass(/is-error/);
-  await expect(activity.locator("[data-github-total]")).toHaveText("367 contributions in the last six months");
+  await expect(activity.locator("[data-github-total]")).toHaveText("367");
+  await expect(activity.locator("[data-github-peak]")).toHaveText("12");
   await expect(activity.locator("[data-github-status]")).toHaveText("Saved GitHub activity · live update unavailable");
   await expect(activity.locator(".github-calendar__cell")).toHaveCount(178);
   await expect(activity.locator(".github-calendar__fallback")).toHaveCount(0);
@@ -281,6 +298,7 @@ test("GitHub activity keeps the calendar shell when no saved or live data is ava
   await expect(activity).toHaveClass(/is-ready/);
   await expect(activity).toHaveClass(/is-stale/);
   await expect(activity.locator("[data-github-status]")).toHaveText("Live update unavailable · calendar retained");
+  await expect(activity.locator(".github-activity__stats dd")).toHaveText(["—", "—", "—", "—", "—"]);
   await expect(activity.locator(".github-calendar__cell")).toHaveCount(182);
   await expect(activity.locator(".github-calendar__cell.is-loading")).toHaveCount(0);
   await expect(activity.locator(".github-calendar__fallback")).toHaveCount(0);
@@ -322,7 +340,7 @@ test("GitHub contribution greens scatter in from newest to oldest", async ({ pag
   await expect(oldestActiveCell).toHaveCSS("background-color", finalColour);
 });
 
-test("Codex activity recreates the supplied annual card and animates its blue grid", async ({ page }) => {
+test("Codex animates the final six months of the supplied snapshot and retains its stats", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.route(
     /github-contributions-api\.jogruber\.de\/v4\/dottereldesign\?y=last$/,
@@ -338,9 +356,15 @@ test("Codex activity recreates the supplied annual card and animates its blue gr
   await codex.scrollIntoViewIfNeeded();
   await expect(codex).toHaveClass(/is-ready/);
   await expect(codex).toHaveClass(/is-reveal-active/);
-  await expect(codex.locator(".codex-calendar__cell")).toHaveCount(364);
-  await expect(codex.locator(".codex-calendar__month")).toHaveCount(12);
-  await expect(codex.locator(".codex-calendar__month")).toHaveText(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]);
+  const cells = codex.locator(".codex-calendar__cell");
+  await expect(cells).toHaveCount(182);
+  const levels = await cells.evaluateAll(items => items.map(cell => cell.dataset.level).join(""));
+  expect(levels.slice(0, 7)).toBe("3432110");
+  expect(levels.slice(-7)).toBe("4442200");
+  const months = codex.locator(".codex-calendar__month");
+  await expect(months).toHaveText(["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]);
+  expect(await months.evaluateAll(items => items.map(month => Number(month.style.gridColumnStart))))
+    .toEqual([2, 6, 11, 15, 19, 24]);
   await expect(codex.locator(".codex-calendar__day")).toHaveText(["Mon", "Wed", "Fri"]);
   await expect(codex.locator('.codex-calendar__cell[data-level="1"]').first()).toHaveCSS("background-color", "rgb(13, 42, 69)");
   await expect(codex.locator('.codex-calendar__cell[data-level="4"]').first()).toHaveCSS("background-color", "rgb(1, 105, 204)");
@@ -364,7 +388,7 @@ test("Codex activity recreates the supplied annual card and animates its blue gr
   expect(revealDelays[0]).toBeGreaterThan(revealDelays.at(-1));
 
   await expect(page.locator("[data-github-activity]")).toHaveClass(/is-ready/);
-  await expect(codex.locator("[data-codex-calendar]")).toHaveCSS("--week-count", "52");
+  await expect(codex.locator("[data-codex-calendar]")).toHaveCSS("--week-count", "26");
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     const calendar = codex.locator(".codex-activity__scroll");

@@ -22,23 +22,16 @@ html[data-theme="light"] .capabilities__github-activity {
 }
 
 html[data-theme="light"] .github-activity__panel {
+  --activity-muted: #465247;
+  --activity-line: rgba(34, 74, 47, 0.16);
   border-color: rgba(34, 74, 47, 0.22);
   background: rgba(255, 252, 244, 0.9);
 }
-
-html[data-theme="light"] .github-activity__panel-header,
-html[data-theme="light"] .github-activity__panel-footer { border-color: rgba(34, 74, 47, 0.16); }
 
 html[data-theme="light"] .github-calendar__cell,
 html[data-theme="light"] .github-activity__legend i {
   border-color: rgba(18, 75, 42, 0.22);
 }
-
-html[data-theme="light"] .github-calendar__month,
-html[data-theme="light"] .github-calendar__day,
-html[data-theme="light"] .github-activity__panel-footer > p,
-html[data-theme="light"] .github-activity__legend,
-html[data-theme="light"] .github-activity__profile-link { color: #465247; }
 
 html[data-theme="light"] .toolkit-carousel--after-study {
   background: color-mix(in srgb, var(--surface) 88%, var(--background));

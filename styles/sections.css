@@ -266,93 +266,115 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   margin: 0;
 }
 
-.github-activity__panel {
+.activity-panel {
+  --activity-muted: var(--muted);
+  --activity-line: var(--hero-frame-line);
   position: relative;
-  display: flex;
   height: 100%;
-  flex-direction: column;
+  padding: clamp(1rem, 2.7vw, 2.5rem);
   overflow: hidden;
-  border: 1px solid var(--hero-frame-line);
-  background: color-mix(in srgb, var(--surface-raised) 86%, transparent);
+  border: 1px solid var(--activity-line);
   isolation: isolate;
 }
 
-.github-activity__panel::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(57, 211, 83, 0.7), transparent);
-  content: "";
-  pointer-events: none;
+.github-activity__panel { background: color-mix(in srgb, var(--surface-raised) 86%, transparent); }
+
+.codex-activity__panel {
+  --activity-muted: #a6a6a6;
+  --activity-line: #292929;
+  background: #111111;
+  color: #f5f5f5;
 }
 
-.github-activity__panel-header,
-.github-activity__panel-footer {
+.activity-panel__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  padding: 1.35rem clamp(1.25rem, 2.7vw, 2.5rem);
-  font-family: "DM Mono", monospace;
-  letter-spacing: 0.06em;
+  gap: 0.75rem;
+  margin-bottom: clamp(1.5rem, 2.6vw, 2.5rem);
 }
 
-.github-activity__panel-header { border-bottom: 1px solid var(--hero-frame-line); }
-.github-activity__panel-footer { border-top: 1px solid var(--hero-frame-line); }
-
-.github-activity__total {
-  margin: 0;
-  color: var(--ink);
-  font-size: clamp(0.82rem, 1.2vw, 1rem);
+.activity-panel__identity {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  line-height: 1.04;
 }
 
-.github-activity__profile-link {
-  display: inline-flex;
+.activity-panel__identity strong {
+  font-size: clamp(1.35rem, 1.9vw, 2.15rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+
+.activity-panel__identity span {
+  margin-top: 0.3rem;
+  color: var(--activity-muted);
+  font-size: clamp(0.85rem, 1.25vw, 1.35rem);
+}
+
+.activity-panel__brand {
+  display: flex;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 0.65rem;
-  color: var(--muted);
-  font-size: 0.66rem;
-  text-transform: uppercase;
-  transition: color 180ms ease;
+  gap: clamp(0.55rem, 1vw, 0.9rem);
+  color: var(--activity-muted);
 }
 
-.github-activity__profile-link span { color: var(--accent); transition: transform 180ms var(--hero-ease); }
+.activity-panel__brand svg {
+  width: clamp(2.1rem, 3vw, 3.5rem);
+  height: clamp(2.1rem, 3vw, 3.5rem);
+  overflow: visible;
+}
+
+.codex-activity .activity-panel__brand svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4.2;
+}
+
+.activity-panel__brand strong {
+  font-size: clamp(1.2rem, 1.8vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.github-activity__profile-link svg { fill: currentColor; }
 .github-activity__profile-link:hover { color: var(--ink); }
-.github-activity__profile-link:hover span { transform: translate(0.15rem, -0.15rem); }
 .github-activity__profile-link:focus-visible { border-radius: 2px; outline: 2px solid var(--accent-secondary); outline-offset: 0.35rem; }
 
-.github-activity__scroll {
-  display: flex;
-  flex: 1;
-  align-items: center;
+.activity-panel__scroll {
+  container-type: inline-size;
   overflow-x: auto;
-  padding: clamp(1.5rem, 3.4vw, 3rem) clamp(1.25rem, 2.7vw, 2.5rem);
-  scrollbar-color: var(--muted) transparent;
-  scrollbar-width: thin;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
 }
 
+.activity-panel__scroll::-webkit-scrollbar { display: none; }
+
+/* Both panels reserve exactly 26 columns, including while data is loading. */
 .github-calendar {
+  --week-count: 26;
+  --day-column: clamp(1.65rem, 7cqw, 2.4rem);
+  --calendar-gap: clamp(1.5px, 0.65cqw, 6px);
+  --calendar-cell: calc((100cqw - var(--day-column)) / var(--week-count) - var(--calendar-gap));
   contain: layout paint;
   overflow-clip-margin: 6px;
-  --calendar-cell: 0.72rem;
-  --calendar-gap: 0.22rem;
   display: grid;
-  width: max-content;
-  min-width: 100%;
-  grid-template-columns: 2.4rem repeat(var(--week-count, 26), var(--calendar-cell));
+  grid-template-columns: var(--day-column) repeat(var(--week-count), minmax(0, 1fr));
   grid-template-rows: 1.2rem repeat(7, var(--calendar-cell));
   gap: var(--calendar-gap);
   align-items: center;
-  justify-content: space-between;
 }
 
 .github-calendar__month,
 .github-calendar__day {
-  color: var(--muted);
+  color: var(--activity-muted);
   font-family: "DM Mono", monospace;
-  font-size: 0.58rem;
+  font-size: clamp(0.55rem, 2.4cqw, 0.72rem);
   letter-spacing: 0.04em;
   line-height: 1;
   white-space: nowrap;
@@ -416,24 +438,24 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .github-calendar__fallback a,
 .github-activity__fallback a { color: var(--accent-secondary); text-decoration: underline; text-underline-offset: 0.22rem; }
 
-.github-activity__panel-footer > p,
-.github-activity__fallback {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.6rem;
-  line-height: 1.5;
-  text-transform: uppercase;
-}
-
-.github-activity__legend {
+.activity-panel__key,
+.activity-panel__legend {
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  color: var(--muted);
-  font-size: 0.58rem;
 }
 
-.github-activity__legend i { flex: 0 0 auto; }
+.activity-panel__key {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+  color: var(--activity-muted);
+  font: 400 clamp(0.58rem, 0.74vw, 0.72rem)/1.4 "DM Mono", monospace;
+}
+
+.activity-panel__key p { margin: 0; }
+.activity-panel__legend { --calendar-cell: clamp(0.45rem, 0.75vw, 0.7rem); }
+.github-activity__fallback { color: var(--activity-muted); font-size: 0.85rem; }
 
 .codex-activity {
   --codex-level-0: #292929;
@@ -444,85 +466,8 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   min-width: 0;
 }
 
-.codex-activity__panel {
-  height: 100%;
-  overflow: hidden;
-  padding: clamp(1.5rem, 2.7vw, 2.5rem);
-  border: 1px solid #292929;
-  background: #111111;
-  color: #f5f5f5;
-  isolation: isolate;
-}
-
-.codex-activity__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
-}
-
-.codex-activity__identity {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  line-height: 1.04;
-}
-
-.codex-activity__identity strong {
-  font-size: clamp(1.35rem, 1.9vw, 2.15rem);
-  font-weight: 500;
-  letter-spacing: -0.045em;
-}
-
-.codex-activity__identity span {
-  margin-top: 0.3rem;
-  color: #a6a6a6;
-  font-size: clamp(0.85rem, 1.25vw, 1.35rem);
-}
-
-.codex-activity__brand {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: clamp(0.55rem, 1vw, 0.9rem);
-  color: #a6a6a6;
-}
-
-.codex-activity__brand svg {
-  width: clamp(2.1rem, 3vw, 3.5rem);
-  height: clamp(2.1rem, 3vw, 3.5rem);
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 4.2;
-}
-
-.codex-activity__brand strong {
-  font-size: clamp(1.2rem, 1.8vw, 2rem);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-}
-
-.codex-activity__scroll {
-  container-type: inline-size;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: none;
-}
-
-.codex-activity__scroll::-webkit-scrollbar { display: none; }
-
-.codex-calendar {
-  --week-count: 52;
-  --calendar-cell: clamp(5px, calc((100cqw - 2.5rem) / 52 - 2px), 0.72rem);
-  --calendar-gap: 2px;
-}
-
-.codex-calendar__cell {
+.codex-calendar__cell,
+.codex-activity__legend i {
   --codex-cell-color: var(--codex-level-0);
   display: block;
   width: var(--calendar-cell, 0.72rem);
@@ -532,10 +477,14 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   background-color: var(--codex-cell-color);
 }
 
-.codex-calendar__cell[data-level="1"] { --codex-cell-color: var(--codex-level-1); }
-.codex-calendar__cell[data-level="2"] { --codex-cell-color: var(--codex-level-2); }
-.codex-calendar__cell[data-level="3"] { --codex-cell-color: var(--codex-level-3); }
-.codex-calendar__cell[data-level="4"] { --codex-cell-color: var(--codex-level-4); }
+.codex-calendar__cell[data-level="1"],
+.codex-activity__legend i[data-level="1"] { --codex-cell-color: var(--codex-level-1); }
+.codex-calendar__cell[data-level="2"],
+.codex-activity__legend i[data-level="2"] { --codex-cell-color: var(--codex-level-2); }
+.codex-calendar__cell[data-level="3"],
+.codex-activity__legend i[data-level="3"] { --codex-cell-color: var(--codex-level-3); }
+.codex-calendar__cell[data-level="4"],
+.codex-activity__legend i[data-level="4"] { --codex-cell-color: var(--codex-level-4); }
 
 .codex-calendar__cell.is-reveal-ready:not(.is-revealing) {
   background-color: var(--codex-level-0);
@@ -558,45 +507,45 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   transform: scale(1.2);
 }
 
-.codex-activity__stats {
+.activity-panel__stats {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin: clamp(1.75rem, 3vw, 2.75rem) 0 0;
+  margin: clamp(1.4rem, 2.25vw, 2.2rem) 0 0;
 }
 
-.codex-activity__stats > div {
+.activity-panel__stats > div {
   position: relative;
   display: flex;
   min-width: 0;
   align-items: center;
   flex-direction: column;
-  padding-inline: clamp(0.25rem, 0.8vw, 0.75rem);
+  padding-inline: clamp(0.2rem, 0.4vw, 0.6rem);
   text-align: center;
 }
 
-.codex-activity__stats > div + div::before {
+.activity-panel__stats > div + div::before {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
   width: 1px;
-  background: #292929;
+  background: var(--activity-line);
   content: "";
 }
 
-.codex-activity__stats dt,
-.codex-activity__stats dd { margin: 0; }
+.activity-panel__stats dt,
+.activity-panel__stats dd { margin: 0; }
 
-.codex-activity__stats dt {
+.activity-panel__stats dt {
   order: 2;
   margin-top: 0.45rem;
-  color: #a6a6a6;
-  font-size: clamp(0.58rem, 0.85vw, 0.95rem);
+  color: var(--activity-muted);
+  font-size: clamp(0.625rem, 0.85vw, 0.95rem);
   line-height: 1.18;
   white-space: normal;
 }
 
-.codex-activity__stats dd {
+.activity-panel__stats dd {
   order: 1;
   font-size: clamp(1rem, 1.65vw, 1.85rem);
   font-weight: 500;
@@ -606,30 +555,30 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 }
 
 @media (max-width: 600px) {
-  .codex-activity__stats { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 1rem; }
-  .codex-activity__stats > div { grid-column: span 2; }
-  .codex-activity__stats > div:nth-child(4) { grid-column: 2 / span 2; }
-  .codex-activity__stats > div:nth-child(4)::before { display: none; }
+  .activity-panel__stats { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 1rem; }
+  .activity-panel__stats > div { grid-column: span 2; }
+  .activity-panel__stats > div:nth-child(4) { grid-column: 2 / span 2; }
+  .activity-panel__stats > div:nth-child(4)::before { display: none; }
 }
 
-.codex-activity__identity,
-.codex-activity__brand,
-.codex-activity__stats > div {
+.codex-activity .activity-panel__identity,
+.codex-activity .activity-panel__brand,
+.codex-activity .activity-panel__stats > div {
   opacity: 0;
   transform: translateY(0.6rem);
 }
 
-.codex-activity.is-reveal-active .codex-activity__identity,
-.codex-activity.is-reveal-active .codex-activity__brand,
-.codex-activity.is-reveal-active .codex-activity__stats > div {
+.codex-activity.is-reveal-active .activity-panel__identity,
+.codex-activity.is-reveal-active .activity-panel__brand,
+.codex-activity.is-reveal-active .activity-panel__stats > div {
   animation: codex-content-reveal 620ms var(--hero-ease) both;
 }
 
-.codex-activity.is-reveal-active .codex-activity__brand { animation-delay: 80ms; }
-.codex-activity.is-reveal-active .codex-activity__stats > div:nth-child(1) { animation-delay: 220ms; }
-.codex-activity.is-reveal-active .codex-activity__stats > div:nth-child(2) { animation-delay: 300ms; }
-.codex-activity.is-reveal-active .codex-activity__stats > div:nth-child(3) { animation-delay: 380ms; }
-.codex-activity.is-reveal-active .codex-activity__stats > div:nth-child(4) { animation-delay: 460ms; }
+.codex-activity.is-reveal-active .activity-panel__brand { animation-delay: 80ms; }
+.codex-activity.is-reveal-active .activity-panel__stats > div:nth-child(1) { animation-delay: 220ms; }
+.codex-activity.is-reveal-active .activity-panel__stats > div:nth-child(2) { animation-delay: 300ms; }
+.codex-activity.is-reveal-active .activity-panel__stats > div:nth-child(3) { animation-delay: 380ms; }
+.codex-activity.is-reveal-active .activity-panel__stats > div:nth-child(4) { animation-delay: 460ms; }
 
 @keyframes github-calendar-pulse {
   to { opacity: 0.78; }
@@ -653,7 +602,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   }
 }
 
-.codex-activity.is-reveal-active .codex-activity__stats > div:nth-child(5) { animation-delay: 540ms; }
+.codex-activity.is-reveal-active .activity-panel__stats > div:nth-child(5) { animation-delay: 540ms; }
 
 @keyframes codex-calendar-cell-reveal {
   0% {

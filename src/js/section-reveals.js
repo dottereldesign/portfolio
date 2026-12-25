@@ -34,8 +34,7 @@ function whenVisible(element, reveal, rootMargin = "0px") {
   observer.observe(element);
 }
 
-// The Codex heading and totals are already in the HTML. Keep their original
-// entrance even if a tall viewport shows the top of the card before scrolling.
+// The Codex heading and totals can appear before the calendar scrolls into view.
 const codex = document.querySelector("[data-codex-activity]");
 whenVisible(codex, () => codex.classList.add("is-reveal-active"), "0px 0px -12% 0px");
 
@@ -45,8 +44,8 @@ const triggers = ["scroll", "pageshow", "resize"];
 function watchCalendars() {
   if (window.scrollY <= 0 && document.documentElement.scrollHeight > window.innerHeight) return;
   triggers.forEach(type => window.removeEventListener(type, watchCalendars));
-  whenVisible(document.querySelector("[data-github-calendar]"), () => import("./github-activity.js?v=perf-2"));
-  whenVisible(document.querySelector("[data-codex-calendar]"), () => import("./codex-activity.js?v=perf-2"));
+  whenVisible(document.querySelector("[data-github-calendar]"), () => import("./github-activity.js?v=activity-3"));
+  whenVisible(document.querySelector("[data-codex-calendar]"), () => import("./codex-activity.js?v=activity-3"));
 }
 triggers.forEach(type => window.addEventListener(type, watchCalendars, { passive: true }));
 if (window.scrollY > 0 || document.readyState === "complete") watchCalendars();

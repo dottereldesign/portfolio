@@ -123,7 +123,7 @@ async function run(browser) {
   if (errors.length) throw new Error(errors.join(", "));
   if (await page.locator("[data-github-calendar] [data-level]").count() < 176 ||
     !await page.locator("[data-github-calendar] [data-level='4']").count() ||
-    await page.locator(".codex-calendar__cell").count() !== 364) throw new Error("Missing activity data");
+    await page.locator(".codex-calendar__cell").count() !== 182) throw new Error("Missing activity data");
   phases.total = { requests, bytes, externalBlocked: external };
   await context.close();
   return phases;

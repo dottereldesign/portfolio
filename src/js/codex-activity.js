@@ -5,18 +5,17 @@ const codexActivity = document.querySelector("[data-codex-activity]");
 if (codexActivity) {
   const calendar = codexActivity.querySelector("[data-codex-calendar]");
   const reveal = calendarReveal(codexActivity, calendar, "codex", 2200);
-  // Weekly colour levels sampled from the January–December profile snapshot.
+  // Final 26 weeks of the supplied profile snapshot, July through December.
   const activityRows = [
-    "1111011111013112111221222231134043413130001312323344",
-    "0101010101113111111214232241102422231110002213231134",
-    "0101110111112111121434242232232223232010003131244114",
-    "0101000011211111111234211121222412141230001222323142",
-    "0100101010111111111232131212432212241210003132231442",
-    "0000101011111131121221112210331211111210002133341430",
-    "0111111011122131122140111101342212131310031222134440",
+    "31134043413130001312323344",
+    "41102422231110002213231134",
+    "32232223232010003131244114",
+    "21222412141230001222323142",
+    "12432212241210003132231442",
+    "10331211111210002133341430",
+    "01342212131310031222134440",
   ];
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const monthWeeks = [0, 4, 8, 13, 17, 22, 26, 30, 35, 39, 43, 48];
+  const months = [["Jul", 0], ["Aug", 4], ["Sep", 9], ["Oct", 13], ["Nov", 17], ["Dec", 22]];
   const fragment = document.createDocumentFragment();
 
   calendar.style.setProperty("--week-count", String(activityRows[0].length));
@@ -48,8 +47,7 @@ if (codexActivity) {
     });
   }
 
-  months.forEach((label, index) => {
-    const week = monthWeeks[index];
+  months.forEach(([label, week]) => {
     const month = document.createElement("span");
     month.className = "github-calendar__month codex-calendar__month";
     month.textContent = label;

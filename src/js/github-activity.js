@@ -69,10 +69,30 @@ if (githubActivity) {
 
   let renderedEntries;
 
+  // All five values describe the same visible weeks, including cached results.
+  const updateStats = (entries) => {
+    let total = 0, peak = 0, active = 0, longest = 0, current = 0;
+    for (const { count } of entries) {
+      total += count;
+      peak = Math.max(peak, count);
+      if (count > 0) active++;
+      current = count > 0 ? current + 1 : 0;
+      longest = Math.max(longest, current);
+    }
+    const days = n => `${n} ${n === 1 ? "day" : "days"}`;
+    totalLabel.textContent = total.toLocaleString("en-NZ");
+    githubActivity.querySelector("[data-github-peak]").textContent = peak.toLocaleString("en-NZ");
+    githubActivity.querySelector("[data-github-days]").textContent = active;
+    githubActivity.querySelector("[data-github-longest]").textContent = days(longest);
+    githubActivity.querySelector("[data-github-current]").textContent = days(current);
+    calendar.setAttribute("aria-label",
+      `${totalLabel.textContent} GitHub contributions by Jamie Wilson in the last six months`);
+  };
+
   const renderCalendar = (
     { contributions },
     {
-      status = "Public GitHub activity · synced automatically",
+      status = "Last six months",
     } = {},
   ) => {
     if (!Array.isArray(contributions) || contributions.length < 350) {
@@ -133,7 +153,7 @@ if (githubActivity) {
 
         if (!monthStarts.has(monthKey)) {
           monthStarts.set(monthKey, {
-            label: monthFormatter.format(entry.parsedDate),
+            label: monthFormatter.format(entry.parsedDate).slice(0, 3),
             week,
           });
         }
@@ -146,19 +166,17 @@ if (githubActivity) {
         fragment.appendChild(cell);
       });
 
-      const monthsByWeek = new Map();
-      monthStarts.forEach(({ label, week }) => monthsByWeek.set(week, label));
-
-      let previousMonthWeek = -3;
-      monthsByWeek.forEach((label, week) => {
-        if (week - previousMonthWeek < 2) return;
+      // A partial week at either end can cover a seventh calendar month.
+      // Keep the six newest labels and fit the last one inside the grid.
+      [...monthStarts.values()].slice(-6).forEach(({ label, week }) => {
         const month = document.createElement("span");
         month.className = "github-calendar__month";
         month.textContent = label;
         month.style.gridColumn = String(week + 2);
+        if (week === weekCount - 1) month.style.justifySelf = "end";
+        else if (week === weekCount - 2) month.style.justifySelf = "center";
         month.style.gridRow = "1";
         fragment.appendChild(month);
-        previousMonthWeek = week;
       });
 
       calendar.appendChild(fragment);
@@ -166,13 +184,8 @@ if (githubActivity) {
     }
     renderedEntries = entries;
 
-    const contributionTotal = entries.reduce((sum, entry) => sum + entry.count, 0);
-    totalLabel.textContent = `${contributionTotal.toLocaleString("en-NZ")} contributions in the last six months`;
+    updateStats(entries);
     statusLabel.textContent = status;
-    calendar.setAttribute(
-      "aria-label",
-      `${contributionTotal.toLocaleString("en-NZ")} GitHub contributions by Jamie Wilson in the last six months`,
-    );
     githubActivity.classList.remove("is-error", "is-stale");
     githubActivity.classList.add("is-ready");
   };
@@ -205,7 +218,6 @@ if (githubActivity) {
       cell.dataset.level = "0";
     });
     calendar.setAttribute("aria-label", "GitHub contribution calendar awaiting a live update");
-    totalLabel.textContent = "GitHub contribution calendar";
     statusLabel.textContent = "Live update unavailable · calendar retained";
     githubActivity.classList.remove("is-error");
     githubActivity.classList.add("is-ready", "is-stale");
@@ -251,14 +263,14 @@ if (githubActivity) {
   };
 
   const loadGithubActivity = async () => {
-    statusLabel.textContent = "Connecting to public GitHub activity…";
+    statusLabel.textContent = "Updating…";
     const cachedActivity = readCachedActivity();
     let hasCachedCalendar = false;
 
     if (cachedActivity) {
       try {
         renderCalendar(cachedActivity.data, {
-          status: "Saved GitHub activity · checking for updates…",
+          status: "Saved activity · updating…",
         });
         hasCachedCalendar = true;
       } catch {
