@@ -338,67 +338,22 @@ test("contribution cards sit side by side on desktop and stack on tablet and mob
   }
 });
 
-test("the hero uses one front-facing laptop with a covered webcam and compact dock", async ({ page }) => {
+test("the text-only hero fits both themes and the light header is solid", async ({ page }) => {
   await page.goto("/");
-
-  const laptop = page.locator(".hero__model--static");
-  const artwork = laptop.locator(".hero__static-laptop-art img");
-  const dockItems = laptop.locator(".hero__dock-item");
-
-  await expect(laptop).toBeVisible();
-  await expect(page.locator("[data-laptop-picker], [data-laptop-option], .hero__laptop-controls")).toHaveCount(0);
-  await expect(artwork).toBeVisible();
-  await expect(dockItems).toHaveCount(11);
-  await expect(page.locator(".hero__model-canvas")).toHaveCount(0);
-  await expect(artwork).toHaveJSProperty("complete", true);
-  expect(await artwork.evaluate((image) => image.currentSrc)).toMatch(/laptop-portrait-01\.(avif|webp)$/);
-
-  const dockScale = await laptop.locator("[data-laptop-dock]").evaluate((element) => {
-    const matrix = new DOMMatrix(getComputedStyle(element).transform);
-    return {
-      x: Math.hypot(matrix.m11, matrix.m12),
-      y: Math.hypot(matrix.m21, matrix.m22),
-    };
-  });
-  expect(dockScale.x).toBeCloseTo(1, 3);
-  expect(dockScale.y).toBeCloseTo(1, 3);
-
-  for (const [width, height] of [[1911, 903], [1366, 768], [1024, 768], [768, 1024], [390, 844]]) {
-    await page.setViewportSize({ width, height });
-    await page.goto("/");
-    const image = await artwork.boundingBox();
-    const header = await page.locator(".site-header").boundingBox();
-    const study = await page.locator(".hero__study").boundingBox();
-    expect(image.x).toBeGreaterThanOrEqual(0);
-    if (width > 800 && width > height) {
-      const croppedFraction = (image.x + image.width - width) / image.width;
-      expect(croppedFraction).toBeGreaterThan(0.15);
-      expect(croppedFraction).toBeLessThan(0.2);
-      const dock = await laptop.locator("[data-laptop-dock]").boundingBox();
-      expect(dock.x + dock.width).toBeLessThan(width);
-      // The opaque laptop occupies the middle 70% of the padded image.
-      expect(image.y + image.height * 0.15).toBeGreaterThan(header.y + header.height);
-      expect(image.y + image.height * 0.85).toBeLessThan(study.y);
-    } else {
-      expect(image.x + image.width).toBeLessThanOrEqual(width);
-      expect(image.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
-      expect(image.y + image.height).toBeLessThanOrEqual(study.y);
+  await expect(page.locator(".site-header")).toHaveCSS("background-image", "none");
+  for (const theme of ["light", "dark"]) {
+    if (theme === "dark") await page.locator("[data-theme-toggle]").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect(page.locator(".hero__model, .hero__dock-item")).toHaveCount(0);
+    for (const width of [1440, 1024, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      const title = await page.locator(".hero__title > span").boundingBox();
+      const link = await page.locator(".hero__content .cta").boundingBox();
+      const study = await page.locator(".hero__study").boundingBox();
+      expect(title.x + title.width).toBeLessThanOrEqual(width);
+      expect(link.y + link.height).toBeLessThan(study.y);
     }
   }
-
-  const figma = laptop.locator('.hero__dock-item[data-label="Figma"]');
-  const figmaScale = await figma.evaluate((element) => {
-    const itemWidth = Number.parseFloat(getComputedStyle(element).width);
-    const imageWidth = Number.parseFloat(getComputedStyle(element.querySelector("img")).width);
-    return imageWidth / itemWidth;
-  });
-  expect(figmaScale).toBeCloseTo(0.7, 2);
-  await figma.hover();
-  expect(await figma.evaluate((element) => getComputedStyle(element).transform)).not.toBe("none");
-  await expect.poll(() => figma.evaluate((element) => getComputedStyle(element, "::after").opacity)).toBe("1");
-
-  const heroResources = await page.evaluate(() => performance.getEntriesByType("resource").map(({ name }) => name));
-  expect(heroResources.some((name) => /macbook\.glb|laptop-runtime/.test(name))).toBeFalsy();
 });
 
 test("mobile quick links support keyboard dismissal without page overflow", async ({ page }) => {

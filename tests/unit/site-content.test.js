@@ -109,35 +109,9 @@ test("the former career journey is removed and the action plan reflects current 
   assert.ok(cv.size > 5_000, "CV #2 should be a populated PDF");
 });
 
-test("the hero uses one optimised laptop image with a covered webcam and compact dock", async () => {
-  const [html, manifest, styles, sourceNotes] = await Promise.all([
-    read("index.html"),
-    read("script.js"),
-    read("styles/base.css"),
-    read("assets/laptop/options/SOURCE.md"),
-  ]);
-
-  const dockItems = html.match(/class="hero__dock-item"/g) || [];
-
-  assert.match(html, /data-static-laptop/);
-  assert.doesNotMatch(html, /data-laptop-picker|data-laptop-option|hero__laptop-controls/);
-  assert.equal(new Set(html.match(/laptop-portrait-01\.avif/g) || []).size, 1);
-  assert.doesNotMatch(html, /laptop-portrait-0[2-5]\.(?:avif|webp)/);
-  assert.equal(dockItems.length, 11);
-  assert.doesNotMatch(html, /laptop-0[1-7]\.(?:avif|webp)/);
-  assert.doesNotMatch(html, /perspective|high angle|top-down pair/i);
-  assert.doesNotMatch(html, /hero__model-canvas/);
-  assert.doesNotMatch(html, /data-laptop-enhancement/);
-  assert.doesNotMatch(html, /rel="modulepreload"[^>]*laptop-runtime/);
-  assert.doesNotMatch(html, /rel="preload"[^>]*macbook\.glb/);
-  assert.doesNotMatch(manifest, /laptop-loader\.js/);
-  assert.doesNotMatch(manifest, /motion-lab\/loader\.js/);
-  assert.doesNotMatch(styles, /scaleY\(var\(--dock-scale-y\)\)/);
-  assert.match(html, /--dock-width: 43%/);
-  assert.match(styles, /hero__dock-item img \{[^}]*width: 88%; height: 88%;/);
-  assert.match(styles, /hero__dock-item\[data-label="Figma"\] img \{ width: 70%; height: 70%; \}/);
-  assert.doesNotMatch(manifest, /laptop-picker\.js/);
-  assert.match(sourceNotes, /matte webcam cover/i);
+test("the homepage omits the laptop artwork, dock and preload", async () => {
+  const html = await read("index.html");
+  assert.doesNotMatch(html, /assets\/laptop\/|data-static-laptop|data-laptop-dock/);
 });
 
 test("homepage display headings and body copy have safe vertical spacing", async () => {
