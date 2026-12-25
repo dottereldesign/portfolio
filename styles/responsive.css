@@ -42,7 +42,6 @@
 }
 
 @media (max-width: 800px) {
-  .capabilities { padding-top: 6rem; }
   .capability-showcase { padding-block: 6rem; }
   .capabilities__intro { min-height: 0; grid-template-columns: 1fr; gap: 2.5rem; padding-block: 4rem; }
   .capabilities__intro-copy { max-width: 38rem; }
@@ -72,7 +71,6 @@
   .hero__study--reveal-ready.is-visible .hero__study-item + .hero__study-item::before { transform: scaleX(1); }
   .hero__study-item p { font-size: 0.56rem; }
   .hero__study-item h2 { font-size: 1rem; }
-  .capabilities { padding-top: 5rem; padding-bottom: 0; }
   .capability-showcase { padding-block: 5rem; }
   .capabilities__intro { gap: 2rem; padding-block: 3.25rem; }
   .location-study figcaption { top: 0.85rem; right: 0.85rem; }
@@ -93,7 +91,6 @@
   .hero__side-rail { top: calc(var(--page-frame-inset) + var(--site-header-height) + 0.35rem); right: 1.1rem; }
   .toolkit-carousel__track { gap: 1.35rem; }
   .toolkit-carousel__item { width: 4.6rem; min-height: 4.75rem; }
-  .site-footer-section { padding-top: 2rem; }
 }
 
 @media (max-width: 360px) {

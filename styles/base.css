@@ -22,6 +22,7 @@
   --toggle-border-night: #f0f0e8;
   --page-frame-inset: clamp(0.75rem, 1.15vw, 1.25rem);
   --page-rail-width: clamp(3.4rem, 4.8vw, 4.75rem);
+  --section-gap: clamp(4rem, 6vw, 6rem);
   --page-section-inline: clamp(1.5rem, 5vw, 5rem);
   --page-section-left: max(var(--page-section-inline), calc(var(--page-frame-inset) + var(--page-rail-width) + 1.5rem));
   --site-header-height: clamp(3.75rem, 5vw, 4.5rem);

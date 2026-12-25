@@ -1,4 +1,4 @@
-.capabilities { position: relative; overflow: hidden; margin-top: -1px; padding: clamp(5.5rem, 7vw, 7rem) var(--page-section-inline) 0; padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
+.capabilities { position: relative; overflow: hidden; margin-top: -1px; padding: calc(var(--section-gap) - var(--page-frame-inset)) var(--page-section-inline) var(--section-gap); padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
 .capability-showcase { position: relative; overflow: hidden; margin-top: -1px; padding: clamp(5rem, 8vw, 8rem) var(--page-section-inline); padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
 .capabilities__principles { position: relative; z-index: 3; display: grid; margin: 0 0 clamp(4rem, 7vw, 7rem); }
 .capabilities__intro { position: relative; display: grid; min-height: clamp(36rem, 48vw, 48rem); grid-template-columns: minmax(20rem, 0.82fr) minmax(30rem, 1.18fr); align-items: center; gap: clamp(2.5rem, 5vw, 7rem); padding-block: clamp(4rem, 6vw, 6rem); text-align: left; }
@@ -245,7 +245,6 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .capability-card__description { max-width: 21rem; min-height: 0; margin: 0.8rem 0 0; color: var(--muted); font-size: clamp(0.8rem, 0.85vw, 0.92rem); line-height: 1.65; }
 
 .contribution-activity-grid {
-  margin-bottom: clamp(4rem, 7vw, 7rem);
   position: relative;
   z-index: 3;
   display: grid;
@@ -741,7 +740,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .capabilities--reveal-ready.is-flow-visible .capability-card__index span:last-child { transition-delay: calc(var(--capability-reveal-delay) + 180ms); }
 .capabilities--reveal-ready.is-flow-visible .capability-card h3 { transition-delay: calc(var(--capability-reveal-delay) + 250ms); }
 .capabilities--reveal-ready.is-flow-visible .capability-card__description { transition-delay: calc(var(--capability-reveal-delay) + 340ms); }
-.work-placeholder { position: relative; min-height: 80vh; overflow: hidden; margin-top: -1px; padding: 0 var(--page-section-inline) clamp(5rem, 10vw, 10rem); padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
+.work-placeholder { position: relative; overflow: hidden; margin-top: -1px; padding: 0 var(--page-section-inline); padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
 .work-placeholder { scroll-margin-top: calc(var(--site-header-height) + 1.5rem); }
 .work-placeholder .eyebrow { color: var(--accent-secondary); }
 .work-heading { position: relative; z-index: 3; display: flex; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1.5rem, 2.5vw, 2.25rem); text-align: center; }
@@ -749,8 +748,8 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .work-placeholder h2 { max-width: none; margin: 0; letter-spacing: -0.08em; line-height: 0.98; white-space: nowrap; }
 .work-placeholder h2 em { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.12em; font-style: italic; font-weight: 500; letter-spacing: -0.05em; }
 .work-heading__note { max-width: 34rem; margin: 0; color: var(--supporting-copy); font-size: 17px; line-height: 1.65; text-align: center; }
-.project-grid { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: clamp(4rem, 8vw, 8rem); }
-.project-card { display: block; min-width: 0; padding-top: 1rem; color: inherit; text-decoration: none; transform: translate3d(0, 0, 0) scale(1); transform-origin: 50% 72%; transition: color 180ms ease, transform 650ms cubic-bezier(0.16, 1, 0.3, 1); }
+.project-grid { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1rem; margin-top: clamp(2rem, 3vw, 3rem); }
+.project-card { display: block; min-width: 0; color: inherit; text-decoration: none; transform: translate3d(0, 0, 0) scale(1); transform-origin: 50% 72%; transition: color 180ms ease, transform 650ms cubic-bezier(0.16, 1, 0.3, 1); }
 .project-card:hover h3 { color: var(--accent); }
 .project-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 0.5rem; }
 .project-card__visual { display: flex; width: 100%; min-height: 0; aspect-ratio: 16 / 9; align-items: end; justify-content: space-between; margin-bottom: 1.3rem; padding: 1rem; font-family: "DM Mono", monospace; font-size: 0.75rem; }
@@ -797,7 +796,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   position: relative;
   overflow: hidden;
   margin-top: -1px;
-  padding: clamp(3rem, 5vw, 5rem) var(--page-section-inline) 0;
+  padding: var(--section-gap) var(--page-section-inline) 0;
   padding-left: var(--page-section-left);
   background: transparent;
   color: var(--ink);
