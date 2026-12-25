@@ -40,7 +40,7 @@ async function buildMark(source) {
   const { paths } = new SVGLoader().parse(source);
   const depth = 76;
   const curveSegments = 6;
-  const palette = { top: "#fffef9", left: "#e3ccc8", right: "#c5a7ad", ink: "#33272a" };
+  const palette = { top: "#fffef9", left: "#d6d6d6", right: "#a8a8a8", ink: "#191a17" };
   const model = new THREE.Group();
   model.name = "JW";
   // The SVG's Y axis points down. Turn the artwork 45 degrees in its plane,

@@ -391,7 +391,7 @@ test("hero gallery cycles through five desks and shares the chosen PC setup view
     const index = String(number).padStart(2, "0");
     await expect(counter).toHaveText(`${index} / 05`);
     await expect(setup).toHaveAttribute("aria-checked", String(equipped));
-    await expect(image).toHaveAttribute("src", `assets/jw-desks/${index}${equipped ? "-pc" : ""}.svg`);
+    await expect(image).toHaveAttribute("src", new RegExp(`^assets/jw-desks/${index}${equipped ? "-pc" : ""}\\.svg(?:\\?|$)`));
     await image.evaluate(img => img.decode());
   };
 
@@ -434,9 +434,10 @@ test("the PC desk lamp responds to the portfolio theme without changing images",
   // Keep the transparent parts of the SVG identical in both screenshots.
   await page.addStyleTag({ content: ".hero { background: #888 !important; }" });
   await image.evaluate(img => img.decode());
+  const src = await image.getAttribute("src");
   const daylight = await image.screenshot();
   await toggle.click();
-  await expect(image).toHaveAttribute("src", "assets/jw-desks/01-pc.svg");
+  await expect(image).toHaveAttribute("src", src);
   await expect.poll(async () => (await image.screenshot()).equals(daylight)).toBe(false);
   await toggle.click();
   await expect.poll(async () => (await image.screenshot()).equals(daylight)).toBe(true);

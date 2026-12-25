@@ -9,14 +9,16 @@ const roof = '  <use href="#plate"/>';
 if (!source.includes(roof)) throw new Error("Upper JW plate missing");
 
 const k = 1 / Math.sqrt(3);
+// Use the JW extremes with neutral steps for the small illustrated surfaces.
 const paper = "#fffef9",
-  pearl = "#fbf1e9",
-  clay = "#e6cfca",
-  shade = "#c6aaad";
-const metal = "#aca7b4",
-  ink = "#35292e",
-  dark = "#303044",
-  steel = "#656477";
+  pearl = "#f0f0f0",
+  silver = "#d2d2d2",
+  shade = "#b2b2b2",
+  metal = "#8a8a8a",
+  steel = "#636363",
+  graphite = "#464646",
+  dark = "#303030",
+  ink = "#191a17";
 const n = (x) => +x.toFixed(2);
 const xy = (x, y) => n(x) + "," + n(y);
 let art;
@@ -47,7 +49,7 @@ function rod(d, colour, thickness) {
   path(d, "none", ink, thickness + 2.4);
   path(d, "none", colour, thickness);
 }
-function block(x, y, l, r, h, left = clay, right = shade, top = paper) {
+function block(x, y, l, r, h, left = silver, right = shade, top = paper) {
   const a = xy(x - l, y - l * k - h),
     b = xy(x, y - h),
     c = xy(x + r, y - r * k - h);
@@ -57,7 +59,7 @@ function block(x, y, l, r, h, left = clay, right = shade, top = paper) {
 }
 
 // A rounded front edge with the same contour repeated under the surface.
-function top(edge, back, depth = 8, colour = paper, lip = clay) {
+function top(edge, back, depth = 8, colour = paper, lip = silver) {
   // Reverse the curves on the lower edge, keeping both lips concentric.
   const segments = edge.match(/[MLQC][^MLQC]+/g).map((cmd) => cmd.slice(1).trim().split(/ +/).map(Number));
   let rim = edge + "v" + depth;
@@ -75,13 +77,13 @@ function top(edge, back, depth = 8, colour = paper, lip = clay) {
 function leg(x, y, h, base = shade, column = pearl) {
   block(x + 20, y + 12, 47, 9, 6, base, base, pearl);
   block(x, y, 14, 12, h * 0.52, base, base);
-  block(x, y - h * 0.52 + 1, 12, 10, h * 0.48, column, clay);
+  block(x, y - h * 0.52 + 1, 12, 10, h * 0.48, column, silver);
   block(x + 16, y - h + 14, 40, 12, 7, base, base);
 }
 
 function control(x, y, black = false) {
   face(x, y, () => {
-    rect(0, 0, 29, 10, 2, black ? dark : clay);
+    rect(0, 0, 29, 10, 2, black ? dark : silver);
     rect(3, 2, 10, 5, 1, dark, "none");
     path("M16 6l2-2 2 2m2-2 2 2 2-2", "none", black ? paper : ink, 1);
   });
@@ -125,8 +127,8 @@ function desk(id) {
         "M10 307L67 340Q78 346 91 339L135 313Q146 307 158 314L224 352Q236 359 223 367L185 389Q172 396 185 404L246 439Q262 448 278 439L337 405",
         "L337 352L148 243L136 250L118 239",
         8,
-        "#fff7e9",
-        "#d9b398",
+        pearl,
+        metal,
       );
       control(284, 437);
     });
@@ -172,14 +174,14 @@ function desk(id) {
         "M10 307L75 345L89 345L161 304L229 344L229 373L198 391L198 405L260 441L274 441L337 405",
         "L337 355L302 335L302 323L152 237L142 243L122 231",
         8,
-        "#e9e4e6",
+        silver,
         steel,
       );
       control(96, 345, true);
     });
   }
   if (id === 5) {
-    block(77, 337, 9, 75, h - 6, clay, shade);
+    block(77, 337, 9, 75, h - 6, silver, shade);
     block(191, 301, 8, 52, h - 6);
     pedestal(263, 444, h, 4);
     at(0, -h, () => {
@@ -194,14 +196,13 @@ function desk(id) {
   return h;
 }
 
-const coral = "#fb6144",
-  aqua = "#47d1c2",
-  blue = "#4074f2",
-  gold = "#ffbd45",
-  lilac = "#b89bff";
-
 // The small landscapes are drawn in the screen's own coordinate system.
 function wallpaper(id) {
+  // The displays are the only colour accents on the monochrome model.
+  const coral = "#fb6144",
+    aqua = "#47d1c2",
+    gold = "#ffbd45",
+    lilac = "#b89bff";
   rect(0, 0, 100, 60, 1, [null, "#769fff", "#282946", "#22386c", "#362160", "#ffd27a"][id], "none");
   if (id === 1) {
     dot(69, 20, 11, "#ffdc91", "none");
@@ -251,21 +252,21 @@ function display(x, y, w, h, id, trim) {
     rect(0, 0, w, h, 4, trim);
     group(`translate(4 4) scale(${(w - 8) / 100} ${(h - 13) / 60})`, () => wallpaper(id));
     rect(4, 4, w - 8, h - 13, 1, "none", ink, 1.15);
-    dot(w / 2, h - 4.5, 1.65, trim === dark ? aqua : metal, "none");
-    rect(w - 12, h - 5, 6, 1.5, 0.5, trim === dark ? lilac : ink, "none");
+    dot(w / 2, h - 4.5, 1.65, trim === dark ? paper : metal, "none");
+    rect(w - 12, h - 5, 6, 1.5, 0.5, trim === dark ? pearl : ink, "none");
   });
 }
 
 function retro() {
-  block(102, 299, 39, 61, 72, shade, clay, pearl);
+  block(102, 299, 39, 61, 72, shade, silver, pearl);
   face(97, 221, () => {
-    rect(0, 0, 68, 83, 7, "#f4e2c9");
+    rect(0, 0, 68, 83, 7, pearl);
     rect(5, 6, 58, 52, 6, metal);
     group("translate(8 9) scale(.52 .77)", () => wallpaper(3));
     rect(8, 9, 52, 46, 3, "none");
     rect(9, 66, 28, 4, 1, dark);
     rect(46, 65, 11, 7, 1, shade);
-    dot(59, 76, 1.5, aqua);
+    dot(59, 76, 1.5, ink);
   });
   face(
     64,
@@ -306,12 +307,12 @@ function mouse(x, y, body, accent) {
 
 function tower(id, x, y, h, l, r, body, accent) {
   const gaming = id === 4;
-  block(x, y, l, r, h, gaming ? "#393353" : clay, body, body);
+  block(x, y, l, r, h, gaming ? graphite : silver, body, body);
   face(x, y - h, () => {
     if (gaming) {
       for (const cy of [18, 46, 74]) {
-        dot(r / 2, cy, 13.4, "#231d38", ink);
-        dot(r / 2, cy, 10.8, "none", cy === 46 ? aqua : accent);
+        dot(r / 2, cy, 13.4, ink, ink);
+        dot(r / 2, cy, 10.8, "none", cy === 46 ? metal : accent);
         for (let i = 0; i < 6; i++)
           group(`translate(${r / 2} ${cy}) rotate(${i * 60})`, () =>
             path("M0 0Q-8 -3 -4 -8Q0 -10 0 0", steel, "none"),
@@ -336,7 +337,7 @@ function tower(id, x, y, h, l, r, body, accent) {
     y - h - l * k,
     () => {
       if (gaming) {
-        rect(4, 5, l - 8, h - 10, 2, "#262240");
+        rect(4, 5, l - 8, h - 10, 2, ink);
         rect(10, 14, 20, 19, 2, steel);
         rod("M21 20V10Q21 7 30 9V35", accent, 1.6);
         rect(8, 43, l - 13, 9, 2, accent);
@@ -364,23 +365,21 @@ function lampLight(id) {
     [11, -82, 27, "M-6 -91L27 -74L90 -7Q59 19 4 10Z", 48],
     [0, -52, 0, "M-21 -52H21L57 -1Q35 20 -20 3Z", 21],
   ][id];
-  const colour = id === 4 ? "#ff6fcd" : "#ffac31";
-  const light = id === 4 ? "#ffd5ef" : "#ffea8b";
   draw(`<style>.lit { display: none } @media (prefers-color-scheme: dark) { .lit { display: inline } }</style>
 <defs>
   <linearGradient id="beam" x2="0" y2="1">
-    <stop stop-color="${light}" stop-opacity=".87"/>
-    <stop offset="1" stop-color="${colour}" stop-opacity=".06"/>
+    <stop stop-color="${paper}" stop-opacity=".87"/>
+    <stop offset="1" stop-color="${silver}" stop-opacity=".06"/>
   </linearGradient>
   <radialGradient id="glow">
-    <stop stop-color="#fffef4"/>
-    <stop offset=".3" stop-color="${light}" stop-opacity=".88"/>
-    <stop offset="1" stop-color="${colour}" stop-opacity="0"/>
+    <stop stop-color="${paper}"/>
+    <stop offset=".3" stop-color="${paper}" stop-opacity=".72"/>
+    <stop offset="1" stop-color="${silver}" stop-opacity="0"/>
   </radialGradient>
   <radialGradient id="pool">
-    <stop stop-color="${light}" stop-opacity=".9"/>
-    <stop offset=".5" stop-color="${colour}" stop-opacity=".45"/>
-    <stop offset="1" stop-color="${colour}" stop-opacity="0"/>
+    <stop stop-color="${paper}" stop-opacity=".9"/>
+    <stop offset=".5" stop-color="${paper}" stop-opacity=".45"/>
+    <stop offset="1" stop-color="${paper}" stop-opacity="0"/>
   </radialGradient>
 </defs>
 <g class="lit" stroke="none">
@@ -392,9 +391,9 @@ function lampLight(id) {
     group(
       `translate(${x},${y}) rotate(${tilt})`,
       () => {
-        oval(0, 3, 39, 32, "url(#glow)", "none");
+        oval(0, 8, 39, 30, "url(#glow)", "none");
         if (id === 4) path("M-18 0H18", "none", paper, 4);
-        else oval(0, 1, id === 5 ? 17 : 14, 4, "#fffef4", "none");
+        else oval(0, 1, id === 5 ? 17 : 14, 4, paper, "none");
       },
       'class="lit"',
     );
@@ -406,43 +405,43 @@ function lamp(id) {
     oval(0, 0, 15, 8, shade);
     oval(0, -3, 15, 8, pearl);
     if (id === 1) {
-      rod("M0 -6L-15 -51L12 -99", coral, 6);
-      rod("M-7 -11L-22 -51L6 -100", clay, 2);
+      rod("M0 -6L-15 -51L12 -99", graphite, 6);
+      rod("M-7 -11L-22 -51L6 -100", silver, 2);
       for (const [x, y] of [
         [0, -6],
         [-18, -51],
         [10, -99],
       ]) {
-        dot(x, y, 5, coral);
+        dot(x, y, 5, graphite);
         dot(x, y, 1.8, pearl);
       }
       at(14, -96, () =>
         group("rotate(-32)", () => {
-          rect(-5, -6, 10, 14, 3, coral);
-          path("M-18 24Q-15 4 0 4Q15 4 18 24Z", coral);
+          rect(-5, -6, 10, 14, 3, graphite);
+          path("M-18 24Q-15 4 0 4Q15 4 18 24Z", graphite);
           oval(0, 24, 18, 6, pearl);
-          oval(0, 24, 7, 3, clay);
+          oval(0, 24, 7, 3, silver);
         }),
       );
     } else if (id === 2) {
-      rod("M0 -6V-73Q0 -84 11 -84", "#e2ad4e", 5);
-      path("M-11 -72L-9 -87Q-6 -98 7 -94L26 -87L24 -70Z", "#167c73");
+      rod("M0 -6V-73Q0 -84 11 -84", metal, 5);
+      path("M-11 -72L-9 -87Q-6 -98 7 -94L26 -87L24 -70Z", dark);
       oval(7, -71, 18, 4, pearl);
       path("M-5 -71v24");
-      dot(-5, -46, 2, gold);
+      dot(-5, -46, 2, silver);
     } else if (id === 3) {
       rod("M0 -4Q-31 -66 5 -84", steel, 5);
-      path("M-14 -64Q-17 -88 4 -89Q24 -90 27 -66Z", gold);
+      path("M-14 -64Q-17 -88 4 -89Q24 -90 27 -66Z", silver);
       oval(6, -65, 21, 6, paper);
-      oval(6, -64, 8, 4, clay);
+      oval(6, -64, 8, 4, silver);
     } else if (id === 4) {
       rod("M0 -5L-10 -64L-3 -95", dark, 6);
       rod("M-5 -95L30 -77", steel, 9);
-      rod("M-6 -91L27 -74", "#ffc3e8", 3);
+      rod("M-6 -91L27 -74", silver, 3);
     } else {
-      path("M-12 -5Q-3 -24 -5 -52H5Q3 -24 12 -5Q0 3 -12 -5Z", coral);
+      path("M-12 -5Q-3 -24 -5 -52H5Q3 -24 12 -5Q0 3 -12 -5Z", graphite);
       oval(0, -52, 22, 8, pearl);
-      path("M-22 -52C-20 -87 20 -87 22 -52Q0 -41 -22 -52Z", coral);
+      path("M-22 -52C-20 -87 20 -87 22 -52Q0 -41 -22 -52Z", graphite);
       path("M-14 -60Q-12 -66 -7 -68", "none", paper, 2);
     }
     bulb();
@@ -450,7 +449,7 @@ function lamp(id) {
 }
 
 function setup(id) {
-  const accent = [null, coral, aqua, gold, "#f96ecc", blue][id];
+  const accent = [null, graphite, metal, steel, pearl, dark][id];
   if (id === 1) {
     path("M163 280C139 265 192 264 156 251L140 246");
     display(60, 296, 102, 67, 1, paper);

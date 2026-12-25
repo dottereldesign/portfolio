@@ -13,7 +13,7 @@ if (gallery) {
 
   function showConcept(updateUrl = false) {
     const number = String(current).padStart(2, "0");
-    mark.src = `assets/jw-desks/${number}${equipped ? "-pc" : ""}.svg`;
+    mark.src = `assets/jw-desks/${number}${equipped ? "-pc" : ""}.svg?v=screens-1`;
     mark.alt = equipped ? "Isometric desk with a PC setup between two JW logos" : "Empty isometric desk between two JW logos";
     counter.textContent = `${number} / ${String(total).padStart(2, "0")}`;
     setup.setAttribute("aria-checked", String(equipped));
