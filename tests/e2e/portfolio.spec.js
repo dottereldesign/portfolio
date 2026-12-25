@@ -253,7 +253,7 @@ test("GitHub contribution greens scatter in from newest to oldest", async ({ pag
   await expect(oldestActiveCell).toHaveCSS("background-color", finalColour);
 });
 
-test("Codex activity recreates the supplied six-month card and animates its blue grid", async ({ page }) => {
+test("Codex activity recreates the supplied annual card and animates its blue grid", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.route(
     /github-contributions-api\.jogruber\.de\/v4\/dottereldesign\?y=last$/,
@@ -269,18 +269,19 @@ test("Codex activity recreates the supplied six-month card and animates its blue
   await codex.scrollIntoViewIfNeeded();
   await expect(codex).toHaveClass(/is-ready/);
   await expect(codex).toHaveClass(/is-reveal-active/);
-  await expect(codex.locator(".codex-calendar__cell")).toHaveCount(176);
-  await expect(codex.locator(".codex-calendar__month")).toHaveCount(7);
-  await expect(codex.locator(".codex-calendar__month")).toHaveText(["Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"]);
+  await expect(codex.locator(".codex-calendar__cell")).toHaveCount(364);
+  await expect(codex.locator(".codex-calendar__month")).toHaveCount(12);
+  await expect(codex.locator(".codex-calendar__month")).toHaveText(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]);
   await expect(codex.locator(".codex-calendar__day")).toHaveText(["Mon", "Wed", "Fri"]);
   await expect(codex.locator('.codex-calendar__cell[data-level="1"]').first()).toHaveCSS("background-color", "rgb(13, 42, 69)");
   await expect(codex.locator('.codex-calendar__cell[data-level="4"]').first()).toHaveCSS("background-color", "rgb(1, 105, 204)");
   await expect(codex.getByText("Jamie", { exact: true })).toBeVisible();
   await expect(codex.getByText("@dotterel", { exact: true })).toBeVisible();
   await expect(codex.getByText("Codex", { exact: true })).toBeVisible();
-  await expect(codex.getByText("10.1B", { exact: true })).toBeVisible();
-  await expect(codex.getByText("245.9M", { exact: true })).toBeVisible();
-  await expect(codex.getByText("6 days", { exact: true })).toBeVisible();
+  await expect(codex.getByText("20.6B", { exact: true })).toBeVisible();
+  await expect(codex.getByText("484.9M", { exact: true })).toBeVisible();
+  await expect(codex.getByText("3h 49m", { exact: true })).toBeVisible();
+  await expect(codex.getByText("69 days", { exact: true })).toBeVisible();
   await expect(codex.getByText("82 days", { exact: true })).toBeVisible();
   await expect(codex.locator("img")).toHaveCount(0);
   await expect(codex.locator(".codex-activity__scroll")).toHaveCSS("overflow-y", "hidden");
@@ -294,33 +295,12 @@ test("Codex activity recreates the supplied six-month card and animates its blue
   expect(revealDelays[0]).toBeGreaterThan(revealDelays.at(-1));
 
   await expect(page.locator("[data-github-activity]")).toHaveClass(/is-ready/);
-  const calendarLayouts = await page.evaluate(() => {
-    const readLayout = (calendar, cell) => {
-      const calendarStyle = getComputedStyle(calendar);
-      const cellStyle = getComputedStyle(cell);
-      return {
-        borderRadius: cellStyle.borderRadius,
-        cellHeight: cellStyle.height,
-        cellWidth: cellStyle.width,
-        columnGap: calendarStyle.columnGap,
-        columns: calendarStyle.gridTemplateColumns,
-        rowGap: calendarStyle.rowGap,
-        rows: calendarStyle.gridTemplateRows,
-      };
-    };
-
-    return {
-      codex: readLayout(
-        document.querySelector("[data-codex-calendar]"),
-        document.querySelector(".codex-calendar__cell"),
-      ),
-      github: readLayout(
-        document.querySelector("[data-github-calendar]"),
-        document.querySelector(".github-calendar__cell"),
-      ),
-    };
-  });
-  expect(calendarLayouts.codex).toEqual(calendarLayouts.github);
+  await expect(codex.locator("[data-codex-calendar]")).toHaveCSS("--week-count", "52");
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const stats = codex.locator(".codex-activity__stats");
+    expect(await stats.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
 });
 
 test("contribution cards sit side by side on desktop and stack on tablet and mobile", async ({ page }) => {

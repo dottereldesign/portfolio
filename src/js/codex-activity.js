@@ -3,42 +3,23 @@ const codexActivity = document.querySelector("[data-codex-activity]");
 if (codexActivity) {
   const calendar = codexActivity.querySelector("[data-codex-calendar]");
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const monthFormatter = new Intl.DateTimeFormat("en-NZ", {
-    month: "short",
-    timeZone: "UTC",
-  });
-  const dateFormatter = new Intl.DateTimeFormat("en-NZ", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-  const calendarStart = new Date(Date.UTC(2026, 1, 15));
+  // Weekly colour levels sampled from the January–December profile snapshot.
   const activityRows = [
-    "11101211211122112212112400",
-    "1011121111112132212311024.",
-    "1111121111113232412221222.",
-    "0112111111112241111212223.",
-    "0101111111111311211113221.",
-    "0111111211112211122103212.",
-    "0111221311121301111012421.",
+    "1111011111013112111221222231134043413130001312323344",
+    "0101010101113111111214232241102422231110002213231134",
+    "0101110111112111121434242232232223232010003131244114",
+    "0101000011211111111234211121222412141230001222323142",
+    "0100101010111111111232131212432212241210003132231442",
+    "0000101011111131121221112210331211111210002133341430",
+    "0111111011122131122140111101342212131310031222134440",
   ];
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthWeeks = [0, 4, 8, 13, 17, 22, 26, 30, 35, 39, 43, 48];
   const cells = [];
-  const monthStarts = new Map();
-
-  for (let column = 0; column < 26; column += 1) {
-    for (let row = 0; row < 7; row += 1) {
-      const level = activityRows[row][column];
-      if (level === ".") continue;
-      const date = new Date(calendarStart);
-      date.setUTCDate(calendarStart.getUTCDate() + (column * 7) + row);
-      cells.push({ column, date, level: Number(level), row });
-
-      const monthKey = `${date.getUTCFullYear()}-${date.getUTCMonth()}`;
-      if (!monthStarts.has(monthKey)) {
-        monthStarts.set(monthKey, { label: monthFormatter.format(date), week: column });
-      }
-    }
+  for (let column = 0; column < activityRows[0].length; column += 1) {
+    activityRows.forEach((levels, row) => {
+      cells.push({ column, level: Number(levels[column]), row });
+    });
   }
 
   const activeCellCount = cells.filter(({ level }) => level > 0).length;
@@ -46,7 +27,7 @@ if (codexActivity) {
   const fragment = document.createDocumentFragment();
   let activeCellIndex = 0;
 
-  calendar.style.setProperty("--week-count", "26");
+  calendar.style.setProperty("--week-count", String(activityRows[0].length));
 
   [
     ["Mon", 1],
@@ -61,7 +42,7 @@ if (codexActivity) {
     fragment.appendChild(element);
   });
 
-  cells.forEach(({ column, date, level, row }) => {
+  cells.forEach(({ column, level, row }) => {
     const cell = document.createElement("i");
     const position = (column * 7) + row;
     cell.className = "codex-calendar__cell";
@@ -69,9 +50,7 @@ if (codexActivity) {
     cell.style.gridColumn = String(column + 2);
     cell.style.gridRow = String(row + 2);
     cell.setAttribute("aria-hidden", "true");
-    cell.title = level === 0
-      ? `No Codex activity on ${dateFormatter.format(date)}`
-      : `Codex activity level ${level} of 4 on ${dateFormatter.format(date)}`;
+    cell.title = level === 0 ? "No Codex activity" : `Codex activity level ${level} of 4`;
 
     if (level > 0 && !prefersReducedMotion) {
       const revealOrder = activeCellCount - activeCellIndex - 1;
@@ -87,16 +66,14 @@ if (codexActivity) {
     fragment.appendChild(cell);
   });
 
-  let previousMonthWeek = -3;
-  monthStarts.forEach(({ label, week }) => {
-    if (week - previousMonthWeek < 2) return;
+  months.forEach((label, index) => {
+    const week = monthWeeks[index];
     const month = document.createElement("span");
     month.className = "github-calendar__month codex-calendar__month";
     month.textContent = label;
     month.style.gridColumn = String(week + 2);
     month.style.gridRow = "1";
     fragment.appendChild(month);
-    previousMonthWeek = week;
   });
 
   calendar.appendChild(fragment);

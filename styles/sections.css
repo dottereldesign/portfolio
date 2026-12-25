@@ -525,6 +525,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 }
 
 .codex-activity__scroll {
+  container-type: inline-size;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-inline: contain;
@@ -533,7 +534,9 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 }
 
 .codex-calendar {
-  --week-count: 26;
+  --week-count: 52;
+  --calendar-cell: clamp(5px, calc((100cqw - 2.5rem) / 52 - 2px), 0.72rem);
+  --calendar-gap: 2px;
 }
 
 .codex-calendar__cell {
@@ -574,7 +577,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 
 .codex-activity__stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: clamp(1.75rem, 3vw, 2.75rem) 0 0;
 }
 
@@ -607,7 +610,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   color: #a6a6a6;
   font-size: clamp(0.58rem, 0.85vw, 0.95rem);
   line-height: 1.18;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .codex-activity__stats dd {
@@ -617,6 +620,13 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   letter-spacing: -0.035em;
   line-height: 1;
   white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .codex-activity__stats { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 1rem; }
+  .codex-activity__stats > div { grid-column: span 2; }
+  .codex-activity__stats > div:nth-child(4) { grid-column: 2 / span 2; }
+  .codex-activity__stats > div:nth-child(4)::before { display: none; }
 }
 
 .codex-activity__identity,
@@ -659,6 +669,8 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
     transform: translate(0, 0) scale(1) rotate(0deg);
   }
 }
+
+.codex-activity.is-reveal-active .codex-activity__stats > div:nth-child(5) { animation-delay: 540ms; }
 
 @keyframes codex-calendar-cell-reveal {
   0% {
