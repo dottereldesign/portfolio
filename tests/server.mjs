@@ -1,5 +1,6 @@
 import { createReadStream } from "node:fs";
-import { access, stat } from "node:fs/promises";
+import { access, readFile, stat } from "node:fs/promises";
+import { instrument, reports } from "../_local/server.mjs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 
@@ -18,10 +19,12 @@ const mimeTypes = {
   ".svg": "image/svg+xml",
   ".txt": "text/plain; charset=utf-8",
   ".webp": "image/webp",
+  ".woff2": "font/woff2",
   ".xml": "application/xml; charset=utf-8",
 };
 
-const server = createServer(async (request, response) => {
+const local = await reports();
+const server = createServer((request, response) => local(request, response, async () => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, `http://${request.headers.host}`).pathname);
     const requestedPath = normalize(pathname).replace(/^[/\\]+/, "");
@@ -39,11 +42,12 @@ const server = createServer(async (request, response) => {
       "Cache-Control": "no-store",
       "Content-Type": mimeTypes[extname(filePath).toLowerCase()] || "application/octet-stream",
     });
-    createReadStream(filePath).pipe(response);
+    if (extname(filePath) === ".html") response.end(instrument(await readFile(filePath, "utf8")));
+    else createReadStream(filePath).pipe(response);
   } catch {
     response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Not found");
   }
-});
+}));
 
 server.listen(port, "127.0.0.1", () => {
   process.stdout.write(`Portfolio test server listening on http://127.0.0.1:${port}\n`);

@@ -39,6 +39,7 @@
   }
   .hero__title { font-size: min(99cqi / var(--name-width, 6.6), 10svh); }
   .hero__content .eyebrow--availability {
+    transform-origin: center;
     order: 1;
     gap: 0.55rem;
     margin: 0;

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Command Centre · Jamie Wilson</title>
+  <link rel="icon" href="/assets/favicons/jw.svg">
+  <link rel="stylesheet" href="/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="/" aria-label="Jamie Wilson portfolio"><img width="46" height="30" alt="" src="/assets/jamie-wilson-mark.svg"></a>
+    <span class="label" id="status" role="status">Connecting</span>
+    <a class="return" href="/">Back to portfolio ↗</a>
+  </header>
+  <main>
+    <div class="heading">
+      <h1>Command Centre</h1>
+      <label class="label" for="session">Page session
+        <select id="session"><option value="">Most recent</option></select>
+      </label>
+    </div>
+    <p class="hint">When something feels slow on the portfolio, press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> to mark that moment.</p>
+    <p id="empty">Waiting for a recording. <a href="/" target="_blank" rel="noopener">Open the local portfolio ↗</a> and try a scroll or theme change.</p>
+    <div id="report" hidden>
+      <div class="row">
+        <p id="context"></p>
+        <div class="actions">
+          <button id="copy">Copy report</button>
+          <button id="download">Download JSON ↓</button>
+        </div>
+      </div>
+      <p role="status" id="feedback"></p>
+      <dl id="summary"></dl>
+      <nav aria-label="Diagnostics">
+        <a href="#motion">Motion</a><a href="#log">Event log</a><a href="#network">Network</a><a href="#timing">Page load</a>
+      </nav>
+      <section id="motion">
+        <div class="row"><h2>Motion</h2><span class="label" id="sampling"></span></div>
+        <p>Bars show when each effect ran. Gaps count frame intervals of 34 ms or longer while sampling. Overlapping effects share frames.</p>
+        <div id="animations" tabindex="0" role="region" aria-label="Animation timings"></div>
+      </section>
+      <section id="log">
+        <div class="row">
+          <h2>Event log</h2>
+          <select id="filter" aria-label="Filter events">
+            <option value="all">All events</option>
+            <option value="flags">Near my markers (±2s)</option>
+            <option value="motion">Slow frames &amp; tasks</option>
+            <option value="errors">Errors &amp; warnings</option>
+          </select>
+        </div>
+        <p id="notes"></p>
+        <div id="events" tabindex="0" role="region" aria-label="Recorded events"></div>
+      </section>
+      <section id="network">
+        <div class="row">
+          <h2>Network</h2>
+          <select id="sort" aria-label="Sort requests">
+            <option value="ms">Slowest first</option>
+            <option value="bytes">Largest first</option>
+            <option value="at">Start time</option>
+          </select>
+        </div>
+        <p id="requests"></p>
+        <div id="resources" tabindex="0" role="region" aria-label="Resource timings"></div>
+      </section>
+      <section id="timing">
+        <h2>Page load &amp; responsiveness</h2>
+        <dl id="details"></dl>
+        <p id="support"></p>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p>Only on this computer. Keeps up to 12 page loads. Clearing history stops existing recordings. Refresh the portfolio to start again.</p>
+    <button id="clear">Clear history</button>
+  </footer>
+</body>
+</html>

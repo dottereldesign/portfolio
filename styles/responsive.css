@@ -1,5 +1,5 @@
 @keyframes hero-header-in { from { opacity: 0; transform: translateY(-0.65rem); } to { opacity: 1; transform: translateY(0); } }
-@keyframes hero-kicker-in { from { opacity: 0; letter-spacing: 0.2em; transform: translateY(0.65rem); } to { opacity: 1; letter-spacing: 0.12em; transform: translateY(0); } }
+@keyframes hero-kicker-in { from { opacity: 0; transform: translateY(0.65rem) scaleX(1.09); } to { opacity: 1; transform: translateY(0) scaleX(1); } }
 @keyframes hero-side-in { from { opacity: 0; transform: translateX(0.65rem) scale(0.92); } to { opacity: 1; transform: translateX(0) scale(1); } }
 @keyframes hero-line-in { from { opacity: 0; transform: scale(var(--hero-line-start-x, 0), var(--hero-line-start-y, 1)); } to { opacity: 1; transform: scale(1, 1); } }
 @keyframes hero-frame-in { from { opacity: 0; clip-path: inset(0 100% 100% 0); } to { opacity: 1; clip-path: inset(0); } }

@@ -31,10 +31,23 @@ function splitPlate(svg, plate) {
   return pieces;
 }
 
-function arrive(el, p, x, y) {
-  const remaining = 1 - seat(p);
-  move(el, x * remaining, y * remaining);
-  fade(el, ease(range(p, 0, 0.24)));
+// Apply the initial and final poses once. Only moving parts need SVG writes.
+function track(start, end, paint) {
+  let last;
+  return (time) => {
+    const p = range(time, start, end);
+    if (p === last) return;
+    paint(p, last);
+    last = p;
+  };
+}
+
+function arrive(el, start, end, x, y) {
+  return track(start, end, (p, last) => {
+    const remaining = 1 - seat(p);
+    move(el, x * remaining, y * remaining);
+    if (last === undefined || last < 0.24) fade(el, ease(range(p, 0, 0.24)));
+  });
 }
 
 // Reveal the display from a horizontal line in its 100 x 60 local coordinates,
@@ -45,33 +58,45 @@ function boot({ screen, lamp }) {
   face.prepend(glass);
   const line = add(face, "rect", { fill: "#fffef9", stroke: "none", x: 0, y: 29, width: 100, height: 2 });
   const lights = lamp.querySelectorAll(".lit");
-  return (p) => {
-    const width = out(range(p, 0, 0.28));
-    const height = out(range(p, 0.25, 0.87));
-    screen.setAttribute("transform", `translate(0 ${30 * (1 - height)}) scale(1 ${height})`);
+  const expandLine = track(0, 0.28, (p) => {
+    const width = out(p);
     line.setAttribute("transform", `translate(${50 * (1 - width)} 0) scale(${width} 1)`);
-    fade(line, 1 - range(p, 0.27, 0.54));
-    for (const light of lights) fade(light, ease(range(p, 0.42, 1)));
-  };
+  });
+  const expandScreen = track(0.25, 0.87, (p) => {
+    const height = out(p);
+    screen.setAttribute("transform", `translate(0 ${30 * (1 - height)}) scale(1 ${height})`);
+  });
+  const dimLine = track(0.27, 0.54, (p) => fade(line, 1 - p));
+  const lightLamp = track(0.42, 1, (p) => {
+    for (const light of lights) fade(light, ease(p));
+  });
+  return track(0.66, 0.97, (p) => {
+    expandLine(p);
+    expandScreen(p);
+    dimLine(p);
+    lightLamp(p);
+  });
 }
 
 function assembly(parts) {
   const { svg, lower, keys, monitor, tower, lamp, mat, chair } = parts;
   const base = splitPlate(svg, lower).reverse();
-  const power = boot(parts);
-  return (t) => {
-    base.forEach((piece, i) => {
+  const tracks = [
+    ...base.map((piece, i) => {
       const start = 0.045 * i;
-      arrive(piece, range(t, start, start + 0.31), (i - 1) * 60, 44 - 18 * i);
-    });
-    arrive(mat, range(t, 0.25, 0.48), -42, 42 / Math.sqrt(3));
-    arrive(monitor, range(t, 0.29, 0.6), 0, -165);
-    arrive(tower, range(t, 0.35, 0.66), 0, -144);
-    arrive(lamp, range(t, 0.41, 0.71), -54, -31);
-    arrive(keys, range(t, 0.47, 0.77), -98, 57);
+      return arrive(piece, start, start + 0.31, (i - 1) * 60, 44 - 18 * i);
+    }),
+    arrive(mat, 0.25, 0.48, -42, 42 / Math.sqrt(3)),
+    arrive(monitor, 0.29, 0.6, 0, -165),
+    arrive(tower, 0.35, 0.66, 0, -144),
+    arrive(lamp, 0.41, 0.71, -54, -31),
+    arrive(keys, 0.47, 0.77, -98, 57),
     // Roll into the J once the keyboard has cleared the opening.
-    arrive(chair, range(t, 0.61, 0.92), -88, 88 / Math.sqrt(3));
-    power(range(t, 0.66, 0.97));
+    arrive(chair, 0.61, 0.92, -88, 88 / Math.sqrt(3)),
+    boot(parts),
+  ];
+  return (t) => {
+    for (const paint of tracks) paint(t);
   };
 }
 
@@ -106,7 +131,10 @@ async function initAssembly(stage) {
     clearTimeout(timeout);
     controller.abort();
     cancelAnimationFrame(frame);
-    svg?.remove();
+    if (svg?.isConnected) {
+      svg.remove();
+      performance.mark("jw:assembly:end");
+    }
     stage.classList.remove("is-playing");
     stage.classList.add("is-ready");
   }
@@ -126,8 +154,6 @@ async function initAssembly(stage) {
     if (signal.aborted) return;
     svg = document.adoptNode(artwork);
     if (image.clientWidth <= 240) svg.setAttribute("stroke-width", 3);
-    stage.append(svg);
-
     const render = assembly(prepare(svg));
     let start;
     function tick(now) {
@@ -143,6 +169,8 @@ async function initAssembly(stage) {
     }
 
     render(0);
+    stage.append(svg);
+    performance.mark("jw:assembly:start");
     stage.classList.add("is-ready", "is-playing");
     frame = requestAnimationFrame(tick);
   } catch (error) {

@@ -1,3 +1,5 @@
+import { calendarReveal } from "./lib/activity.js";
+
 const githubActivity = document.querySelector("[data-github-activity]");
 
 if (githubActivity) {
@@ -17,7 +19,7 @@ if (githubActivity) {
     year: "numeric",
     timeZone: "UTC",
   });
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reveal = calendarReveal(githubActivity, calendar, "github", 2400);
 
   const parseCalendarDate = (value) => {
     const [year, month, day] = value.split("-").map(Number);
@@ -65,10 +67,11 @@ if (githubActivity) {
     calendar.appendChild(fragment);
   };
 
+  let renderedEntries;
+
   const renderCalendar = (
     { contributions },
     {
-      animate = true,
       status = "Public GitHub activity · synced automatically",
     } = {},
   ) => {
@@ -97,69 +100,71 @@ if (githubActivity) {
       throw new Error("The six-month contribution response was incomplete.");
     }
 
-    const firstDayOffset = entries[0].parsedDate.getUTCDay();
-    const weekCount = Math.ceil((firstDayOffset + entries.length) / 7);
-    const fragment = document.createDocumentFragment();
-    const monthStarts = new Map();
-    const activeEntryCount = entries.filter(({ level }) => level > 0).length;
-    const revealStep = 2400 / Math.max(activeEntryCount - 1, 1);
-    let activeEntryIndex = 0;
-
-    calendar.replaceChildren();
-    calendar.style.setProperty("--week-count", String(weekCount));
-    addDayLabels();
-
-    entries.forEach((entry, index) => {
-      const position = firstDayOffset + index;
-      const week = Math.floor(position / 7);
-      const day = position % 7;
-      const monthKey = `${entry.parsedDate.getUTCFullYear()}-${entry.parsedDate.getUTCMonth()}`;
-
-      if (!monthStarts.has(monthKey)) {
-        monthStarts.set(monthKey, {
-          label: monthFormatter.format(entry.parsedDate),
-          week,
-        });
-      }
-
-      const cell = document.createElement("i");
+    // A live response normally covers exactly the same dates as the saved
+    // snapshot. Patch changed counts in place without restarting the reveal.
+    const sameDays = renderedEntries?.length === entries.length
+      && entries.every((entry, index) => renderedEntries[index].date === entry.date);
+    const updateCell = (cell, entry) => {
       const contributionWord = entry.count === 1 ? "contribution" : "contributions";
-      cell.className = "github-calendar__cell";
       cell.dataset.level = String(entry.level);
-      cell.setAttribute("aria-hidden", "true");
       cell.title = `${entry.count} ${contributionWord} on ${dateFormatter.format(entry.parsedDate)}`;
+    };
 
-      if (entry.level > 0 && animate && !prefersReducedMotion) {
-        const revealOrder = activeEntryCount - activeEntryIndex - 1;
-        const scatterSeed = position + entry.level;
-        cell.classList.add("is-reveal-ready");
-        cell.style.setProperty("--reveal-delay", `${revealOrder * revealStep}ms`);
-        cell.style.setProperty("--reveal-x", `${((scatterSeed * 7) % 5 - 2) * 0.12}rem`);
-        cell.style.setProperty("--reveal-y", `${((scatterSeed * 11) % 5 - 2) * 0.08}rem`);
-        cell.style.setProperty("--reveal-rotation", `${((scatterSeed * 13) % 7 - 3) * 4}deg`);
-        activeEntryIndex += 1;
-      }
+    if (sameDays) {
+      const cells = calendar.querySelectorAll("i");
+      entries.forEach((entry, index) => {
+        const old = renderedEntries[index];
+        if (entry.count !== old.count || entry.level !== old.level) updateCell(cells[index], entry);
+      });
+    } else {
+      const firstDayOffset = entries[0].parsedDate.getUTCDay();
+      const weekCount = Math.ceil((firstDayOffset + entries.length) / 7);
+      const fragment = document.createDocumentFragment();
+      const monthStarts = new Map();
+      calendar.replaceChildren();
+      calendar.style.setProperty("--week-count", String(weekCount));
+      addDayLabels();
 
-      positionCalendarItem(cell, week, day);
-      fragment.appendChild(cell);
-    });
+      entries.forEach((entry, index) => {
+        const position = firstDayOffset + index;
+        const week = Math.floor(position / 7);
+        const day = position % 7;
+        const monthKey = `${entry.parsedDate.getUTCFullYear()}-${entry.parsedDate.getUTCMonth()}`;
 
-    const monthsByWeek = new Map();
-    monthStarts.forEach(({ label, week }) => monthsByWeek.set(week, label));
+        if (!monthStarts.has(monthKey)) {
+          monthStarts.set(monthKey, {
+            label: monthFormatter.format(entry.parsedDate),
+            week,
+          });
+        }
 
-    let previousMonthWeek = -3;
-    monthsByWeek.forEach((label, week) => {
-      if (week - previousMonthWeek < 2) return;
-      const month = document.createElement("span");
-      month.className = "github-calendar__month";
-      month.textContent = label;
-      month.style.gridColumn = String(week + 2);
-      month.style.gridRow = "1";
-      fragment.appendChild(month);
-      previousMonthWeek = week;
-    });
+        const cell = document.createElement("i");
+        cell.className = "github-calendar__cell";
+        cell.setAttribute("aria-hidden", "true");
+        updateCell(cell, entry);
+        positionCalendarItem(cell, week, day);
+        fragment.appendChild(cell);
+      });
 
-    calendar.appendChild(fragment);
+      const monthsByWeek = new Map();
+      monthStarts.forEach(({ label, week }) => monthsByWeek.set(week, label));
+
+      let previousMonthWeek = -3;
+      monthsByWeek.forEach((label, week) => {
+        if (week - previousMonthWeek < 2) return;
+        const month = document.createElement("span");
+        month.className = "github-calendar__month";
+        month.textContent = label;
+        month.style.gridColumn = String(week + 2);
+        month.style.gridRow = "1";
+        fragment.appendChild(month);
+        previousMonthWeek = week;
+      });
+
+      calendar.appendChild(fragment);
+      reveal(firstDayOffset);
+    }
+    renderedEntries = entries;
 
     const contributionTotal = entries.reduce((sum, entry) => sum + entry.count, 0);
     totalLabel.textContent = `${contributionTotal.toLocaleString("en-NZ")} contributions in the last six months`;
@@ -170,13 +175,7 @@ if (githubActivity) {
     );
     githubActivity.classList.remove("is-error", "is-stale");
     githubActivity.classList.add("is-ready");
-
   };
-
-  calendar.addEventListener("animationend", (event) => {
-    if (event.animationName !== "github-calendar-cell-reveal") return;
-    event.target.classList.remove("is-reveal-ready");
-  });
 
   const readCachedActivity = () => {
     try {
@@ -218,39 +217,20 @@ if (githubActivity) {
     githubActivity.classList.add("is-ready", "is-stale");
   };
 
-  let activityHasLoaded = false;
-  let contributionsPromise = null;
-  let prefetchedContributions = null;
-
-  const fetchGithubActivity = () => {
-    if (prefetchedContributions) return Promise.resolve(prefetchedContributions);
-    if (contributionsPromise) return contributionsPromise;
-
+  const fetchGithubActivity = async () => {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 10000);
-
-    contributionsPromise = fetch(contributionsUrl, {
-      headers: { Accept: "application/json" },
-      referrerPolicy: "no-referrer",
-      signal: controller.signal,
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Contribution request failed: ${response.status}`);
-        }
-        return response.json();
-      })
-      .then((data) => {
-        prefetchedContributions = data;
-        return data;
-      })
-      .catch((error) => {
-        contributionsPromise = null;
-        throw error;
-      })
-      .finally(() => window.clearTimeout(timeout));
-
-    return contributionsPromise;
+    try {
+      const response = await fetch(contributionsUrl, {
+        headers: { Accept: "application/json" },
+        referrerPolicy: "no-referrer",
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error(`Contribution request failed: ${response.status}`);
+      return await response.json();
+    } finally {
+      window.clearTimeout(timeout);
+    }
   };
 
   const wait = (duration) => new Promise((resolve) => window.setTimeout(resolve, duration));
@@ -271,16 +251,13 @@ if (githubActivity) {
   };
 
   const loadGithubActivity = async () => {
-    if (activityHasLoaded) return;
-    activityHasLoaded = true;
-
+    statusLabel.textContent = "Connecting to public GitHub activity…";
     const cachedActivity = readCachedActivity();
     let hasCachedCalendar = false;
 
     if (cachedActivity) {
       try {
         renderCalendar(cachedActivity.data, {
-          animate: true,
           status: "Saved GitHub activity · checking for updates…",
         });
         hasCachedCalendar = true;
@@ -293,11 +270,15 @@ if (githubActivity) {
       }
     }
 
-    if (!hasCachedCalendar && !prefetchedContributions) renderSkeleton();
+    // The fixed grid already reserves its height. Avoid creating and animating
+    // 182 placeholders when the response arrives within a few frames.
+    const skeleton = !hasCachedCalendar
+      ? window.setTimeout(renderSkeleton, 180)
+      : null;
 
     try {
       const freshActivity = await fetchGithubActivityWithRetry();
-      renderCalendar(freshActivity, { animate: !hasCachedCalendar });
+      renderCalendar(freshActivity);
       writeCachedActivity(freshActivity);
     } catch {
       if (hasCachedCalendar) {
@@ -305,52 +286,10 @@ if (githubActivity) {
       } else {
         renderUnavailableCalendar();
       }
+    } finally {
+      window.clearTimeout(skeleton);
     }
   };
 
-  const connection = navigator.connection
-    || navigator.mozConnection
-    || navigator.webkitConnection;
-  const shouldPrefetch = !connection?.saveData
-    && !["slow-2g", "2g"].includes(connection?.effectiveType);
-
-  const schedulePrefetch = () => {
-    if (!shouldPrefetch) return;
-
-    const prefetch = () => {
-      if (document.visibilityState !== "visible") return;
-      fetchGithubActivity().catch(() => {});
-    };
-
-    if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(prefetch, { timeout: 1500 });
-    } else {
-      window.setTimeout(prefetch, 250);
-    }
-  };
-
-  if (document.readyState === "complete") {
-    schedulePrefetch();
-  } else {
-    window.addEventListener("load", schedulePrefetch, { once: true });
-  }
-
-  if ("IntersectionObserver" in window) {
-    const revealObserver = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      revealObserver.disconnect();
-      githubActivity.classList.add("is-reveal-active");
-    }, { rootMargin: "0px 0px -12% 0px" });
-    revealObserver.observe(githubActivity);
-
-    const activityObserver = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      activityObserver.disconnect();
-      loadGithubActivity();
-    }, { rootMargin: "0px 0px 480px 0px" });
-    activityObserver.observe(githubActivity);
-  } else {
-    githubActivity.classList.add("is-reveal-active");
-    loadGithubActivity();
-  }
+  loadGithubActivity();
 }

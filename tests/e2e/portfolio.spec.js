@@ -116,35 +116,57 @@ test("light mode uses a clean hero surface and a distinct contribution scale", a
   expect(palette.panelBorder).not.toBe("rgba(0, 0, 0, 0)");
 });
 
-test("GitHub contributions prefetch before the visitor reaches the activity panel", async ({ page }) => {
-  let contributionRequests = 0;
-  const contributions = makeContributionFixture();
-
-  await page.route(
-    /github-contributions-api\.jogruber\.de\/v4\/dottereldesign\?y=last$/,
-    async (route) => {
+for (const [width, height] of [[1366, 768], [1716, 1270], [390, 640]]) {
+  test(`activity calendars load on scroll at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const modules = [];
+    let contributionRequests = 0;
+    page.on("request", request => {
+      const match = new URL(request.url()).pathname.match(/\/(github|codex)-activity\.js$/);
+      if (match) modules.push(match[1]);
+    });
+    await page.route(/github-contributions-api\.jogruber\.de\/v4\/dottereldesign\?y=last$/, route => {
       contributionRequests += 1;
-      await route.fulfill({
-        body: JSON.stringify({ contributions, total: { lastYear: 730 } }),
-        contentType: "application/json",
-        status: 200,
+      return route.fulfill({ json: { contributions: makeContributionFixture(), total: { lastYear: 730 } } });
+    });
+
+    await page.goto("/");
+    // Allow initial intersections and idle prefetch callbacks to run before checking.
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestIdleCallback(() => resolve(), { timeout: 1500 })));
+    });
+    const github = page.locator("[data-github-calendar]");
+    const codex = page.locator("[data-codex-calendar]");
+    await expect(github.locator("*")).toHaveCount(0);
+    await expect(codex.locator("*")).toHaveCount(0);
+    expect(contributionRequests).toBe(0);
+    expect(modules).toEqual([]);
+
+    if (width === 390) {
+      // Keep the second stacked calendar offscreen while the first one loads.
+      await github.evaluate(grid => grid.scrollIntoView({ behavior: "instant", block: "end" }));
+      await expect(github.locator(".github-calendar__cell")).toHaveCount(178);
+      await expect(codex).not.toBeInViewport();
+      await expect(codex.locator("*")).toHaveCount(0);
+      expect(modules).toEqual(["github"]);
+      await codex.evaluate(grid => grid.scrollIntoView({ behavior: "instant", block: "center" }));
+    } else {
+      // Force a real scroll even when both grids fit in the initial tall viewport.
+      await page.locator(".contribution-activity-grid").evaluate(grid => {
+        grid.scrollIntoView({ behavior: "instant", block: "center" });
       });
-    },
-  );
+    }
 
-  await page.goto("/");
-  const activity = page.locator("[data-github-activity]");
-  const distanceBelowViewport = await activity.evaluate(
-    (element) => element.getBoundingClientRect().top - window.innerHeight,
-  );
-  expect(distanceBelowViewport).toBeGreaterThan(0);
-  await expect.poll(() => contributionRequests).toBe(1);
-
-  await activity.scrollIntoViewIfNeeded();
-  await expect(activity).toHaveClass(/is-ready/);
-  await expect(activity.locator("[data-github-total]")).toHaveText("359 contributions in the last six months");
-  await expect(activity.locator("[data-github-calendar]")).toHaveCSS("--week-count", "26");
-});
+    await expect(page.locator("[data-github-total]")).toHaveText("359 contributions in the last six months");
+    await expect(github).toHaveCSS("--week-count", "26");
+    await expect(github.locator(".github-calendar__month").first()).toBeAttached();
+    await expect(codex.locator(".codex-calendar__month")).toHaveCount(12);
+    await expect(codex.locator(".codex-calendar__cell")).toHaveCount(364);
+    expect(contributionRequests).toBe(1);
+    expect(modules.sort()).toEqual(["codex", "github"]);
+  });
+}
 
 test("GitHub activity updates saved data and retains it when the live refresh fails", async ({ page }) => {
   const originalContributions = makeContributionFixture();

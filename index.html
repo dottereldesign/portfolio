@@ -83,10 +83,10 @@
         ]
       }
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=optional" rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=optional" rel="stylesheet" /></noscript>
+    <link rel="preload" href="assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/dm-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/fonts/fonts.css" />
     <script>
       (() => {
         document.documentElement.classList.add("js");
@@ -99,7 +99,9 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=spectrum-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=perf-1" />
+    <link rel="modulepreload" href="src/js/text-scramble.js?v=perf-1" />
+    <link rel="modulepreload" href="src/js/jw-motion.js?v=perf-1" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
   </head>
   <body>
@@ -221,7 +223,7 @@
         <div class="capabilities__github-activity" data-github-activity aria-label="GitHub contribution activity">
           <div class="github-activity__panel">
             <div class="github-activity__panel-header">
-              <p class="github-activity__total" data-github-total>Loading contribution activity…</p>
+              <p class="github-activity__total" data-github-total>GitHub contributions</p>
               <a class="github-activity__profile-link" href="https://github.com/dottereldesign" target="_blank" rel="noreferrer">
                 View GitHub profile <span aria-hidden="true">↗</span>
               </a>
@@ -231,13 +233,13 @@
               <div
                 class="github-calendar"
                 role="img"
-                aria-label="Loading Jamie Wilson’s GitHub contribution calendar"
+                aria-label="Jamie Wilson’s GitHub contribution calendar"
                 data-github-calendar
               ></div>
             </div>
 
             <div class="github-activity__panel-footer">
-              <p aria-live="polite" data-github-status>Connecting to public GitHub activity…</p>
+              <p aria-live="polite" data-github-status>Public activity · last six months</p>
               <div class="github-activity__legend" aria-label="Contribution intensity from less to more">
                 <span>Less</span>
                 <i data-level="0" aria-hidden="true"></i>
@@ -318,7 +320,8 @@
       <div class="project-grid">
         <a class="project-card project-card--feature" href="https://www.waikatodiocesan.school.nz/" target="_blank" rel="noreferrer">
           <div class="project-card__visual project-card__visual--image">
-            <img src="assets/projects/waikato-diocesan.webp" alt="Waikato Diocesan School for Girls website homepage" loading="lazy" decoding="async" />
+            <img hidden data-src="assets/projects/waikato-diocesan.webp" alt="Waikato Diocesan School for Girls website homepage" width="1440" height="810" decoding="async" />
+            <noscript><img src="assets/projects/waikato-diocesan.webp" alt="Waikato Diocesan School for Girls website homepage" width="1440" height="810" decoding="async" /></noscript>
           </div>
           <p class="project-card__index">01 / Case study</p>
           <h3>Waikato Diocesan School for Girls</h3>
@@ -326,7 +329,8 @@
         </a>
         <a class="project-card" href="https://www.electionpilot.nz/" target="_blank" rel="noreferrer">
           <div class="project-card__visual project-card__visual--image">
-            <img src="assets/projects/election-pilot.webp" alt="Schooled Election Pilot website homepage" loading="lazy" decoding="async" />
+            <img hidden data-src="assets/projects/election-pilot.webp" alt="Schooled Election Pilot website homepage" width="1440" height="810" decoding="async" />
+            <noscript><img src="assets/projects/election-pilot.webp" alt="Schooled Election Pilot website homepage" width="1440" height="810" decoding="async" /></noscript>
           </div>
           <p class="project-card__index">02 / Digital experience</p>
           <h3>Schooled’s Election Pilot</h3>
@@ -334,7 +338,8 @@
         </a>
         <a class="project-card" href="https://www.cobham.school.nz/" target="_blank" rel="noreferrer">
           <div class="project-card__visual project-card__visual--image">
-            <img src="assets/projects/wairarapa-cobham.webp" alt="Wairarapa Cobham Intermediate website homepage" loading="lazy" decoding="async" />
+            <img hidden data-src="assets/projects/wairarapa-cobham.webp" alt="Wairarapa Cobham Intermediate website homepage" width="1440" height="810" decoding="async" />
+            <noscript><img src="assets/projects/wairarapa-cobham.webp" alt="Wairarapa Cobham Intermediate website homepage" width="1440" height="810" decoding="async" /></noscript>
           </div>
           <p class="project-card__index">03 / School website</p>
           <h3>Wairarapa Cobham Intermediate</h3>
@@ -342,7 +347,8 @@
         </a>
         <a class="project-card" href="https://www.darfield.school.nz/" target="_blank" rel="noreferrer">
           <div class="project-card__visual project-card__visual--image">
-            <img src="assets/projects/darfield-high.webp" alt="Darfield High School website homepage" loading="lazy" decoding="async" />
+            <img hidden data-src="assets/projects/darfield-high.webp" alt="Darfield High School website homepage" width="1440" height="810" decoding="async" />
+            <noscript><img src="assets/projects/darfield-high.webp" alt="Darfield High School website homepage" width="1440" height="810" decoding="async" /></noscript>
           </div>
           <p class="project-card__index">04 / School website</p>
           <h3>Darfield High School</h3>
@@ -350,7 +356,8 @@
         </a>
         <a class="project-card" href="https://www.southernhealth.school.nz/" target="_blank" rel="noreferrer">
           <div class="project-card__visual project-card__visual--image">
-            <img src="assets/projects/southern-health-school.webp" alt="Southern Health School website homepage" loading="lazy" decoding="async" />
+            <img hidden data-src="assets/projects/southern-health-school.webp" alt="Southern Health School website homepage" width="1440" height="810" decoding="async" />
+            <noscript><img src="assets/projects/southern-health-school.webp" alt="Southern Health School website homepage" width="1440" height="810" decoding="async" /></noscript>
           </div>
           <p class="project-card__index">05 / School website</p>
           <h3>Southern Health School</h3>
@@ -358,7 +365,8 @@
         </a>
         <a class="project-card" href="https://www.cghs.school.nz/past-present-future/" target="_blank" rel="noreferrer">
           <div class="project-card__visual project-card__visual--image">
-            <img src="assets/projects/cghs-past-present-future.webp" alt="Christchurch Girls’ High School Past, Present, Future webpage" loading="lazy" decoding="async" />
+            <img hidden data-src="assets/projects/cghs-past-present-future.webp" alt="Christchurch Girls’ High School Past, Present, Future webpage" width="1440" height="810" decoding="async" />
+            <noscript><img src="assets/projects/cghs-past-present-future.webp" alt="Christchurch Girls’ High School Past, Present, Future webpage" width="1440" height="810" decoding="async" /></noscript>
           </div>
           <p class="project-card__index">06 / Interactive story</p>
           <h3>Christchurch Girls’ High School — Past, Present, Future</h3>
@@ -379,6 +387,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=spectrum-1"></script>
+    <script type="module" src="script.js?v=perf-2"></script>
   </body>
 </html>

@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 
 const commands = [
-  ["--test", "tests/unit/theme-state.test.js", "tests/unit/motion.test.js", "tests/unit/site-content.test.js"],
+  ["--test", "tests/unit/diagnostics.test.js", "tests/unit/theme-state.test.js", "tests/unit/motion.test.js", "tests/unit/site-content.test.js"],
   ["node_modules/@playwright/test/cli.js", "test"],
 ];
 

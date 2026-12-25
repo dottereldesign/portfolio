@@ -1,8 +1,10 @@
+import { calendarReveal } from "./lib/activity.js";
+
 const codexActivity = document.querySelector("[data-codex-activity]");
 
 if (codexActivity) {
   const calendar = codexActivity.querySelector("[data-codex-calendar]");
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reveal = calendarReveal(codexActivity, calendar, "codex", 2200);
   // Weekly colour levels sampled from the January–December profile snapshot.
   const activityRows = [
     "1111011111013112111221222231134043413130001312323344",
@@ -15,17 +17,7 @@ if (codexActivity) {
   ];
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const monthWeeks = [0, 4, 8, 13, 17, 22, 26, 30, 35, 39, 43, 48];
-  const cells = [];
-  for (let column = 0; column < activityRows[0].length; column += 1) {
-    activityRows.forEach((levels, row) => {
-      cells.push({ column, level: Number(levels[column]), row });
-    });
-  }
-
-  const activeCellCount = cells.filter(({ level }) => level > 0).length;
-  const revealStep = 2200 / Math.max(activeCellCount - 1, 1);
   const fragment = document.createDocumentFragment();
-  let activeCellIndex = 0;
 
   calendar.style.setProperty("--week-count", String(activityRows[0].length));
 
@@ -42,29 +34,19 @@ if (codexActivity) {
     fragment.appendChild(element);
   });
 
-  cells.forEach(({ column, level, row }) => {
-    const cell = document.createElement("i");
-    const position = (column * 7) + row;
-    cell.className = "codex-calendar__cell";
-    cell.dataset.level = String(level);
-    cell.style.gridColumn = String(column + 2);
-    cell.style.gridRow = String(row + 2);
-    cell.setAttribute("aria-hidden", "true");
-    cell.title = level === 0 ? "No Codex activity" : `Codex activity level ${level} of 4`;
-
-    if (level > 0 && !prefersReducedMotion) {
-      const revealOrder = activeCellCount - activeCellIndex - 1;
-      const scatterSeed = position + level;
-      cell.classList.add("is-reveal-ready");
-      cell.style.setProperty("--reveal-delay", `${revealOrder * revealStep}ms`);
-      cell.style.setProperty("--reveal-x", `${((scatterSeed * 7) % 5 - 2) * 0.12}rem`);
-      cell.style.setProperty("--reveal-y", `${((scatterSeed * 11) % 5 - 2) * 0.08}rem`);
-      cell.style.setProperty("--reveal-rotation", `${((scatterSeed * 13) % 7 - 3) * 4}deg`);
-      activeCellIndex += 1;
-    }
-
-    fragment.appendChild(cell);
-  });
+  for (let column = 0; column < activityRows[0].length; column += 1) {
+    activityRows.forEach((levels, row) => {
+      const level = levels[column];
+      const cell = document.createElement("i");
+      cell.className = "codex-calendar__cell";
+      cell.dataset.level = level;
+      cell.style.gridColumn = String(column + 2);
+      cell.style.gridRow = String(row + 2);
+      cell.setAttribute("aria-hidden", "true");
+      cell.title = level === "0" ? "No Codex activity" : `Codex activity level ${level} of 4`;
+      fragment.appendChild(cell);
+    });
+  }
 
   months.forEach((label, index) => {
     const week = monthWeeks[index];
@@ -79,21 +61,5 @@ if (codexActivity) {
   calendar.appendChild(fragment);
   codexActivity.classList.add("is-ready");
 
-  calendar.addEventListener("animationend", (event) => {
-    if (event.animationName !== "codex-calendar-cell-reveal") return;
-    event.target.classList.remove("is-reveal-ready");
-  });
-
-  const reveal = () => codexActivity.classList.add("is-reveal-active");
-
-  if ("IntersectionObserver" in window) {
-    const revealObserver = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      reveal();
-      revealObserver.disconnect();
-    }, { rootMargin: "0px 0px -12% 0px" });
-    revealObserver.observe(codexActivity);
-  } else {
-    reveal();
-  }
+  reveal();
 }

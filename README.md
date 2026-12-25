@@ -8,23 +8,20 @@ I’m a Christchurch-based web developer with commercial experience delivering W
 
 ## Featured work
 
-The homepage features nine projects across commercial delivery and front-end experimentation.
+The homepage features six projects.
 
 - Waikato Diocesan School for Girls
 - Schooled’s Election Pilot
 - Wairarapa Cobham Intermediate
 - Darfield High School
-- Human vs the World
-- Day/Night Toggle
 - Southern Health School
-- Pepa Kutikuti Kōura
 - Christchurch Girls’ High School — Past, Present, Future
 
 The [BeWriteBack case study](https://dottereldesign.github.io/portfolio/projects/bewriteback/) documents a separate React and TypeScript PWA.
 
 ## Architecture
 
-The site is served directly by GitHub Pages without an application build step. Browser behaviour is organised as native ES modules:
+The site is served directly by GitHub Pages without an application build step. The homepage uses native ES modules.
 
 ```text
 script.js                       Module entry point
@@ -32,41 +29,39 @@ src/js/
 ├── theme.js                    Theme state and persistence
 ├── navigation.js               Header and quick-link navigation
 ├── text-scramble.js            Hero text animation
-├── section-reveals.js          Intersection-based section animation
-├── github-activity.js          GitHub contribution data loading
-├── toolkit-carousel.js         Continuous automatic toolkit loop
-├── lib/                        Tested, side-effect-free helpers
-└── motion-lab/
-    ├── controller.js           Animation lifecycle and rendering loop
-    └── scenes.js               Three.js scene construction
+├── jw-motion.js                SVG desk assembly
+├── section-reveals.js          Section motion, on-demand calendars and project previews
+├── github-activity.js          GitHub contributions and cache
+├── codex-activity.js           Codex calendar
+└── lib/                        Shared helpers and calendar animation
 
 styles/
 ├── base.css                    Foundations, header and hero
-├── sections.css                Capabilities, work, toolkit and footer
+├── sections.css                Activity, work and footer
 ├── themes.css                  Light-theme overrides
 └── responsive.css              Keyframes, breakpoints and reduced motion
 ```
 
-The hero laptop is a lightweight generated AVIF/WebP cutout with Jamie's original portrait and a CSS-powered local SVG dock. The bundled Three.js exports used by the deferred capability motion study are generated from `src/laptop-runtime.js` and committed at `assets/vendor/laptop-runtime.min.js` so the deployed site has no package-manager dependency.
+The hero animates a local SVG and retains the static illustration as a fallback. The homepage loads no Three.js runtime. Font files and their licences live in `assets/fonts/`.
 
 ## Development
 
-Install dependencies and run the local test server:
+Install dependencies and run the preview server.
 
 ```sh
 npm install
-node tests/server.mjs
+npm run preview
 ```
 
-Then open `http://127.0.0.1:4174`.
+Open [the preview](http://127.0.0.1:4174/) and use the **Command Centre** link in the footer. The desktop shortcut uses [Vite on port 5197](http://127.0.0.1:5197/) with CSS hot reload and local history. Press **Alt + Shift + M** on the portfolio to flag a slowdown. Run `npm run diagnostics` for the latest visit and marker. See the [performance audit and recording guide](PERFORMANCE.md).
 
-If the Three.js version or exported runtime symbols change, rebuild the committed browser bundle:
+Rebuild the archived Three.js bundle when its version or exports change.
 
 ```sh
 npm run build:laptop-runtime
 ```
 
-If the modular stylesheets change, rebuild the committed minified homepage bundle:
+After editing modular stylesheets, rebuild the committed homepage bundle.
 
 ```sh
 npm run build:css
@@ -76,13 +71,14 @@ npm run build:css
 
 ```sh
 npm run check               # Syntax checks and Node unit tests
+npm run profile             # Three repeatable desktop performance samples
 npm run test:unit           # Theme, motion, content and architecture tests
 npm run test:e2e            # Chromium interaction and route tests
 npm run test:accessibility  # Axe WCAG regression checks
 npm test                    # Unit, browser and accessibility suite
 ```
 
-The Playwright suite covers recruiter-facing content, the visual toolkit, internal case-study navigation, persistent theme state, the static hero laptop and dock, deferred WebGL initialisation, responsive quick links, crawl files and horizontal overflow. Axe checks the homepage, BeWriteBack case study and action plan for serious WCAG regressions.
+Playwright checks the JW assembly, text, activity loading and caching, theme, responsive layout, navigation and Command Centre. Axe checks the portfolio pages and diagnostics view.
 
 GitHub Actions runs the full quality suite on every push to `main` and on pull requests. It also rebuilds the shared Three.js runtime and fails if the committed bundle is out of date.
 

@@ -3,7 +3,7 @@ import { extname, join, relative } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const repositoryRoot = new URL("../", import.meta.url);
-const sourceDirectories = ["src/js", "scripts", "tests"];
+const sourceDirectories = ["src/js", "scripts", "tests", "_local"];
 const sourceFiles = ["script.js", "playwright.config.js"];
 
 const collectJavaScript = (directory) => {
