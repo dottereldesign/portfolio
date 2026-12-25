@@ -68,12 +68,13 @@ test("theme state is announced and persists across a reload", async ({ page }) =
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("the Jamie Wilson scramble animation runs on mobile and tablet", async ({ page }) => {
+test("the scramble resolves to the JW lettering on mobile, tablet and desktop", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
 
   for (const viewport of [
     { width: 390, height: 844 },
     { width: 768, height: 1024 },
+    { width: 1440, height: 900 },
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
@@ -81,6 +82,13 @@ test("the Jamie Wilson scramble animation runs on mobile and tablet", async ({ p
     await expect(title).toHaveClass(/is-scramble-ready/);
     await expect(title.locator(".scramble-character")).toHaveCount(12);
     await expect(title.locator(".scramble-space")).toHaveCount(1);
+    await expect(title.locator("[data-random]")).toHaveCount(0);
+    await expect(title).toHaveText("Jamie Wilson");
+    expect(await page.evaluate(() => document.fonts.check('100px "JW Display"', "Jamie Wilson"))).toBe(true);
+    if (viewport.width === 1440) {
+      const gap = await title.locator(".scramble-space").boundingBox();
+      expect(gap.width).toBeGreaterThan(40);
+    }
   }
 });
 

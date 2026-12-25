@@ -31,9 +31,9 @@
   .hero__side-rail { top: calc(var(--page-frame-inset) + var(--site-header-height) + 0.7rem); right: clamp(1.4rem, 5vw, 2.5rem); bottom: auto; left: auto; display: block; width: auto; padding: 0; border: 0; background: none; animation: none; }
   .hero__side-year { display: none; }
   .hero__content { grid-column: 1; grid-row: 2; align-self: center; width: min(100%, 42rem); margin: 0; padding: 1rem clamp(1rem, 4vw, 2.25rem) clamp(3rem, 6vh, 5rem); }
-  .hero__title { max-width: 8ch; font-size: clamp(4.2rem, 12.5vw, 6rem); white-space: normal; }
+  .hero__title { max-width: 100%; font-size: clamp(4.2rem, 12.5vw, 6rem); white-space: normal; }
   html[data-theme="light"] .hero__title { width: auto; }
-  .hero__title .scramble-space { display: block; width: 100% !important; height: 0; }
+  .hero__title .scramble-space { display: block; width: 100%; height: 0; }
   .hero__role { max-width: 34rem; margin-top: 1.4rem; font-size: clamp(0.9rem, 2.4vw, 1.1rem); line-height: 1.65; }
   .hero__intro { max-width: 30rem; margin: 0.9rem 0 1.8rem; }
   .hero__study { position: relative; right: auto; bottom: auto; left: auto; grid-column: 1; grid-row: 3; }

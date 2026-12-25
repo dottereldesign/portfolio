@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "JW Display";
+  src: url("./jw-display.woff2") format("woff2");
+  font-display: swap;
+}
+
 :root {
   --ink: #e8e7e1;
   --muted: #999b91;
@@ -163,14 +169,23 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 .eyebrow--status .status-dot { background: var(--accent); }
 .hero__content .eyebrow--availability { color: #a8f07a; }
 .hero__content .eyebrow--availability .status-dot { background: #a8f07a; }
-.hero__title { z-index: 50; max-width: none; margin: 0; color: var(--ink); font-size: clamp(4.2rem, 10vw, 11rem); font-weight: 600; letter-spacing: -0.09em; line-height: 0.86; white-space: nowrap; }
+.hero__title { z-index: 50; max-width: none; margin: 0; color: var(--ink); font-size: clamp(4.2rem, 10vw, 11rem); font-family: "JW Display", sans-serif; font-weight: 400; letter-spacing: 0; line-height: 0.88; white-space: nowrap; }
 .hero__title span { display: inline-block; }
 html.js .hero__title > span:not(.is-scramble-ready) { visibility: hidden; }
-.hero__title .scramble-character { position: relative; min-width: 0; overflow: visible; box-sizing: border-box; color: var(--accent); opacity: 0.85; transition: color 180ms ease, opacity 180ms ease; }
-.hero__title .scramble-character:not(.is-resolved) { font-family: "DM Mono", monospace; font-size: 0.72em; letter-spacing: 0; }
-.hero__title .scramble-character.is-resolved { color: var(--ink); opacity: 1; }
-.hero__title .scramble-space { color: transparent; }
-.hero__title .scramble-glyph { display: inline-block; transform-origin: left center; }
+.hero__title .scramble-character { position: relative; }
+.hero__title .scramble-space { width: 0.35em; }
+.hero__title .scramble-character[data-random] { visibility: hidden; }
+.hero__title .scramble-character[data-random]::after {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  visibility: visible;
+  color: var(--accent);
+  font: 0.72em/1 "DM Mono", monospace;
+  opacity: 0.85;
+  content: attr(data-random);
+}
 .hero__role { margin: 2rem 0 0; color: var(--ink); font-family: "DM Mono", monospace; font-size: clamp(1rem, 2vw, 1.35rem); letter-spacing: 0.08em; text-transform: uppercase; animation: hero-copy-wipe 880ms var(--hero-ease) 920ms backwards; }
 .hero__content > .hero__role { z-index: 50; }
 .hero__role .slash { display: inline-block; animation: hero-accent-mark-in 420ms var(--hero-ease) backwards; }
