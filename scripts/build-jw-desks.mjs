@@ -24,6 +24,12 @@ let art = "";
 const draw = (str) => {
   art += str + "\n";
 };
+// Separate motion layers leave the standalone illustration unchanged at rest.
+function part(name, paint) {
+  draw(`<g data-part="${name}">`);
+  paint();
+  draw("</g>");
+}
 function group(transform, paint, attrs = "") {
   draw(`<g transform="${transform}" ${attrs}>`);
   paint();
@@ -88,17 +94,19 @@ function desk(h) {
     [307, 377],
     [249, 411],
   ]) {
-    at(x, y, () => post(h));
+    part("leg", () => at(x, y, () => post(h)));
   }
-  at(0, -h, () => {
-    top(
-      "M10 307L66 339Q87 351 110 338C156 312 167 315 181 336L223 410Q244 447 282 425L337 393",
-      "L337 355L134 238",
-      12,
-      pearl,
-      shade,
-    );
-  });
+  part("top", () =>
+    at(0, -h, () => {
+      top(
+        "M10 307L66 339Q87 351 110 338C156 312 167 315 181 336L223 410Q244 447 282 425L337 393",
+        "L337 355L134 238",
+        12,
+        pearl,
+        shade,
+      );
+    }),
+  );
 }
 
 function wallpaper() {
@@ -118,7 +126,7 @@ function retro() {
   face(97, 221, () => {
     rect(0, 0, 68, 83, 7, pearl);
     rect(5, 6, 58, 52, 6, metal);
-    group("translate(8 9) scale(.52 .77)", () => wallpaper());
+    group("translate(8 9) scale(.52 .77)", () => part("screen", wallpaper));
     rect(8, 9, 52, 46, 3, "none");
     rect(9, 66, 28, 4, 1, dark);
     rect(46, 65, 11, 7, 1, shade);
@@ -236,16 +244,20 @@ function lamp() {
 }
 
 const height = 99;
-desk(height);
-at(0, -height, () => {
-  peripherals();
-  retro();
-  lamp();
-  tower();
+part("studio", () => {
+  desk(height);
+  at(0, -height, () => {
+    part("keys", peripherals);
+    part("monitor", retro);
+    part("lamp", lamp);
+    part("tower", tower);
+  });
 });
 
-const illustration = source.replace(
-  roof,
-  `<g stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3">\n${art}</g>\n${roof}`,
-);
+const illustration = source
+  .replace(/<use href="#plate" y="[^"]+"\/>/, '<g data-part="lower">$&</g>')
+  .replace(
+    roof,
+    `<g stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3">\n${art}</g>\n<g data-part="upper">${roof}</g>`,
+  );
 await writeFile(new URL("03-pc.svg", out), illustration);

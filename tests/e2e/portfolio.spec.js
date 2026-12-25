@@ -345,6 +345,7 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
   await page.goto("/");
   const artwork = page.locator(".hero__mark");
   await artwork.evaluate(image => image.decode());
+  await expect(page.locator(".hero__controls")).toBeVisible();
   await expect(page.locator(".hero__title > span")).toHaveClass(/is-scramble-ready/);
   await expect(page.locator(".site-header")).toHaveCSS("background-image", "none");
   for (const theme of ["light", "dark"]) {
@@ -366,6 +367,7 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const title = await page.locator(".hero__title > span").boundingBox();
       const mark = await artwork.boundingBox();
+      const controls = await page.locator(".hero__controls").boundingBox();
       const header = await page.locator(".site-header").boundingBox();
       const availability = await page.locator(".hero__content .eyebrow--availability").boundingBox();
       const study = await page.locator(".hero__study").boundingBox();
@@ -374,6 +376,10 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       expect(mark.x + mark.width).toBeLessThan(width);
       expect(mark.y).toBeGreaterThan(header.y + header.height);
       expect(mark.y + mark.height).toBeLessThan(study.y);
+      expect(controls.x).toBeGreaterThan(title.x + title.width);
+      expect(controls.x + controls.width).toBeLessThanOrEqual(width);
+      expect(controls.y).toBeGreaterThanOrEqual(mark.y + mark.height);
+      expect(controls.y + controls.height).toBeLessThan(study.y);
       expect(availability.y).toBeGreaterThan(header.y + header.height);
       expect(availability.y + availability.height).toBeLessThanOrEqual(title.y);
       expect(title.y + title.height).toBeLessThan(study.y);
@@ -381,15 +387,66 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
   }
 });
 
-test("the hero always shows the selected retro PC, including on old concept links", async ({ page }) => {
+test("reduced motion keeps the retro PC still, including on old concept links", async ({ page }) => {
   for (const url of ["/", "/?concept=1&view=empty"]) {
     await page.goto(url);
-    const image = page.locator("img.hero__mark");
+    const image = page.locator(".hero__stage > img.hero__mark");
     await expect(image).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
     await expect(image).toHaveAttribute("alt", /retro PC/i);
     await image.evaluate(img => img.decode());
-    await expect(page.locator(".hero__content button, .hero__counter")).toHaveCount(0);
+    await expect(page.locator(".hero__counter")).toHaveText("01 / 05");
+    await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
+    await expect(page.locator(".hero__motion")).toHaveCount(0);
+    await expect(image).toBeVisible();
   }
+});
+
+test("a linked intro plays once on entry and skips autoplay on work links", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/?intro=4", { waitUntil: "domcontentloaded" });
+  const stage = page.locator(".hero__stage");
+  await expect(page.locator(".hero__counter")).toHaveText("04 / 05");
+  await expect(stage.locator("svg.hero__motion")).toBeVisible();
+  await expect(stage).toHaveClass(/is-playing/);
+  await expect(stage.locator("svg.hero__motion")).toHaveCount(0, { timeout: 8000 });
+  await expect(stage).not.toHaveClass(/is-playing/);
+  await expect(stage.locator("img.hero__mark")).toBeVisible();
+
+  await page.goto("/?intro=2#work");
+  await expect(stage).toHaveClass(/is-ready/);
+  await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
+});
+
+test("explicit replay and switching work for all five intros with reduced motion", async ({ page }) => {
+  await page.goto("/?intro=2");
+  const previous = page.getByRole("button", { name: "Previous animation" });
+  const next = page.getByRole("button", { name: "Next animation" });
+  const expectPlaying = async (number, name) => {
+    await expect(page.locator(".hero__counter")).toHaveText(`0${number} / 05`);
+    await expect(page.locator(".hero__name")).toHaveText(name);
+    await expect(page).toHaveURL(new RegExp(`[?&]intro=${number}(&|$)`));
+    await expect(page.locator(".hero__stage.is-playing > svg.hero__motion")).toBeVisible();
+  };
+
+  await page.getByRole("button", { name: "Replay animation" }).click();
+  await expectPlaying(2, "Blueprint");
+  await previous.click();
+  await expectPlaying(1, "Assembly");
+  await previous.press("ArrowLeft");
+  await expectPlaying(5, "Power on");
+  await next.press("ArrowRight");
+  await expectPlaying(1, "Assembly");
+  await next.click();
+  await expectPlaying(2, "Blueprint");
+  await next.click();
+  await expectPlaying(3, "Lift off");
+
+  const stage = await page.locator(".hero__stage").boundingBox();
+  await page.mouse.move(stage.x + stage.width * 0.75, stage.y + stage.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(stage.x + stage.width * 0.25, stage.y + stage.height / 2);
+  await page.mouse.up();
+  await expectPlaying(4, "Orbit");
 });
 
 test("the PC desk lamp responds to the portfolio theme without changing images", async ({ page }) => {
