@@ -128,18 +128,7 @@ async function initAssembly(stage) {
     if (image.clientWidth <= 240) svg.setAttribute("stroke-width", 3);
     stage.append(svg);
 
-    const parts = prepare(svg);
-    // Inline artwork shares the page's URL, so mirror the image's selection
-    // during the assembly, including switches made while it is playing.
-    const selectScreen = () => {
-      const id = `screen-${stage.dataset.screen || 1}`;
-      for (const screen of parts.screen.querySelectorAll(":scope > use")) {
-        screen.setAttribute("display", screen.id === id ? "inline" : "none");
-      }
-    };
-    selectScreen();
-    stage.addEventListener("screenchange", selectScreen, { signal });
-    const render = assembly(parts);
+    const render = assembly(prepare(svg));
     let start;
     function tick(now) {
       try {

@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 const assets = new URL("../assets/", import.meta.url);
 const source = await readFile(new URL("jw-isometric.svg", assets), "utf8");
 const out = new URL("jw-desks/", assets);
-const screens = await readFile(new URL("screens.svg", out), "utf8");
+const spectrum = await readFile(new URL("jw-spectrum.svg", assets), "utf8");
 await mkdir(out, { recursive: true });
 const roof = '  <use href="#plate"/>';
 if (!source.includes(roof)) throw new Error("Upper JW plate missing");
@@ -71,19 +71,8 @@ function block(x, y, l, r, h, left = silver, right = shade, top = paper) {
 }
 
 function wallpaper() {
-  // The enlarged preview uses the same drawings. Embed them here because an
-  // SVG loaded as an image can't fetch an external <use> reference.
-  const drawings = screens.match(/<defs>[\s\S]*<\/defs>/)[0];
-  const ids = [...drawings.matchAll(/id="screen-(\d+)"/g)].map(match => match[1]);
-  draw(drawings.replaceAll('id="screen-', 'id="art-'));
-  draw(`<style>
-  [data-part="screen"] > use:target { display: inline }
-  [data-part="screen"] > use:target ~ use { display: none }
-</style>`);
-  // The default comes last so a targeted screen can hide it without script.
-  for (const id of ids.reverse()) {
-    draw(`<use id="screen-${id}" href="#art-${id}" display="${id === "1" ? "inline" : "none"}"/>`);
-  }
+  // Embed the artwork so the standalone workstation needs no external assets.
+  draw(spectrum.match(/<g\b[\s\S]*<\/g>/)[0]);
 }
 
 const centre = 113;
@@ -137,27 +126,21 @@ function keyboard() {
 }
 
 function mouse() {
-  rect(0, 0, 23, 24, 3, shade, steel, 0.9);
-  // Sculpted right-handed shell, flared thumb rest and metal scroll wheel.
-  at(13, 13, () => {
-    path("M-6 -8Q4 -12 6 -6C8 1 7 10 0 10Q-5 10 -10 5Q-11 3 -8 1L-7 -1Z", dark, ink, 1);
-    path("M-10 4L-5 0L-3 6L0 9Q-7 8 -10 4Z", steel, ink, 0.6);
-    path("M-6 -10L2 -12L6 -6Q8 6 2 9L-3 6Z", steel, ink, 0.8);
-    path("M5 -6L2 -1L5 3M2 -1L0 5L5 3", "none", dark, 0.5);
-    at(-3, -3, () => {
-      path("M-5 -7Q0 -10 5 -9C7 -3 7 7 2 9Q-4 10 -6 4Z", dark, ink, 0.9);
-      path("M-5 -7Q-1 -11 5 -9L5 -2L0 -1L-6 3Z", steel, ink, 0.8);
-      path("M0 -10V-1", "none", ink, 0.9);
-      rect(-1.3, -8.7, 2.6, 4.5, 1, silver, ink, 0.7);
-      path("M-0.7 -6.5h1.4M-0.7 -2.6h1.4", "none", metal, 0.6);
-      path("M-5.6 -3v2.2M-1 5h2", "none", silver, 0.9);
-    });
+  // Draw the curved shell in the projected view so its height stays vertical.
+  path("M-10.5 0C-10.9 6 -5 8 -0.4 5.7L8.4 0.6Q11.5 -1.4 10.1 -5L4 -7Z", dark, ink, 0.85);
+  path("M-10.5 0C-10.1 -3 -7.1 -5.7 -3.2 -7.1C1 -8.7 5.5 -8 8.4 -6.3Q12.8 -4 8.3 -1.8C4.1 0.2 2.7 0.1 -1.2 2.4C-5.9 5.1 -10.9 4 -10.5 0Z", steel, ink, 0.85);
+  path("M-9.1 -0.7Q-7.8 -4.2 -3.1 -5.8", "none", metal, 0.65);
+  path("M-3.2 -7.1Q2.8 -7.1 4.6 -0.25M2.6 -4.53L8 -6.5", "none", ink, 0.65);
+  group("translate(4.65 -5.25) rotate(-20)", () => {
+    rect(-2, -1.05, 4, 2.1, 1, ink, "none");
+    rect(-1.35, -0.85, 2.7, 1.4, 0.7, silver, "none");
   });
 }
 
 function peripherals() {
   desktop(104, centre - 36, 0, keyboard);
-  desktop(105, centre + 21, 0, mouse);
+  desktop(105, centre + 21, 0, () => rect(0, 0, 23, 24, 3, silver, steel, 0.85));
+  at(...project(92, centre + 32.5), mouse);
 }
 
 function tower() {
