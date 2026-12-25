@@ -400,14 +400,52 @@ test("reduced motion keeps the J-shaped workstation still, including on old conc
   }
 });
 
-test("old screen links show only Amber without a picker or preview", async ({ page }) => {
-  await page.goto("/?screen=20");
-  await expect(page.locator(".screen-picker, .screen-preview, .screen-controls")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /previous screen|next screen|enlarge screen/i })).toHaveCount(0);
-  await page.goto(await page.locator(".hero__mark").evaluate(image => image.currentSrc));
-  const screen = page.locator('[data-part="screen"]');
-  await expect(screen.locator(":scope > *")).toHaveCount(1);
-  await expect(screen.locator("title")).toHaveText(["Amber"]);
+test("the monitor cycles through ten distinct wallpapers and wraps in both directions", async ({ page }) => {
+  await page.goto("/");
+  const stage = page.locator(".hero__stage");
+  const mark = stage.locator(".hero__mark");
+  const picker = page.locator(".screen-picker");
+  const name = picker.locator(".screen-picker__name");
+  const next = picker.getByRole("button", { name: "Next screen" });
+  const images = [];
+  await expect(name).toHaveText("Obsidian");
+  for (let i = 1; i <= 10; i++) {
+    await expect(picker.locator(".screen-picker__count")).toHaveText(`${String(i).padStart(2, "0")} / 10`);
+    await expect(stage).toHaveAttribute("data-screen", String(i));
+    await expect(mark).toHaveAttribute("src", new RegExp(`#screen-${i}$`));
+    // Compare the illustration itself, excluding the changing name and counter.
+    await mark.evaluate(image => image.decode());
+    const frame = await mark.screenshot();
+    expect(images.some(previous => previous.equals(frame)), `Screen ${i} repeats an earlier illustration`).toBe(false);
+    images.push(frame);
+    await next.click();
+  }
+  await expect(name).toHaveText("Obsidian");
+  await picker.getByRole("button", { name: "Previous screen" }).click();
+  await expect(name).toHaveText("Neon Drive");
+  await expect(page).toHaveURL(/\?screen=10$/);
+});
+
+test("the phone preview opens the linked wallpaper and follows keyboard navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?screen=10");
+  const picker = page.locator(".screen-picker");
+  const open = picker.getByRole("button", { name: "Enlarge screen" });
+  const dialog = page.locator("dialog.screen-preview");
+  const art = dialog.locator("svg use");
+  await expect(picker.locator(".screen-picker__name")).toHaveText("Neon Drive");
+  await open.click();
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  await expect(art).toHaveAttribute("href", /#screen-10$/);
+  await expect(art).toBeVisible();
+  await dialog.getByRole("button", { name: "Next screen" }).press("ArrowRight");
+  await expect(art).toHaveAttribute("href", /#screen-1$/);
+  await expect(page.locator(".hero__mark")).toHaveAttribute("src", /#screen-1$/);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(open).toBeFocused();
+  await open.press("ArrowLeft");
+  await expect(picker.locator(".screen-picker__name")).toHaveText("Neon Drive");
 });
 
 test("old chair links show the fixed mesh chair on its mat without chair controls", async ({ page }) => {
@@ -433,7 +471,7 @@ test("old chair links show the fixed mesh chair on its mat without chair control
 
 test("legacy links play Assembly over a static Eclipse and work links skip it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/?intro=4&eclipse=5&screen=20", { waitUntil: "domcontentloaded" });
+  await page.goto("/?intro=4&eclipse=5&screen=10", { waitUntil: "domcontentloaded" });
   const stage = page.locator(".hero__stage");
   await expect(stage.locator("svg.hero__motion")).toBeVisible();
   await expect(stage).toHaveClass(/is-playing/);
@@ -450,9 +488,7 @@ test("legacy links play Assembly over a static Eclipse and work links skip it", 
   );
   expect(equipment).toEqual(["keys", "lamp", "monitor", "tower"]);
   // The wallpaper and power-on line must both stay inside the curved bezel.
-  const screen = stage.locator('[data-part="screen"]');
-  await expect(screen.locator("title")).toHaveText(["Amber"]);
-  const display = screen.locator("..");
+  const display = stage.locator('[data-part="screen"]').locator("..");
   await expect(display).toHaveAttribute("clip-path", "url(#jw-ultrawide)");
   await expect(display.locator(":scope > rect")).toHaveCount(2);
   // Compare the plate to the SVG viewport so responsive image sizing cancels out.
@@ -465,7 +501,7 @@ test("legacy links play Assembly over a static Eclipse and work links skip it", 
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0, { timeout: 8000 });
   await expect(stage).not.toHaveClass(/is-playing/);
   await expect(stage.locator("img.hero__mark")).toBeVisible();
-  await expect(stage.locator("img.hero__mark")).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?[^#]*)?$/);
+  await expect(stage.locator("img.hero__mark")).toHaveAttribute("src", /#screen-10$/);
 
   await page.goto("/?intro=2#work");
   await expect(stage).toHaveClass(/is-ready/);
@@ -480,7 +516,7 @@ test("Eclipse stacks the JW, name and availability on phones and tablets", async
     const header = await page.locator(".site-header").boundingBox();
     const study = await page.locator(".hero__study").boundingBox();
     let bottom = header.y + header.height;
-    for (const selector of [".hero__mark", ".hero__title > span", ".hero__content .eyebrow--availability"]) {
+    for (const selector of [".hero__mark", ".screen-picker", ".hero__title > span", ".hero__content .eyebrow--availability"]) {
       const part = await page.locator(selector).boundingBox();
       expect(part.x).toBeGreaterThanOrEqual(0);
       expect(part.x + part.width).toBeLessThanOrEqual(width);

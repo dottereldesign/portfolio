@@ -35,6 +35,10 @@
   .hero__stage {
     order: -1;
     width: min(80cqi, 40svh, 29rem);
+  }
+  .screen-picker {
+    order: -1;
+    margin-top: 0;
     margin-bottom: var(--space);
   }
   .hero__title { font-size: min(99cqi / var(--name-width, 6.6), 10svh); }
@@ -53,6 +57,7 @@
     --gutter: max(1rem, (100% - min(22rem, 65svh)) / 2);
     --space: 1.65svh;
   }
+  .hero__stage { width: min(80cqi, 36svh); }
   .hero__content .eyebrow--availability { font-size: 0.625rem; }
 }
 

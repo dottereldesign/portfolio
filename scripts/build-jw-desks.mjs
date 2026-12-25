@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 const assets = new URL("../assets/", import.meta.url);
 const source = await readFile(new URL("jw-isometric.svg", assets), "utf8");
 const out = new URL("jw-desks/", assets);
-const kiwi = await readFile(new URL("jw-kiwi.svg", assets), "utf8");
+const screens = await readFile(new URL("screens.svg", out), "utf8");
 await mkdir(out, { recursive: true });
 const roof = '  <use href="#plate"/>';
 if (!source.includes(roof)) throw new Error("Upper JW plate missing");
@@ -71,8 +71,19 @@ function block(x, y, l, r, h, left = silver, right = shade, top = paper) {
 }
 
 function wallpaper() {
-  // Embed the artwork so the standalone workstation needs no external assets.
-  draw(kiwi.match(/<g\b[\s\S]*<\/g>/)[0]);
+  // The enlarged preview uses the same drawings. Embed them here because an
+  // SVG loaded as an image can't fetch an external <use> reference.
+  const drawings = screens.match(/<defs>[\s\S]*<\/defs>/)[0];
+  const ids = [...drawings.matchAll(/id="screen-(\d+)"/g)].map(match => match[1]);
+  draw(drawings.replaceAll('id="screen-', 'id="art-'));
+  draw(`<style>
+  [data-part="screen"] > use:target { display: inline }
+  [data-part="screen"] > use:target ~ use { display: none }
+</style>`);
+  // The default comes last so a targeted screen can hide it without script.
+  for (const id of ids.reverse()) {
+    draw(`<use id="screen-${id}" href="#art-${id}" display="${id === "1" ? "inline" : "none"}"/>`);
+  }
 }
 
 const centre = 113;
