@@ -39,8 +39,8 @@ function arrive(el, p, x, y) {
   fade(el, ease(range(p, 0, 0.24)));
 }
 
-// Bring the CRT up from a horizontal phosphor line. The screen's own
-// coordinate system is 100 x 60, before the monitor's isometric projection.
+// Reveal the display from a horizontal line in its 100 x 60 local coordinates,
+// before applying the monitor's isometric projection.
 function boot({ screen, lamp }) {
   const face = screen.parentNode;
   const glass = add(face, "rect", { width: 100, height: 60, fill: "#191a17", stroke: "none" });

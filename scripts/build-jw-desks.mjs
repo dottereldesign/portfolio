@@ -1,4 +1,4 @@
-// Build the retro JW desk with node scripts/build-jw-desks.mjs.
+// Build the JW workstation with node scripts/build-jw-desks.mjs.
 // The two plates and the entire W are reused verbatim from the isometric mark.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 const assets = new URL("../assets/", import.meta.url);
@@ -36,8 +36,12 @@ function group(transform, paint, attrs = "") {
   draw("</g>");
 }
 const at = (x, y, paint, s = 1) => group(`translate(${xy(x, y)}) scale(${s})`, paint);
-// Local axes for a horizontal surface and for the two vertical faces.
-const flat = (x, y, paint) => group(`matrix(1 -0.57735 1 0.57735 ${xy(x, y)})`, paint);
+// In the J's own plane, u goes away from the chair and v goes to its right.
+// Keep furniture aligned with the same 30° diagonals as the two JW plates.
+const floor = Number(source.match(/<use href="#plate" y="([^"]+)"/)[1]);
+const project = (u, v, z = 0) => [u + v, floor + (v - u) * k - z];
+const desktop = (u, v, z, paint) =>
+  group(`matrix(1 0.57735 -1 0.57735 ${xy(...project(u, v, z))})`, paint);
 const face = (x, y, paint, sign = -1) => group(`matrix(1 ${sign * 0.57735} 0 1 ${xy(x, y)})`, paint);
 const path = (d, fill = "none", stroke = ink, sw = 1.3) =>
   draw(`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
@@ -63,50 +67,59 @@ function block(x, y, l, r, h, left = silver, right = shade, top = paper) {
   path(`M${a}L${xy(x - l + r, y - (l + r) * k - h)} ${c} ${b}Z`, top);
 }
 
-// A rounded front edge with the same contour repeated under the surface.
-function top(edge, back, depth = 8, colour = paper, lip = silver) {
-  // Reverse the curves on the lower edge, keeping both lips concentric.
-  const segments = edge.match(/[MLQC][^MLQC]+/g).map((cmd) => cmd.slice(1).trim().split(/ +/).map(Number));
-  let rim = edge + "v" + depth;
-  for (let i = segments.length - 1; i > 0; i--) {
-    const values = segments[i];
-    const prev = segments[i - 1];
-    rim += { 2: "L", 4: "Q", 6: "C" }[values.length];
-    for (let j = values.length - 4; j >= 0; j -= 2) rim += xy(values[j], values[j + 1] + depth) + " ";
-    rim += xy(prev.at(-2), prev.at(-1) + depth);
+// A shallow extrusion of the J. Only the two edges facing the viewer have
+// a visible lip. Keep the inner corner open all the way to the lower plate.
+function tabletop() {
+  // Pairs are endpoints. Four numbers give a quadratic control and endpoint.
+  const left = [
+    [8, 8], [6, 10, 6, 14], [6, 62], [6, 70, 14, 70], [61, 70],
+    [70, 70, 70, 79], [70, 162], [70, 166, 67, 169],
+  ];
+  const notch = [[51, 185], [48, 188, 44, 188], [14, 188], [10, 188, 8, 190]];
+  const right = [
+    [8, 190], [6, 192, 6, 196], [6, 247], [6, 255, 14, 255], [84, 255], [87, 255, 89, 253],
+  ];
+  const back = [
+    [157, 185], [159, 183, 159, 180], [159, 14], [159, 6, 151, 6], [14, 6], [10, 6, 8, 8],
+  ];
+  const point = (p, z) => xy(...project(p.at(-2), p.at(-1), z));
+  const trace = points => "M" + point(points[0]) + points.slice(1).map(p =>
+    p.length === 4 ? "Q" + point(p.slice(0, 2)) + " " + point(p) : "L" + point(p)
+  ).join("");
+
+  // Match the light and dark sides of the extruded logo around each bend.
+  draw(`<linearGradient id="left-lip">
+  <stop offset="25%" stop-color="${silver}"/><stop offset="30%" stop-color="${shade}"/>
+  <stop offset="51%" stop-color="${shade}"/><stop offset="58%" stop-color="${silver}"/>
+</linearGradient>
+<linearGradient id="right-lip">
+  <stop offset="40%" stop-color="${silver}"/><stop offset="48%" stop-color="${shade}"/>
+</linearGradient>`);
+  for (const [edge, id] of [[left, "left-lip"], [right, "right-lip"]]) {
+    let lip = trace(edge) + "v8";
+    for (let i = edge.length - 1; i > 0; i--) {
+      const p = edge[i];
+      lip += p.length === 4 ? "Q" + point(p.slice(0, 2), -8) + " " : "L";
+      lip += point(edge[i - 1], -8);
+    }
+    path(lip + "Z", `url(#${id})`);
   }
-  path(rim + "Z", lip);
-  path(edge + back + "Z", colour);
+  path(trace([...left, ...notch, ...right.slice(1), ...back]) + "Z", pearl);
 }
 
 function post(h) {
-  // A square telescopic column with a wide, low foot.
+  // Square telescopic column with a low foot.
   block(12, 22 * k, 34, 10, 6, steel, dark, silver);
-  block(0, 10 * k - 6, 10, 10, 39, metal, steel, pearl);
-  block(0, 8 * k - 45, 8, 8, h - 47, paper, silver);
+  block(0, 10 * k - 6, 10, 10, 27, metal, steel, pearl);
+  block(0, 8 * k - 33, 8, 8, h - 35, paper, silver);
 }
 
 function desk(h) {
-  // Two supports under the keyboard end, two under the PC tower.
-  for (const [x, y] of [
-    [140, 292],
-    [51, 313],
-    [307, 377],
-    [249, 411],
-  ]) {
-    part("leg", () => at(x, y, () => post(h)));
+  // Both pairs of feet stay under the returns, clear of the chair.
+  for (const [u, v] of [[98, 47], [25, 38], [91, 223], [26, 222]]) {
+    part("leg", () => at(...project(u, v), () => post(h)));
   }
-  part("top", () =>
-    at(0, -h, () => {
-      top(
-        "M10 307L66 339Q87 351 110 338C156 312 167 315 181 336L223 410Q244 447 282 425L337 393",
-        "L337 355L134 238",
-        12,
-        pearl,
-        shade,
-      );
-    }),
-  );
+  part("top", () => at(0, -h, tabletop));
 }
 
 function wallpaper() {
@@ -121,48 +134,46 @@ function wallpaper() {
   path("M9 12h5m57 5h6m9-8h5m-70 15h6", "none", paper, 3);
 }
 
-function retro() {
-  block(102, 299, 39, 61, 72, shade, silver, pearl);
-  face(97, 221, () => {
-    rect(0, 0, 68, 83, 7, pearl);
-    rect(5, 6, 58, 52, 6, metal);
-    group("translate(8 9) scale(.52 .77)", () => part("screen", wallpaper));
-    rect(8, 9, 52, 46, 3, "none");
-    rect(9, 66, 28, 4, 1, dark);
-    rect(46, 65, 11, 7, 1, shade);
-    dot(59, 76, 1.5, ink);
-  });
-  face(
-    64,
-    208,
-    () => {
-      for (let i = 0; i < 5; i++) path("M6 " + (i * 4 + 23) + "h15", "none", ink, 1.5);
-    },
-    1,
-  );
+const centre = 121;
+
+function monitor() {
+  const width = 90;
+  const left = centre - width / 2;
+  // Brushed base, neck and slim widescreen, facing into the chair opening.
+  block(...project(97, centre + 16), 32, 18, 2.4, metal, steel, silver);
+  block(...project(98, centre + 5, 2.4), 10, 5, 15, silver, metal, pearl);
+  block(...project(94, centre + 5, 14), 10, 9, 4, metal, steel, silver);
+  block(...project(91, left + width, 10), width, 3, 53, ink, metal, silver);
+  face(...project(91, left, 63), () => {
+    rect(0, 0, width, 53, 1.5, ink);
+    group("translate(2.5 2.5) scale(.85 .78)", () => part("screen", wallpaper));
+    rect(2.5, 2.5, 85, 46.8, 1, "none", dark, 0.65);
+    path("M1 51.4H89", "none", silver, 1.8);
+    dot(85, 51.4, 0.68, ink, "none");
+  }, 1);
 }
 
 function peripherals() {
-  // The keyboard and mouse pad share the desk axes, with a six-unit gap.
-  flat(86, 318, () => {
-    rect(0, 3, 59, 19, 2, steel);
-    rect(0, 0, 59, 19, 2, pearl);
+  // Leave room for the mouse under the right side of the display.
+  const left = centre - 38;
+  block(...project(74, left + 60), 60, 16, 2.5, shade, steel, pearl);
+  desktop(90, left, 2.5, () => {
     for (let row = 0; row < 4; row++) {
       for (let j = 0; j < 12; j++) {
         if (row === 3 && j > 2 && j < 9) continue;
         const paint = (row === 0 && j === 0) || (row === 2 && j === 11) ? steel : paper;
-        rect(2 + j * 4.65, 1.9 + row * 4, row === 3 && j === 2 ? 31.4 : 3.6, 3, 0.45, paint, ink, 0.55);
+        rect(1.8 + j * 4.8, 1.45 + row * 3.5, row === 3 && j === 2 ? 32.5 : 3.7, 2.65, 0.4, paint, ink, 0.5);
       }
     }
+  });
 
-    rect(65, 1, 22, 26, 4, steel);
-    // Run the cable over the pad and behind the computer.
-    path("M78.4 3.1C78 -6 92 2 91 -16", "none", ink, 1.1);
-    at(76, 14, () => {
-      // Lift the shell vertically in the isometric view, keeping its base on the pad.
+  // The mouse sits on its own pad to the right, with the wheel towards the screen.
+  desktop(94, left + 65, 0, () => {
+    rect(0, 0, 22, 22, 3, steel);
+    at(11, 11, () => {
       const shell = "M-5.6 -4Q-5.6 -8.5 0 -8.5T5.6 -4V3Q5.6 9 0 9T-5.6 3Z";
       path(shell, shade, ink, 1);
-      at(2.4, -2.4, () => {
+      at(-2.4, -2.4, () => {
         path(shell, paper, ink, 1);
         path("M0 -8.5V-1M-5.6 -1H5.6", "none", ink, 1);
         rect(-1.1, -6, 2.2, 3.7, 1, steel, ink, 0.8);
@@ -172,35 +183,31 @@ function peripherals() {
 }
 
 function tower() {
-  const x = 262,
-    y = 409,
-    h = 75,
-    l = 50,
-    r = 38;
-  block(x, y, l, r, h, silver, pearl, pearl);
-  face(x, y - h, () => {
-    rect(4, 7, r - 8, 13, 1, pearl);
-    rect(7, 12, r - 14, 3, 0, dark);
-    rect(4, 23, r - 8, 9, 1, shade);
-    dot(9, 41, 3, steel);
-    for (let i = 0; i < 4; i++) path("M7 " + (h - 19 + i * 4) + "h" + (r - 14));
+  // Turn the chassis a quarter turn so its narrow face looks into the same
+  // opening as the display and its depth follows the right-hand return.
+  const u = 58, v = 211, width = 30, depth = 40, height = 65;
+  block(...project(u, v + width), width, depth, height, pearl, shade, pearl);
+  face(...project(u, v, height), () => {
+    rect(3, 5, 24, 13, 2, silver);
+    dot(9, 11.5, 3.1, steel);
+    path("M17 12h2m3 0h2", "none", ink, 1.6);
+    rect(4, 23, 22, 37, 2, dark);
+    for (let y = 27; y <= 56; y += 4) path("M8 " + y + "h14", "none", metal, 1.55);
+  }, 1);
+  face(...project(u, v + width, height), () => {
+    rect(4, 5, depth - 8, height - 10, 2, silver, steel, 1);
+    for (let j = 0; j < 6; j++) path("M" + (9 + 3.6 * j) + " 41v12", "none", steel, 1.5);
+    dot(31, 10, 1.2, steel, "none");
+    dot(31, height - 10, 1.2, steel, "none");
   });
-  face(
-    x - l,
-    y - h - l * k,
-    () => {
-      for (let i = 0; i < 5; i++) path("M8 " + (h - 10 - i * 4) + "h" + (l - 18), "none", steel, 1.5);
-    },
-    1,
-  );
 }
 
 // The embedded image follows the page's color-scheme, even on a saved dark theme.
 function lamp() {
-  at(36, 306, () => {
+  at(...project(53, 35), () => {
     draw(`<style>.lit { display: none } @media (prefers-color-scheme: dark) { .lit { display: inline } }</style>
 <defs>
-  <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="12" y1="-67" x2="108" y2="-4">
+  <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="12" y1="-67" x2="120" y2="32">
     <stop stop-color="${paper}" stop-opacity=".8"/>
     <stop offset=".25" stop-color="${paper}" stop-opacity=".33"/>
     <stop offset=".48" stop-color="${paper}" stop-opacity=".08"/>
@@ -218,16 +225,16 @@ function lamp() {
   </radialGradient>
 </defs>
 <g class="lit" stroke="none">
-  <path d="M2.1 -52L21.9 -82L157 -42Q187 -27 117 10Q70 35 55 25Z" fill="url(#beam)"/>
-  <ellipse transform="translate(108 -4) rotate(-27)" rx="73" ry="24" fill="url(#pool)"/>
+  <path d="M-0.2 -53.7L24.2 -80.3L145 23Q135 50 76 23Z" fill="url(#beam)"/>
+  <ellipse transform="translate(120 32) rotate(30)" rx="55" ry="19" fill="url(#pool)"/>
 </g>`);
 
     oval(0, 0, 15, 8, shade);
     oval(0, -3, 15, 8, pearl);
-    rod("M0 -5C-1 -28 -37 -69 -10.6 -81.8", steel, 5);
+    rod("M0 -5C-1 -28 -37 -69 -7.9 -85.2", steel, 5);
 
     // Aim the shade and its bulb along the beam towards the shared work surface.
-    group("translate(12,-67) rotate(-56.7)", () => {
+    group("translate(12,-67) rotate(-47.5)", () => {
       rect(-5, -30, 10, 14, 3, steel);
       dot(0, -27, 4, shade);
       dot(0, -27, 1.5, ink, "none");
@@ -243,12 +250,12 @@ function lamp() {
   });
 }
 
-const height = 99;
+const height = 66;
 part("studio", () => {
   desk(height);
   at(0, -height, () => {
+    part("monitor", monitor);
     part("keys", peripherals);
-    part("monitor", retro);
     part("lamp", lamp);
     part("tower", tower);
   });

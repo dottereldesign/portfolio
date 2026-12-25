@@ -386,12 +386,12 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
   }
 });
 
-test("reduced motion keeps the retro PC still, including on old concept links", async ({ page }) => {
+test("reduced motion keeps the J-shaped workstation still, including on old concept links", async ({ page }) => {
   for (const url of ["/", "/?concept=1&view=empty"]) {
     await page.goto(url);
     const image = page.locator(".hero__stage > img.hero__mark");
     await expect(image).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
-    await expect(image).toHaveAttribute("alt", /retro PC/i);
+    await expect(image).toHaveAttribute("alt", /J-shaped desk.*widescreen monitor/i);
     await image.evaluate(img => img.decode());
     await expect(page.locator(".hero__controls")).toHaveCount(0);
     await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
