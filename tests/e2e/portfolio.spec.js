@@ -89,7 +89,7 @@ test("light mode uses a clean hero surface and a distinct contribution scale", a
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect.poll(
     () => page.locator(".hero").evaluate((hero) => getComputedStyle(hero).backgroundColor),
-  ).toBe("rgb(245, 241, 233)");
+  ).toBe("rgb(248, 245, 238)");
 
   const palette = await page.evaluate(() => {
     const hero = document.querySelector(".hero");
@@ -341,12 +341,21 @@ test("contribution cards sit side by side on desktop and stack on tablet and mob
   }
 });
 
-test("the text-only hero fits both themes and the light header is solid", async ({ page }) => {
+test("the hero fits and matches the solid header in both themes", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".site-header")).toHaveCSS("background-image", "none");
   for (const theme of ["light", "dark"]) {
     if (theme === "dark") await page.locator("[data-theme-toggle]").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    const background = theme === "light" ? "rgb(248, 245, 238)" : "rgb(9, 10, 9)";
+    for (const selector of ["body", ".hero", ".site-header"]) {
+      await expect(page.locator(selector)).toHaveCSS("background-color", background);
+      await expect(page.locator(selector)).toHaveCSS("background-image", "none");
+    }
+    for (const selector of [".site-header", ".hero__side-rail", ".github-activity__panel", ".codex-activity__panel"]) {
+      await expect(page.locator(selector)).toHaveCSS("box-shadow", "none");
+      await expect(page.locator(selector)).toHaveCSS("backdrop-filter", "none");
+    }
     await expect(page.locator(".hero__model, .hero__dock-item")).toHaveCount(0);
     for (const width of [1440, 1024, 390, 320]) {
       await page.setViewportSize({ width, height: 844 });

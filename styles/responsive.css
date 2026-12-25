@@ -28,7 +28,7 @@
   :root { --page-frame-inset: 0.75rem; --page-section-left: var(--page-section-inline); }
   .hero { min-height: max(52rem, 100svh); grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--site-header-height) 1fr auto; padding: var(--hero-frame-inset); }
   .site-header { padding: 0 clamp(1rem, 3.5vw, 1.75rem); }
-  .hero__side-rail { top: calc(var(--page-frame-inset) + var(--site-header-height) + 0.7rem); right: clamp(1.4rem, 5vw, 2.5rem); bottom: auto; left: auto; display: block; width: auto; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+  .hero__side-rail { top: calc(var(--page-frame-inset) + var(--site-header-height) + 0.7rem); right: clamp(1.4rem, 5vw, 2.5rem); bottom: auto; left: auto; display: block; width: auto; padding: 0; border: 0; background: none; animation: none; }
   .hero__side-year { display: none; }
   .hero__content { grid-column: 1; grid-row: 2; align-self: center; width: min(100%, 42rem); margin: 0; padding: 1rem clamp(1rem, 4vw, 2.25rem) clamp(3rem, 6vh, 5rem); }
   .hero__title { max-width: 8ch; font-size: clamp(4.2rem, 12.5vw, 6rem); white-space: normal; }
@@ -116,8 +116,6 @@
     padding: 0;
     border: 0;
     background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
     animation: none;
   }
   .hero__side-year { display: none; }
@@ -131,12 +129,9 @@
     padding: 0;
     border: 1px solid var(--hero-frame-line);
     border-radius: 50%;
-    background: color-mix(in srgb, var(--surface-raised) 90%, transparent);
-    box-shadow: 0 0.85rem 2.5rem rgba(0, 0, 0, 0.3);
+    background: var(--surface-raised);
     color: var(--ink);
     cursor: pointer;
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
-    backdrop-filter: blur(16px) saturate(120%);
     transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 180ms var(--hero-ease);
   }
   .quick-links__toggle:hover { border-color: var(--accent-secondary); transform: translateY(-0.12rem); }
@@ -160,11 +155,8 @@
     overflow: hidden;
     padding: 0.45rem;
     border: 1px solid var(--hero-frame-line);
-    background: color-mix(in srgb, var(--surface-raised) 94%, transparent);
-    box-shadow: 0 1.25rem 4rem rgba(0, 0, 0, 0.36);
+    background: var(--surface-raised);
     transform-origin: right bottom;
-    -webkit-backdrop-filter: blur(20px) saturate(125%);
-    backdrop-filter: blur(20px) saturate(125%);
   }
   html.js .hero__side-rail .social-rail { display: none; }
   html.js .hero__side-rail.is-open .social-rail { display: flex; animation: quick-links-menu-in 260ms var(--hero-ease) both; }
@@ -197,7 +189,6 @@
 
 @media (max-width: 800px), (pointer: coarse) {
   .capabilities--reveal-ready .capability-card__visual,
-  .project-card--reveal-ready .project-card__visual { filter: none; }
   .project-card--reveal-ready { --project-reveal-delay: 0ms !important; }
 }
 

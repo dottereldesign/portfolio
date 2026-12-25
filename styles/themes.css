@@ -3,7 +3,7 @@ html[data-theme="light"] {
   --muted: #5d6158;
   --accent: #d94a1d;
   --accent-secondary: #176f87;
-  --background: #f5f1e9;
+  --background: #f8f5ee;
   --line: rgba(25, 26, 23, 0.2);
   --hero-frame-line: rgba(25, 26, 23, 0.16);
   --supporting-copy: #42463f;
@@ -24,7 +24,6 @@ html[data-theme="light"] .capabilities__github-activity {
 html[data-theme="light"] .github-activity__panel {
   border-color: rgba(34, 74, 47, 0.22);
   background: rgba(255, 252, 244, 0.9);
-  box-shadow: 0 2rem 6rem rgba(61, 75, 54, 0.14);
 }
 
 html[data-theme="light"] .github-activity__panel-header,
@@ -33,7 +32,6 @@ html[data-theme="light"] .github-activity__panel-footer { border-color: rgba(34,
 html[data-theme="light"] .github-calendar__cell,
 html[data-theme="light"] .github-activity__legend i {
   border-color: rgba(18, 75, 42, 0.22);
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.3);
 }
 
 html[data-theme="light"] .github-calendar__month,
@@ -48,7 +46,6 @@ html[data-theme="light"] .toolkit-carousel--after-study {
 
 html[data-theme="light"] .toolkit-carousel__icon {
   background: rgba(255, 253, 248, 0.6);
-  box-shadow: 0 0.8rem 2rem rgba(61, 75, 54, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 @media (min-width: 801px) and (pointer: fine) {
@@ -62,11 +59,11 @@ html[data-theme="light"] .toolkit-carousel__icon {
   .toolkit-carousel,
   .site-footer-section,
   .site-credits {
-    transition: color 500ms ease, background-color 500ms ease, border-color 500ms ease, box-shadow 500ms ease;
+    transition: color 500ms ease, background-color 500ms ease, border-color 500ms ease;
   }
 
   .site-header {
-    transition: transform 260ms var(--hero-ease), color 500ms ease, background-color 500ms ease, border-color 500ms ease, box-shadow 500ms ease;
+    transition: transform 260ms var(--hero-ease), color 500ms ease, background-color 500ms ease, border-color 500ms ease;
   }
 }
 
@@ -75,21 +72,9 @@ html[data-theme="light"] .toolkit-carousel__icon {
   .theme-switcher-grid .orb { transition: transform 520ms cubic-bezier(0.45, 0, 0.2, 1), filter 220ms ease; }
   .theme-switcher-grid .orb-disc { transition: fill 420ms ease; }
   .theme-switcher-grid .orb-cutout { transition: transform 520ms cubic-bezier(0.45, 0, 0.2, 1); }
-  .theme-switcher-grid .cloud-ball { transition: top 420ms ease, left 420ms ease, width 420ms ease, height 420ms ease, border-radius 320ms ease, background-color 320ms ease, filter 180ms ease, transform 420ms ease; }
-  .theme-switcher-grid .star { transition: opacity 320ms ease, background-color 320ms ease, filter 180ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .theme-switcher-grid .cloud-ball { transition: top 420ms ease, left 420ms ease, width 420ms ease, height 420ms ease, border-radius 320ms ease, background-color 320ms ease, transform 420ms ease; }
+  .theme-switcher-grid .star { transition: opacity 320ms ease, background-color 320ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
 }
-
-html[data-theme="light"] body {
-  background-color: var(--background);
-  background-image: none;
-}
-
-html[data-theme="light"] .hero {
-  background: var(--background);
-}
-
-html[data-theme="light"] .hero::before,
-html[data-theme="light"] .hero::after { background: none; opacity: 0; }
 
 html[data-theme="light"] .hero__title {
   width: max-content;
@@ -113,42 +98,18 @@ html[data-theme="light"] .hero__role {
 
 html[data-theme="light"] .hero__role .slash { color: inherit; }
 
-html[data-theme="light"] .site-header {
-  background: #f8f5ee;
-  box-shadow: 0 0.75rem 2.5rem rgba(83, 54, 38, 0.1);
-}
-
 html[data-theme="light"] .hero__side-rail {
-  background: linear-gradient(180deg, rgba(248, 245, 238, 0.92), rgba(241, 236, 226, 0.82));
   color: rgba(25, 26, 23, 0.62);
 }
 
 html[data-theme="light"] .hero__content .eyebrow--availability { color: #2e773b; }
-html[data-theme="light"] .hero__content .eyebrow--availability .status-dot { background: #57b85c; box-shadow: 0 0 0.85rem rgba(87, 184, 92, 0.55); }
-
-html[data-theme="light"] .capabilities::before {
-  background:
-    radial-gradient(ellipse 58% 70% at 80% 34%, rgba(79, 92, 165, 0.13) 0%, rgba(93, 104, 169, 0.065) 40%, transparent 72%),
-    radial-gradient(ellipse 48% 30% at 16% 78%, rgba(111, 77, 145, 0.09) 0%, transparent 70%),
-    radial-gradient(ellipse 28% 46% at 98% 84%, rgba(62, 119, 151, 0.075) 0%, transparent 72%);
-}
-
-html[data-theme="light"] .capabilities::after {
-  background: linear-gradient(180deg, #f7f3ea 0%, rgba(247, 243, 234, 0.94) 14%, rgba(241, 241, 242, 0.72) 42%, rgba(238, 239, 244, 0.3) 74%, transparent 100%);
-}
+html[data-theme="light"] .hero__content .eyebrow--availability .status-dot { background: #57b85c; }
 
 html[data-theme="light"] .location-study img { mix-blend-mode: multiply; }
 
 html[data-theme="dark"] .location-study img {
   opacity: 0.82;
   filter: grayscale(1) invert(0.94) hue-rotate(180deg) brightness(0.72) contrast(1.08);
-}
-
-html[data-theme="light"] .work-placeholder::before {
-  background:
-    radial-gradient(ellipse 56% 58% at 82% 14%, rgba(116, 55, 91, 0.11) 0%, rgba(133, 77, 105, 0.055) 42%, transparent 72%),
-    radial-gradient(ellipse 48% 34% at 16% 62%, rgba(95, 68, 128, 0.085) 0%, transparent 70%),
-    radial-gradient(ellipse 32% 50% at 100% 88%, rgba(151, 76, 105, 0.06) 0%, transparent 72%);
 }
 
 html[data-theme="light"] .project-card__visual--line {
@@ -171,12 +132,6 @@ html[data-theme="light"] .project-card__visual--lime {
 html[data-theme="light"] .site-credits {
   background-color: transparent;
   background-image: none;
-}
-
-html[data-theme="light"] .site-footer-section::before { background: radial-gradient(ellipse 50% 90% at 84% 50%, rgba(53, 94, 124, 0.075), transparent 72%); }
-
-html[data-theme="light"] .hero__study {
-  background: rgba(247, 243, 234, 0.84);
 }
 
 html[data-theme="light"] .hero__study-item--bronze { --study-metal: #8f4f2c; }

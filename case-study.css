@@ -2,7 +2,7 @@
   --ink: #e8e7e1;
   --muted: #9ea096;
   --accent: #ff5a24;
-  --background: #08090d;
+  --background: #090a09;
   --surface: #10110f;
   --surface-raised: #151714;
   --line: rgba(232, 231, 225, 0.18);
@@ -19,9 +19,7 @@ html {
 body {
   margin: 0;
   color: var(--ink);
-  background:
-    radial-gradient(circle at 78% 8%, rgba(255, 90, 36, 0.16), transparent 26rem),
-    linear-gradient(180deg, #0b0c10 0%, var(--background) 42%, #0b0c0a 100%);
+  background: var(--background);
   font-family: "Space Grotesk", sans-serif;
   line-height: 1.6;
 }
@@ -244,9 +242,7 @@ a:focus-visible {
   margin-top: clamp(3rem, 7vw, 6rem);
   padding: clamp(3rem, 7vw, 6rem);
   border: 1px solid var(--line);
-  background:
-    linear-gradient(115deg, rgba(255, 90, 36, 0.18), transparent 58%),
-    var(--surface-raised);
+  background: var(--surface-raised);
 }
 
 .case-next h2 { max-width: 56rem; }

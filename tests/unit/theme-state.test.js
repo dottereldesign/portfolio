@@ -13,6 +13,6 @@ test("normaliseTheme accepts dark and defaults every other value to light", () =
 test("theme helpers return the next state and matching browser colour", () => {
   assert.equal(getNextTheme("dark"), "light");
   assert.equal(getNextTheme("light"), "dark");
-  assert.equal(getThemeColour("dark"), "#10110f");
-  assert.equal(getThemeColour("light"), "#efebe2");
+  assert.equal(getThemeColour("dark"), "#090a09");
+  assert.equal(getThemeColour("light"), "#f8f5ee");
 });

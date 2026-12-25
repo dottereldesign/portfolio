@@ -8,7 +8,6 @@
   border-radius: 1cqw;
   background: radial-gradient(circle at 50% 88%, #484743 0 3%, transparent 4%),
     linear-gradient(to bottom, var(--swatch) 52%, color-mix(in srgb, var(--swatch) 60%, white) 52% 74%, #eee8db 74%);
-  box-shadow: 0 2px 5px #0003;
   transform-origin: 50% 88%;
   transform: rotate(var(--angle));
   animation: design-fan 4.5s ease-in-out infinite;
