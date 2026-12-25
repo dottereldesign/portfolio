@@ -176,7 +176,7 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   touch-action: pan-y pinch-zoom;
   user-select: none;
 }
-.hero__controls:not([hidden]) { display: flex; align-items: center; gap: 0.75rem; }
+.hero__controls:not([hidden]) { display: grid; grid-template-columns: repeat(4, auto); align-items: center; gap: 0.75rem; }
 .hero__counter { color: var(--muted); font: 0.75rem/1 "DM Mono", monospace; letter-spacing: 0.06em; white-space: nowrap; }
 .hero__controls button {
   display: grid;
@@ -192,8 +192,36 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 .hero__controls svg { width: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
-.hero__controls button:is(:hover, :focus-visible) { background: var(--ink); border-color: var(--ink); color: var(--background); }
+.hero__controls [data-step]:is(:hover, :focus-visible) { background: var(--ink); border-color: var(--ink); color: var(--background); }
 .hero__controls button:focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: 3px; }
+.hero__controls .hero__setup {
+  display: flex;
+  gap: 0.45rem;
+  width: auto;
+  border: 0;
+  border-radius: 0.25rem;
+  font: 0.7rem/1 "DM Mono", monospace;
+  white-space: nowrap;
+}
+.hero__setup span {
+  display: flex;
+  align-items: center;
+  width: 2rem;
+  height: 1.125rem;
+  padding: 0.125rem;
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+}
+.hero__setup span::after {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 180ms ease;
+}
+.hero__setup[aria-checked="true"] span { background: currentColor; }
+.hero__setup[aria-checked="true"] span::after { transform: translateX(0.875rem); background: var(--background); }
 .hero__content a { pointer-events: auto; }
 .eyebrow { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1.7rem; color: var(--accent-secondary); font-family: "DM Mono", monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .eyebrow--status { color: var(--accent); }

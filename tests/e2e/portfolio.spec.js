@@ -380,40 +380,66 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
   }
 });
 
-test("hero gallery cycles through 20 images with buttons and arrow keys", async ({ page }) => {
+test("hero gallery cycles through five desks and shares the chosen PC setup view", async ({ page }) => {
   await page.goto("/");
   const image = page.locator("img.hero__mark");
   const counter = page.locator(".hero__counter");
   const previous = page.getByRole("button", { name: "Previous concept" });
   const next = page.getByRole("button", { name: "Next concept" });
-  const expectConcept = async (number) => {
+  const setup = page.getByRole("switch", { name: "PC setup" });
+  const expectConcept = async (number, equipped = true) => {
     const index = String(number).padStart(2, "0");
-    await expect(counter).toHaveText(`${index} / 20`);
-    await expect(image).toHaveAttribute("src", new RegExp(`assets/jw-concepts/${index}\\.svg(?:\\?|$)`));
+    await expect(counter).toHaveText(`${index} / 05`);
+    await expect(setup).toHaveAttribute("aria-checked", String(equipped));
+    await expect(image).toHaveAttribute("src", `assets/jw-desks/${index}${equipped ? "-pc" : ""}.svg`);
     await image.evaluate(img => img.decode());
   };
 
   await expectConcept(1);
   await previous.click();
-  await expectConcept(20);
-  for (let number = 1; number <= 19; number++) {
+  await expectConcept(5);
+  for (let number = 1; number <= 4; number++) {
     await next.click();
     await expectConcept(number);
   }
+  await setup.click();
+  await expectConcept(4, false);
   await next.press("ArrowRight");
-  await expectConcept(20);
+  await expectConcept(5, false);
+  for (let number = 1; number <= 3; number++) {
+    await next.click();
+    await expectConcept(number, false);
+  }
   await previous.press("ArrowLeft");
-  await expectConcept(19);
-  await expect(page).toHaveURL(/\?concept=19$/);
+  await expectConcept(2, false);
+  await expect(page).toHaveURL(/\?concept=2&view=empty$/);
   await page.reload();
-  await expectConcept(19);
+  await expectConcept(2, false);
 
   const box = await image.boundingBox();
   await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.25, box.y + box.height / 2);
   await page.mouse.up();
-  await expectConcept(20);
+  await expectConcept(3, false);
+  await setup.press("Space");
+  await expectConcept(3);
+  await expect(page).toHaveURL(/\?concept=3$/);
+});
+
+test("the PC desk lamp responds to the portfolio theme without changing images", async ({ page }) => {
+  await page.goto("/");
+  const image = page.locator("img.hero__mark");
+  const toggle = page.locator("[data-theme-toggle]");
+  // Keep the transparent parts of the SVG identical in both screenshots.
+  await page.addStyleTag({ content: ".hero { background: #888 !important; }" });
+  await image.evaluate(img => img.decode());
+  const daylight = await image.screenshot();
+  await toggle.click();
+  await expect(image).toHaveAttribute("src", "assets/jw-desks/01-pc.svg");
+  await expect.poll(async () => (await image.screenshot()).equals(daylight)).toBe(false);
+  await toggle.click();
+  await expect.poll(async () => (await image.screenshot()).equals(daylight)).toBe(true);
 });
 
 test("mobile gallery keeps the hero name, work link and qualifications clear", async ({ page }) => {
@@ -424,6 +450,7 @@ test("mobile gallery keeps the hero name, work link and qualifications clear", a
     page.getByRole("button", { name: "Previous concept" }),
     page.locator(".hero__counter"),
     page.getByRole("button", { name: "Next concept" }),
+    page.getByRole("switch", { name: "PC setup" }),
   ];
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });

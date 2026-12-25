@@ -4,31 +4,43 @@ if (gallery) {
   const mark = gallery.querySelector(".hero__mark");
   const controls = gallery.querySelector(".hero__controls");
   const counter = gallery.querySelector(".hero__counter");
-  const total = 20;
-  const requested = Number(new URLSearchParams(location.search).get("concept"));
+  const setup = gallery.querySelector(".hero__setup");
+  const total = 5;
+  const params = new URLSearchParams(location.search);
+  const requested = Number(params.get("concept"));
   let current = Number.isInteger(requested) && requested >= 1 && requested <= total ? requested : 1;
+  let equipped = params.get("view") !== "empty";
 
-  function showConcept() {
+  function showConcept(updateUrl = false) {
     const number = String(current).padStart(2, "0");
-    mark.src = `assets/jw-concepts/${number}.svg`;
-    counter.textContent = `${number} / ${total}`;
-  }
-
-  function step(direction) {
-    current = ((current - 1 + direction + total) % total) + 1;
-    showConcept();
+    mark.src = `assets/jw-desks/${number}${equipped ? "-pc" : ""}.svg`;
+    mark.alt = equipped ? "Isometric desk with a PC setup between two JW logos" : "Empty isometric desk between two JW logos";
+    counter.textContent = `${number} / ${String(total).padStart(2, "0")}`;
+    setup.setAttribute("aria-checked", String(equipped));
+    if (!updateUrl) return;
 
     // Keep a concept shareable without filling browser history while browsing.
     const url = new URL(location.href);
     url.searchParams.set("concept", current);
+    if (equipped) url.searchParams.delete("view");
+    else url.searchParams.set("view", "empty");
     history.replaceState(history.state, "", url);
   }
 
-  controls.querySelectorAll("button").forEach(button => {
+  function step(direction) {
+    current = ((current - 1 + direction + total) % total) + 1;
+    showConcept(true);
+  }
+
+  setup.addEventListener("click", () => {
+    equipped = !equipped;
+    showConcept(true);
+  });
+  controls.querySelectorAll("[data-step]").forEach(button => {
     button.addEventListener("click", () => step(Number(button.dataset.step)));
   });
   controls.addEventListener("keydown", event => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target === setup || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
     step(event.key === "ArrowRight" ? 1 : -1);
