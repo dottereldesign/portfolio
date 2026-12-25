@@ -26,7 +26,7 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
   await expect(page.locator(".site-footer nav a")).toHaveText([/Email/, /Phone/, /LinkedIn/, /GitHub/]);
 
-  await expect(page.locator(".project-card")).toHaveCount(9);
+  await expect(page.locator(".project-card")).toHaveCount(6);
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
 });
 

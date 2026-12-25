@@ -15,7 +15,7 @@ test("homepage retains its recruiter-focused SEO and project content", async () 
   assert.match(html, /"@type": "ProfilePage"/);
   assert.match(html, /"@type": "Person"/);
   assert.doesNotMatch(html, /href="projects\/bewriteback\/"/);
-  assert.equal(projectCards.length, 9);
+  assert.equal(projectCards.length, 6);
 });
 
 test("every portfolio page uses the rounded Logo 08 favicons", async () => {
