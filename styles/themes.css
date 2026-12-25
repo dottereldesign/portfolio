@@ -83,6 +83,15 @@ html[data-theme="light"] .hero__title {
   -webkit-text-fill-color: currentColor;
 }
 
+html[data-theme="light"] .hero__title .scramble-character.is-resolved {
+  color: inherit;
+}
+
+html[data-theme="light"] .hero__title .scramble-character:not(.is-resolved) {
+  color: var(--accent);
+  -webkit-text-fill-color: var(--accent);
+}
+
 html[data-theme="light"] .hero__role {
   color: var(--ink);
 }
