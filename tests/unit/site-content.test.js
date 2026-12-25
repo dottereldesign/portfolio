@@ -58,12 +58,11 @@ test("crawl files and the first-party case study remain present", async () => {
   assert.doesNotMatch(actionPlan, /type="checkbox"/);
 });
 
-test("homepage footer links to the action plan", async () => {
+test("homepage footer only contains contact links", async () => {
   const html = await read("index.html");
-  assert.match(html, /href="action-plan\/">Action plan/);
-  assert.match(html, /href="logo-options\/">Logo options/);
-  assert.match(html, /href="assets\/Jamie-Wilson-CV\.pdf"[^>]*>Current CV/);
-  assert.match(html, /href="assets\/Jamie-Wilson-CV-v2\.pdf"[^>]*>CV #2 \(review\)/);
+  const footer = html.split('<footer class="site-footer">')[1].split("</footer>")[0];
+  assert.doesNotMatch(footer, /full-time web developer|Available in Christchurch|CV|action-plan|logo-options/);
+  assert.equal(footer.match(/<a href=/g).length, 4);
 });
 
 test("logo options page presents three generated 3x3 navbar concept sheets", async () => {

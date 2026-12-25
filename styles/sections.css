@@ -871,17 +871,10 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .site-footer { position: relative; z-index: 3; max-width: 96rem; margin-inline: auto; }
 
 .site-footer {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 3rem;
-  margin-top: 0;
   padding: clamp(2rem, 4vw, 3rem) 0 clamp(3rem, 6vw, 5rem);
   border-top: 1px solid var(--hero-frame-line);
 }
-.site-footer p { margin: 0 0 0.4rem; font-size: 1rem; }
-.site-footer > div > span { color: var(--muted); font-family: "DM Mono", monospace; font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; }
-.site-footer nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem 1.5rem; }
+.site-footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 1.5rem; }
 .site-footer a { color: var(--muted); font-family: "DM Mono", monospace; font-size: 0.64rem; letter-spacing: 0.09em; text-transform: uppercase; transition: color 180ms ease; }
 .site-footer a span { color: var(--accent-secondary); }
 .site-footer a:hover { color: var(--ink); }

@@ -24,8 +24,7 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page).toHaveTitle("Jamie Wilson | Christchurch Web Developer");
   await expect(page.getByRole("heading", { level: 1, name: "Jamie Wilson" })).toBeVisible();
   await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Current CV", exact: true })).toHaveAttribute("href", "assets/Jamie-Wilson-CV.pdf");
-  await expect(page.getByRole("link", { name: /cv #2/i })).toHaveAttribute("href", "assets/Jamie-Wilson-CV-v2.pdf");
+  await expect(page.locator(".site-footer nav a")).toHaveText([/Email/, /Phone/, /LinkedIn/, /GitHub/]);
 
   await expect(page.locator(".project-card")).toHaveCount(9);
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
@@ -400,10 +399,8 @@ test("crawl files are publicly reachable from the local build", async ({ request
   expect(darkFavicon.headers()["content-type"]).toContain("image/png");
 });
 
-test("action plan is static, organised and linked from the footer", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /action plan/i }).click();
-
+test("action plan is static and organised", async ({ page }) => {
+  await page.goto("/action-plan/");
   await expect(page).toHaveURL(/\/action-plan\/$/);
   await expect(page).toHaveTitle("Portfolio Action Plan | Jamie Wilson");
   await expect(page.getByRole("heading", { level: 1, name: "Portfolio & job-search action plan" })).toBeVisible();
@@ -426,12 +423,12 @@ test("action plan remains readable without mobile overflow", async ({ page }) =>
   await expect(page.getByText("Jade Software", { exact: true })).toBeVisible();
 });
 
-test("Jamie Wilson mark is active and the footer links to three responsive 3x3 studies", async ({ page }) => {
+test("Jamie Wilson mark is active and logo options shows three responsive 3x3 studies", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".site-header .logo img")).toHaveAttribute("src", "assets/jamie-wilson-mark.svg");
   await expect(page.locator('link[rel="icon"][media="(prefers-color-scheme: dark)"]')).toHaveAttribute("href", "assets/favicons/favicon-dark.png");
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "assets/favicons/apple-touch-icon.png");
-  await page.getByRole("link", { name: /logo options/i }).click();
+  await page.goto("/logo-options/");
 
   await expect(page).toHaveURL(/\/logo-options\/$/);
   await expect(page).toHaveTitle("Logo Options | Jamie Wilson");

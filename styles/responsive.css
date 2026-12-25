@@ -54,8 +54,6 @@
   .capability-card__description { min-height: 0; }
   .work-heading { padding-top: 0; }
   .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site-footer { display: block; }
-  .site-footer nav { justify-content: flex-start; margin-top: 2rem; }
 }
 
 @media (max-width: 600px) {
