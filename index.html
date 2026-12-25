@@ -98,7 +98,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=isometric-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=shelves-1" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
   </head>
   <body>
@@ -189,7 +189,18 @@
       <section class="hero__content">
         <p class="eyebrow eyebrow--status eyebrow--availability"><span class="status-dot" aria-hidden="true"></span> Available for work</p>
         <h1 id="hero-title" class="hero__title" aria-label="Jamie Wilson"><span aria-hidden="true">Jamie Wilson</span></h1>
-        <img class="hero__mark" src="assets/jw-isometric.svg" width="593" height="759" alt="" />
+        <div class="hero__gallery" role="group" aria-label="JW shelving concepts">
+          <img class="hero__mark" src="assets/jw-concepts/01.svg" width="593" height="759" alt="Isometric shelving and drawers between two JW logos" draggable="false" />
+          <div class="hero__controls" hidden>
+            <button type="button" aria-label="Previous concept" data-step="-1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8" /></svg>
+            </button>
+            <span class="hero__counter" aria-live="polite" aria-atomic="true"></span>
+            <button type="button" aria-label="Next concept" data-step="1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8" /></svg>
+            </button>
+          </div>
+        </div>
         <p class="hero__role">Code <span class="slash">/</span> Creative Design <span class="slash">/</span> Automation <span class="slash">/</span> AI</p>
         <p class="hero__intro">Part designer, part developer,<br>part “wait, I can automate that.”</p>
         <a class="cta" href="#work">Explore my work <span aria-hidden="true">↓</span></a>
@@ -379,6 +390,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=isometric-1"></script>
+    <script type="module" src="script.js?v=shelves-1"></script>
   </body>
 </html>

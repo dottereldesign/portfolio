@@ -30,7 +30,8 @@
   .hero__side-rail { top: calc(var(--page-frame-inset) + var(--site-header-height) + 0.7rem); right: clamp(1.4rem, 5vw, 2.5rem); bottom: auto; left: auto; display: block; width: auto; padding: 0; border: 0; background: none; animation: none; }
   .hero__side-year { display: none; }
   .hero__content { grid-column: 1; display: grid; grid-template-columns: 55% 45%; justify-items: start; padding: 1rem clamp(1rem, 4vw, 2.25rem) clamp(3rem, 6vh, 5rem); }
-  .hero__content .hero__mark { position: static; grid-area: 1 / 2 / 6; place-self: center end; width: 94%; max-height: 25rem; transform: none; }
+  .hero__content .hero__gallery { position: static; grid-area: 1 / 2 / 6; place-self: center end; width: 94%; transform: none; }
+  .hero__mark { max-height: 25rem; }
   .hero__title { align-self: center; max-width: 100%; font-size: clamp(4.2rem, 12.5vw, 6rem); white-space: normal; }
   html[data-theme="light"] .hero__title { width: auto; }
   .hero__title .scramble-space { display: block; width: 100% !important; height: 0; }
@@ -62,7 +63,10 @@
   .site-header__actions { gap: 0.65rem; }
   .hero__content { grid-template-columns: minmax(0, 1fr); padding: 1rem 1rem clamp(2.5rem, 5vh, 3.5rem); }
   .hero__title { grid-area: 2 / 1; max-width: 56%; font-size: min(14vw, 5.4rem); }
-  .hero__content .hero__mark { grid-area: 2 / 1; width: 39%; }
+  .hero__content .hero__gallery { grid-area: 2 / 1; width: 39%; gap: 0.5rem; }
+  .hero__controls:not([hidden]) { gap: 0.25rem; }
+  .hero__counter { font-size: 0.625rem; letter-spacing: 0; }
+  .hero__controls button { width: 2.5rem; height: 2.5rem; }
   .hero__content .eyebrow { margin-bottom: 1rem; }
   .hero__role { margin-top: 1.2rem; font-size: clamp(0.82rem, 3.5vw, 1rem); }
   .hero__study-grid { grid-template-columns: 1fr; }

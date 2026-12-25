@@ -156,16 +156,44 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 
 .hero__content { position: relative; z-index: auto; grid-column: 2; grid-row: 2; align-self: center; width: min(100%, 132rem); margin: 0; padding: clamp(2rem, 6vh, 5rem) clamp(1.5rem, 4vw, 4.5rem); pointer-events: none; }
 .hero__content > * { position: relative; z-index: 3; }
-.hero__content .hero__mark {
+.hero__content .hero__gallery {
   position: absolute;
   top: calc(50% - 2.5rem);
   right: clamp(1.5rem, 4vw, 4.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
   width: min(35vw, 50rem);
-  height: auto;
-  max-height: max(32rem, 100svh - 16rem);
-  object-fit: contain;
   transform: translateY(-50%);
+  pointer-events: auto;
 }
+.hero__mark {
+  width: 100%;
+  height: auto;
+  max-height: max(29rem, 100svh - 19rem);
+  object-fit: contain;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.hero__controls:not([hidden]) { display: flex; align-items: center; gap: 0.75rem; }
+.hero__counter { color: var(--muted); font: 0.75rem/1 "DM Mono", monospace; letter-spacing: 0.06em; white-space: nowrap; }
+.hero__controls button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.hero__controls svg { width: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.hero__controls button:is(:hover, :focus-visible) { background: var(--ink); border-color: var(--ink); color: var(--background); }
+.hero__controls button:focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: 3px; }
 .hero__content a { pointer-events: auto; }
 .eyebrow { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1.7rem; color: var(--accent-secondary); font-family: "DM Mono", monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .eyebrow--status { color: var(--accent); }
