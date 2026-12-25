@@ -556,15 +556,17 @@ test("mobile quick links support keyboard dismissal without page overflow", asyn
 });
 
 test("crawl files are publicly reachable from the local build", async ({ request }) => {
-  const [robots, sitemap, caseStudy, actionPlan, reviewCv, favicon, lightFavicon, darkFavicon] = await Promise.all([
+  const [robots, sitemap, caseStudy, actionPlan, reviewCv, favicon, adaptiveFavicon, lightFavicon, darkFavicon, touchIcon] = await Promise.all([
     request.get("/robots.txt"),
     request.get("/sitemap.xml"),
     request.get("/projects/bewriteback/"),
     request.get("/action-plan/"),
     request.get("/assets/Jamie-Wilson-CV-v2.pdf"),
     request.get("/favicon.ico"),
+    request.get("/assets/favicons/jw.svg"),
     request.get("/assets/favicons/favicon-light.png"),
     request.get("/assets/favicons/favicon-dark.png"),
+    request.get("/assets/favicons/apple-touch-icon.png"),
   ]);
 
   expect(robots.ok()).toBeTruthy();
@@ -576,10 +578,12 @@ test("crawl files are publicly reachable from the local build", async ({ request
   expect(reviewCv.ok()).toBeTruthy();
   expect(reviewCv.headers()["content-type"]).toContain("application/pdf");
   expect(favicon.ok()).toBeTruthy();
-  expect(lightFavicon.ok()).toBeTruthy();
-  expect(darkFavicon.ok()).toBeTruthy();
-  expect(lightFavicon.headers()["content-type"]).toContain("image/png");
-  expect(darkFavicon.headers()["content-type"]).toContain("image/png");
+  expect(adaptiveFavicon.ok()).toBeTruthy();
+  expect(adaptiveFavicon.headers()["content-type"]).toContain("image/svg+xml");
+  for (const png of [lightFavicon, darkFavicon, touchIcon]) {
+    expect(png.ok()).toBeTruthy();
+    expect(png.headers()["content-type"]).toContain("image/png");
+  }
 });
 
 test("action plan is static and organised", async ({ page }) => {
@@ -609,8 +613,7 @@ test("action plan remains readable without mobile overflow", async ({ page }) =>
 test("Jamie Wilson mark is active and logo options shows three responsive 3x3 studies", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".site-header .logo img")).toHaveAttribute("src", "assets/jamie-wilson-mark.svg");
-  await expect(page.locator('link[rel="icon"][media="(prefers-color-scheme: dark)"]')).toHaveAttribute("href", "assets/favicons/favicon-dark.png");
-  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "assets/favicons/apple-touch-icon.png");
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"][sizes="any"]')).toHaveAttribute("href", "assets/favicons/jw.svg");
   await page.goto("/logo-options/");
 
   await expect(page).toHaveURL(/\/logo-options\/$/);

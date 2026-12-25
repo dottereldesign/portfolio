@@ -20,25 +20,36 @@ test("homepage retains its recruiter-focused SEO and project content", async () 
   assert.equal(projectCards.length, 6);
 });
 
-test("every portfolio page uses the rounded Logo 08 favicons", async () => {
-  const [homepage, actionPlan, logoOptions, caseStudy, lightIcon, darkIcon, touchIcon, legacyIcon] = await Promise.all([
-    read("index.html"),
-    read("action-plan/index.html"),
-    read("logo-options/index.html"),
-    read("projects/bewriteback/index.html"),
-    stat(new URL("../../assets/favicons/favicon-light.png", import.meta.url)),
-    stat(new URL("../../assets/favicons/favicon-dark.png", import.meta.url)),
-    stat(new URL("../../assets/favicons/apple-touch-icon.png", import.meta.url)),
-    stat(new URL("../../favicon.ico", import.meta.url)),
-  ]);
+test("the adaptive favicon uses the header JW paths and browser colour scheme", async () => {
+  const mark = await read("assets/jamie-wilson-mark.svg");
+  const icon = await read("assets/favicons/jw.svg");
+  const paths = svg => Array.from(svg.matchAll(/<path\b[^>]*\bd="([^"]+)"/g), match => match[1]);
+  assert.ok(paths(mark).length > 0);
+  assert.deepEqual(paths(icon), paths(mark));
+  assert.match(icon, /prefers-color-scheme:\s*dark/);
+});
 
-  assert.match(homepage, /href="assets\/favicons\/favicon-light\.png"/);
-  assert.match(homepage, /href="assets\/favicons\/favicon-dark\.png" media="\(prefers-color-scheme: dark\)"/);
-  assert.match(actionPlan, /href="\.\.\/assets\/favicons\/favicon-dark\.png"/);
-  assert.match(logoOptions, /href="\.\.\/assets\/favicons\/favicon-dark\.png"/);
-  assert.match(caseStudy, /href="\.\.\/\.\.\/assets\/favicons\/favicon-dark\.png"/);
-  assert.doesNotMatch(`${homepage}${caseStudy}`, /data:image\/svg\+xml/);
-  [lightIcon, darkIcon, touchIcon, legacyIcon].forEach(({ size }) => assert.ok(size > 1_000 && size < 30_000));
+test("every portfolio page links to the same adaptive favicon and PNG fallbacks", async () => {
+  for (const file of ["index.html", "action-plan/index.html", "logo-options/index.html", "projects/bewriteback/index.html"]) {
+    const html = await read(file);
+    const prefix = "../".repeat(file.split("/").length - 1) + "assets/favicons/";
+    const links = html.match(/<link\b[^>]*rel="(?:icon|apple-touch-icon)"[^>]*>/g) || [];
+    assert.ok(links.some(tag => tag.includes(`href="${prefix}jw.svg"`) && tag.includes('type="image/svg+xml"')), file);
+    for (const theme of ["light", "dark"]) {
+      const link = links.find(tag => tag.includes(`media="(prefers-color-scheme: ${theme})"`));
+      assert.ok(link?.includes(`href="${prefix}favicon-${theme}.png?v=`), file);
+    }
+    const touch = links.find(tag => tag.includes('rel="apple-touch-icon"'));
+    assert.ok(touch?.includes(`href="${prefix}apple-touch-icon.png?v=`), file);
+    assert.doesNotMatch(html, /data:image\/svg\+xml/);
+  }
+});
+
+test("the legacy favicon includes small and high-resolution JW icons", async () => {
+  const icon = await readFile(new URL("../../favicon.ico", import.meta.url));
+  assert.equal(icon.readUInt16LE(2), 1);
+  const sizes = Array.from({ length: icon.readUInt16LE(4) }, (_, i) => icon[6 + i * 16]);
+  for (const size of [16, 32, 48, 64]) assert.ok(sizes.includes(size));
 });
 
 test("crawl files and the first-party case study remain present", async () => {
