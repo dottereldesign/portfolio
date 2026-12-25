@@ -98,10 +98,10 @@ async function readArtwork(src, signal) {
   return root;
 }
 
-async function initAssembly(stage) {
+export async function initAssembly(stage, playback) {
   const image = stage.querySelector(".hero__mark");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  if (!image || reduce.matches || (location.hash && location.hash !== "#top")) {
+  if (!image || reduce.matches) {
     stage.classList.add("is-ready");
     return;
   }
@@ -128,6 +128,7 @@ async function initAssembly(stage) {
 
   reduce.addEventListener("change", stop, { signal });
   window.addEventListener("pagehide", stop, { signal });
+  playback.addEventListener("abort", stop, { signal });
 
   try {
     const artwork = await readArtwork(image.src, signal);
@@ -158,6 +159,3 @@ async function initAssembly(stage) {
     fallback(error);
   }
 }
-
-const stage = document.querySelector(".hero__stage");
-if (stage) initAssembly(stage);

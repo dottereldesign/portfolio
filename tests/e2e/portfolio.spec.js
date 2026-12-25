@@ -386,8 +386,8 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
   }
 });
 
-test("reduced motion keeps the retro PC still, including on old concept links", async ({ page }) => {
-  for (const url of ["/", "/?concept=1&view=empty"]) {
+test("reduced motion keeps the PC and Eclipse still and hides the effect picker", async ({ page }) => {
+  for (const url of ["/", "/?concept=1&view=empty", "/?eclipse=3"]) {
     await page.goto(url);
     const image = page.locator(".hero__stage > img.hero__mark");
     await expect(image).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
@@ -395,7 +395,8 @@ test("reduced motion keeps the retro PC still, including on old concept links", 
     await image.evaluate(img => img.decode());
     await expect(page.locator(".hero__controls")).toHaveCount(0);
     await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
-    await expect(page.locator(".hero__motion")).toHaveCount(0);
+    await expect(page.locator(".hero__motion, .eclipse-motion")).toHaveCount(0);
+    await expect(page.locator(".eclipse-picker")).toBeHidden();
     await expect(image).toBeVisible();
   }
 });
@@ -405,6 +406,8 @@ test("legacy intro links play Assembly once at full size and work links skip it"
   await page.goto("/?intro=4", { waitUntil: "domcontentloaded" });
   const stage = page.locator(".hero__stage");
   await expect(stage.locator("svg.hero__motion")).toBeVisible();
+  await expect(stage.locator("svg.eclipse-motion")).toBeVisible();
+  await expect(stage).toHaveAttribute("data-eclipse", "1");
   await expect(stage).toHaveClass(/is-playing/);
   await expect(stage.locator('[data-part="upper"] > g > g')).toHaveCount(3);
   // Compare the plate to the SVG viewport so responsive image sizing cancels out.
@@ -413,14 +416,56 @@ test("legacy intro links play Assembly once at full size and work links skip it"
     return [relative.a, relative.d];
   });
   for (const axis of scale) expect(axis).toBeCloseTo(1, 5);
-  await expect(page.getByRole("button", { name: "Replay animation" })).toHaveCount(0);
-  await expect(stage.locator("svg.hero__motion")).toHaveCount(0, { timeout: 8000 });
+  await expect(stage.locator("svg.hero__motion, svg.eclipse-motion")).toHaveCount(0, { timeout: 8000 });
   await expect(stage).not.toHaveClass(/is-playing/);
   await expect(stage.locator("img.hero__mark")).toBeVisible();
 
   await page.goto("/?intro=2#work");
   await expect(stage).toHaveClass(/is-ready/);
-  await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
+  await expect(stage.locator("svg.hero__motion, svg.eclipse-motion")).toHaveCount(0);
+});
+
+test("the five Eclipse effects wrap, preview independently and replay with Assembly", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?eclipse=5", { waitUntil: "domcontentloaded" });
+  const stage = page.locator(".hero__stage");
+  const backdrop = stage.locator("svg.eclipse-motion");
+  const assembly = stage.locator("svg.hero__motion");
+  const count = page.locator(".eclipse-picker__count");
+  const next = page.getByRole("button", { name: "Next effect" });
+  const previous = page.getByRole("button", { name: "Previous effect" });
+
+  await expect(stage).toHaveAttribute("data-eclipse", "5");
+  await expect(backdrop).toBeVisible();
+  await expect(assembly).toBeVisible();
+  await expect(assembly).toHaveCount(0, { timeout: 8000 });
+  await expect(backdrop).toHaveCount(0);
+
+  for (let effect = 1; effect <= 5; effect++) {
+    await next.click();
+    await expect(stage).toHaveAttribute("data-eclipse", String(effect));
+    await expect(count).toHaveText(`0${effect} / 05`);
+    expect(new URL(page.url()).searchParams.get("eclipse")).toBe(String(effect));
+    await expect(backdrop).toBeVisible();
+    await expect(assembly).toHaveCount(0);
+  }
+  await next.press("ArrowRight");
+  await expect(count).toHaveText("01 / 05");
+  await previous.press("ArrowLeft");
+  await expect(count).toHaveText("05 / 05");
+  await previous.click();
+  await expect(count).toHaveText("04 / 05");
+
+  await page.getByRole("button", { name: "Replay entrance" }).click();
+  await expect(assembly).toBeVisible();
+  await expect(backdrop).toBeVisible();
+  await expect(stage).toHaveAttribute("data-eclipse", "4");
+
+  await resizeHero(page, 568, 320);
+  const picker = await page.locator(".eclipse-picker").boundingBox();
+  expect(picker.y + picker.height).toBeLessThanOrEqual(320);
+  expect(picker.x + picker.width / 2).toBeCloseTo(284, 0);
 });
 
 test("Eclipse stacks the JW, name and availability on phones and tablets", async ({ page }) => {
