@@ -391,7 +391,7 @@ test("reduced motion keeps the J-shaped workstation still, including on old conc
     await page.goto(url);
     const image = page.locator(".hero__stage > img.hero__mark");
     await expect(image).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
-    await expect(image).toHaveAttribute("alt", /office chair.*curved ultrawide monitor.*on the J of a single JW logo/i);
+    await expect(image).toHaveAttribute("alt", /mesh office chair.*curved ultrawide monitor.*on the J of a single JW logo/i);
     await image.evaluate(img => img.decode());
     await expect(page.locator(".hero__controls")).toHaveCount(0);
     await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
@@ -400,43 +400,25 @@ test("reduced motion keeps the J-shaped workstation still, including on old conc
   }
 });
 
-test("the hero cycles through five distinct chairs and supports direct links and arrow keys", async ({ page }) => {
-  await page.goto("/");
-  const next = page.getByRole("button", { name: "Next chair" });
-  const name = page.locator(".chair-picker__name");
-  const chair = page.locator(".hero__chair");
-  const previews = [];
-  for (const [i, label] of ["Mesh", "Shell", "Executive", "Studio", "High-back"].entries()) {
-    await expect(name).toHaveText(label);
-    await expect(page.locator(".chair-picker__count")).toHaveText(`0${i + 1} / 05`);
-    await expect(chair.locator("[data-chair]")).toHaveAttribute("href", new RegExp(`#chair-${i + 1}$`));
-    await expect(chair.locator("[data-chair]")).toBeVisible();
-    await expect(chair.locator("[data-mat]")).toBeVisible();
-    // Measure in SVG units so all five chairs stay at seated height on the mat.
-    const { height, bottom, matTop, matHeight } = await chair.evaluate(svg => {
-      const seat = svg.querySelector("[data-chair]").getBBox();
-      const mat = svg.querySelector("[data-mat]").getBBox();
-      return { height: seat.height, bottom: seat.y + seat.height, matTop: mat.y, matHeight: mat.height };
-    });
-    expect(height, label).toBeGreaterThan(85);
-    expect(height, label).toBeLessThan(150);
-    expect(bottom, label).toBeGreaterThan(matTop + matHeight / 2);
-    expect(bottom, label).toBeLessThanOrEqual(matTop + matHeight);
-    const preview = await chair.screenshot();
-    expect(previews.some(previous => previous.equals(preview)), label).toBe(false);
-    previews.push(preview);
-    await next.click();
-  }
-  await expect(name).toHaveText("Mesh");
-  await page.getByRole("button", { name: "Previous chair" }).click();
-  await expect(name).toHaveText("High-back");
+test("old chair links show the fixed mesh chair on its mat without preview controls", async ({ page }) => {
+  await page.goto("/?chair=5");
+  await expect(page.locator(".chair-picker, .hero__chair")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /previous chair|next chair/i })).toHaveCount(0);
 
-  await page.goto("/?chair=2");
-  await expect(name).toHaveText("Shell");
-  await next.press("ArrowRight");
-  await expect(name).toHaveText("Executive");
-  await next.press("ArrowLeft");
-  await expect(name).toHaveText("Shell");
+  // Inspect the final image in its own coordinate system, independent of Assembly timing.
+  await page.goto(await page.locator(".hero__mark").evaluate(image => image.currentSrc));
+  const chair = page.locator('[data-part="chair"]');
+  await expect(chair).toBeVisible();
+  await expect(chair.locator('[fill="url(#weave)"]')).toBeVisible();
+  const { height, bottom, matTop, matHeight } = await chair.evaluate(element => {
+    const seat = element.getBBox();
+    const mat = document.querySelector('[data-part="mat"]').getBBox();
+    return { height: seat.height, bottom: seat.y + seat.height, matTop: mat.y, matHeight: mat.height };
+  });
+  expect(height).toBeGreaterThan(85);
+  expect(height).toBeLessThan(150);
+  expect(bottom).toBeGreaterThan(matTop + matHeight / 2);
+  expect(bottom).toBeLessThanOrEqual(matTop + matHeight);
 });
 
 test("legacy links play Assembly over a static Eclipse and work links skip it", async ({ page }) => {
@@ -485,7 +467,7 @@ test("Eclipse stacks the JW, name and availability on phones and tablets", async
     const header = await page.locator(".site-header").boundingBox();
     const study = await page.locator(".hero__study").boundingBox();
     let bottom = header.y + header.height;
-    for (const selector of [".hero__mark", ".chair-picker", ".hero__title > span", ".hero__content .eyebrow--availability"]) {
+    for (const selector of [".hero__mark", ".hero__title > span", ".hero__content .eyebrow--availability"]) {
       const part = await page.locator(selector).boundingBox();
       expect(part.x).toBeGreaterThanOrEqual(0);
       expect(part.x + part.width).toBeLessThanOrEqual(width);
@@ -528,7 +510,7 @@ test("Eclipse keeps its disc and ring on every screen, including old layout link
   }
 });
 
-test("the PC desk lamp responds to the portfolio theme without changing images", async ({ page }) => {
+test("the yellow lamp responds to the portfolio theme without changing images", async ({ page }) => {
   await page.goto("/");
   const image = page.locator("img.hero__mark");
   const toggle = page.locator("[data-theme-toggle]");
@@ -545,6 +527,14 @@ test("the PC desk lamp responds to the portfolio theme without changing images",
   await expect.poll(async () => (await image.screenshot()).equals(daylight)).toBe(false);
   await toggle.click();
   await expect.poll(async () => (await image.screenshot()).equals(daylight)).toBe(true);
+
+  await page.goto(await image.evaluate(img => img.currentSrc));
+  const hasYellowBeam = await page.locator("#beam stop").evaluateAll(stops => stops.some(stop => {
+    const style = getComputedStyle(stop);
+    const [red, green, blue] = style.stopColor.match(/\d+/g).map(Number);
+    return Number(style.stopOpacity) > 0 && red >= green && green > blue + 40;
+  }));
+  expect(hasYellowBeam).toBe(true);
 });
 
 test("mobile quick links support keyboard dismissal without page overflow", async ({ page }) => {

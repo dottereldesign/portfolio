@@ -55,8 +55,8 @@ function boot({ screen, lamp }) {
   };
 }
 
-function assembly(parts, mat, chair) {
-  const { svg, lower, keys, monitor, tower, lamp } = parts;
+function assembly(parts) {
+  const { svg, lower, keys, monitor, tower, lamp, mat, chair } = parts;
   const base = splitPlate(svg, lower).reverse();
   const power = boot(parts);
   return (t) => {
@@ -91,10 +91,8 @@ async function readArtwork(src, signal) {
 
 async function initAssembly(stage) {
   const image = stage.querySelector(".hero__mark");
-  const mat = stage.querySelector("[data-mat]");
-  const chair = stage.querySelector("[data-chair]");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  if (!image || !mat || !chair || reduce.matches || (location.hash && location.hash !== "#top")) {
+  if (!image || reduce.matches || (location.hash && location.hash !== "#top")) {
     stage.classList.add("is-ready");
     return;
   }
@@ -109,10 +107,6 @@ async function initAssembly(stage) {
     controller.abort();
     cancelAnimationFrame(frame);
     svg?.remove();
-    for (const part of [mat, chair]) {
-      part.removeAttribute("transform");
-      part.removeAttribute("opacity");
-    }
     stage.classList.remove("is-playing");
     stage.classList.add("is-ready");
   }
@@ -134,7 +128,7 @@ async function initAssembly(stage) {
     if (image.clientWidth <= 240) svg.setAttribute("stroke-width", 3);
     stage.append(svg);
 
-    const render = assembly(prepare(svg), mat, chair);
+    const render = assembly(prepare(svg));
     let start;
     function tick(now) {
       try {

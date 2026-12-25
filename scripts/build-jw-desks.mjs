@@ -56,8 +56,8 @@ const oval = (x, y, rx, ry, fill, stroke = ink, sw = 1.3) =>
     `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`,
   );
 const dot = (x, y, r, fill, stroke) => oval(x, y, r, r, fill, stroke);
-function rod(d, colour, thickness) {
-  path(d, "none", ink, thickness + 2.4);
+function rod(d, colour, thickness, outline = 2.4) {
+  path(d, "none", ink, thickness + outline);
   path(d, "none", colour, thickness);
 }
 function block(x, y, l, r, h, left = silver, right = shade, top = paper) {
@@ -184,24 +184,26 @@ function tower() {
 
 // The embedded image follows the page's color-scheme, even on a saved dark theme.
 function lamp() {
+  const light = "#ffda44";
+  const bulb = "#fff6a1";
   at(...project(53, 35), () => {
     draw(`<style>.lit { display: none } @media (prefers-color-scheme: dark) { .lit { display: inline } }</style>
 <defs>
   <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="12" y1="-67" x2="120" y2="32">
-    <stop stop-color="${paper}" stop-opacity=".8"/>
-    <stop offset=".25" stop-color="${paper}" stop-opacity=".33"/>
-    <stop offset=".48" stop-color="${paper}" stop-opacity=".08"/>
-    <stop offset=".62" stop-color="${paper}" stop-opacity="0"/>
+    <stop stop-color="${bulb}" stop-opacity=".95"/>
+    <stop offset=".25" stop-color="${light}" stop-opacity=".55"/>
+    <stop offset=".65" stop-color="${light}" stop-opacity=".16"/>
+    <stop offset="1" stop-color="${light}" stop-opacity="0"/>
   </linearGradient>
   <radialGradient id="glow">
-    <stop stop-color="${paper}"/>
-    <stop offset=".3" stop-color="${paper}" stop-opacity=".72"/>
-    <stop offset="1" stop-color="${silver}" stop-opacity="0"/>
+    <stop stop-color="${bulb}"/>
+    <stop offset=".3" stop-color="${light}" stop-opacity=".83"/>
+    <stop offset="1" stop-color="${light}" stop-opacity="0"/>
   </radialGradient>
   <radialGradient id="pool">
-    <stop stop-color="${paper}" stop-opacity=".34"/>
-    <stop offset=".72" stop-color="${paper}" stop-opacity=".19"/>
-    <stop offset="1" stop-color="${paper}" stop-opacity="0"/>
+    <stop stop-color="${light}" stop-opacity=".3"/>
+    <stop offset=".72" stop-color="${light}" stop-opacity=".13"/>
+    <stop offset="1" stop-color="${light}" stop-opacity="0"/>
   </radialGradient>
 </defs>
 <g class="lit" stroke="none">
@@ -221,12 +223,72 @@ function lamp() {
       path("M-18 0Q-15 -22 -5 -22H5Q15 -22 18 0Z", silver);
       path("M-12 -6Q-10 -16 -6 -17", "none", paper, 2);
       oval(0, 0, 18, 6.5, pearl);
-      oval(0, 0, 8, 4, silver);
+      oval(0, 0, 8, 4, bulb);
       draw('<g class="lit">');
       oval(0, 9, 34, 34, "url(#glow)", "none");
-      oval(0, 1, 12, 4, paper, "none");
+      oval(0, 1, 12, 4, bulb, "none");
       draw("</g>");
     });
+  });
+}
+
+// Keep the castors and mat at the underside of the J, facing the display.
+const swivel = project(33, centre, -62.05);
+function mat() {
+  oval(0, 1.8, 40, n(40 * k), steel, ink, 1);
+  oval(0, 0, 40, n(40 * k), shade, ink, 1.2);
+  oval(0, 0, 37.5, n(37.5 * k), shade, ink, 0.5);
+}
+
+function chairBase() {
+  const feet = Array.from({ length: 5 }, (_, i) => {
+    const angle = (i / 5 - 0.055) * 2 * Math.PI;
+    return { x: 32 * Math.cos(angle), y: 32 * k * Math.sin(angle) };
+  }).sort((a, b) => a.y - b.y);
+  for (const { x, y } of feet) {
+    at(x, y, () => {
+      oval(1, -4.6, 4.8, 4, dark, ink, 1);
+      oval(-1, -3.9, 3.5, 3.9, ink, ink, 1);
+      oval(-1, -3.9, 1.65, 1.95, silver, ink, 0.5);
+    });
+    rod(`M0 -11Q${xy(x * 0.85, y * 0.7 - 11)} ${xy(x, y - 8)}`, silver, 4, 2);
+  }
+  rod("M0 -11V-32", silver, 7, 2);
+  rod("M0 -11V-20", steel, 9, 2);
+  oval(0, -30, 14, 6, dark, ink, 1);
+  path("M9 -31l9 8h5", "none", ink, 2.5);
+}
+
+function armrest(side) {
+  const p = (u, z, v = 26) => xy(u + side * v, (side * v - u) * k - z);
+  rod(`M${p(1, 34, 16)}L${p(1, 35)}L${p(1, 56)}`, metal, 3.8, 2);
+  rod(`M${p(-12, 57)}L${p(14, 57)}`, dark, 6, 2);
+  path(`M${p(-12, 59)}L${p(14, 59)}`, "none", steel, 2);
+}
+
+function meshChair() {
+  chairBase();
+  armrest(-1);
+  path("M-42 -43V-35Q-42 -32 -35 -28L-10 -14Q0 -8 11 -14L37 -29Q43 -32 43 -36V-43Z", dark);
+  path("M-37 -49L-11 -64Q0 -70 12 -64L37 -50Q49 -43 38 -36L10 -20Q0 -15 -11 -20L-37 -35Q-48 -42 -37 -49Z", steel);
+  path("M6 -15Q10 -16 13 -18L38 -32", "none", steel, 0.9);
+  armrest(1);
+
+  // Reclined back with a woven inset and forked lumbar support.
+  draw(`<defs>
+<pattern id="weave" width="3" height="3" patternUnits="userSpaceOnUse">
+  <rect width="3" height="3" fill="${dark}" stroke="none"/>
+  <path d="M0 0H3M0 0V3" fill="none" stroke="${metal}" stroke-width="1.3"/>
+</pattern>
+</defs>`);
+  group("matrix(1 0.57735 0.12 0.93 -29.48 -76.98)", () => {
+    path("M-22 6Q-21 -6 -7 -6H20Q30 -6 29 6L25 35Q24 42 17 46L-17 39Z", shade);
+    path("M-23 9Q-24 0 -14 0H15Q25 0 24 10L20 37Q19 46 9 46H-9Q-19 46 -20 37Z", paper);
+    path("M-19 10Q-20 4 -14 4H15Q21 4 20 11L16 36Q15 42 9 42H-9Q-15 42 -16 36Z", "url(#weave)", ink, 1);
+    path("M-19 24Q-14 23 -11 28L0 36L12 27Q15 24 19 24L17 31L5 43V53L-5 55V43L-17 31Z", silver);
+    path("M-4 38Q0 35 4 38V56L0 61H-5Z", paper, ink, 1);
+    oval(0, 42, 2.6, 2.6, dark, ink, 1);
+    path("M-7 11H7", "none", silver, 1.5);
   });
 }
 
@@ -236,6 +298,8 @@ part("studio", () => {
   part("lamp", lamp);
   part("tower", tower);
 });
+part("mat", () => at(...swivel, mat));
+part("chair", () => at(...swivel, meshChair));
 
 const illustration = source
   .replace(/viewBox="[^"]+"/, `viewBox="${viewBox}"`)
