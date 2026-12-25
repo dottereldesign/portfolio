@@ -15,6 +15,8 @@ test("homepage retains its recruiter-focused SEO and project content", async () 
   assert.match(html, /"@type": "ProfilePage"/);
   assert.match(html, /"@type": "Person"/);
   assert.doesNotMatch(html, /href="projects\/bewriteback\/"/);
+  const hero = html.split('<section class="hero__content">')[1].split("</section>")[0];
+  assert.doesNotMatch(hero, /Creative Design|Part designer, part developer|Explore my work/i);
   assert.equal(projectCards.length, 6);
 });
 
@@ -114,12 +116,8 @@ test("the homepage omits the laptop artwork, dock and preload", async () => {
 });
 
 test("homepage display headings and body copy have safe vertical spacing", async () => {
-  const [baseStyles, sectionStyles] = await Promise.all([
-    read("styles/base.css"),
-    read("styles/sections.css"),
-  ]);
+  const sectionStyles = await read("styles/sections.css");
 
-  assert.match(baseStyles, /\.hero__intro \{[^}]*line-height: 1\.7;/);
   assert.match(sectionStyles, /\.capabilities h2 \{[^}]*line-height: 0\.98;/);
   assert.match(sectionStyles, /padding-block: 0\.06em 0\.13em/);
   assert.match(sectionStyles, /\.capabilities__lede \{[^}]*line-height: 1\.7;/);

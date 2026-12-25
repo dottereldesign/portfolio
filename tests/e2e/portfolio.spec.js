@@ -23,6 +23,8 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
 
   await expect(page).toHaveTitle("Jamie Wilson | Christchurch Web Developer");
   await expect(page.getByRole("heading", { level: 1, name: "Jamie Wilson" })).toBeVisible();
+  await expect(page.locator(".hero__content .eyebrow--availability")).toHaveText("Available for work");
+  await expect(page.locator(".hero__role, .hero__intro, .hero__content .cta")).toHaveCount(0);
   await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
   await expect(page.locator(".site-footer nav a")).toHaveText([/Email/, /Phone/, /LinkedIn/, /GitHub/]);
 
@@ -33,8 +35,7 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
 test("selected work lands below the header and the desktop rail stays connected", async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    await page.getByRole("link", { name: "Explore my work" }).click();
+    await page.goto("/#work");
     await expect(page).toHaveURL(/#work$/);
     const header = page.locator(".site-header");
     await expect(header).toHaveClass(/site-header--docked/);
@@ -95,12 +96,10 @@ test("light mode uses a clean hero surface and a distinct contribution scale", a
   const palette = await page.evaluate(() => {
     const hero = document.querySelector(".hero");
     const heroTitle = document.querySelector(".hero__title");
-    const heroRole = document.querySelector(".hero__role");
     const panel = document.querySelector(".github-activity__panel");
     const levels = [...document.querySelectorAll(".github-activity__legend i")];
     return {
       heroBackground: getComputedStyle(hero).backgroundImage,
-      heroRoleBlend: getComputedStyle(heroRole).mixBlendMode,
       heroTitleBackground: getComputedStyle(heroTitle).backgroundImage,
       heroTitleBlend: getComputedStyle(heroTitle).mixBlendMode,
       levelColours: levels.map((level) => getComputedStyle(level).backgroundColor),
@@ -112,7 +111,6 @@ test("light mode uses a clean hero surface and a distinct contribution scale", a
   expect(palette.heroBackground).toBe("none");
   expect(palette.heroTitleBackground).toBe("none");
   expect(palette.heroTitleBlend).toBe("normal");
-  expect(palette.heroRoleBlend).toBe("normal");
   expect(new Set(palette.levelColours).size).toBe(5);
   expect(palette.levelColours[0]).not.toBe(palette.panelBackground);
   expect(palette.panelBorder).not.toBe("rgba(0, 0, 0, 0)");
@@ -369,13 +367,15 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       const title = await page.locator(".hero__title > span").boundingBox();
       const mark = await artwork.boundingBox();
       const header = await page.locator(".site-header").boundingBox();
-      const link = await page.locator(".hero__content .cta").boundingBox();
+      const availability = await page.locator(".hero__content .eyebrow--availability").boundingBox();
       const study = await page.locator(".hero__study").boundingBox();
       expect(title.x + title.width).toBeLessThan(mark.x);
       expect(mark.x + mark.width).toBeLessThan(width);
       expect(mark.y).toBeGreaterThan(header.y + header.height);
       expect(mark.y + mark.height).toBeLessThan(study.y);
-      expect(link.y + link.height).toBeLessThan(study.y);
+      expect(availability.y).toBeGreaterThan(header.y + header.height);
+      expect(availability.y + availability.height).toBeLessThanOrEqual(title.y);
+      expect(title.y + title.height).toBeLessThan(study.y);
     }
   }
 });
@@ -443,7 +443,7 @@ test("the PC desk lamp responds to the portfolio theme without changing images",
   await expect.poll(async () => (await image.screenshot()).equals(daylight)).toBe(true);
 });
 
-test("mobile gallery keeps the hero name, work link and qualifications clear", async ({ page }) => {
+test("mobile gallery keeps the hero name, availability and qualifications clear", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".hero__title > span")).toHaveClass(/is-scramble-ready/);
   const gallery = [
@@ -456,7 +456,7 @@ test("mobile gallery keeps the hero name, work link and qualifications clear", a
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     const title = await page.locator(".hero__title > span").boundingBox();
-    const link = await page.getByRole("link", { name: "Explore my work" }).boundingBox();
+    const availability = await page.locator(".hero__content .eyebrow--availability").boundingBox();
     const study = await page.locator(".hero__study").boundingBox();
     for (const part of gallery) {
       await expect(part).toBeVisible();
@@ -464,7 +464,7 @@ test("mobile gallery keeps the hero name, work link and qualifications clear", a
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
       expect(box.y + box.height).toBeLessThanOrEqual(study.y);
-      for (const text of [title, link]) {
+      for (const text of [title, availability]) {
         const separate = box.x >= text.x + text.width || box.x + box.width <= text.x ||
           box.y >= text.y + text.height || box.y + box.height <= text.y;
         expect(separate, `${part} should clear the text at ${width}px`).toBe(true);

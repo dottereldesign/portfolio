@@ -83,12 +83,6 @@ html[data-theme="light"] .hero__title {
   -webkit-text-fill-color: currentColor;
 }
 
-html[data-theme="light"] .hero__role {
-  color: var(--ink);
-}
-
-html[data-theme="light"] .hero__role .slash { color: inherit; }
-
 html[data-theme="light"] .hero__side-rail {
   color: rgba(25, 26, 23, 0.62);
 }
