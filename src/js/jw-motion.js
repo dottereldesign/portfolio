@@ -16,13 +16,7 @@ function prepare(svg) {
   const parts = {};
   for (const el of svg.querySelectorAll("[data-part]")) parts[el.dataset.part] = el;
   parts.legs = [...svg.querySelectorAll('[data-part="leg"]')];
-  const scene = add(svg, "g");
-  scene.append(parts.lower, parts.studio.parentNode, parts.upper);
-  return { svg, scene, ...parts };
-}
-
-function camera(scene, zoom) {
-  scene.setAttribute("transform", `translate(296.3 144.6) scale(${zoom}) translate(-296.3 -144.6)`);
+  return { svg, ...parts };
 }
 
 // The static SVG references the same extrusion twice. Split each instance into
@@ -64,15 +58,14 @@ function boot({ screen, lamp }) {
 }
 
 function assembly(parts) {
-  const { scene, svg, lower, upper, legs, top, keys, monitor, tower, lamp } = parts;
+  const { svg, lower, upper, legs, top, keys, monitor, tower, lamp } = parts;
   const base = splitPlate(svg, lower).reverse();
   const lid = splitPlate(svg, upper).reverse();
   const power = boot(parts);
   return (t) => {
-    camera(scene, 0.75 + 0.25 * ease(range(t, 0.08, 0.99)));
     base.forEach((piece, i) => {
       const start = 0.045 * i;
-      arrive(piece, range(t, start, start + 0.31), (i - 1) * 110, 74 - 32 * i);
+      arrive(piece, range(t, start, start + 0.31), (i - 1) * 60, 44 - 18 * i);
     });
     legs.forEach((leg, i) => {
       const start = 0.17 + i * 0.03;
@@ -105,7 +98,7 @@ async function readArtwork(src, signal) {
   return root;
 }
 
-export async function initAssembly(stage) {
+async function initAssembly(stage) {
   const image = stage.querySelector(".hero__mark");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   if (!image || reduce.matches || (location.hash && location.hash !== "#top")) {
@@ -165,3 +158,6 @@ export async function initAssembly(stage) {
     fallback(error);
   }
 }
+
+const stage = document.querySelector(".hero__stage");
+if (stage) initAssembly(stage);

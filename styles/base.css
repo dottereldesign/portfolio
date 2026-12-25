@@ -165,20 +165,34 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 .hero__content > * { position: relative; z-index: 3; }
 .hero__content .eyebrow { grid-area: 2 / 1; }
 .hero__title { grid-area: 3 / 1; }
-.hero__stage { grid-area: 1 / 2 / -1; align-self: center; user-select: none; }
-.hero__mark {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: clamp(22rem, 58svh, 40rem);
-  object-fit: contain;
+.hero__stage {
+  grid-area: 1 / 2 / -1;
+  place-self: center;
+  /* Size the stage to the artwork so the Eclipse ring follows its proportions. */
+  width: min(90%, calc(clamp(22rem, 58svh, 40rem) * 593 / 759));
+  user-select: none;
 }
+.hero__stage::before,
+.hero__stage::after {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  content: "";
+}
+.hero__stage::before { width: 112%; background: #191a17; }
+html[data-theme="dark"] .hero__stage::before { background: #363733; }
+.hero__stage::after { width: 121%; border: 1px solid var(--line); }
+.hero__mark { display: block; width: 100%; height: auto; }
 .hero__stage > svg.hero__motion {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  overflow: hidden;
+  overflow: visible;
   pointer-events: none;
 }
 .hero__stage.is-playing .hero__mark { visibility: hidden; }
@@ -190,7 +204,6 @@ html[data-theme="light"] .hero__motion .lit { display: none; }
   }
   @keyframes hero-mark-fallback { to { opacity: 1; } }
 }
-.hero__controls { display: none; }
 .eyebrow { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1.7rem; color: var(--accent-secondary); font-family: "DM Mono", monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .eyebrow--status { color: var(--accent); }
 .hero__content > .eyebrow { z-index: 50; animation: hero-kicker-in 760ms var(--hero-ease) 320ms backwards; }

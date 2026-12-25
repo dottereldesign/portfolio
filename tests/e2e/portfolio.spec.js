@@ -340,6 +340,12 @@ test("contribution cards sit side by side on desktop and stack on tablet and mob
   }
 });
 
+async function resizeHero(page, width, height) {
+  await page.setViewportSize({ width, height });
+  // Measure after the responsive layout has painted.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
 test("the hero fits and matches the solid header in both themes", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -361,12 +367,10 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
     }
     await expect(page.locator(".hero__model, .hero__dock-item")).toHaveCount(0);
     for (const width of [1920, 1440, 1024]) {
-      await page.setViewportSize({ width, height: 844 });
-      // Measure both elements after the new responsive layout has painted.
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await resizeHero(page, width, 844);
       const title = await page.locator(".hero__title > span").boundingBox();
       const mark = await artwork.boundingBox();
-      await expect(page.locator(".hero__controls")).toBeHidden();
+      await expect(page.locator(".hero__controls")).toHaveCount(0);
       const header = await page.locator(".site-header").boundingBox();
       const availability = await page.locator(".hero__content .eyebrow--availability").boundingBox();
       const study = await page.locator(".hero__study").boundingBox();
@@ -389,20 +393,26 @@ test("reduced motion keeps the retro PC still, including on old concept links", 
     await expect(image).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
     await expect(image).toHaveAttribute("alt", /retro PC/i);
     await image.evaluate(img => img.decode());
-    await expect(page.locator(".hero__controls")).toBeHidden();
+    await expect(page.locator(".hero__controls")).toHaveCount(0);
     await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
     await expect(page.locator(".hero__motion")).toHaveCount(0);
     await expect(image).toBeVisible();
   }
 });
 
-test("legacy intro links play Assembly once and work links skip it", async ({ page }) => {
+test("legacy intro links play Assembly once at full size and work links skip it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/?intro=4", { waitUntil: "domcontentloaded" });
   const stage = page.locator(".hero__stage");
   await expect(stage.locator("svg.hero__motion")).toBeVisible();
   await expect(stage).toHaveClass(/is-playing/);
   await expect(stage.locator('[data-part="upper"] > g > g')).toHaveCount(3);
+  // Compare the plate to the SVG viewport so responsive image sizing cancels out.
+  const scale = await stage.locator('[data-part="upper"]').evaluate(plate => {
+    const relative = plate.ownerSVGElement.getScreenCTM().inverse().multiply(plate.getScreenCTM());
+    return [relative.a, relative.d];
+  });
+  for (const axis of scale) expect(axis).toBeCloseTo(1, 5);
   await expect(page.getByRole("button", { name: "Replay animation" })).toHaveCount(0);
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0, { timeout: 8000 });
   await expect(stage).not.toHaveClass(/is-playing/);
@@ -413,73 +423,55 @@ test("legacy intro links play Assembly once and work links skip it", async ({ pa
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
 });
 
-test("all five mobile layouts keep the artwork, name and controls clear", async ({ page }) => {
-  const next = page.getByRole("button", { name: "Next layout" });
-  const counter = page.locator(".hero__counter");
-  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390]]) {
-    await page.setViewportSize({ width, height });
-    await page.goto("/");
-    await expect(page.locator(".hero__title > span")).toHaveClass(/is-scramble-ready/);
-    await expect(page.locator(".hero__controls")).toBeVisible();
-    for (let layout = 1; layout <= 5; layout++) {
-      if (layout > 1) await next.click();
-      await expect(counter).toHaveText(`0${layout} / 05`);
-      // The last layout places the two words on opposite sides of the artwork.
-      const name = layout === 5 ? ".hero__word" : ".hero__title > span";
-      const parts = await page.locator(`.hero__content .eyebrow--availability, ${name}, .hero__mark, .hero__controls`)
-        .evaluateAll(nodes => nodes.map(node => ({
-          ...node.getBoundingClientRect().toJSON(),
-          name: node.className,
-        })).sort((a, b) => a.top - b.top));
-      expect(parts).toHaveLength(layout === 5 ? 5 : 4);
-      if (layout === 5) {
-        const [first, last] = parts.filter(part => part.name.includes("hero__word"));
-        const art = parts.find(part => part.name.includes("hero__mark"));
-        expect(first.bottom).toBeLessThanOrEqual(art.top);
-        expect(last.top).toBeGreaterThanOrEqual(art.bottom);
-      }
-      const header = await page.locator(".site-header").boundingBox();
-      const study = await page.locator(".hero__study").boundingBox();
-      let bottom = header.y + header.height;
-      for (const part of parts) {
-        expect(part.left).toBeGreaterThanOrEqual(0);
-        expect(part.right).toBeLessThanOrEqual(width);
-        expect(part.top, `${part.name} in layout ${layout} at ${width}px`).toBeGreaterThanOrEqual(bottom);
-        bottom = part.bottom;
-      }
-      expect(bottom).toBeLessThan(study.y);
-      expect(study.y).toBeLessThan(height);
+test("Eclipse stacks the JW, name and availability on phones and tablets", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".hero__title > span")).toHaveClass(/is-scramble-ready/);
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 1200], [844, 390], [800, 600]]) {
+    await resizeHero(page, width, height);
+    const header = await page.locator(".site-header").boundingBox();
+    const study = await page.locator(".hero__study").boundingBox();
+    let bottom = header.y + header.height;
+    for (const selector of [".hero__mark", ".hero__title > span", ".hero__content .eyebrow--availability"]) {
+      const part = await page.locator(selector).boundingBox();
+      expect(part.x).toBeGreaterThanOrEqual(0);
+      expect(part.x + part.width).toBeLessThanOrEqual(width);
+      expect(part.y, `${selector} at ${width}px`).toBeGreaterThanOrEqual(bottom);
+      bottom = part.y + part.height;
     }
+    expect(bottom).toBeLessThan(study.y);
+    expect(study.y).toBeLessThan(height);
   }
 });
 
-test("mobile layout links wrap with buttons, keys and swipes and hide on desktop", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("Eclipse keeps its disc and ring on every screen, including old layout links", async ({ page }) => {
   await page.goto("/?layout=5");
-  const previous = page.getByRole("button", { name: "Previous layout" });
-  const next = page.getByRole("button", { name: "Next layout" });
-  const counter = page.locator(".hero__counter");
-  await expect(counter).toHaveText("05 / 05");
-  await next.press("ArrowRight");
-  await expect(counter).toHaveText("01 / 05");
-  await previous.press("ArrowLeft");
-  await expect(counter).toHaveText("05 / 05");
-  await previous.click();
-  await expect(page).toHaveURL(/\?layout=4$/);
-  const stage = await page.locator(".hero__stage").boundingBox();
-  await page.mouse.move(stage.x + stage.width * 0.75, stage.y + stage.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(stage.x + stage.width * 0.25, stage.y + stage.height / 2);
-  await page.mouse.up();
-  await expect(counter).toHaveText("05 / 05");
-  await expect(page).toHaveURL(/\?layout=5$/);
-  await expect(page.locator(".hero__motion")).toHaveCount(0);
-  await page.setViewportSize({ width: 1024, height: 1200 });
-  await expect(next).toBeVisible();
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await expect(next).toBeHidden();
-  await page.setViewportSize({ width: 800, height: 600 });
-  await expect(next).toBeVisible();
+  await expect(page.locator(".hero__controls")).toHaveCount(0);
+  for (const theme of ["light", "dark"]) {
+    if (theme === "dark") await page.locator("[data-theme-toggle]").click();
+    for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
+      await resizeHero(page, width, height);
+      const [disc, ring] = await page.locator(".hero__stage").evaluate(stage => {
+        const box = stage.getBoundingClientRect();
+        return ["::before", "::after"].map(pseudo => {
+          const style = getComputedStyle(stage, pseudo);
+          return {
+            colour: style.backgroundColor,
+            border: style.borderTopStyle,
+            radius: style.borderRadius,
+            width: parseFloat(style.width) / box.width,
+            height: parseFloat(style.height) / box.width,
+          };
+        });
+      });
+      expect(disc.colour).toBe(theme === "light" ? "rgb(25, 26, 23)" : "rgb(54, 55, 51)");
+      expect(ring.border).toBe("solid");
+      for (const [circle, size] of [[disc, 1.12], [ring, 1.21]]) {
+        expect(circle.radius).toBe("50%");
+        expect(circle.width).toBeCloseTo(size);
+        expect(circle.height).toBeCloseTo(size);
+      }
+    }
+  }
 });
 
 test("the PC desk lamp responds to the portfolio theme without changing images", async ({ page }) => {
@@ -487,7 +479,10 @@ test("the PC desk lamp responds to the portfolio theme without changing images",
   const image = page.locator("img.hero__mark");
   const toggle = page.locator("[data-theme-toggle]");
   // Keep the transparent parts of the SVG identical in both screenshots.
-  await page.addStyleTag({ content: ".hero { background: #888 !important; }" });
+  await page.addStyleTag({ content: `
+    .hero { background: #888 !important; }
+    .hero__stage::before, .hero__stage::after { display: none; }
+  ` });
   await image.evaluate(img => img.decode());
   const src = await image.getAttribute("src");
   const daylight = await image.screenshot();
