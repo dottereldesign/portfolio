@@ -400,7 +400,7 @@ test("reduced motion keeps the J-shaped workstation still, including on old conc
   }
 });
 
-test("the monitor cycles through ten distinct screens and wraps in both directions", async ({ page }) => {
+test("the monitor cycles through twenty distinct screens and wraps in both directions", async ({ page }) => {
   await page.goto("/");
   const stage = page.locator(".hero__stage");
   const mark = stage.locator(".hero__mark");
@@ -409,8 +409,8 @@ test("the monitor cycles through ten distinct screens and wraps in both directio
   const next = picker.getByRole("button", { name: "Next screen" });
   const images = [];
   await expect(name).toHaveText("16-Bit Classic");
-  for (let i = 1; i <= 10; i++) {
-    await expect(picker.locator(".screen-picker__count")).toHaveText(`${String(i).padStart(2, "0")} / 10`);
+  for (let i = 1; i <= 20; i++) {
+    await expect(picker.locator(".screen-picker__count")).toHaveText(`${String(i).padStart(2, "0")} / 20`);
     await expect(stage).toHaveAttribute("data-screen", String(i));
     await expect(mark).toHaveAttribute("src", new RegExp(`#screen-${i}$`));
     // Compare the illustration itself, excluding the changing name and counter.
@@ -421,9 +421,10 @@ test("the monitor cycles through ten distinct screens and wraps in both directio
     await next.click();
   }
   await expect(name).toHaveText("16-Bit Classic");
+  await expect(mark).toHaveAttribute("src", /#screen-1$/);
   await picker.getByRole("button", { name: "Previous screen" }).click();
-  await expect(name).toHaveText("32-Bit Chestnut");
-  await expect(page).toHaveURL(/\?screen=10$/);
+  await expect(name).toHaveText("Aurora");
+  await expect(page).toHaveURL(/\?screen=20$/);
 });
 
 test("the phone preview opens the linked kiwi screen and follows keyboard navigation", async ({ page }) => {
@@ -439,8 +440,10 @@ test("the phone preview opens the linked kiwi screen and follows keyboard naviga
   await expect(art).toHaveAttribute("href", /#screen-10$/);
   await expect(art).toBeVisible();
   await dialog.getByRole("button", { name: "Next screen" }).press("ArrowRight");
-  await expect(art).toHaveAttribute("href", /#screen-1$/);
-  await expect(page.locator(".hero__mark")).toHaveAttribute("src", /#screen-1$/);
+  await expect(dialog.locator("[data-name]")).toHaveText("Amber");
+  await expect(art).toHaveAttribute("href", /#screen-11$/);
+  await expect(page.locator(".hero__mark")).toHaveAttribute("src", /#screen-11$/);
+  await expect(page).toHaveURL(/\?screen=11$/);
   await page.keyboard.press("Escape");
   await expect(dialog).not.toBeVisible();
   await expect(open).toBeFocused();
@@ -471,7 +474,7 @@ test("old chair links show the fixed mesh chair on its mat without chair control
 
 test("legacy links play Assembly over a static Eclipse and work links skip it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/?intro=4&eclipse=5&screen=10", { waitUntil: "domcontentloaded" });
+  await page.goto("/?intro=4&eclipse=5&screen=20", { waitUntil: "domcontentloaded" });
   const stage = page.locator(".hero__stage");
   await expect(stage.locator("svg.hero__motion")).toBeVisible();
   await expect(stage).toHaveClass(/is-playing/);
@@ -501,7 +504,7 @@ test("legacy links play Assembly over a static Eclipse and work links skip it", 
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0, { timeout: 8000 });
   await expect(stage).not.toHaveClass(/is-playing/);
   await expect(stage.locator("img.hero__mark")).toBeVisible();
-  await expect(stage.locator("img.hero__mark")).toHaveAttribute("src", /#screen-10$/);
+  await expect(stage.locator("img.hero__mark")).toHaveAttribute("src", /#screen-20$/);
 
   await page.goto("/?intro=2#work");
   await expect(stage).toHaveClass(/is-ready/);

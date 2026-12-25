@@ -9,6 +9,16 @@ const screens = [
   "8-Bit Forager",
   "Alpine",
   "32-Bit Chestnut",
+  "Amber",
+  "Southern Cross",
+  "Moss",
+  "Cinnamon",
+  "Kōwhai",
+  "Rockpool",
+  "Speckled",
+  "First Steps",
+  "Night Rain",
+  "Aurora",
 ];
 
 const number = value => String(value).padStart(2, "0");
