@@ -364,6 +364,8 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
     await expect(page.locator(".hero__model, .hero__dock-item")).toHaveCount(0);
     for (const width of [1920, 1440, 1024, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 844 });
+      // Measure both elements after the new responsive layout has painted.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       const title = await page.locator(".hero__title > span").boundingBox();
       const mark = await artwork.boundingBox();
       const header = await page.locator(".site-header").boundingBox();
