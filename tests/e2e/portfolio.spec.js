@@ -370,6 +370,7 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       const availability = await page.locator(".hero__content .eyebrow--availability").boundingBox();
       const study = await page.locator(".hero__study").boundingBox();
       expect(title.x + title.width).toBeLessThan(mark.x);
+      if (width <= 600) expect(availability.x + availability.width).toBeLessThan(mark.x);
       expect(mark.x + mark.width).toBeLessThan(width);
       expect(mark.y).toBeGreaterThan(header.y + header.height);
       expect(mark.y + mark.height).toBeLessThan(study.y);
@@ -380,51 +381,15 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
   }
 });
 
-test("hero gallery cycles through five desks and shares the chosen PC setup view", async ({ page }) => {
-  await page.goto("/");
-  const image = page.locator("img.hero__mark");
-  const counter = page.locator(".hero__counter");
-  const previous = page.getByRole("button", { name: "Previous concept" });
-  const next = page.getByRole("button", { name: "Next concept" });
-  const setup = page.getByRole("switch", { name: "PC setup" });
-  const expectConcept = async (number, equipped = true) => {
-    const index = String(number).padStart(2, "0");
-    await expect(counter).toHaveText(`${index} / 05`);
-    await expect(setup).toHaveAttribute("aria-checked", String(equipped));
-    await expect(image).toHaveAttribute("src", new RegExp(`^assets/jw-desks/${index}${equipped ? "-pc" : ""}\\.svg(?:\\?|$)`));
+test("the hero always shows the selected retro PC, including on old concept links", async ({ page }) => {
+  for (const url of ["/", "/?concept=1&view=empty"]) {
+    await page.goto(url);
+    const image = page.locator("img.hero__mark");
+    await expect(image).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
+    await expect(image).toHaveAttribute("alt", /retro PC/i);
     await image.evaluate(img => img.decode());
-  };
-
-  await expectConcept(1);
-  await previous.click();
-  await expectConcept(5);
-  for (let number = 1; number <= 4; number++) {
-    await next.click();
-    await expectConcept(number);
+    await expect(page.locator(".hero__content button, .hero__counter")).toHaveCount(0);
   }
-  await setup.click();
-  await expectConcept(4, false);
-  await next.press("ArrowRight");
-  await expectConcept(5, false);
-  for (let number = 1; number <= 3; number++) {
-    await next.click();
-    await expectConcept(number, false);
-  }
-  await previous.press("ArrowLeft");
-  await expectConcept(2, false);
-  await expect(page).toHaveURL(/\?concept=2&view=empty$/);
-  await page.reload();
-  await expectConcept(2, false);
-
-  const box = await image.boundingBox();
-  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height / 2);
-  await page.mouse.up();
-  await expectConcept(3, false);
-  await setup.press("Space");
-  await expectConcept(3);
-  await expect(page).toHaveURL(/\?concept=3$/);
 });
 
 test("the PC desk lamp responds to the portfolio theme without changing images", async ({ page }) => {
@@ -441,36 +406,6 @@ test("the PC desk lamp responds to the portfolio theme without changing images",
   await expect.poll(async () => (await image.screenshot()).equals(daylight)).toBe(false);
   await toggle.click();
   await expect.poll(async () => (await image.screenshot()).equals(daylight)).toBe(true);
-});
-
-test("mobile gallery keeps the hero name, availability and qualifications clear", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator(".hero__title > span")).toHaveClass(/is-scramble-ready/);
-  const gallery = [
-    page.locator("img.hero__mark"),
-    page.getByRole("button", { name: "Previous concept" }),
-    page.locator(".hero__counter"),
-    page.getByRole("button", { name: "Next concept" }),
-    page.getByRole("switch", { name: "PC setup" }),
-  ];
-  for (const width of [390, 320]) {
-    await page.setViewportSize({ width, height: 844 });
-    const title = await page.locator(".hero__title > span").boundingBox();
-    const availability = await page.locator(".hero__content .eyebrow--availability").boundingBox();
-    const study = await page.locator(".hero__study").boundingBox();
-    for (const part of gallery) {
-      await expect(part).toBeVisible();
-      const box = await part.boundingBox();
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(width);
-      expect(box.y + box.height).toBeLessThanOrEqual(study.y);
-      for (const text of [title, availability]) {
-        const separate = box.x >= text.x + text.width || box.x + box.width <= text.x ||
-          box.y >= text.y + text.height || box.y + box.height <= text.y;
-        expect(separate, `${part} should clear the text at ${width}px`).toBe(true);
-      }
-    }
-  }
 });
 
 test("mobile quick links support keyboard dismissal without page overflow", async ({ page }) => {

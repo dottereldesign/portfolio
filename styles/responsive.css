@@ -26,9 +26,7 @@
   .hero__side-year { display: none; }
   .hero__content { grid-column: 1; display: grid; grid-template-columns: 55% 45%; justify-items: start; margin: 0; padding: 1rem clamp(1rem, 4vw, 2.25rem) clamp(3rem, 6vh, 5rem); }
   .hero__content .eyebrow { grid-area: 1 / 1; align-self: end; }
-  .hero__content .hero__gallery { position: static; grid-area: 1 / 2 / 3; place-self: center end; width: 94%; transform: none; }
-  .hero__mark { max-height: 25rem; }
-  .hero__controls:not([hidden]) { gap: 0.35rem; }
+  .hero__content .hero__mark { position: static; grid-area: 1 / 2 / 3; place-self: center end; width: 94%; max-height: 25rem; transform: none; }
   .hero__title { align-self: start; max-width: 100%; font-size: clamp(4.2rem, 12.5vw, 6rem); white-space: normal; }
   html[data-theme="light"] .hero__title { width: auto; }
   .hero__title .scramble-space { display: block; width: 100% !important; height: 0; }
@@ -58,11 +56,7 @@
   .site-header__actions { gap: 0.65rem; }
   .hero__content { grid-template-columns: minmax(0, 1fr); padding: 1rem 1rem clamp(2.5rem, 5vh, 3.5rem); }
   .hero__title { grid-area: 2 / 1; max-width: 56%; font-size: min(14vw, 5.4rem); }
-  .hero__content .hero__gallery { grid-area: 1 / 1 / 3; width: 39%; gap: 0.5rem; }
-  .hero__controls:not([hidden]) { grid-template-columns: repeat(3, auto); gap: 0 0.25rem; }
-  .hero__setup { grid-column: 1 / -1; justify-self: center; }
-  .hero__counter { font-size: 0.625rem; letter-spacing: 0; }
-  .hero__controls button { width: 2.5rem; height: 2.5rem; }
+  .hero__content .hero__mark { grid-area: 1 / 1 / 3; width: 39%; }
   .hero__content .eyebrow { margin-bottom: 1rem; font-size: min(3.3vw, 0.72rem); }
   .hero__study-grid { grid-template-columns: 1fr; }
   .hero__study-item { min-height: 4.75rem; padding: 0.9rem 1rem; }
