@@ -529,9 +529,10 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-inline: contain;
-  scrollbar-color: #555 transparent;
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
+
+.codex-activity__scroll::-webkit-scrollbar { display: none; }
 
 .codex-calendar {
   --week-count: 52;

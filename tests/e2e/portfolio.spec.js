@@ -297,6 +297,10 @@ test("Codex activity recreates the supplied annual card and animates its blue gr
   await expect(codex.locator("[data-codex-calendar]")).toHaveCSS("--week-count", "52");
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
+    const calendar = codex.locator(".codex-activity__scroll");
+    await calendar.scrollIntoViewIfNeeded();
+    await expect(calendar).toHaveCSS("scrollbar-width", "none");
+    await expect(calendar).toHaveCSS("overflow-x", "auto");
     const stats = codex.locator(".codex-activity__stats");
     expect(await stats.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
