@@ -1,6 +1,6 @@
 @font-face {
   font-family: "JW Display";
-  src: url("./jw-display.woff2") format("woff2");
+  src: url("../assets/jw-display.woff2") format("woff2");
   font-display: swap;
 }
 

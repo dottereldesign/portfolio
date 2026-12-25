@@ -6,6 +6,16 @@ import { fileURLToPath } from "node:url";
 
 const read = (file) => readFile(new URL(`../../${file}`, import.meta.url), "utf8");
 
+test("source and bundled stylesheets resolve the preloaded JW font", async () => {
+  const root = new URL("../../", import.meta.url);
+  const font = new URL("assets/jw-display.woff2", root);
+  assert.ok((await stat(font)).size > 0);
+  for (const file of ["styles/base.css", "assets/portfolio.min.css"]) {
+    const [, path] = (await read(file)).match(/url\(["']?([^"')]*jw-display\.woff2)/);
+    assert.equal(new URL(path, new URL(file, root)).href, font.href);
+  }
+});
+
 test("homepage retains its recruiter-focused SEO and project content", async () => {
   const html = await read("index.html");
   const projectCards = html.match(/<a class="project-card(?:\s[^\"]*)?"/g) || [];
