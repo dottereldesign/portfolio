@@ -1,9 +1,8 @@
-// Run with node scripts/build-jw-chairs.mjs. All chairs share the JW viewBox,
-// so the picker only has to switch one SVG reference to change the furniture.
+// Run after build-jw-desks.mjs so the chairs share the workstation's viewBox.
 import { readFile, writeFile } from "node:fs/promises";
 
 const assets = new URL("../assets/", import.meta.url);
-const logo = await readFile(new URL("jw-isometric.svg", assets), "utf8");
+const logo = await readFile(new URL("jw-desks/03-pc.svg", assets), "utf8");
 const viewBox = logo.match(/viewBox="([^"]+)"/)[1];
 const floor = Number(logo.match(/<use href="#plate" y="([^"]+)"/)[1]);
 const k = 1 / Math.sqrt(3);
@@ -12,10 +11,9 @@ const shade = "#b2b2b2", silver = "#d2d2d2", pearl = "#f0f0f0", paper = "#fffef9
 const n = x => +x.toFixed(2);
 // Local origin is the swivel. Positive u points at the monitor, v at the tower.
 const pt = (u, v, z) => `${n(u + v)},${n((v - u) * k - z)}`;
-const swivel = pt(33, 113, -floor);
-// The desk legs stand on the lower logo. The chair sits in its cutout,
-// one full plate thickness farther down, on the same baseline as the logo.
-const ground = 62.05;
+// The J's underside is the ground for both the mat and the chair.
+const plateThickness = 62.05;
+const swivel = pt(33, 113, -(floor + plateThickness));
 const svg = [];
 const draw = s => svg.push(s);
 function group(attrs, paint) {
@@ -45,9 +43,9 @@ function back(height, lean, paint) {
 
 // A thin, bound mat makes the contact plane visible inside the J's opening.
 function mat() {
-  oval(0, ground + 1.8, 40, 40 * k, steel);
-  oval(0, ground, 40, 40 * k, shade, 1.2);
-  oval(0, ground, 37.5, 37.5 * k, shade, 0.5);
+  oval(0, 1.8, 40, 40 * k, steel);
+  oval(0, 0, 40, 40 * k, shade, 1.2);
+  oval(0, 0, 37.5, 37.5 * k, shade, 0.5);
 }
 
 function base(spokes, colour) {
@@ -56,7 +54,7 @@ function base(spokes, colour) {
   const feet = Array.from({ length: spokes }, (_, i) => {
     const a = (i / spokes + (wheels ? -0.055 : 0.125)) * 2 * Math.PI;
     const x = radius * Math.cos(a);
-    const y = ground + radius * k * Math.sin(a);
+    const y = radius * k * Math.sin(a);
     return { x, y };
   }).sort((a, b) => a.y - b.y);
   for (const { x, y } of feet) {
@@ -69,16 +67,10 @@ function base(spokes, colour) {
         oval(0, -2, 4.5, 2.4, dark);
       }
     });
-    tube(`M0 ${ground - 14}Q${n(x * 0.85)} ${n(ground + (y - ground) * 0.7 - 13)} ${n(x)} ${n(y - (wheels ? 8 : 4))}`, colour, 4);
+    tube(`M0 -11Q${n(x * 0.85)} ${n(y * 0.7 - 11)} ${n(x)} ${n(y - (wheels ? 8 : 4))}`, colour, 4);
   }
-  // Telescoping lift and a foot ring for the raised worktop.
-  tube("M0 48V-32", silver, 8);
-  line("M-2 16V-25", paper, 1.8);
-  tube("M0 48V12", steel, 11);
-  oval(0, 12, 5.5, 2.8, silver);
-  tube("M0 23L-22 22M0 23L21 18", metal, 2.6);
-  tube("M-5 10A23 13.28 0 1 0 5 10", colour, 3.1);
-  oval(0, -24, 8, 3.5, metal);
+  tube("M0 -11V-32", silver, 7);
+  tube("M0 -11V-20", steel, 9);
   oval(0, -30, 14, 6, dark);
   line("M9 -31l9 8h5", ink, 2.5);
 }
@@ -105,13 +97,13 @@ function mesh() {
   arm(-1);
   seat(steel, dark);
   arm(1);
-  back(103, 0.12, () => {
+  back(94, 0.12, () => {
     // A light outer rim, woven inset and forked lumbar support.
     path("M-22 6Q-21 -6 -7 -6H20Q30 -6 29 6L25 35Q24 42 17 46L-17 39Z", shade);
     path("M-23 9Q-24 0 -14 0H15Q25 0 24 10L20 37Q19 46 9 46H-9Q-19 46 -20 37Z", paper);
     path("M-19 10Q-20 4 -14 4H15Q21 4 20 11L16 36Q15 42 9 42H-9Q-15 42 -16 36Z", "url(#weave)", 1);
     path("M-19 24Q-14 23 -11 28L0 36L12 27Q15 24 19 24L17 31L5 43V53L-5 55V43L-17 31Z", silver);
-    path("M-4 38Q0 35 4 38V65L0 70H-5Z", paper, 1);
+    path("M-4 38Q0 35 4 38V56L0 61H-5Z", paper, 1);
     oval(0, 42, 2.6, 2.6, dark);
     line("M-7 11H7", silver, 1.5);
   });
@@ -122,12 +114,12 @@ function shell() {
   seat(pearl, shade);
   path("M-38 -45L-6 -64Q1 -67 11 -62L35 -48Q43 -43 33 -38L7 -23Q-2 -19 -11 -25Z", steel);
   // A continuous moulded back curls forward into the two sides of the pan.
-  back(86, 0.16, () => {
-    path("M-22 7Q-17 -5 -5 -5H15Q26 -5 27 4L28 24Q29 39 37 32Q32 46 24 48L0 49Z", shade);
-    path("M-24 11Q-26 0 -13 0H11Q23 0 23 11C23 29 22 42 29 44Q25 49 1 49Q-22 49 -23 32Z", paper);
+  back(78, 0.16, () => {
+    path("M-22 7Q-17 -5 -5 -5H15Q26 -5 27 4L28 16Q29 31 37 24Q32 38 24 40L0 41Z", shade);
+    path("M-24 11Q-26 0 -13 0H11Q23 0 23 11C23 21 22 34 29 36Q25 41 1 41Q-22 41 -23 24Z", paper);
     path("M-9 10Q0 8 9 10Q14 14 8 17Q0 16 -8 17Q-14 15 -9 10Z", dark, 1);
     line("M-8 15Q0 13 8 15", metal, 1.6);
-    line("M-16 30Q-10 40 3 40", silver, 2);
+    line("M-16 24Q-10 33 3 33", silver, 2);
   });
 }
 
@@ -136,34 +128,33 @@ function executive() {
   arm(-1, true);
   seat(dark, steel);
   arm(1, true);
-  back(104, 0.14, () => {
-    path("M-23 6L-16 -4Q-12 -8 -6 -8H22Q33 -8 33 3V49Q33 55 24 60L-15 43Z", steel);
-    path("M-25 7Q-25 0 -17 0H16Q25 0 25 7V52Q25 61 17 61H-17Q-25 61 -25 52Z", dark);
-    for (let y = 10; y < 56; y += 8) {
+  back(94, 0.14, () => {
+    path("M-23 6L-16 -4Q-12 -8 -6 -8H22Q33 -8 33 3V39Q33 45 24 50L-15 43Z", steel);
+    path("M-25 7Q-25 0 -17 0H16Q25 0 25 7V42Q25 51 17 51H-17Q-25 51 -25 42Z", dark);
+    for (let y = 10; y < 46; y += 8) {
       line(`M-20 ${y}H20l7 -6`, ink, 1.5);
       line(`M-18 ${y + 1.8}H18`, steel, 0.9);
     }
     for (const x of [-23, 23]) {
-      tube(`M${x} 7V55Q${x} 59 ${x * 0.75} 63`, pearl, 2.5);
+      tube(`M${x} 7V45Q${x} 49 ${x * 0.75} 53`, pearl, 2.5);
     }
-    tube("M-21 46H21", silver, 3.5);
+    tube("M-21 38H21", silver, 3.5);
   });
 }
 
 function studio() {
   // A bent tubular sled underneath a separate seat and floating backrest.
-  const foot = 2 - ground;
+  const foot = 2;
   for (const side of [-1, 1]) {
     const p = (u, z) => pt(u, side * 17, z);
     tube(`M${p(-17, foot)}L${p(11, foot)}Q${p(19, foot)} ${p(19, foot + 8)}L${p(17, 29)}Q${p(17, 35)} ${p(11, 35)}L${p(-15, 35)}`, silver, 3.5);
   }
   tube(`M${pt(-17, -17, foot)}L${pt(-17, 17, foot)}`, silver, 3.5);
-  tube(`M${pt(18, -17, -20)}L${pt(18, 17, -20)}`, dark, 3);
   seat(paper, metal);
   for (const v of [-15, 15]) {
-    tube(`M${pt(-16, v, 33)}L${pt(-24, v, 35)}L${pt(-27, v, 76)}`, dark, 3.5);
+    tube(`M${pt(-16, v, 33)}L${pt(-24, v, 35)}L${pt(-27, v, 69)}`, dark, 3.5);
   }
-  back(88, 0.1, () => {
+  back(81, 0.1, () => {
     path("M-24 10Q-23 -4 -11 -5H16Q29 -5 29 5V10Q29 19 20 23L-19 20Z", metal);
     path("M-25 11Q-25 0 -13 0H13Q25 0 25 11V15Q25 25 12 25H-12Q-25 25 -25 15Z", paper);
     for (const x of [-15, 15]) oval(x, 14, 2.1, 2.1, steel);
@@ -175,7 +166,7 @@ function highBack() {
   arm(-1);
   seat(dark, steel);
   arm(1);
-  back(120, 0.12, () => {
+  back(113, 0.12, () => {
     path("M-14 4Q-10 -6 -4 -6H14Q23 -6 24 6L26 14L33 20Q35 23 31 30L26 42L27 56L18 66L-10 57Z", steel);
     path("M-14 6Q-13 0 -8 0H9Q15 0 16 7L18 17L27 25L20 44L22 59Q15 68 0 68Q-15 68 -22 59L-20 44L-27 25L-17 17Z", dark);
     for (const s of [-1, 1]) group(`transform="scale(${s} 1)"`, () => {
@@ -184,7 +175,7 @@ function highBack() {
       line("M13 51L17 58", metal, 1.5);
     });
     path("M-6 9L0 12L6 9L0 16Z", paper, 0);
-    path("M-9 62Q0 65 9 62V79H-9Z", steel);
+    path("M-9 62Q0 65 9 62V72H-9Z", steel);
   });
 }
 

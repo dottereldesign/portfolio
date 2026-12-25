@@ -1,5 +1,5 @@
 // Build the JW workstation with node scripts/build-jw-desks.mjs.
-// The two plates and the entire W are reused verbatim from the isometric mark.
+// Use the lower JW from the isometric mark as the work surface.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 const assets = new URL("../assets/", import.meta.url);
 const source = await readFile(new URL("jw-isometric.svg", assets), "utf8");
@@ -37,8 +37,10 @@ function group(transform, paint, attrs = "") {
 }
 const at = (x, y, paint, s = 1) => group(`translate(${xy(x, y)}) scale(${s})`, paint);
 // In the J's own plane, u goes away from the chair and v goes to its right.
-// Keep furniture aligned with the same 30° diagonals as the two JW plates.
+// Crop the space above the lower JW without moving its origin.
 const floor = Number(source.match(/<use href="#plate" y="([^"]+)"/)[1]);
+const [left, top, width, height] = source.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
+const viewBox = [left, n(top + floor), width, n(height - floor)].join(" ");
 const project = (u, v, z = 0) => [u + v, floor + (v - u) * k - z];
 const desktop = (u, v, z, paint) =>
   group(`matrix(1 0.57735 -1 0.57735 ${xy(...project(u, v, z))})`, paint);
@@ -67,61 +69,6 @@ function block(x, y, l, r, h, left = silver, right = shade, top = paper) {
   path(`M${a}L${xy(x - l + r, y - (l + r) * k - h)} ${c} ${b}Z`, top);
 }
 
-// A shallow extrusion of the J. Only the two edges facing the viewer have
-// a visible lip. Keep the inner corner open all the way to the lower plate.
-function tabletop() {
-  // Pairs are endpoints. Four numbers give a quadratic control and endpoint.
-  const left = [
-    [8, 8], [6, 10, 6, 14], [6, 62], [6, 70, 14, 70], [61, 70],
-    [70, 70, 70, 79], [70, 162], [70, 166, 67, 169],
-  ];
-  const notch = [[51, 185], [48, 188, 44, 188], [14, 188], [10, 188, 8, 190]];
-  const right = [
-    [8, 190], [6, 192, 6, 196], [6, 247], [6, 255, 14, 255], [84, 255], [87, 255, 89, 253],
-  ];
-  const back = [
-    [157, 185], [159, 183, 159, 180], [159, 14], [159, 6, 151, 6], [14, 6], [10, 6, 8, 8],
-  ];
-  const point = (p, z) => xy(...project(p.at(-2), p.at(-1), z));
-  const trace = points => "M" + point(points[0]) + points.slice(1).map(p =>
-    p.length === 4 ? "Q" + point(p.slice(0, 2)) + " " + point(p) : "L" + point(p)
-  ).join("");
-
-  // Match the light and dark sides of the extruded logo around each bend.
-  draw(`<linearGradient id="left-lip">
-  <stop offset="25%" stop-color="${silver}"/><stop offset="30%" stop-color="${shade}"/>
-  <stop offset="51%" stop-color="${shade}"/><stop offset="58%" stop-color="${silver}"/>
-</linearGradient>
-<linearGradient id="right-lip">
-  <stop offset="40%" stop-color="${silver}"/><stop offset="48%" stop-color="${shade}"/>
-</linearGradient>`);
-  for (const [edge, id] of [[left, "left-lip"], [right, "right-lip"]]) {
-    let lip = trace(edge) + "v8";
-    for (let i = edge.length - 1; i > 0; i--) {
-      const p = edge[i];
-      lip += p.length === 4 ? "Q" + point(p.slice(0, 2), -8) + " " : "L";
-      lip += point(edge[i - 1], -8);
-    }
-    path(lip + "Z", `url(#${id})`);
-  }
-  path(trace([...left, ...notch, ...right.slice(1), ...back]) + "Z", pearl);
-}
-
-function post(h) {
-  // Square telescopic column with a low foot.
-  block(12, 22 * k, 34, 10, 6, steel, dark, silver);
-  block(0, 10 * k - 6, 10, 10, 27, metal, steel, pearl);
-  block(0, 8 * k - 33, 8, 8, h - 35, paper, silver);
-}
-
-function desk(h) {
-  // Both pairs of feet stay under the returns, clear of the chair.
-  for (const [u, v] of [[98, 47], [25, 38], [91, 223], [26, 222]]) {
-    part("leg", () => at(...project(u, v), () => post(h)));
-  }
-  part("top", () => at(0, -h, tabletop));
-}
-
 function wallpaper() {
   rect(0, 0, 100, 60, 0, "#22386c", "none");
   // Wrap the stepped landscape around the same parabola as the panel.
@@ -146,9 +93,9 @@ const centre = 113;
 function monitor() {
   // A low graphite base and a single upright behind the curve.
   block(...project(110, centre + 17), 34, 24, 2, dark, ink, steel);
-  block(...project(117, centre + 5, 2), 10, 8, 21, steel, dark, metal);
-  block(...project(109, centre + 5, 16), 10, 9, 5, dark, ink, silver);
-  face(...project(101, centre - 60, 65), () => {
+  block(...project(117, centre + 5, 2), 10, 8, 25, steel, dark, metal);
+  block(...project(109, centre + 5, 20), 10, 9, 5, dark, ink, silver);
+  face(...project(101, centre - 60, 69), () => {
     path("M0 0l3 -3.46Q63 -23.46 123 -3.46L120 0Q60 -20 0 0Z", metal);
     path("M120 0l3 -3.46v54L120 54Z", steel);
     path("M0 0Q60 -20 120 0V54Q60 34 0 54Z", ink);
@@ -283,21 +230,15 @@ function lamp() {
   });
 }
 
-const height = 66;
 part("studio", () => {
-  desk(height);
-  at(0, -height, () => {
-    part("monitor", monitor);
-    part("keys", peripherals);
-    part("lamp", lamp);
-    part("tower", tower);
-  });
+  part("monitor", monitor);
+  part("keys", peripherals);
+  part("lamp", lamp);
+  part("tower", tower);
 });
 
 const illustration = source
+  .replace(/viewBox="[^"]+"/, `viewBox="${viewBox}"`)
   .replace(/<use href="#plate" y="[^"]+"\/>/, '<g data-part="lower">$&</g>')
-  .replace(
-    roof,
-    `<g stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3">\n${art}</g>\n<g data-part="upper">${roof}</g>`,
-  );
+  .replace(roof, `<g stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3">\n${art}</g>`);
 await writeFile(new URL("03-pc.svg", out), illustration);

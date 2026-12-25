@@ -15,12 +15,10 @@ function add(parent, tag, attrs = {}) {
 function prepare(svg) {
   const parts = {};
   for (const el of svg.querySelectorAll("[data-part]")) parts[el.dataset.part] = el;
-  parts.legs = [...svg.querySelectorAll('[data-part="leg"]')];
   return { svg, ...parts };
 }
 
-// The static SVG references the same extrusion twice. Split each instance into
-// three rigid strokes for the assembly.
+// Split the single JW into three rigid strokes for the assembly.
 function splitPlate(svg, plate) {
   const offset = plate.firstElementChild.y.baseVal.value;
   plate.replaceChildren();
@@ -58,9 +56,8 @@ function boot({ screen, lamp }) {
 }
 
 function assembly(parts, mat, chair) {
-  const { svg, lower, upper, legs, top, keys, monitor, tower, lamp } = parts;
+  const { svg, lower, keys, monitor, tower, lamp } = parts;
   const base = splitPlate(svg, lower).reverse();
-  const lid = splitPlate(svg, upper).reverse();
   const power = boot(parts);
   return (t) => {
     base.forEach((piece, i) => {
@@ -68,22 +65,13 @@ function assembly(parts, mat, chair) {
       arrive(piece, range(t, start, start + 0.31), (i - 1) * 60, 44 - 18 * i);
     });
     arrive(mat, range(t, 0.25, 0.48), -42, 42 / Math.sqrt(3));
-    legs.forEach((leg, i) => {
-      const start = 0.17 + i * 0.03;
-      arrive(leg, range(t, start, start + 0.22), 0, -88);
-    });
-    arrive(top, range(t, 0.31, 0.58), 202, -117);
-    arrive(monitor, range(t, 0.42, 0.68), 0, -165);
-    arrive(tower, range(t, 0.46, 0.72), 0, -144);
-    arrive(lamp, range(t, 0.5, 0.74), -54, -31);
-    arrive(keys, range(t, 0.53, 0.78), -98, 57);
-    // Roll in along the desk's axis once the keyboard has cleared the opening.
-    arrive(chair, range(t, 0.64, 0.9), -88, 88 / Math.sqrt(3));
-    lid.forEach((piece, i) => {
-      const start = 0.6 + (2 - i) * 0.055;
-      arrive(piece, range(t, start, start + 0.29), 0, -108 + 35 * i);
-    });
-    power(range(t, 0.71, 0.97));
+    arrive(monitor, range(t, 0.29, 0.6), 0, -165);
+    arrive(tower, range(t, 0.35, 0.66), 0, -144);
+    arrive(lamp, range(t, 0.41, 0.71), -54, -31);
+    arrive(keys, range(t, 0.47, 0.77), -98, 57);
+    // Roll into the J once the keyboard has cleared the opening.
+    arrive(chair, range(t, 0.61, 0.92), -88, 88 / Math.sqrt(3));
+    power(range(t, 0.66, 0.97));
   };
 }
 
@@ -151,7 +139,7 @@ async function initAssembly(stage) {
     function tick(now) {
       try {
         start ??= now;
-        const t = (now - start) / 2650;
+        const t = (now - start) / 2150;
         if (t >= 1) return stop();
         render(t);
         frame = requestAnimationFrame(tick);

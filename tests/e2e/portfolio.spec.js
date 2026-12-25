@@ -391,7 +391,7 @@ test("reduced motion keeps the J-shaped workstation still, including on old conc
     await page.goto(url);
     const image = page.locator(".hero__stage > img.hero__mark");
     await expect(image).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
-    await expect(image).toHaveAttribute("alt", /J-shaped desk.*curved ultrawide monitor/i);
+    await expect(image).toHaveAttribute("alt", /office chair.*curved ultrawide monitor.*on the J of a single JW logo/i);
     await image.evaluate(img => img.decode());
     await expect(page.locator(".hero__controls")).toHaveCount(0);
     await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
@@ -412,6 +412,16 @@ test("the hero cycles through five distinct chairs and supports direct links and
     await expect(chair.locator("[data-chair]")).toHaveAttribute("href", new RegExp(`#chair-${i + 1}$`));
     await expect(chair.locator("[data-chair]")).toBeVisible();
     await expect(chair.locator("[data-mat]")).toBeVisible();
+    // Measure in SVG units so all five chairs stay at seated height on the mat.
+    const { height, bottom, matTop, matHeight } = await chair.evaluate(svg => {
+      const seat = svg.querySelector("[data-chair]").getBBox();
+      const mat = svg.querySelector("[data-mat]").getBBox();
+      return { height: seat.height, bottom: seat.y + seat.height, matTop: mat.y, matHeight: mat.height };
+    });
+    expect(height, label).toBeGreaterThan(85);
+    expect(height, label).toBeLessThan(150);
+    expect(bottom, label).toBeGreaterThan(matTop + matHeight / 2);
+    expect(bottom, label).toBeLessThanOrEqual(matTop + matHeight);
     const preview = await chair.screenshot();
     expect(previews.some(previous => previous.equals(preview)), label).toBe(false);
     previews.push(preview);
@@ -441,13 +451,18 @@ test("legacy links play Assembly over a static Eclipse and work links skip it", 
     return [style.visibility, style.opacity, style.animationName];
   }));
   expect(backdrop).toEqual([["visible", "1", "none"], ["visible", "1", "none"]]);
-  await expect(stage.locator('[data-part="upper"] > g > g')).toHaveCount(3);
+  await expect(stage.locator('[data-part="lower"] > g > g')).toHaveCount(3);
+  await expect(stage.locator('[data-part="upper"], [data-part="leg"], [data-part="top"]')).toHaveCount(0);
+  const equipment = await stage.locator('[data-part="studio"] > [data-part]').evaluateAll(
+    parts => parts.map(part => part.dataset.part).sort(),
+  );
+  expect(equipment).toEqual(["keys", "lamp", "monitor", "tower"]);
   // The wallpaper and power-on line must both stay inside the curved bezel.
   const display = stage.locator('[data-part="screen"]').locator("..");
   await expect(display).toHaveAttribute("clip-path", "url(#jw-ultrawide)");
   await expect(display.locator(":scope > rect")).toHaveCount(2);
   // Compare the plate to the SVG viewport so responsive image sizing cancels out.
-  const scale = await stage.locator('[data-part="upper"]').evaluate(plate => {
+  const scale = await stage.locator('[data-part="lower"]').evaluate(plate => {
     const relative = plate.ownerSVGElement.getScreenCTM().inverse().multiply(plate.getScreenCTM());
     return [relative.a, relative.d];
   });
