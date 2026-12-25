@@ -134,7 +134,7 @@
   function transition(event) {
     if (event.propertyName !== "transform") return;
     const el = event.target;
-    const name = el.closest(".hero__study") ? "Study" : el.closest(".work-heading") ? "Work heading" :
+    const name = el.closest(".hero__study") ? "Study" :
       el.matches(".project-card") ? "Project hover" : el.matches(".site-header") ? "Header dock" :
       el.matches(".theme-switcher-grid .ball, [data-theme-toggle] .cloud-ball") ? "Theme switch" :
       el.matches(".social-rail") ? "Quick links" : null;

@@ -128,8 +128,22 @@ html[data-theme="light"] .hero__study-item--bronze { --study-metal: #8f4f2c; }
 html[data-theme="light"] .hero__study-item--silver { --study-metal: #68727c; }
 html[data-theme="light"] .hero__study-item--gold { --study-metal: #8a6700; }
 
-::view-transition-old(root),
+/* Both themes fill the viewport. Fading the old snapshot over the opaque
+   new page gives the same crossfade without blending two translucent layers.
+   The live switch underneath keeps its own timing. */
+::view-transition-group(root) { animation: none; }
+::view-transition-image-pair(root) { isolation: auto; }
 ::view-transition-new(root) {
-  animation-duration: 560ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  will-change: opacity;
+  animation: theme-fade-out 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes theme-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }

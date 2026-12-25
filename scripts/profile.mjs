@@ -113,10 +113,13 @@ async function run(browser) {
     earlyLcpMs: window.profileStats.lcp, initialCls: window.profileStats.cls,
   }));
   phases.load = { ...load, requests, bytes, externalBlocked: external };
-  await phase("activity", () => scroll(".capabilities"), 3900);
   await phase("work", () => scroll("#work"), 1800);
   await phase("hover", () => page.locator(".project-card").first().hover(), 750);
-  await phase("theme", () => page.locator("[data-theme-toggle]").click(), 1100);
+  await page.locator("[data-theme-toggle]").hover();
+  await phase("activity", () => scroll(".capabilities"), 3900);
+  const switchTheme = () => page.locator("[data-theme-toggle]").click();
+  await phase("theme", switchTheme, 1100);
+  await phase("themeBack", switchTheme, 1100);
   if (errors.length) throw new Error(errors.join(", "));
   if (await page.locator("[data-github-calendar] [data-level]").count() < 176 ||
     !await page.locator("[data-github-calendar] [data-level='4']").count() ||

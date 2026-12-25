@@ -23,26 +23,6 @@ if (study) {
   }
 }
 
-const workSection = document.querySelector("#work[data-section-reveal]");
-
-if (workSection) {
-  const workHeading = workSection.querySelector(".work-heading");
-
-  workSection.classList.add("work--reveal-ready");
-
-  if ("IntersectionObserver" in window) {
-    const revealWorkHeading = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      workSection.classList.add("is-visible");
-      revealWorkHeading.disconnect();
-    }, { threshold: 0.3, rootMargin: "0px 0px -8% 0px" });
-
-    if (workHeading) revealWorkHeading.observe(workHeading);
-  } else {
-    workSection.classList.add("is-visible");
-  }
-}
-
 function whenVisible(element, reveal, rootMargin = "0px") {
   if (!element) return;
   if (!("IntersectionObserver" in window)) return reveal();
@@ -71,7 +51,8 @@ function watchCalendars() {
 triggers.forEach(type => window.addEventListener(type, watchCalendars, { passive: true }));
 if (window.scrollY > 0 || document.readyState === "complete") watchCalendars();
 
-// Observe the fixed-ratio frames so loading a screenshot never shifts its card.
+// The work grid follows the hero. Keep the forward lookahead short enough
+// that offscreen images don't compete with the initial artwork.
 const projectImages = document.querySelectorAll(".project-card__visual img[data-src]");
 
 function loadProjectImage(image) {
@@ -90,7 +71,7 @@ if ("IntersectionObserver" in window) {
       previews.unobserve(entry.target);
       loadProjectImage(entry.target.querySelector("img[data-src]"));
     }
-  }, { rootMargin: "450px 0px" });
+  }, { rootMargin: "450px 0px 120px" });
 
   projectImages.forEach(image => previews.observe(image.parentElement));
 } else {

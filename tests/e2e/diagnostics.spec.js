@@ -26,6 +26,8 @@ test("the footer opens the current recording with motion, sanitised logs and a m
   await page.evaluate(() => console.warn("Diagnostic check https://example.test/?private=hiddenValue"));
   await page.keyboard.press("Alt+Shift+KeyM");
   await expect(page.getByRole("status").filter({ hasText: "Marked in Command Centre" })).toBeVisible();
+  await page.locator("#work").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+  await expect.poll(() => projects.length).toBe(6);
   const [centre] = await Promise.all([page.waitForEvent("popup"), link.click()]);
   await expect(centre.locator("#animations")).toContainText("Name scramble");
   await expect(centre.locator("#animations")).toContainText("JW assembly");
@@ -39,5 +41,4 @@ test("the footer opens the current recording with motion, sanitised logs and a m
   expect(await centre.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const audit = await new AxeBuilder({ page: centre }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(audit.violations.map(v => v.id)).toEqual([]);
-  await expect.poll(() => projects.length).toBe(6);
 });

@@ -1,4 +1,4 @@
-.capabilities { position: relative; overflow: hidden; margin-top: -1px; padding: calc(var(--section-gap) - var(--page-frame-inset)) var(--page-section-inline) var(--section-gap); padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
+.capabilities { position: relative; overflow: hidden; margin-top: -1px; padding: var(--section-gap) var(--page-section-inline) 0; padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
 .capability-showcase { position: relative; overflow: hidden; margin-top: -1px; padding: clamp(5rem, 8vw, 8rem) var(--page-section-inline); padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
 .capabilities__principles { position: relative; z-index: 3; display: grid; margin: 0 0 clamp(4rem, 7vw, 7rem); }
 .capabilities__intro { position: relative; display: grid; min-height: clamp(36rem, 48vw, 48rem); grid-template-columns: minmax(20rem, 0.82fr) minmax(30rem, 1.18fr); align-items: center; gap: clamp(2.5rem, 5vw, 7rem); padding-block: clamp(4rem, 6vw, 6rem); text-align: left; }
@@ -745,8 +745,16 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .capabilities--reveal-ready.is-flow-visible .capability-card__index span:last-child { transition-delay: calc(var(--capability-reveal-delay) + 180ms); }
 .capabilities--reveal-ready.is-flow-visible .capability-card h3 { transition-delay: calc(var(--capability-reveal-delay) + 250ms); }
 .capabilities--reveal-ready.is-flow-visible .capability-card__description { transition-delay: calc(var(--capability-reveal-delay) + 340ms); }
-.work-placeholder { position: relative; overflow: hidden; margin-top: -1px; padding: 0 var(--page-section-inline); padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
-.work-placeholder { scroll-margin-top: calc(var(--site-header-height) + 1.5rem); }
+.work-placeholder {
+  --work-inset: calc(var(--section-gap) - var(--page-frame-inset));
+  position: relative;
+  overflow: hidden;
+  margin-top: -1px;
+  padding: var(--work-inset) var(--page-section-inline) 0 var(--page-section-left);
+  scroll-margin-top: calc(var(--site-header-height) + 1.5rem - var(--work-inset));
+  background: transparent;
+  color: var(--ink);
+}
 .work-heading { position: relative; z-index: 3; display: flex; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1.5rem, 2.5vw, 2.25rem); text-align: center; }
 .work-placeholder h2 { max-width: none; margin: 0; letter-spacing: -0.08em; line-height: 0.98; white-space: nowrap; }
 .work-placeholder h2 em { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.12em; font-style: italic; font-weight: 500; letter-spacing: -0.05em; }
@@ -765,24 +773,6 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .project-card__index { margin: 0 0 0.6rem; color: rgba(232, 231, 225, 0.58); font-family: "DM Mono", monospace; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .project-card h3 { transition: color 180ms ease; margin: 0; font-size: 1.7rem; letter-spacing: -0.06em; }
 .project-card__description { max-width: 18rem; margin: 0.8rem 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
-
-.work--reveal-ready .work-heading h2 span,
-.work--reveal-ready .work-heading h2 em { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateY(0.4em); }
-.work--reveal-ready .work-heading__note { opacity: 0; transform: translateY(1rem); }
-.work--reveal-ready.is-visible .work-heading h2 span,
-.work--reveal-ready.is-visible .work-heading h2 em,
-.work--reveal-ready.is-visible .work-heading__note {
-  opacity: 1;
-  clip-path: inset(0);
-  transform: translateY(0);
-  transition:
-    opacity 680ms ease,
-    transform 920ms cubic-bezier(0.16, 1, 0.3, 1),
-    clip-path 980ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.work--reveal-ready.is-visible .work-heading h2 span { transition-delay: 140ms; }
-.work--reveal-ready.is-visible .work-heading h2 em { transition-delay: 260ms; }
-.work--reveal-ready.is-visible .work-heading__note { transition-delay: 380ms; }
 
 @media (hover: hover) and (pointer: fine) {
   a.project-card:hover,

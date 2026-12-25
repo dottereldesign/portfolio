@@ -8,10 +8,23 @@ The main startup costs were six offscreen project images, work to build the cont
 - **Activity motion** starts the original stagger in small batches, newest day first. A same-day refresh patches changed cells. A date rollover cannot trigger a second entrance. Reduced motion bypasses the scatter.
 - **Hero** measures final glyphs together and reuses the monospace width. SVG parts stop receiving transforms when their movement is over. A deterministic desktop and mobile comparison checked 221 animation checkpoints. The assembly still takes 2.15 seconds and retains the static fallback.
 - **Header and navigation** use transforms for availability text, the docking rail and moving clouds. The rail tracks the header without moving its bottom edge. The theme switch uses a single full-page crossfade in browsers with view transitions. The section fades remain as a fallback. The desktop and mobile toggle positions were compared in both directions.
-- **Study, work and hover** retain the study reveal, heading stagger and card hover. The heading no longer transitions out of sight at startup. Cards no longer request a permanent idle transform. Project frames fetch images within 450 px of the viewport and keep a no-script fallback.
+- **Work and activity** follow the study row in that order. The work heading and paragraph appear immediately. The study reveal and card hover remain. Project previews load within 120 px below or 450 px above the viewport, with a no-script fallback. GitHub and Codex sit just above the footer.
 - **Fonts** are served locally with per-page preloads, including support for Māori macrons. The homepage requests the hero modules early. The other portfolio pages were checked for responsive layout, motion and resource loading. The logo studies still contain about 3 MB of PNGs, with the lower two lazy-loaded. Those files belong to the separate logo page.
 
-## Local measurements
+## Theme switch follow-up
+
+The desktop transition fades the previous snapshot over the opaque new page. It keeps the original 560 ms easing and leaves the sun, moon, clouds and lamp alone. This removes the two full-screen translucent layers and their additive blend. Mobile and reduced-motion behaviour are unchanged.
+
+In a local Chromium comparison with the same page layout, each version switched three times in each direction. These are total frame intervals of 34 ms or longer across the six switches, sampled for about one second per switch.
+
+| View | Original crossfade | Single fade |
+| --- | ---: | ---: |
+| Hero at 1716 × 1270 | 58 | 12 |
+| Activity at 1366 × 768 | 6 | 3 |
+
+The remaining gaps on the activity view were at the start of the switch. Timing varies with system load. Screenshots sampled at 0, 80, 170, 280 and 500 ms in both directions differed by at most two levels per 8-bit colour channel with the pulse synchronised.
+
+## Original startup audit at `e0515a4`
 
 Three fresh Chromium 151 contexts per version at 1366 × 768. These are the medians from consecutive runs of commit `4a9aaab` and the updated static site with the same seeded animation and GitHub fixture. The benchmark serves local files from disk, blocks external requests, and excludes Vite and the Command Centre. It counts uncompressed local resource bodies. The old remote font request was blocked, so the original uses fallback fonts in this test. These are lab comparisons, not visitor analytics.
 
@@ -36,7 +49,7 @@ Three fresh Chromium 151 contexts per version at 1366 × 768. These are the medi
 
 **Tradeoffs.** Deferral moved some work to first scroll. Activity script time rose from 39 to 49 ms and layout time from 198 to 204 ms. The largest bursts fell. First paint varied across runs and was 24 ms later in this comparison. Complete local bytes increased because the new measurement includes the self-hosted fonts. The largest paint often records the final hero image when the assembly finishes. The theme transition still had occasional long frames. If a pause remains, mark it and check the actual device recording first.
 
-**Reproduce** with `npm run build:css` followed by `npm run profile`. To compare another checkout with the same harness, run `node scripts/profile.mjs <checkout-path> 3`. It prints individual runs and medians for load, hero, activity, work, hover and theme switching. Peak animation count samples the browser’s animation list at 150 ms intervals. The timing results depend on machine load, window size and rendering hardware.
+**Profile the current site** with `npm run build:css` followed by `npm run profile`. To compare another checkout with the same harness, run `node scripts/profile.mjs <checkout-path> 3`. It now visits work before activity and reports both directions of the theme switch. Peak animation count samples the browser’s animation list at 150 ms intervals. The timing results depend on machine load, window size and rendering hardware.
 
 ## Finding a slowdown locally
 

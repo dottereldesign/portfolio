@@ -32,6 +32,34 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
 });
 
+test("the work intro is static and activity follows the projects above the footer", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const intro = page.locator(".work-heading");
+  const checkIntro = async () => {
+    const still = await intro.evaluate(el => [el, ...el.querySelectorAll("*")].every(node => {
+      const style = getComputedStyle(node);
+      return style.opacity === "1" && style.transform === "none" && style.clipPath === "none"
+        && style.animationName === "none" && style.transitionDuration === "0s";
+    }));
+    expect(still).toBe(true);
+  };
+  await checkIntro();
+  await expect(page.locator("#work + .capabilities + .site-footer-section")).toHaveCount(1);
+  for (const width of [1366, 390]) {
+    await page.setViewportSize({ width, height: 768 });
+    await intro.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+    await checkIntro();
+    const last = await page.locator(".project-card").last().boundingBox();
+    const footer = await page.locator(".site-footer").boundingBox();
+    for (const id of ["github", "codex"]) {
+      const box = await page.locator(`[data-${id}-activity]`).boundingBox();
+      expect(box.y).toBeGreaterThan(last.y + last.height);
+      expect(box.y + box.height).toBeLessThan(footer.y);
+    }
+  }
+});
+
 test("selected work lands below the header and the desktop rail stays connected", async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
@@ -53,6 +81,27 @@ test("selected work lands below the header and the desktop rail stays connected"
       await expect(header).not.toHaveClass(/site-header--docked/);
       await expect.poll(seam).toBeLessThanOrEqual(1.5);
     }
+  }
+});
+
+test("desktop theme changes use a single 560ms snapshot fade in both directions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  for (const theme of ["dark", "light"]) {
+    const fade = await page.evaluate(async () => {
+      const start = document.startViewTransition.bind(document);
+      let transition;
+      document.startViewTransition = (...args) => (transition = start(...args));
+      document.querySelector("[data-theme-toggle]").click();
+      document.startViewTransition = start;
+      await transition.ready;
+      const snapshots = document.getAnimations().filter(a => a.effect.pseudoElement?.startsWith("::view-transition"));
+      const timings = snapshots.map(a => a.effect.getTiming().duration);
+      await transition.finished;
+      return timings;
+    });
+    expect(fade).toEqual([560]);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
   }
 });
 
