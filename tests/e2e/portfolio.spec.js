@@ -343,7 +343,11 @@ test("contribution cards sit side by side on desktop and stack on tablet and mob
 });
 
 test("the hero fits and matches the solid header in both themes", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  const artwork = page.locator(".hero__mark");
+  await artwork.evaluate(image => image.decode());
+  await expect(page.locator(".hero__title > span")).toHaveClass(/is-scramble-ready/);
   await expect(page.locator(".site-header")).toHaveCSS("background-image", "none");
   for (const theme of ["light", "dark"]) {
     if (theme === "dark") await page.locator("[data-theme-toggle]").click();
@@ -358,12 +362,17 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       await expect(page.locator(selector)).toHaveCSS("backdrop-filter", "none");
     }
     await expect(page.locator(".hero__model, .hero__dock-item")).toHaveCount(0);
-    for (const width of [1440, 1024, 390, 320]) {
+    for (const width of [1920, 1440, 1024, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       const title = await page.locator(".hero__title > span").boundingBox();
+      const mark = await artwork.boundingBox();
+      const header = await page.locator(".site-header").boundingBox();
       const link = await page.locator(".hero__content .cta").boundingBox();
       const study = await page.locator(".hero__study").boundingBox();
-      expect(title.x + title.width).toBeLessThanOrEqual(width);
+      expect(title.x + title.width).toBeLessThan(mark.x);
+      expect(mark.x + mark.width).toBeLessThan(width);
+      expect(mark.y).toBeGreaterThan(header.y + header.height);
+      expect(mark.y + mark.height).toBeLessThan(study.y);
       expect(link.y + link.height).toBeLessThan(study.y);
     }
   }

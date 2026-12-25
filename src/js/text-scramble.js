@@ -6,11 +6,8 @@ function scrambleText(element) {
   const text = element.textContent.trim();
   element.classList.remove("is-scramble-ready");
 
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    element.classList.add("is-scramble-ready");
-    return;
-  }
-
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fontSize = parseFloat(getComputedStyle(element).fontSize);
   element.textContent = "";
 
   const letters = [...text].map((character) => {
@@ -27,12 +24,11 @@ function scrambleText(element) {
     letter.appendChild(glyph);
     element.appendChild(letter);
 
-    // Preserve the natural width of each final glyph, then add one shared
-    // visual gap so the finished word reads like normal typesetting.
-    const finalWidth = isSpace ? parseFloat(getComputedStyle(element).fontSize) * 0.3 : glyph.getBoundingClientRect().width;
-    const gap = parseFloat(getComputedStyle(element).fontSize) * 0.06;
-    letter.style.width = `${finalWidth + gap}px`;
+    // Scale the spacing with the title so it stays clear of the mark on resize.
+    const finalWidth = isSpace ? fontSize * 0.3 : glyph.getBoundingClientRect().width;
+    letter.style.width = `${finalWidth / fontSize + 0.06}em`;
     letter.style.textAlign = "left";
+    if (reducedMotion) return;
     letter.classList.remove("is-resolved");
 
     const state = {
@@ -49,6 +45,7 @@ function scrambleText(element) {
   });
 
   element.classList.add("is-scramble-ready");
+  if (reducedMotion) return;
 
   const frameDelay = 42;
   let currentChange = 0;
