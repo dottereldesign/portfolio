@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 const assets = new URL("../assets/", import.meta.url);
 const source = await readFile(new URL("jw-isometric.svg", assets), "utf8");
 const out = new URL("jw-desks/", assets);
+const screens = await readFile(new URL("screens.svg", out), "utf8");
 await mkdir(out, { recursive: true });
 const roof = '  <use href="#plate"/>';
 if (!source.includes(roof)) throw new Error("Upper JW plate missing");
@@ -70,22 +71,19 @@ function block(x, y, l, r, h, left = silver, right = shade, top = paper) {
 }
 
 function wallpaper() {
-  rect(0, 0, 100, 60, 0, "#22386c", "none");
-  // Wrap the stepped landscape around the same parabola as the panel.
-  const pixel = (x, y) => xy(x, y + 10 * ((x - 50) / 50) ** 2);
-  function ridge(steps, colour) {
-    let d = "M" + pixel(0, steps[0]);
-    for (let i = 1; i <= steps.length; i++) {
-      const x = (100 * i) / steps.length;
-      d += "L" + pixel(x, steps[i - 1]);
-      if (i < steps.length) d += "L" + pixel(x, steps[i]);
-    }
-    path(d + "V60H0Z", colour, "none");
+  // The enlarged preview uses the same drawings. Embed them here because an
+  // SVG loaded as an image can't fetch an external <use> reference.
+  const drawings = screens.match(/<defs>[\s\S]*<\/defs>/)[0];
+  const ids = [...drawings.matchAll(/id="screen-(\d+)"/g)].map(match => match[1]);
+  draw(drawings.replaceAll('id="screen-', 'id="art-'));
+  draw(`<style>
+  [data-part="screen"] > use:target { display: inline }
+  [data-part="screen"] > use:target ~ use { display: none }
+</style>`);
+  // The default comes last so a targeted screen can hide it without script.
+  for (const id of ids.reverse()) {
+    draw(`<use id="screen-${id}" href="#art-${id}" display="${id === "1" ? "inline" : "none"}"/>`);
   }
-  ridge([37, 37, 33, 29, 25, 28, 32, 35, 39, 39, 36, 33, 29, 24, 28, 32, 35, 35], "#47d1c2");
-  ridge([43, 43, 39, 36, 40, 44, 46, 46, 42, 39, 36, 41, 43], "#148582");
-  path("M45 14H55V18H58V30H55V34H45V30H42V18H45Z", "#ffbd45", "none");
-  path("M9 17l5 -1.5m8 5l6 -1.2M68 19l5 1m10 -2l5 1.5", "none", paper, 2.7);
 }
 
 const centre = 113;

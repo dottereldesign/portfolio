@@ -400,7 +400,55 @@ test("reduced motion keeps the J-shaped workstation still, including on old conc
   }
 });
 
-test("old chair links show the fixed mesh chair on its mat without preview controls", async ({ page }) => {
+test("the monitor cycles through ten distinct screens and wraps in both directions", async ({ page }) => {
+  await page.goto("/");
+  const stage = page.locator(".hero__stage");
+  const mark = stage.locator(".hero__mark");
+  const picker = page.locator(".screen-picker");
+  const name = picker.locator(".screen-picker__name");
+  const next = picker.getByRole("button", { name: "Next screen" });
+  const images = [];
+  await expect(name).toHaveText("Silhouette");
+  for (let i = 1; i <= 10; i++) {
+    await expect(picker.locator(".screen-picker__count")).toHaveText(`${String(i).padStart(2, "0")} / 10`);
+    await expect(stage).toHaveAttribute("data-screen", String(i));
+    await expect(mark).toHaveAttribute("src", new RegExp(`#screen-${i}$`));
+    // Compare the illustration itself, excluding the changing name and counter.
+    await mark.evaluate(image => image.decode());
+    const frame = await mark.screenshot();
+    expect(images.some(previous => previous.equals(frame)), `Screen ${i} repeats an earlier illustration`).toBe(false);
+    images.push(frame);
+    await next.click();
+  }
+  await expect(name).toHaveText("Silhouette");
+  await picker.getByRole("button", { name: "Previous screen" }).click();
+  await expect(name).toHaveText("Roundel");
+  await expect(page).toHaveURL(/\?screen=10$/);
+});
+
+test("the phone preview opens the linked kiwi screen and follows keyboard navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?screen=10");
+  const picker = page.locator(".screen-picker");
+  const open = picker.getByRole("button", { name: "Enlarge screen" });
+  const dialog = page.locator("dialog.screen-preview");
+  const art = dialog.locator("svg use");
+  await expect(picker.locator(".screen-picker__name")).toHaveText("Roundel");
+  await open.click();
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  await expect(art).toHaveAttribute("href", /#screen-10$/);
+  await expect(art).toBeVisible();
+  await dialog.getByRole("button", { name: "Next screen" }).press("ArrowRight");
+  await expect(art).toHaveAttribute("href", /#screen-1$/);
+  await expect(page.locator(".hero__mark")).toHaveAttribute("src", /#screen-1$/);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(open).toBeFocused();
+  await open.press("ArrowLeft");
+  await expect(picker.locator(".screen-picker__name")).toHaveText("Roundel");
+});
+
+test("old chair links show the fixed mesh chair on its mat without chair controls", async ({ page }) => {
   await page.goto("/?chair=5");
   await expect(page.locator(".chair-picker, .hero__chair")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /previous chair|next chair/i })).toHaveCount(0);
@@ -423,7 +471,7 @@ test("old chair links show the fixed mesh chair on its mat without preview contr
 
 test("legacy links play Assembly over a static Eclipse and work links skip it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/?intro=4&eclipse=5", { waitUntil: "domcontentloaded" });
+  await page.goto("/?intro=4&eclipse=5&screen=10", { waitUntil: "domcontentloaded" });
   const stage = page.locator(".hero__stage");
   await expect(stage.locator("svg.hero__motion")).toBeVisible();
   await expect(stage).toHaveClass(/is-playing/);
@@ -453,6 +501,7 @@ test("legacy links play Assembly over a static Eclipse and work links skip it", 
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0, { timeout: 8000 });
   await expect(stage).not.toHaveClass(/is-playing/);
   await expect(stage.locator("img.hero__mark")).toBeVisible();
+  await expect(stage.locator("img.hero__mark")).toHaveAttribute("src", /#screen-10$/);
 
   await page.goto("/?intro=2#work");
   await expect(stage).toHaveClass(/is-ready/);
@@ -467,7 +516,7 @@ test("Eclipse stacks the JW, name and availability on phones and tablets", async
     const header = await page.locator(".site-header").boundingBox();
     const study = await page.locator(".hero__study").boundingBox();
     let bottom = header.y + header.height;
-    for (const selector of [".hero__mark", ".hero__title > span", ".hero__content .eyebrow--availability"]) {
+    for (const selector of [".hero__mark", ".screen-picker", ".hero__title > span", ".hero__content .eyebrow--availability"]) {
       const part = await page.locator(selector).boundingBox();
       expect(part.x).toBeGreaterThanOrEqual(0);
       expect(part.x + part.width).toBeLessThanOrEqual(width);
