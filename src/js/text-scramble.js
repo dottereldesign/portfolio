@@ -10,6 +10,9 @@ function scrambleText(element) {
   const fontSize = parseFloat(getComputedStyle(element).fontSize);
   element.textContent = "";
 
+  // Keep the words independently positionable without duplicating the heading.
+  let word;
+  let nameWidth = 0;
   const letters = [...text].map((character) => {
     const letter = document.createElement("span");
     letter.className = "scramble-character";
@@ -22,11 +25,23 @@ function scrambleText(element) {
     glyph.className = "scramble-glyph";
     glyph.textContent = finalCharacter;
     letter.appendChild(glyph);
-    element.appendChild(letter);
+    if (isSpace) {
+      word = null;
+      element.appendChild(letter);
+    } else {
+      if (!word) {
+        word = document.createElement("span");
+        word.className = "hero__word";
+        element.appendChild(word);
+      }
+      word.appendChild(letter);
+    }
 
     // Scale the spacing with the title so it stays clear of the mark on resize.
     const finalWidth = isSpace ? fontSize * 0.3 : glyph.getBoundingClientRect().width;
-    letter.style.width = `${finalWidth / fontSize + 0.06}em`;
+    const width = finalWidth / fontSize + 0.06;
+    nameWidth += width;
+    letter.style.width = `${width}em`;
     letter.style.textAlign = "left";
     if (reducedMotion) return;
     letter.classList.remove("is-resolved");
@@ -44,6 +59,7 @@ function scrambleText(element) {
     return state;
   });
 
+  element.parentElement.style.setProperty("--name-width", nameWidth.toFixed(3));
   element.classList.add("is-scramble-ready");
   if (reducedMotion) return;
 

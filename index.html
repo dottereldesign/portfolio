@@ -98,7 +98,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=intro-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=mobile-1" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
   </head>
   <body>
@@ -189,25 +189,20 @@
       <section class="hero__content">
         <p class="eyebrow eyebrow--status eyebrow--availability"><span class="status-dot" aria-hidden="true"></span> Available for work</p>
         <h1 id="hero-title" class="hero__title" aria-label="Jamie Wilson"><span aria-hidden="true">Jamie Wilson</span></h1>
-        <div class="hero__gallery" role="group" aria-label="JW intro animations">
-          <div class="hero__stage">
-            <img class="hero__mark" src="assets/jw-desks/03-pc.svg?v=intro-1" width="593" height="759" alt="A retro PC and desk between two stacked JW logos" draggable="false" />
+        <div class="hero__stage">
+          <img class="hero__mark" src="assets/jw-desks/03-pc.svg?v=intro-1" width="593" height="759" alt="A retro PC and desk between two stacked JW logos" draggable="false" />
+        </div>
+        <div class="hero__controls" role="group" aria-label="Mobile hero layouts" hidden>
+          <button type="button" aria-label="Previous layout" data-step="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8" /></svg>
+          </button>
+          <div class="hero__selection" aria-live="polite" aria-atomic="true">
+            <span class="hero__counter"></span>
+            <span class="hero__name"></span>
           </div>
-          <div class="hero__controls" hidden>
-            <button type="button" aria-label="Previous animation" data-step="-1">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8" /></svg>
-            </button>
-            <div class="hero__selection" aria-live="polite" aria-atomic="true">
-              <span class="hero__counter"></span>
-              <span class="hero__name"></span>
-            </div>
-            <button type="button" aria-label="Next animation" data-step="1">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8" /></svg>
-            </button>
-            <button type="button" aria-label="Replay animation" data-replay>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.2 6.5M4 4v6h6" /></svg>
-            </button>
-          </div>
+          <button type="button" aria-label="Next layout" data-step="1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8" /></svg>
+          </button>
         </div>
       </section>
 
@@ -395,6 +390,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=intro-1"></script>
+    <script type="module" src="script.js?v=mobile-1"></script>
   </body>
 </html>

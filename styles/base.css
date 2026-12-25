@@ -155,19 +155,14 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 
 .hero__content { position: relative; z-index: auto; grid-column: 2; grid-row: 2; align-self: center; width: min(100%, 132rem); margin: 0 0 5rem; padding: clamp(2rem, 6vh, 5rem) clamp(1.5rem, 4vw, 4.5rem); pointer-events: none; }
 .hero__content > * { position: relative; z-index: 3; }
-.hero__content .hero__gallery {
+.hero__content .hero__stage {
   position: absolute;
   top: 50%;
   right: clamp(1.5rem, 4vw, 4.5rem);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
   width: min(35vw, 50rem);
   transform: translateY(-50%);
-  pointer-events: auto;
+  user-select: none;
 }
-.hero__stage { position: relative; width: 100%; touch-action: pan-y pinch-zoom; user-select: none; }
 .hero__mark {
   display: block;
   width: 100%;
@@ -192,26 +187,7 @@ html[data-theme="light"] .hero__motion .lit { display: none; }
   }
   @keyframes hero-mark-fallback { to { opacity: 1; } }
 }
-.hero__controls:not([hidden]) { display: grid; grid-template-columns: repeat(4, auto); align-items: center; gap: 0.5rem; }
-.hero__selection { display: grid; gap: 0.25rem; min-width: 5.25rem; text-align: center; white-space: nowrap; }
-.hero__counter { color: var(--muted); font: 0.6875rem/1 "DM Mono", monospace; letter-spacing: 0.06em; }
-.hero__name { font-size: 0.875rem; font-weight: 500; line-height: 1.1; }
-.hero__controls button {
-  display: grid;
-  place-items: center;
-  width: 2.625rem;
-  height: 2.625rem;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
-}
-.hero__controls svg { width: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.hero__controls button:is(:hover, :focus-visible) { background: var(--ink); border-color: var(--ink); color: var(--background); }
-.hero__controls button:focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: 3px; }
+.hero__controls { display: none; }
 .eyebrow { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1.7rem; color: var(--accent-secondary); font-family: "DM Mono", monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .eyebrow--status { color: var(--accent); }
 .hero__content > .eyebrow { z-index: 50; animation: hero-kicker-in 760ms var(--hero-ease) 320ms backwards; }
