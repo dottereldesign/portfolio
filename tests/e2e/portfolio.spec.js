@@ -39,9 +39,10 @@ test("selected work lands below the header and the desktop rail stays connected"
     const header = page.locator(".site-header");
     await expect(header).toHaveClass(/site-header--docked/);
     const headerBottom = () => header.evaluate((el) => el.getBoundingClientRect().bottom);
-    const eyebrow = page.locator("#work .work-heading .eyebrow");
-    await expect.poll(async () => (await eyebrow.boundingBox()).y - await headerBottom()).toBeGreaterThan(8);
-    expect((await eyebrow.boundingBox()).y).toBeLessThan(150);
+    await expect(page.locator("#work .eyebrow")).toHaveCount(0);
+    const heading = page.locator("#work .work-heading h2");
+    await expect.poll(async () => (await heading.boundingBox()).y - await headerBottom()).toBeGreaterThan(8);
+    expect((await heading.boundingBox()).y).toBeLessThan(150);
 
     if (width > 1024) {
       const rail = page.locator(".hero__side-rail");
