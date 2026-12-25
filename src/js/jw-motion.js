@@ -57,7 +57,7 @@ function boot({ screen, lamp }) {
   };
 }
 
-function assembly(parts) {
+function assembly(parts, mat, chair) {
   const { svg, lower, upper, legs, top, keys, monitor, tower, lamp } = parts;
   const base = splitPlate(svg, lower).reverse();
   const lid = splitPlate(svg, upper).reverse();
@@ -67,6 +67,7 @@ function assembly(parts) {
       const start = 0.045 * i;
       arrive(piece, range(t, start, start + 0.31), (i - 1) * 60, 44 - 18 * i);
     });
+    arrive(mat, range(t, 0.25, 0.48), -42, 42 / Math.sqrt(3));
     legs.forEach((leg, i) => {
       const start = 0.17 + i * 0.03;
       arrive(leg, range(t, start, start + 0.22), 0, -88);
@@ -76,6 +77,8 @@ function assembly(parts) {
     arrive(tower, range(t, 0.46, 0.72), 0, -144);
     arrive(lamp, range(t, 0.5, 0.74), -54, -31);
     arrive(keys, range(t, 0.53, 0.78), -98, 57);
+    // Roll in along the desk's axis once the keyboard has cleared the opening.
+    arrive(chair, range(t, 0.64, 0.9), -88, 88 / Math.sqrt(3));
     lid.forEach((piece, i) => {
       const start = 0.6 + (2 - i) * 0.055;
       arrive(piece, range(t, start, start + 0.29), 0, -108 + 35 * i);
@@ -100,8 +103,10 @@ async function readArtwork(src, signal) {
 
 async function initAssembly(stage) {
   const image = stage.querySelector(".hero__mark");
+  const mat = stage.querySelector("[data-mat]");
+  const chair = stage.querySelector("[data-chair]");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  if (!image || reduce.matches || (location.hash && location.hash !== "#top")) {
+  if (!image || !mat || !chair || reduce.matches || (location.hash && location.hash !== "#top")) {
     stage.classList.add("is-ready");
     return;
   }
@@ -116,6 +121,10 @@ async function initAssembly(stage) {
     controller.abort();
     cancelAnimationFrame(frame);
     svg?.remove();
+    for (const part of [mat, chair]) {
+      part.removeAttribute("transform");
+      part.removeAttribute("opacity");
+    }
     stage.classList.remove("is-playing");
     stage.classList.add("is-ready");
   }
@@ -137,7 +146,7 @@ async function initAssembly(stage) {
     if (image.clientWidth <= 240) svg.setAttribute("stroke-width", 3);
     stage.append(svg);
 
-    const render = assembly(prepare(svg));
+    const render = assembly(prepare(svg), mat, chair);
     let start;
     function tick(now) {
       try {

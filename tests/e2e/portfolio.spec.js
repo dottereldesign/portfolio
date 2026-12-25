@@ -400,6 +400,35 @@ test("reduced motion keeps the J-shaped workstation still, including on old conc
   }
 });
 
+test("the hero cycles through five distinct chairs and supports direct links and arrow keys", async ({ page }) => {
+  await page.goto("/");
+  const next = page.getByRole("button", { name: "Next chair" });
+  const name = page.locator(".chair-picker__name");
+  const chair = page.locator(".hero__chair");
+  const previews = [];
+  for (const [i, label] of ["Mesh", "Shell", "Executive", "Studio", "High-back"].entries()) {
+    await expect(name).toHaveText(label);
+    await expect(page.locator(".chair-picker__count")).toHaveText(`0${i + 1} / 05`);
+    await expect(chair.locator("[data-chair]")).toHaveAttribute("href", new RegExp(`#chair-${i + 1}$`));
+    await expect(chair.locator("[data-chair]")).toBeVisible();
+    await expect(chair.locator("[data-mat]")).toBeVisible();
+    const preview = await chair.screenshot();
+    expect(previews.some(previous => previous.equals(preview)), label).toBe(false);
+    previews.push(preview);
+    await next.click();
+  }
+  await expect(name).toHaveText("Mesh");
+  await page.getByRole("button", { name: "Previous chair" }).click();
+  await expect(name).toHaveText("High-back");
+
+  await page.goto("/?chair=2");
+  await expect(name).toHaveText("Shell");
+  await next.press("ArrowRight");
+  await expect(name).toHaveText("Executive");
+  await next.press("ArrowLeft");
+  await expect(name).toHaveText("Shell");
+});
+
 test("legacy links play Assembly over a static Eclipse and work links skip it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/?intro=4&eclipse=5", { waitUntil: "domcontentloaded" });
@@ -441,7 +470,7 @@ test("Eclipse stacks the JW, name and availability on phones and tablets", async
     const header = await page.locator(".site-header").boundingBox();
     const study = await page.locator(".hero__study").boundingBox();
     let bottom = header.y + header.height;
-    for (const selector of [".hero__mark", ".hero__title > span", ".hero__content .eyebrow--availability"]) {
+    for (const selector of [".hero__mark", ".chair-picker", ".hero__title > span", ".hero__content .eyebrow--availability"]) {
       const part = await page.locator(selector).boundingBox();
       expect(part.x).toBeGreaterThanOrEqual(0);
       expect(part.x + part.width).toBeLessThanOrEqual(width);

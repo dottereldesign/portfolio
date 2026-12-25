@@ -99,7 +99,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=eclipse-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=chairs-1" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
   </head>
   <body>
@@ -191,7 +191,23 @@
         <p class="eyebrow eyebrow--status eyebrow--availability"><span class="status-dot" aria-hidden="true"></span> Available for work</p>
         <h1 id="hero-title" class="hero__title" aria-label="Jamie Wilson"><span aria-hidden="true">Jamie Wilson</span></h1>
         <div class="hero__stage">
-          <img class="hero__mark" src="assets/jw-desks/03-pc.svg?v=ultrawide-1" width="593" height="759" alt="A J-shaped desk with a curved ultrawide monitor, compact keyboard, mouse and PC tower between two stacked JW logos" draggable="false" />
+          <img class="hero__mark" src="assets/jw-desks/03-pc.svg?v=ultrawide-1" width="593" height="759" alt="An office chair tucked into a J-shaped desk with a curved ultrawide monitor, compact keyboard, mouse and PC tower between two stacked JW logos" draggable="false" />
+          <svg class="hero__chair" viewBox="-0.05 -235.04 592.70 759.29" aria-hidden="true">
+            <use data-mat href="assets/jw-desks/chairs.svg?v=2#mat" />
+            <use data-chair href="assets/jw-desks/chairs.svg?v=2#chair-1" />
+          </svg>
+        </div>
+        <div class="chair-picker" role="group" aria-label="Office chair designs" hidden>
+          <button type="button" aria-label="Previous chair" data-step="-1">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+          </button>
+          <div class="chair-picker__label" aria-live="polite" aria-atomic="true">
+            <span class="chair-picker__count"></span>
+            <span class="chair-picker__name"></span>
+          </div>
+          <button type="button" aria-label="Next chair" data-step="1">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+          </button>
         </div>
       </section>
 
@@ -379,6 +395,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=eclipse-1"></script>
+    <script type="module" src="script.js?v=chairs-1"></script>
   </body>
 </html>
