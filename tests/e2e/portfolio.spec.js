@@ -408,7 +408,7 @@ test("the monitor cycles through ten distinct screens and wraps in both directio
   const name = picker.locator(".screen-picker__name");
   const next = picker.getByRole("button", { name: "Next screen" });
   const images = [];
-  await expect(name).toHaveText("Silhouette");
+  await expect(name).toHaveText("16-Bit Classic");
   for (let i = 1; i <= 10; i++) {
     await expect(picker.locator(".screen-picker__count")).toHaveText(`${String(i).padStart(2, "0")} / 10`);
     await expect(stage).toHaveAttribute("data-screen", String(i));
@@ -420,9 +420,9 @@ test("the monitor cycles through ten distinct screens and wraps in both directio
     images.push(frame);
     await next.click();
   }
-  await expect(name).toHaveText("Silhouette");
+  await expect(name).toHaveText("16-Bit Classic");
   await picker.getByRole("button", { name: "Previous screen" }).click();
-  await expect(name).toHaveText("Roundel");
+  await expect(name).toHaveText("32-Bit Chestnut");
   await expect(page).toHaveURL(/\?screen=10$/);
 });
 
@@ -433,7 +433,7 @@ test("the phone preview opens the linked kiwi screen and follows keyboard naviga
   const open = picker.getByRole("button", { name: "Enlarge screen" });
   const dialog = page.locator("dialog.screen-preview");
   const art = dialog.locator("svg use");
-  await expect(picker.locator(".screen-picker__name")).toHaveText("Roundel");
+  await expect(picker.locator(".screen-picker__name")).toHaveText("32-Bit Chestnut");
   await open.click();
   await expect(dialog).toBeInViewport({ ratio: 1 });
   await expect(art).toHaveAttribute("href", /#screen-10$/);
@@ -445,7 +445,7 @@ test("the phone preview opens the linked kiwi screen and follows keyboard naviga
   await expect(dialog).not.toBeVisible();
   await expect(open).toBeFocused();
   await open.press("ArrowLeft");
-  await expect(picker.locator(".screen-picker__name")).toHaveText("Roundel");
+  await expect(picker.locator(".screen-picker__name")).toHaveText("32-Bit Chestnut");
 });
 
 test("old chair links show the fixed mesh chair on its mat without chair controls", async ({ page }) => {

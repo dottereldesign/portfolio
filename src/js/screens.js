@@ -1,14 +1,14 @@
 const screens = [
-  "Silhouette",
-  "Outline",
-  "Silver Fern",
-  "Southern Cross",
-  "Pounamu",
-  "Moonrise",
-  "Feathers",
-  "Koru",
-  "Southern Alps",
-  "Roundel",
+  "16-Bit Classic",
+  "8-Bit Pocket",
+  "Starlight",
+  "Fern Floor",
+  "Stride",
+  "Moonlit",
+  "Roost",
+  "8-Bit Forager",
+  "Alpine",
+  "32-Bit Chestnut",
 ];
 
 const number = value => String(value).padStart(2, "0");
