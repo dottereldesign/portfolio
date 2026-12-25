@@ -28,14 +28,10 @@
     --space: clamp(0.75rem, 2.1svh, 1.65rem);
     display: flex;
     grid-column: 1;
-    align-self: stretch;
     align-items: center;
-    justify-content: center;
     flex-direction: column;
     gap: var(--space);
-    min-height: calc(100svh - var(--site-header-height) - var(--page-frame-inset));
-    margin: 0;
-    padding: var(--space) var(--gutter) calc(var(--space) + var(--picker-height) + var(--safe-bottom));
+    padding: var(--space) var(--gutter) var(--safe-bottom);
     pointer-events: auto;
     touch-action: pan-y pinch-zoom;
     container-type: inline-size;
@@ -48,12 +44,8 @@
   }
   .hero__title { font-size: min(99cqi / var(--name-width, 6.6), 10svh); }
   .hero__content .hero__stage {
-    position: relative;
-    top: auto;
-    right: auto;
     flex: none;
     width: min(92cqi, 42svh, 30rem);
-    transform: none;
   }
   .hero__mark { max-height: none; }
 
@@ -132,8 +124,8 @@
   [data-layout="5"] .eyebrow--availability { align-self: flex-start; }
 
   .hero__controls:not([hidden]) {
-    position: absolute;
-    inset: auto var(--gutter) var(--safe-bottom);
+    order: 4;
+    align-self: stretch;
     display: grid;
     height: var(--picker-height);
     grid-template-columns: 2.75rem 1fr 2.75rem;

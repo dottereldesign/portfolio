@@ -370,6 +370,7 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       const header = await page.locator(".site-header").boundingBox();
       const availability = await page.locator(".hero__content .eyebrow--availability").boundingBox();
       const study = await page.locator(".hero__study").boundingBox();
+      expect((await page.locator(".hero").boundingBox()).height).toBeLessThan(page.viewportSize().height);
       expect(title.x + title.width).toBeLessThan(mark.x);
       expect(mark.x + mark.width).toBeLessThan(width);
       expect(mark.y).toBeGreaterThan(header.y + header.height);
@@ -415,7 +416,7 @@ test("legacy intro links play Assembly once and work links skip it", async ({ pa
 test("all five mobile layouts keep the artwork, name and controls clear", async ({ page }) => {
   const next = page.getByRole("button", { name: "Next layout" });
   const counter = page.locator(".hero__counter");
-  for (const [width, height] of [[320, 568], [390, 844], [844, 390]]) {
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await expect(page.locator(".hero__title > span")).toHaveClass(/is-scramble-ready/);
@@ -447,7 +448,7 @@ test("all five mobile layouts keep the artwork, name and controls clear", async 
         bottom = part.bottom;
       }
       expect(bottom).toBeLessThan(study.y);
-      expect(bottom).toBeLessThanOrEqual(height);
+      expect(study.y).toBeLessThan(height);
     }
   }
 });
