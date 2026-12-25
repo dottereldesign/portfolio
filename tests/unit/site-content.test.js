@@ -66,26 +66,6 @@ test("homepage footer links to the action plan", async () => {
   assert.match(html, /href="assets\/Jamie-Wilson-CV-v2\.pdf"[^>]*>CV #2 \(review\)/);
 });
 
-test("homepage includes the South Island Christchurch location study", async () => {
-  const html = await read("index.html");
-  const studies = html.match(/class="location-study location-study--/g) || [];
-  const markers = html.match(/class="location-study__marker"/g) || [];
-  const assetStats = await Promise.all([
-    "south-island-architecture-cutout.webp",
-  ].map((file) => stat(new URL(`../../assets/location-studies/${file}`, import.meta.url))));
-
-  assert.equal(studies.length, 1);
-  assert.equal(markers.length, 1);
-  assert.equal((html.match(/How I work \/ 0\d/g) || []).length, 1);
-  assert.doesNotMatch(html, /01 \/ South Island|Architectural study/);
-  assert.equal((html.match(/<strong>Christchurch, NZ<\/strong>/g) || []).length, 1);
-  assert.doesNotMatch(html, /43\.5321|172\.6362/);
-  assert.match(html, /assets\/location-studies\/south-island-architecture-cutout\.webp/);
-  assert.doesNotMatch(html, /assets\/location-studies\/(?:canterbury-topography|christchurch-globe)\.webp/);
-  assert.equal((html.match(/fetchpriority="low"/g) || []).length, 1);
-  assetStats.forEach(({ size }) => assert.ok(size < 400_000, "location artwork should remain web-optimised"));
-});
-
 test("logo options page presents three generated 3x3 navbar concept sheets", async () => {
   const [html, homepage, actionPlan, caseStudy] = await Promise.all([
     read("logo-options/index.html"),
@@ -110,54 +90,6 @@ test("logo options page presents three generated 3x3 navbar concept sheets", asy
   assert.match(actionPlan, /src="\.\.\/assets\/jamie-wilson-mark\.svg"/);
   assert.match(caseStudy, /src="\.\.\/\.\.\/assets\/jamie-wilson-mark\.svg"/);
   assert.match(html, /src="\.\.\/assets\/jamie-wilson-mark\.svg"/);
-});
-
-test("homepage places an icon-only theme-aware toolkit carousel directly after education", async () => {
-  const html = await read("index.html");
-  const carouselScript = await read("src/js/toolkit-carousel.js");
-  const sectionsCss = await read("styles/sections.css");
-  const themesCss = await read("styles/themes.css");
-  const toolkitItems = html.match(/class="toolkit-carousel__item"/g) || [];
-  const toolkitPosition = html.indexOf('id="toolkit"');
-  const heroEndPosition = html.indexOf("</main>");
-  const capabilitiesPosition = html.indexOf('<section class="capabilities"');
-  const githubPosition = html.indexOf('data-github-activity');
-
-  assert.doesNotMatch(html, /id="cv"/);
-  assert.match(html, /id="toolkit"/);
-  assert.match(html, /data-toolkit-track/);
-  assert.doesNotMatch(html, /api\.iconify\.design/);
-  assert.match(html, /assets\/toolkit\/logos\/html-5\.svg/);
-  assert.match(html, /assets\/toolkit\/simple-icons\/gutenberg\.svg/);
-  assert.match(html, /Automatically scrolling tools and technologies\. Keeps moving on hover; focus to pause\./);
-  assert.doesNotMatch(html, /Toolkit \/ 25 tools/);
-  assert.doesNotMatch(html, /Design, development, CMS, delivery and AI\./);
-  assert.doesNotMatch(html, /data-toolkit-previous/);
-  assert.doesNotMatch(html, /data-toolkit-next/);
-  assert.doesNotMatch(html, /class="toolkit-section"/);
-  assert.ok(heroEndPosition < toolkitPosition && toolkitPosition < capabilitiesPosition, "toolkit carousel should sit immediately after the hero education strip");
-  assert.ok(toolkitPosition < githubPosition, "toolkit carousel should remain before GitHub activity");
-  assert.match(html, /toolkit-carousel toolkit-carousel--after-study/);
-  assert.equal(toolkitItems.length, 25);
-  assert.doesNotMatch(carouselScript, /scrollLeft\s*\+=/);
-  assert.match(sectionsCss, /@keyframes toolkit-carousel-loop/);
-  assert.match(sectionsCss, /@keyframes toolkit-item-reveal/);
-  assert.match(sectionsCss, /animation-play-state:\s*paused/);
-  assert.doesNotMatch(sectionsCss, /\.toolkit-carousel:hover/);
-  assert.doesNotMatch(sectionsCss, /\.toolkit-carousel--after-study\s*\{[^}]*border-bottom/);
-  assert.match(themesCss, /html\[data-theme="light"\] \.toolkit-carousel--after-study/);
-  assert.match(carouselScript, /--toolkit-reveal-index/);
-  assert.match(carouselScript, /toolkit-carousel--revealed/);
-
-  for (const label of [
-    "Figma", "HTML", "CSS", "JavaScript", "TypeScript", "PHP", "React",
-    "WordPress", "Hail CMS", "Gutenberg", "Divi", "Elementor", "Avada",
-    "Git", "GitHub", "VS Code", "LocalWP", "WP-CLI", "Cloudways", "WPStaq", "DNS",
-    "Notion", "HelpScout", "Codex", "AI-assisted development",
-  ]) {
-    assert.match(html, new RegExp(`aria-label="${label}"`));
-    assert.doesNotMatch(html, new RegExp(`<span>${label}<\\/span>`));
-  }
 });
 
 test("the former career journey is removed and the action plan reflects current priorities", async () => {
@@ -199,7 +131,7 @@ test("the hero uses one optimised laptop image with a covered webcam and compact
   assert.doesNotMatch(html, /rel="modulepreload"[^>]*laptop-runtime/);
   assert.doesNotMatch(html, /rel="preload"[^>]*macbook\.glb/);
   assert.doesNotMatch(manifest, /laptop-loader\.js/);
-  assert.match(manifest, /motion-lab\/loader\.js/);
+  assert.doesNotMatch(manifest, /motion-lab\/loader\.js/);
   assert.doesNotMatch(styles, /scaleY\(var\(--dock-scale-y\)\)/);
   assert.match(html, /--dock-width: 43%/);
   assert.match(styles, /hero__dock-item img \{[^}]*width: 88%; height: 88%;/);

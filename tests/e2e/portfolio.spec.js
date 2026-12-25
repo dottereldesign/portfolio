@@ -23,34 +23,19 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
 
   await expect(page).toHaveTitle("Jamie Wilson | Christchurch Web Developer");
   await expect(page.getByRole("heading", { level: 1, name: "Jamie Wilson" })).toBeVisible();
-  await expect(page.locator(".capabilities__lede").first()).toContainText("Christchurch-based web developer");
+  await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Current CV", exact: true })).toHaveAttribute("href", "assets/Jamie-Wilson-CV.pdf");
+  await expect(page.getByRole("link", { name: /cv #2/i })).toHaveAttribute("href", "assets/Jamie-Wilson-CV-v2.pdf");
 
   await expect(page.locator(".project-card")).toHaveCount(9);
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
-});
-
-test("the Studio paper fan fills its transparent Design visual", async ({ page }) => {
-  await page.goto("/");
-  const visual = page.locator(".capability-card__visual--design");
-  const fan = visual.locator("canvas");
-  for (const width of [1440, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    await visual.scrollIntoViewIfNeeded();
-    await expect(fan).toHaveClass(/is-rendered/);
-    await expect(visual.locator("button")).toHaveCount(0);
-    await expect(visual).toHaveCSS("background-image", "none");
-    await expect(visual).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(visual).toHaveCSS("border-top-width", "0px");
-    expect(await fan.boundingBox()).toEqual(await visual.boundingBox());
-    expect(await fan.evaluate(el => el.getContext("webgl2").getContextAttributes().alpha)).toBe(true);
-  }
 });
 
 test("selected work lands below the header and the desktop rail stays connected", async ({ page }) => {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    await page.getByRole("link", { name: "View selected work" }).click();
+    await page.getByRole("link", { name: "Explore my work" }).click();
     await expect(page).toHaveURL(/#work$/);
     const header = page.locator(".site-header");
     await expect(header).toHaveClass(/site-header--docked/);
@@ -68,114 +53,6 @@ test("selected work lands below the header and the desktop rail stays connected"
       await expect.poll(seam).toBeLessThanOrEqual(1.5);
     }
   }
-});
-
-test("the toolkit carousel reveals in sequence and keeps looping on hover", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-
-  const toolkit = page.locator("#toolkit");
-  await toolkit.scrollIntoViewIfNeeded();
-  await expect(toolkit).toHaveClass(/toolkit-carousel--revealed/);
-  await expect(toolkit.locator(".toolkit-carousel__item:not([aria-hidden='true'])")).toHaveCount(25);
-  await expect(toolkit.locator(".toolkit-carousel__item[aria-hidden='true']")).toHaveCount(25);
-  const toolkitImages = toolkit.locator(".toolkit-carousel__item:not([aria-hidden='true']) img");
-  await expect(toolkitImages).toHaveCount(18);
-  await expect.poll(() => toolkitImages.evaluateAll((images) => images.every((image) => (
-    image.complete && image.naturalWidth > 0 && image.currentSrc.startsWith(window.location.origin)
-  )))).toBe(true);
-  await expect(toolkit.locator('.toolkit-carousel__item[aria-label="Figma"]:not([aria-hidden])')).toHaveCount(1);
-  await expect(toolkit.locator(".toolkit-carousel__item > span:not(.toolkit-carousel__icon)")).toHaveCount(0);
-  await expect(toolkit.getByRole("button")).toHaveCount(0);
-  await expect(page.locator("#cv")).toHaveCount(0);
-  const placement = await toolkit.evaluate((element) => ({
-    followsHero: Boolean(document.querySelector(".hero").compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING),
-    precedesCapabilities: Boolean(element.compareDocumentPosition(document.querySelector(".capabilities")) & Node.DOCUMENT_POSITION_FOLLOWING),
-    previousElement: element.previousElementSibling?.className,
-  }));
-  expect(placement).toEqual({ followsHero: true, precedesCapabilities: true, previousElement: "hero" });
-
-  const entranceMotion = await toolkit.locator(".toolkit-carousel__item:not([aria-hidden='true'])").evaluateAll((items) => items.slice(0, 2).map((item) => {
-    const style = getComputedStyle(item);
-    return { animationName: style.animationName, delay: Number.parseFloat(style.animationDelay) };
-  }));
-  expect(entranceMotion[0].animationName).toBe("toolkit-item-reveal");
-  expect(entranceMotion[1].delay).toBeGreaterThan(entranceMotion[0].delay);
-  await expect(toolkit).toHaveCSS("border-bottom-width", "0px");
-  await expect(toolkit.locator(".toolkit-carousel__icon").first()).toHaveCSS("border-top-width", "0px");
-
-  const viewport = toolkit.locator("[data-toolkit-viewport]");
-  const movePointerOutsideToolkit = async () => {
-    const [box, pageSize] = await Promise.all([toolkit.boundingBox(), page.viewportSize()]);
-    if (!box || !pageSize) throw new Error("Toolkit geometry is unavailable");
-
-    const corners = [
-      { x: 1, y: 1 },
-      { x: pageSize.width - 1, y: 1 },
-      { x: 1, y: pageSize.height - 1 },
-      { x: pageSize.width - 1, y: pageSize.height - 1 },
-    ];
-    const point = corners.find(({ x, y }) => (
-      x < box.x || x > box.x + box.width || y < box.y || y > box.y + box.height
-    ));
-
-    if (!point) throw new Error("No pointer position outside the toolkit was found");
-    await page.mouse.move(point.x, point.y);
-  };
-
-  await movePointerOutsideToolkit();
-  const track = toolkit.locator("[data-toolkit-track]");
-  const motionEngine = await track.evaluate((element) => {
-    const style = getComputedStyle(element);
-    return {
-      animationName: style.animationName,
-      duration: Number.parseFloat(style.animationDuration),
-      willChange: style.willChange,
-    };
-  });
-  expect(motionEngine.animationName).toBe("toolkit-carousel-loop");
-  expect(motionEngine.duration).toBeGreaterThan(30);
-  expect(motionEngine.willChange).toContain("transform");
-
-  const getTrackOffset = () => track.evaluate((element) => {
-    const transform = getComputedStyle(element).transform;
-    if (transform === "none") return 0;
-    const values = transform.slice(transform.indexOf("(") + 1, -1).split(",").map(Number);
-    return transform.startsWith("matrix3d") ? values[12] : values[4];
-  });
-  await expect.poll(getTrackOffset).toBeLessThan(-3);
-  expect(await viewport.evaluate((element) => element.scrollLeft)).toBe(0);
-
-  await toolkit.hover();
-  const hoveredPosition = await getTrackOffset();
-  await page.waitForTimeout(350);
-  const positionAfterHover = await getTrackOffset();
-  expect(positionAfterHover).toBeLessThan(hoveredPosition - 3);
-  expect(await track.evaluate((element) => getComputedStyle(element).animationPlayState)).toBe("running");
-
-  await movePointerOutsideToolkit();
-  await expect.poll(getTrackOffset).toBeLessThan(positionAfterHover - 3);
-  await expect(page.getByRole("link", { name: "Current CV", exact: true })).toHaveAttribute("href", "assets/Jamie-Wilson-CV.pdf");
-  await expect(page.getByRole("link", { name: /cv #2/i })).toHaveAttribute("href", "assets/Jamie-Wilson-CV-v2.pdf");
-});
-
-test("the toolkit carousel surface follows the selected theme", async ({ page }) => {
-  await page.goto("/");
-  const toolkit = page.locator("#toolkit");
-  await toolkit.scrollIntoViewIfNeeded();
-
-  const palette = () => toolkit.evaluate((element) => ({
-    border: getComputedStyle(element.querySelector(".toolkit-carousel__icon")).borderTopWidth,
-    surface: getComputedStyle(element).backgroundColor,
-    tile: getComputedStyle(element.querySelector(".toolkit-carousel__icon")).backgroundColor,
-  }));
-  const lightPalette = await palette();
-  expect(lightPalette.border).toBe("0px");
-
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect.poll(async () => JSON.stringify(await palette())).not.toBe(JSON.stringify(lightPalette));
-  expect((await palette()).border).toBe("0px");
 });
 
 test("theme state is announced and persists across a reload", async ({ page }) => {
@@ -544,68 +421,6 @@ test("the hero uses one front-facing laptop with a covered webcam and compact do
   expect(heroResources.some((name) => /macbook\.glb|laptop-runtime/.test(name))).toBeFalsy();
 });
 
-test("display headings protect descenders and body copy has readable leading", async ({ page }) => {
-  await page.goto("/");
-  const heading = page.locator("#capabilities-title em");
-  await heading.scrollIntoViewIfNeeded();
-
-  const typography = await page.evaluate(() => {
-    const primaryHeadingLine = document.querySelector("#capabilities-title > span");
-    const headingElement = document.querySelector("#capabilities-title em");
-    const paragraph = document.querySelector(".capabilities__lede");
-    const headingStyle = getComputedStyle(headingElement);
-    const paragraphStyle = getComputedStyle(paragraph);
-    return {
-      primaryLineRatio: primaryHeadingLine.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(primaryHeadingLine).lineHeight),
-      accentLineRatio: headingElement.getBoundingClientRect().height / Number.parseFloat(headingStyle.lineHeight),
-      headingBoxRatio: headingElement.getBoundingClientRect().height / Number.parseFloat(headingStyle.fontSize),
-      paragraphLineRatio: Number.parseFloat(paragraphStyle.lineHeight) / Number.parseFloat(paragraphStyle.fontSize),
-      headingWhiteSpace: headingStyle.whiteSpace,
-    };
-  });
-
-  expect(typography.primaryLineRatio).toBeLessThan(1.2);
-  expect(typography.accentLineRatio).toBeLessThan(1.2);
-  expect(typography.headingBoxRatio).toBeGreaterThan(1);
-  expect(typography.paragraphLineRatio).toBeGreaterThanOrEqual(1.65);
-  expect(typography.headingWhiteSpace).toBe("nowrap");
-});
-
-test("the South Island location study fills the work-principle panel", async ({ page }) => {
-  await page.goto("/");
-  const panels = page.locator(".capabilities__intro");
-  const studies = page.locator(".location-study");
-
-  await expect(panels).toHaveCount(1);
-  await expect(studies).toHaveCount(1);
-  await expect(studies.locator(".location-study__marker")).toHaveCount(1);
-  await expect(studies.getByText("Christchurch, NZ", { exact: true })).toHaveCount(1);
-  await expect(studies.getByText(/43\.5321|172\.6362/)).toHaveCount(0);
-  await expect(page.getByText(/How I work \/ 0\d/)).toHaveCount(1);
-  await expect(studies.first().locator("figcaption")).toHaveCount(0);
-  await expect(panels.first()).toHaveCSS("border-top-width", "0px");
-  await expect(panels.first()).toHaveCSS("border-bottom-width", "0px");
-
-  const expectedSources = ["south-island-architecture-cutout.webp"];
-
-  for (let index = 0; index < 1; index += 1) {
-    const panel = panels.nth(index);
-    const image = studies.nth(index).locator("img");
-    await panel.scrollIntoViewIfNeeded();
-    await expect(panel).toHaveClass(/is-visible/);
-    await expect(image).toHaveAttribute("loading", "lazy");
-    await expect(image).toHaveAttribute("src", new RegExp(expectedSources[index]));
-    await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
-  }
-
-  const architectureSurface = await studies.first().evaluate((element) => ({
-    background: getComputedStyle(element).backgroundColor,
-    overlay: getComputedStyle(element, "::after").backgroundImage,
-  }));
-  expect(architectureSurface.background).toBe("rgba(0, 0, 0, 0)");
-  expect(architectureSurface.overlay).toBe("none");
-});
-
 test("mobile quick links support keyboard dismissal without page overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
@@ -621,28 +436,6 @@ test("mobile quick links support keyboard dismissal without page overflow", asyn
     scroll: document.documentElement.scrollWidth,
   }));
   expect(widths.scroll).toBe(widths.client);
-});
-
-test("the toolkit remains tidy without mobile overflow", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await page.locator("#toolkit").scrollIntoViewIfNeeded();
-
-  const widths = await page.evaluate(() => ({
-    client: document.documentElement.clientWidth,
-    scroll: document.documentElement.scrollWidth,
-  }));
-
-  expect(widths.scroll).toBe(widths.client);
-  const viewport = page.locator("#toolkit [data-toolkit-viewport]");
-  const carouselWidths = await viewport.evaluate((element) => ({ client: element.clientWidth, scroll: element.scrollWidth }));
-  expect(carouselWidths.scroll).toBeGreaterThan(carouselWidths.client);
-  const reducedMotionState = await page.locator("#toolkit [data-toolkit-track]").evaluate((element) => {
-    const style = getComputedStyle(element);
-    return { animationName: style.animationName, transform: style.transform, willChange: style.willChange };
-  });
-  expect(reducedMotionState).toEqual({ animationName: "none", transform: "none", willChange: "auto" });
-  await expect(page.locator("#toolkit .toolkit-carousel__item").first()).toBeVisible();
 });
 
 test("crawl files are publicly reachable from the local build", async ({ request }) => {

@@ -265,6 +265,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .capability-card__description { max-width: 21rem; min-height: 0; margin: 0.8rem 0 0; color: var(--muted); font-size: clamp(0.8rem, 0.85vw, 0.92rem); line-height: 1.65; }
 
 .contribution-activity-grid {
+  margin-bottom: clamp(4rem, 7vw, 7rem);
   position: relative;
   z-index: 3;
   display: grid;
