@@ -186,9 +186,11 @@ function lamp() {
   at(36, 306, () => {
     draw(`<style>.lit { display: none } @media (prefers-color-scheme: dark) { .lit { display: inline } }</style>
 <defs>
-  <linearGradient id="beam" x2="0" y2="1">
-    <stop stop-color="${paper}" stop-opacity=".87"/>
-    <stop offset="1" stop-color="${silver}" stop-opacity=".06"/>
+  <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="12" y1="-67" x2="108" y2="-4">
+    <stop stop-color="${paper}" stop-opacity=".8"/>
+    <stop offset=".25" stop-color="${paper}" stop-opacity=".33"/>
+    <stop offset=".48" stop-color="${paper}" stop-opacity=".08"/>
+    <stop offset=".62" stop-color="${paper}" stop-opacity="0"/>
   </linearGradient>
   <radialGradient id="glow">
     <stop stop-color="${paper}"/>
@@ -196,31 +198,34 @@ function lamp() {
     <stop offset="1" stop-color="${silver}" stop-opacity="0"/>
   </radialGradient>
   <radialGradient id="pool">
-    <stop stop-color="${paper}" stop-opacity=".9"/>
-    <stop offset=".5" stop-color="${paper}" stop-opacity=".45"/>
+    <stop stop-color="${paper}" stop-opacity=".34"/>
+    <stop offset=".72" stop-color="${paper}" stop-opacity=".19"/>
     <stop offset="1" stop-color="${paper}" stop-opacity="0"/>
   </radialGradient>
 </defs>
 <g class="lit" stroke="none">
-  <path d="M-14 -65H26L68 1Q31 24 -16 4Z" fill="url(#beam)"/>
-  <ellipse cx="29" cy="0" rx="46" ry="18" fill="url(#pool)"/>
+  <path d="M2.1 -52L21.9 -82L157 -42Q187 -27 117 10Q70 35 55 25Z" fill="url(#beam)"/>
+  <ellipse transform="translate(108 -4) rotate(-27)" rx="73" ry="24" fill="url(#pool)"/>
 </g>`);
 
     oval(0, 0, 15, 8, shade);
     oval(0, -3, 15, 8, pearl);
-    rod("M0 -4Q-31 -66 5 -84", steel, 5);
-    path("M-14 -64Q-17 -88 4 -89Q24 -90 27 -66Z", silver);
-    oval(6, -65, 21, 6, paper);
-    oval(6, -64, 8, 4, silver);
+    rod("M0 -5C-1 -28 -37 -69 -10.6 -81.8", steel, 5);
 
-    group(
-      "translate(6,-65)",
-      () => {
-        oval(0, 8, 39, 30, "url(#glow)", "none");
-        oval(0, 1, 14, 4, paper, "none");
-      },
-      'class="lit"',
-    );
+    // Aim the shade and its bulb along the beam towards the shared work surface.
+    group("translate(12,-67) rotate(-56.7)", () => {
+      rect(-5, -30, 10, 14, 3, steel);
+      dot(0, -27, 4, shade);
+      dot(0, -27, 1.5, ink, "none");
+      path("M-18 0Q-15 -22 -5 -22H5Q15 -22 18 0Z", silver);
+      path("M-12 -6Q-10 -16 -6 -17", "none", paper, 2);
+      oval(0, 0, 18, 6.5, pearl);
+      oval(0, 0, 8, 4, silver);
+      draw('<g class="lit">');
+      oval(0, 9, 34, 34, "url(#glow)", "none");
+      oval(0, 1, 12, 4, paper, "none");
+      draw("</g>");
+    });
   });
 }
 
