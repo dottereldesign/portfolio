@@ -123,80 +123,113 @@ function desk(h) {
 }
 
 function wallpaper() {
-  rect(0, 0, 100, 60, 1, "#22386c", "none");
-  path(
-    "M0 46H14V41H20V36H25V31H31V37H39V42H49V47H60V42H70V34H76V29H82V35H88V42H100V60H0Z",
-    "#47d1c2",
-    "none",
-  );
-  path("M0 53H26V48H34V43H43V49H65V55H83V46H100V60H0Z", "#148582", "none");
-  path("M44 12H57V16H61V27H57V31H44V27H40V16H44Z", "#ffbd45", "none");
-  path("M9 12h5m57 5h6m9-8h5m-70 15h6", "none", paper, 3);
+  rect(0, 0, 100, 60, 0, "#22386c", "none");
+  // Wrap the stepped landscape around the same parabola as the panel.
+  const pixel = (x, y) => xy(x, y + 10 * ((x - 50) / 50) ** 2);
+  function ridge(steps, colour) {
+    let d = "M" + pixel(0, steps[0]);
+    for (let i = 1; i <= steps.length; i++) {
+      const x = (100 * i) / steps.length;
+      d += "L" + pixel(x, steps[i - 1]);
+      if (i < steps.length) d += "L" + pixel(x, steps[i]);
+    }
+    path(d + "V60H0Z", colour, "none");
+  }
+  ridge([37, 37, 33, 29, 25, 28, 32, 35, 39, 39, 36, 33, 29, 24, 28, 32, 35, 35], "#47d1c2");
+  ridge([43, 43, 39, 36, 40, 44, 46, 46, 42, 39, 36, 41, 43], "#148582");
+  path("M45 14H55V18H58V30H55V34H45V30H42V18H45Z", "#ffbd45", "none");
+  path("M9 17l5 -1.5m8 5l6 -1.2M68 19l5 1m10 -2l5 1.5", "none", paper, 2.7);
 }
 
-const centre = 121;
+const centre = 113;
 
 function monitor() {
-  const width = 90;
-  const left = centre - width / 2;
-  // Brushed base, neck and slim widescreen, facing into the chair opening.
-  block(...project(97, centre + 16), 32, 18, 2.4, metal, steel, silver);
-  block(...project(98, centre + 5, 2.4), 10, 5, 15, silver, metal, pearl);
-  block(...project(94, centre + 5, 14), 10, 9, 4, metal, steel, silver);
-  block(...project(91, left + width, 10), width, 3, 53, ink, metal, silver);
-  face(...project(91, left, 63), () => {
-    rect(0, 0, width, 53, 1.5, ink);
-    group("translate(2.5 2.5) scale(.85 .78)", () => part("screen", wallpaper));
-    rect(2.5, 2.5, 85, 46.8, 1, "none", dark, 0.65);
-    path("M1 51.4H89", "none", silver, 1.8);
-    dot(85, 51.4, 0.68, ink, "none");
+  // A low graphite base and a single upright behind the curve.
+  block(...project(110, centre + 17), 34, 24, 2, dark, ink, steel);
+  block(...project(117, centre + 5, 2), 10, 8, 21, steel, dark, metal);
+  block(...project(109, centre + 5, 16), 10, 9, 5, dark, ink, silver);
+  face(...project(101, centre - 60, 65), () => {
+    path("M0 0l3 -3.46Q63 -23.46 123 -3.46L120 0Q60 -20 0 0Z", metal);
+    path("M120 0l3 -3.46v54L120 54Z", steel);
+    path("M0 0Q60 -20 120 0V54Q60 34 0 54Z", ink);
+
+    // The 3440:1440 panel spans 100 × 50 units plus 10 of bow. Clip the
+    // wallpaper and the assembly's 100 × 60 power-on effect together.
+    draw('<clipPath id="jw-ultrawide"><path d="M0 10Q50 -10 100 10V60Q50 40 0 60Z"/></clipPath>');
+    group("translate(2 -8.2) scale(1.16 .9712)", () => part("screen", wallpaper),
+      'clip-path="url(#jw-ultrawide)"');
+    path("M57 42h6", "none", metal, 0.9);
+    dot(116, 50.7, 0.7, pearl, "none");
   }, 1);
 }
 
-function peripherals() {
-  // Leave room for the mouse under the right side of the display.
-  const left = centre - 38;
-  block(...project(74, left + 60), 60, 16, 2.5, shade, steel, pearl);
-  desktop(90, left, 2.5, () => {
-    for (let row = 0; row < 4; row++) {
-      for (let j = 0; j < 12; j++) {
-        if (row === 3 && j > 2 && j < 9) continue;
-        const paint = (row === 0 && j === 0) || (row === 2 && j === 11) ? steel : paper;
-        rect(1.8 + j * 4.8, 1.45 + row * 3.5, row === 3 && j === 2 ? 32.5 : 3.7, 2.65, 0.4, paint, ink, 0.5);
-      }
-    }
-  });
-
-  // The mouse sits on its own pad to the right, with the wheel towards the screen.
-  desktop(94, left + 65, 0, () => {
-    rect(0, 0, 22, 22, 3, steel);
-    at(11, 11, () => {
-      const shell = "M-5.6 -4Q-5.6 -8.5 0 -8.5T5.6 -4V3Q5.6 9 0 9T-5.6 3Z";
-      path(shell, shade, ink, 1);
-      at(-2.4, -2.4, () => {
-        path(shell, paper, ink, 1);
-        path("M0 -8.5V-1M-5.6 -1H5.6", "none", ink, 1);
-        rect(-1.1, -6, 2.2, 3.7, 1, steel, ink, 0.8);
+function keyboard() {
+  // Compact six-row layout with the Mini's short function row and arrow cluster.
+  const rows = [
+    Array(14).fill(1),
+    [...Array(12).fill(1), 2],
+    [1.5, ...Array(11).fill(1), 1.5],
+    [1.75, ...Array(10).fill(1), 2.25],
+    [2.25, ...Array(9).fill(1), 2.75],
+    [1, 1, 1, 1.25, 4.5, 1.25, 1, 1, 1, 1],
+  ];
+  rect(0, 0, 52, 22, 2, dark, ink, 1);
+  at(-1.4, -1.4, () => {
+    rect(0, 0, 52, 22, 2, silver, ink, 0.9);
+    rows.forEach((row, i) => {
+      let x = 1.7;
+      const y = i === 0 ? 1.3 : 4.1 + (i - 1) * 3.45;
+      row.forEach((units, j) => {
+        const w = units * 3.5 - 0.45;
+        const paired = i === 0 && j >= 1 && j <= 3;
+        rect(x, y, w, i === 0 ? 2.1 : 2.95, 0.7, paired ? pearl : steel, ink, 0.45);
+        if (i === 5 && j === 8) path(`M${xy(x, y + 1.45)}h3`, "none", metal, 0.55);
+        else if (i && units === 1) dot(n(x + w / 2), n(y + 1.45), 1, "#505050", "none");
+        x += units * 3.5;
       });
     });
   });
 }
 
+function mouse() {
+  rect(0, 0, 23, 24, 3, shade, steel, 0.9);
+  // Sculpted right-handed shell, flared thumb rest and metal scroll wheel.
+  at(13, 13, () => {
+    path("M-6 -8Q4 -12 6 -6C8 1 7 10 0 10Q-5 10 -10 5Q-11 3 -8 1L-7 -1Z", dark, ink, 1);
+    path("M-10 4L-5 0L-3 6L0 9Q-7 8 -10 4Z", steel, ink, 0.6);
+    path("M-6 -10L2 -12L6 -6Q8 6 2 9L-3 6Z", steel, ink, 0.8);
+    path("M5 -6L2 -1L5 3M2 -1L0 5L5 3", "none", dark, 0.5);
+    at(-3, -3, () => {
+      path("M-5 -7Q0 -10 5 -9C7 -3 7 7 2 9Q-4 10 -6 4Z", dark, ink, 0.9);
+      path("M-5 -7Q-1 -11 5 -9L5 -2L0 -1L-6 3Z", steel, ink, 0.8);
+      path("M0 -10V-1", "none", ink, 0.9);
+      rect(-1.3, -8.7, 2.6, 4.5, 1, silver, ink, 0.7);
+      path("M-0.7 -6.5h1.4M-0.7 -2.6h1.4", "none", metal, 0.6);
+      path("M-5.6 -3v2.2M-1 5h2", "none", silver, 0.9);
+    });
+  });
+}
+
+function peripherals() {
+  desktop(104, centre - 36, 0, keyboard);
+  desktop(105, centre + 21, 0, mouse);
+}
+
 function tower() {
   // Turn the chassis a quarter turn so its narrow face looks into the same
   // opening as the display and its depth follows the right-hand return.
-  const u = 58, v = 211, width = 30, depth = 40, height = 65;
+  const u = 48, v = 220, width = 30, depth = 38, height = 62;
   block(...project(u, v + width), width, depth, height, pearl, shade, pearl);
   face(...project(u, v, height), () => {
     rect(3, 5, 24, 13, 2, silver);
     dot(9, 11.5, 3.1, steel);
     path("M17 12h2m3 0h2", "none", ink, 1.6);
-    rect(4, 23, 22, 37, 2, dark);
-    for (let y = 27; y <= 56; y += 4) path("M8 " + y + "h14", "none", metal, 1.55);
+    rect(4, 23, 22, 34, 2, dark);
+    for (let y = 27; y <= 54; y += 4) path("M8 " + y + "h14", "none", metal, 1.55);
   }, 1);
   face(...project(u, v + width, height), () => {
     rect(4, 5, depth - 8, height - 10, 2, silver, steel, 1);
-    for (let j = 0; j < 6; j++) path("M" + (9 + 3.6 * j) + " 41v12", "none", steel, 1.5);
+    for (let j = 0; j < 6; j++) path("M" + (9 + 3.6 * j) + " 39v12", "none", steel, 1.5);
     dot(31, 10, 1.2, steel, "none");
     dot(31, height - 10, 1.2, steel, "none");
   });

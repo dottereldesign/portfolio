@@ -391,7 +391,7 @@ test("reduced motion keeps the J-shaped workstation still, including on old conc
     await page.goto(url);
     const image = page.locator(".hero__stage > img.hero__mark");
     await expect(image).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
-    await expect(image).toHaveAttribute("alt", /J-shaped desk.*widescreen monitor/i);
+    await expect(image).toHaveAttribute("alt", /J-shaped desk.*curved ultrawide monitor/i);
     await image.evaluate(img => img.decode());
     await expect(page.locator(".hero__controls")).toHaveCount(0);
     await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
@@ -413,6 +413,10 @@ test("legacy links play Assembly over a static Eclipse and work links skip it", 
   }));
   expect(backdrop).toEqual([["visible", "1", "none"], ["visible", "1", "none"]]);
   await expect(stage.locator('[data-part="upper"] > g > g')).toHaveCount(3);
+  // The wallpaper and power-on line must both stay inside the curved bezel.
+  const display = stage.locator('[data-part="screen"]').locator("..");
+  await expect(display).toHaveAttribute("clip-path", "url(#jw-ultrawide)");
+  await expect(display.locator(":scope > rect")).toHaveCount(2);
   // Compare the plate to the SVG viewport so responsive image sizing cancels out.
   const scale = await stage.locator('[data-part="upper"]').evaluate(plate => {
     const relative = plate.ownerSVGElement.getScreenCTM().inverse().multiply(plate.getScreenCTM());
