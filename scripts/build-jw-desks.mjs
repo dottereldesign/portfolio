@@ -73,16 +73,22 @@ function top(edge, back, depth = 8, colour = paper, lip = silver) {
   path(edge + back + "Z", colour);
 }
 
+function post(h) {
+  // A square telescopic column with a wide, low foot.
+  block(12, 22 * k, 34, 10, 6, steel, dark, silver);
+  block(0, 10 * k - 6, 10, 10, 39, metal, steel, pearl);
+  block(0, 8 * k - 45, 8, 8, h - 47, paper, silver);
+}
+
 function desk(h) {
+  // Two supports under the keyboard end, two under the PC tower.
   for (const [x, y] of [
-    [148, 300],
-    [48, 311],
-    [256, 414],
+    [140, 292],
+    [51, 313],
+    [307, 377],
+    [249, 411],
   ]) {
-    at(x, y, () => {
-      rod(`M-23 ${-h - 7}V-21Q-23 -13 -17 -10L13 7Q22 12 22 2V${-h + 17}`, shade, 7);
-      rod(`M-23 ${-h - 7}v47M22 ${-h + 17}v46`, paper, 9);
-    });
+    at(x, y, () => post(h));
   }
   at(0, -h, () => {
     top(
