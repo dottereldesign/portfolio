@@ -1,4 +1,4 @@
-export function setupStudyPicker(study) {
+export function setupStudyPicker(study, replay) {
   const controls = study.querySelector(".study-picker");
   if (!controls) return;
   const picker = controls.querySelector("select");
@@ -19,8 +19,10 @@ export function setupStudyPicker(study) {
     if (picker.value === initial) url.searchParams.delete("study");
     else url.searchParams.set("study", picker.value);
     history.replaceState(history.state, "", url);
+    replay();
   }
 
+  controls.querySelector(".study-replay").addEventListener("click", replay);
   picker.addEventListener("change", choose);
   for (const button of controls.querySelectorAll("[data-step]")) {
     button.addEventListener("click", () => {

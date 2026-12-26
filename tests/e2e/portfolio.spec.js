@@ -649,6 +649,7 @@ test("all ten education layouts fit with equal space before and after the qualif
   const study = page.locator(".hero__study");
   await expect(picker).toHaveValue("1");
   await expect(picker.locator("option")).toHaveCount(10);
+  await expect(page.getByRole("button", { name: "Replay education animation" })).toBeHidden();
   await expect(study.locator(".hero__study-item p")).toContainText(["Certificate", "Diploma", "Bachelor of ICT"]);
   await expect(study.locator(".hero__study-item h2")).toHaveText([
     "Information Technology Essentials", "Web Development & Design", "Software Development",
@@ -691,6 +692,52 @@ test("all ten education layouts fit with equal space before and after the qualif
   await page.reload();
   await expect(picker).toHaveValue("10");
   await expect(study).toHaveAttribute("data-study", "10");
+  expect(await study.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
+test("education animates on approach and replay replaces each active variation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 390, height: 640 });
+  await page.goto("/");
+  const grid = page.locator(".hero__study-grid");
+  const picker = page.getByRole("combobox", { name: "Education layout" });
+  const replay = page.getByRole("button", { name: "Replay education animation" });
+  await expect(replay).toBeVisible();
+  await expect(grid.locator("time, .study-node, .study-copy")).toHaveCount(9);
+  await grid.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+  const running = () => grid.evaluate(el => el.getAnimations({ subtree: true }).some(a => a.playState === "running"));
+  await expect.poll(running).toBe(true);
+
+  for (let choice = 1; choice <= 10; choice++) {
+    if (choice > 1) await picker.selectOption(String(choice));
+    const result = await replay.evaluate(async button => {
+      const grid = document.querySelector(".hero__study-grid");
+      const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const active = () => grid.getAnimations({ subtree: true }).filter(a => a.playState === "running");
+      await frame();
+      const previous = active();
+      button.click();
+      await frame();
+      const restarted = active();
+      // Finish even delayed effects to test the final state without sleeping.
+      for (const animation of restarted) animation.finish();
+      await frame();
+      return {
+        started: previous.length > 0,
+        replaced: restarted.length > 0 && previous.every(a => !restarted.includes(a)),
+        visible: [...grid.querySelectorAll("time, .study-node, .study-copy")]
+          .every(el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true })),
+      };
+    });
+    expect(result, `education animation ${choice}`).toEqual({ started: true, replaced: true, visible: true });
+  }
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(grid).not.toBeInViewport();
+  await grid.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+  await expect(grid).toBeInViewport();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await running()).toBe(false);
 });
 
 test("public education links keep the controls for explicit previews and ignore old intro choices", async ({ page, baseURL }) => {
