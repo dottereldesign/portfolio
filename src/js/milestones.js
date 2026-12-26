@@ -1,4 +1,5 @@
-const step = 360;
+const lineStep = 360;
+const pinStep = 240;
 const ease = "cubic-bezier(.2,.78,.22,1)";
 const spring = "cubic-bezier(.26,1.5,.46,1)";
 const arrive = from => [
@@ -39,16 +40,28 @@ function trace(grid, wait) {
   }
 
   items.forEach((item, i) => {
-    // Each pin appears when the line reaches its centre. The stacked line
-    // starts at the first pin and ends at the last, leaving two half segments.
-    const at = (vertical ? i : i + 0.5) * step;
-    const start = Math.max(0, at - step / 2);
-    const end = vertical && i === items.length - 1 ? at : at + step / 2;
+    // The continuous trace spans the full row, or the first to last pin when stacked.
+    const centre = (vertical ? i : i + 0.5) * lineStep;
+    const start = Math.max(0, centre - lineStep / 2);
+    const end = vertical && i === items.length - 1 ? centre : centre + lineStep / 2;
     animate(item.querySelector(".study-line"), {
       transform: [`scale${axis}(0)`, "none"],
     }, end - start, start, "linear");
-    animate(item.querySelector(".study-node"), arrive("scale(.05)"), 400, at, spring);
-    animate(item.querySelector("time"), arrive(`translate${across}(8px)`), 420, at);
-    animate(item.querySelector(".study-copy"), arrive(`translate${across}(14px)`), 520, at + 70);
+
+    // The pins keep their own stagger and bounce independently of the line.
+    const at = i * pinStep;
+    animate(item.querySelector("time"), [
+      { opacity: 0, transform: `translate${across}(-32px)` },
+      { opacity: 1, transform: `translate${across}(5px)`, offset: 0.5 },
+      { opacity: 1, transform: `translate${across}(-2px)`, offset: 0.77 },
+      { opacity: 1, transform: "none" },
+    ], 630, at);
+    animate(item.querySelector(".study-node"), arrive("scale(.05)"), 400, at + 140, spring);
+    animate(item.querySelector(".study-halo"), [
+      { opacity: 0, transform: "scale(.5)" },
+      { opacity: 1, transform: "scale(1.15)", offset: 0.26 },
+      { opacity: 0, transform: "scale(2.5)" },
+    ], 620, at + 195);
+    animate(item.querySelector(".study-copy"), arrive(`translate${across}(15px)`), 520, at + 240);
   });
 }

@@ -92,11 +92,18 @@ html[data-theme="dark"] .hero__study {
   background: var(--text);
   transform-origin: top left;
 }
-.study-node {
-  width: 0.75rem;
+.study-halo, .study-node {
   aspect-ratio: 1;
   border-radius: 50%;
   position: relative;
+}
+.study-halo {
+  width: 1rem;
+  border: 1px solid var(--tint);
+  opacity: 0;
+}
+.study-node {
+  width: 0.75rem;
   border: 1px solid var(--charcoal);
   background: var(--tint);
   outline: 5px solid var(--background);

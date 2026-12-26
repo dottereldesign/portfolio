@@ -685,7 +685,7 @@ test("education pins fit with equal spacing and stay visible with reduced motion
 });
 
 for (const [width, direction] of [[1366, "left to right"], [390, "top to bottom"]]) {
-  test(`education traces ${direction} once, revealing each pin as the line reaches it`, async ({ page }) => {
+  test(`education traces ${direction} once and keeps the staggered pin drops`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width, height: 420 });
     await page.goto("/");
@@ -710,27 +710,28 @@ for (const [width, direction] of [[1366, "left to right"], [390, "top to bottom"
         const { delay, duration, easing } = line.effect.getTiming();
         line.currentTime = delay + duration / 2;
         const half = part(".study-line").getBoundingClientRect();
-        const delays = [".study-node", "time", ".study-copy"].map(selector => animation(selector).effect.getTiming().delay);
+        const year = animation("time").effect;
+        const delays = ["time", ".study-node", ".study-halo", ".study-copy"]
+          .map(selector => animation(selector).effect.getTiming().delay);
         item.getAnimations({ subtree: true }).forEach(effect => effect.finish());
         const full = part(".study-line").getBoundingClientRect();
-        const pin = part(".study-node").getBoundingClientRect();
-        const fraction = (pin[start] + pin[size] / 2 - full[start]) / full[size];
         return {
-          delay, duration, easing, delays, arrival: delay + fraction * duration,
+          delay, duration, easing, delays,
+          dropDuration: year.getTiming().duration, drop: year.getKeyframes().map(frame => frame.transform),
           drift: half[start] - full[start], progress: half[size] / full[size],
         };
       });
     }, width === 390);
     expect(segments).toHaveLength(3);
     for (const [i, segment] of segments.entries()) {
-      const [node, year, copy] = segment.delays;
       expect(segment.easing).toBe("linear");
       expect(segment.drift).toBeCloseTo(0);
       expect(segment.progress).toBeCloseTo(0.5);
       if (i) expect(segment.delay).toBeCloseTo(segments[i - 1].delay + segments[i - 1].duration);
-      expect(Math.abs(node - segment.arrival)).toBeLessThan(5);
-      expect(year).toBe(node);
-      expect(copy).toBeGreaterThan(year);
+      expect(segment.delays).toEqual([0, 140, 195, 240].map(offset => i * 240 + offset));
+      expect(segment.dropDuration).toBe(630);
+      const axis = width === 390 ? "X" : "Y";
+      expect(segment.drop).toEqual([...[-32, 5, -2].map(px => `translate${axis}(${px}px)`), "none"]);
     }
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await expect(grid).not.toBeInViewport();
