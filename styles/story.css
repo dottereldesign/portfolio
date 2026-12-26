@@ -1,5 +1,6 @@
 .story {
   position: relative;
+  overflow-x: clip;
   padding: var(--section-gap) var(--page-section-inline) 0 var(--page-section-left);
   scroll-margin-top: calc(var(--site-header-height) + 1.5rem - var(--section-gap));
 }
@@ -16,6 +17,7 @@
 }
 .story__timeline {
   --spine: 50%;
+  --node-y: 50%;
   max-width: 72rem;
   margin: clamp(2.25rem, 4vw, 4rem) auto 0;
   padding: 0;
@@ -40,13 +42,15 @@
   width: 1px;
   background: var(--line);
 }
-.story__timeline li:first-child::before { top: 50%; }
-.story__timeline li:last-child::before { bottom: 50%; }
-.story__timeline li::after {
-  top: 50%;
+.story__timeline li:first-child::before { top: var(--node-y); }
+.story__timeline li:last-child::before { bottom: calc(100% - var(--node-y)); }
+.story__timeline li::after { top: var(--node-y); }
+.story__timeline li::after,
+.story__node {
   width: 0.75rem;
   height: 0.75rem;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
+  box-sizing: content-box;
   border: 1px solid var(--ink);
   border-radius: 50%;
   background: #ffbf32;
@@ -122,15 +126,13 @@
 }
 @media (max-width: 800px) {
   .story h2 { font-size: clamp(2.65rem, 11vw, 5.4rem); }
-  .story__timeline { --spine: 0.2rem; max-width: 32rem; }
+  .story__timeline { --spine: 0.2rem; --node-y: 0.55rem; max-width: 32rem; }
   .story__timeline li {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     padding: 0 0 3rem clamp(1.4rem, 6vw, 2.25rem);
   }
   .story__timeline li:last-child { padding-bottom: 0; }
-  .story__timeline li::after, .story__timeline li:first-child::before { top: 0.55rem; }
-  .story__timeline li:last-child::before { height: 0.55rem; }
   .story figure { width: min(100%, 20rem); }
   .story__copy .story__chapter { font-size: 0.66rem; }
 }

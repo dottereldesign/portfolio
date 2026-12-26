@@ -73,6 +73,8 @@ test("the story loads each scene on approach and cycles its illustrations indepe
   const story = page.getByRole("region", { name: "About me." });
   const figures = story.locator("figure");
   await expect(figures).toHaveCount(6);
+  await expect(story.getByRole("combobox")).toHaveCount(0);
+  await expect(story.getByRole("button", { name: "Replay" })).toHaveCount(0);
   expect(requests).toHaveLength(0);
   const height = await story.evaluate(el => el.offsetHeight);
   for (const figure of await figures.all()) {
@@ -95,8 +97,51 @@ test("the story loads each scene on approach and cycles its illustrations indepe
   await figures.last().getByRole("button", { name: /Next illustration/ }).click();
   await expect(story.locator('img[src$="-2.svg#still"]')).toHaveCount(5);
   expect(await story.evaluate(el => el.offsetHeight)).toBe(height);
+  expect(await story.locator(".story__timeline").evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(story.locator('img[src$=".svg"]')).toHaveCount(6);
+});
+
+test("story previews mix chapter and line motion and replay without animating the first chapter", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  // Record starts so the test also catches effects that finish before the next assertion.
+  await page.addInitScript(() => {
+    const animate = Element.prototype.animate;
+    window.playedChapters = [];
+    Element.prototype.animate = function (...args) {
+      const row = this.closest(".story__timeline > li");
+      if (row) window.playedChapters.push(row);
+      return animate.apply(this, args);
+    };
+  });
+  const story = page.locator("#about");
+  const chapters = story.getByRole("combobox", { name: "Chapters" });
+  const line = story.getByRole("combobox", { name: "Line + nodes" });
+  const plays = () => page.evaluate(() => window.playedChapters.length);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await story.evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+    for (const control of [chapters, line]) {
+      await expect(control).toBeVisible();
+      await expect(control).toHaveValue("1");
+      await expect(control.locator("option")).toHaveCount(5);
+    }
+    for (const change of [
+      () => chapters.selectOption("3"),
+      () => line.selectOption("5"),
+      () => story.getByRole("button", { name: "Replay" }).click(),
+    ]) {
+      const before = await plays();
+      await change();
+      await expect.poll(plays).toBeGreaterThan(before);
+    }
+    await expect(chapters).toHaveValue("3");
+    await expect(line).toHaveValue("5");
+    const rows = story.locator(".story__timeline > li");
+    await expect(rows.nth(1)).toBeInViewport();
+    expect(await rows.first().evaluate(row => window.playedChapters.includes(row))).toBe(false);
+  }
 });
 
 test("the mobile story stacks each scene without overflow and supports swiping", async ({ page }) => {

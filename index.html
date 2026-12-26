@@ -99,7 +99,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=spectrum-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=timeline-1" />
     <link rel="modulepreload" href="src/js/text-scramble.js?v=perf-1" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=jw-4" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
@@ -289,6 +289,39 @@
     <section class="story" id="about" aria-labelledby="about-title">
       <div class="section-frame" aria-hidden="true"></div>
       <h2 id="about-title">About <em>me.</em></h2>
+
+      <div class="story__preview" role="group" aria-label="Timeline animation preview" hidden>
+        <div class="story__picker">
+          <button type="button" aria-label="Previous chapter animation" data-step="-1">←</button>
+          <label>Chapters
+            <select name="chapters">
+              <option value="1">01 Lift</option>
+              <option value="2">02 Slide</option>
+              <option value="3">03 Unfold</option>
+              <option value="4">04 Cascade</option>
+              <option value="5">05 Wipe</option>
+            </select>
+          </label>
+          <button type="button" aria-label="Next chapter animation" data-step="1">→</button>
+        </div>
+        <div class="story__picker">
+          <button type="button" aria-label="Previous line animation" data-step="-1">←</button>
+          <label>Line + nodes
+            <select name="line">
+              <option value="1">01 Draw</option>
+              <option value="2">02 Pulse</option>
+              <option value="3">03 Join</option>
+              <option value="4">04 Steps</option>
+              <option value="5">05 Drop</option>
+            </select>
+          </label>
+          <button type="button" aria-label="Next line animation" data-step="1">→</button>
+        </div>
+        <button type="button" class="story__replay" aria-label="Replay">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+          <span>Replay</span>
+        </button>
+      </div>
 
       <ol class="story__timeline" role="list">
         <li>
@@ -507,6 +540,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=story-1"></script>
+    <script type="module" src="script.js?v=timeline-1"></script>
   </body>
 </html>
