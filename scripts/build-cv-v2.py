@@ -377,7 +377,7 @@ education = Table(
         [Paragraph("Diploma in Web Development and Design", role_style), Paragraph("Completed 2022", date_style)],
         [Paragraph("Ara Institute of Canterbury", muted), ""],
         [Spacer(1, 2 * mm), ""],
-        [Paragraph("Certificate in Information Technology Essentials", role_style), Paragraph("Completed 2020", date_style)],
+        [Paragraph("Certificate in Information Technology Essentials", role_style), Paragraph("Completed 2021", date_style)],
         [Paragraph("Ara Institute of Canterbury", muted), ""],
     ],
     colWidths=[126 * mm, 39 * mm],

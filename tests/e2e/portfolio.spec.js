@@ -651,6 +651,8 @@ test("all ten education layouts fit with equal space before and after the qualif
   await expect(picker.locator("option")).toHaveCount(10);
   await expect(page.getByRole("button", { name: "Replay education animation" })).toBeHidden();
   await expect(study.locator(".hero__study-item p")).toContainText(["Certificate", "Diploma", "Bachelor of ICT"]);
+  await expect(study.locator(".hero__study-item time")).toHaveText(["2021", "2022", "2025"]);
+  await expect(study.locator(".hero__study-item time").first()).toHaveAttribute("datetime", "2021");
   await expect(study.locator(".hero__study-item h2")).toHaveText([
     "Information Technology Essentials", "Web Development & Design", "Software Development",
   ]);
