@@ -2,7 +2,7 @@
   /* Keep quick links beside the theme switch, clear of the artwork. */
   :root {
     --header-control-height: 28px;
-    --menu-size: calc(16px + 2 * var(--header-padding));
+    --menu-size: calc(16px + 2 * var(--header-padding-inline));
   }
   html.js .site-header__actions { margin-right: calc(var(--menu-size) + 4px); }
   html.js .hero__side-rail {
@@ -18,7 +18,7 @@
   .quick-links__toggle-dots { grid-template-columns: repeat(2, 6px); gap: 4px; }
   .quick-links__toggle-dots i { width: 6px; height: 6px; }
   html.js .hero__side-rail .social-rail {
-    top: calc(100% + 0.75rem);
+    top: calc((var(--site-header-height) + var(--menu-size)) / 2 + 5px);
     bottom: auto;
     max-height: calc(100svh - var(--site-header-height) - 2rem);
     overflow-y: auto;

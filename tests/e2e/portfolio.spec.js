@@ -504,7 +504,7 @@ async function resizeHero(page, width, height) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
-test("the header leaves 8px inside its border around the logo and controls", async ({ page }) => {
+test("the header leaves 16px above and below the controls and 8px at the sides", async ({ page }) => {
   await page.goto("/");
   for (const width of [320, 390, 1440]) {
     await resizeHero(page, width, 844);
@@ -516,8 +516,8 @@ test("the header leaves 8px inside its border around the logo and controls", asy
     expect(logo.x - header.x - border).toBeCloseTo(8, 0);
     expect(header.x + header.width - last.x - last.width - border).toBeCloseTo(8, 0);
     for (const item of [logo, toggle]) {
-      expect(item.y - header.y - border).toBeCloseTo(8, 0);
-      expect(header.y + header.height - item.y - item.height - border).toBeCloseTo(8, 0);
+      expect(item.y - header.y - border).toBeCloseTo(16, 0);
+      expect(header.y + header.height - item.y - item.height - border).toBeCloseTo(16, 0);
     }
   }
 });
