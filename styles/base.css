@@ -203,6 +203,16 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   letter-spacing: -0.03em;
   line-height: 1.35;
 }
+.hero__role span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero__role span { animation: hero-role-in 640ms var(--hero-ease) 600ms backwards; }
+  .hero__role span:nth-child(2) { animation-delay: 760ms; }
+  .hero__role span:nth-child(3) { animation-delay: 920ms; }
+  @keyframes hero-role-in {
+    from { opacity: 0; transform: translateY(0.6em); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
 .hero__stage {
   /* Anchor the old centred artwork's left edge and fill to 8px inside the 1px frame. */
   --anchor-width: min(var(--art-column) * 0.9, clamp(22rem, 58svh, 40rem) / 1.21);

@@ -27,6 +27,7 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   const role = page.locator(".hero__title + p.hero__role");
   await expect(role).toBeVisible();
   await expect(role).toHaveText("Designer, Developer, AI Engineer");
+  expect(await role.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   await expect(page.locator(".hero__intro, .hero__content .cta")).toHaveCount(0);
   await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
   await expect(page.locator(".site-footer nav a")).toHaveText([/Email/, /Phone/, /LinkedIn/, /GitHub/]);
@@ -182,12 +183,13 @@ test("theme state is announced and persists across a reload", async ({ page }) =
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("the Jamie Wilson scramble animation runs on mobile and tablet", async ({ page }) => {
+test("the name scrambles and the roles enter in order on mobile, tablet and desktop", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
 
   for (const viewport of [
     { width: 390, height: 844 },
     { width: 768, height: 1024 },
+    { width: 1440, height: 900 },
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
@@ -195,6 +197,15 @@ test("the Jamie Wilson scramble animation runs on mobile and tablet", async ({ p
     await expect(title).toHaveClass(/is-scramble-ready/);
     await expect(title.locator(".scramble-character")).toHaveCount(12);
     await expect(title.locator(".scramble-space")).toHaveCount(1);
+    const roles = page.locator(".hero__role span");
+    const delays = await roles.evaluateAll(items => items.map(item => {
+      const style = getComputedStyle(item);
+      return style.animationName === "hero-role-in" ? parseFloat(style.animationDelay) : 0;
+    }));
+    expect(delays).toHaveLength(3);
+    expect(delays[0]).toBeGreaterThan(0);
+    expect(delays[1]).toBeGreaterThan(delays[0]);
+    expect(delays[2]).toBeGreaterThan(delays[1]);
   }
 });
 
