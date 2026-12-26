@@ -746,7 +746,9 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   padding: clamp(2rem, 4vw, 3rem) 1rem 1.5rem;
   border-top: 1px solid var(--hero-frame-line);
 }
-.site-footer .logo { height: var(--header-control-height); margin-bottom: 1.5rem; animation: none; }
+.site-footer .logo { height: var(--header-control-height); animation: none; }
+.site-footer__palette { display: flex; gap: 4px; margin: 1rem 0 1.5rem; }
+.site-footer__palette span { width: 16px; height: 16px; }
 .site-footer__copyright {
   /* Keep the local Command Centre link above the closing line. */
   order: 1;
