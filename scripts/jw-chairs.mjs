@@ -20,8 +20,7 @@ function seat(p) {
 
 function back(p) {
   const d = "M-23 9C-23 -10 23 -10 23 9C23 32 13 35 19 50Q0 54 -19 50C-13 35 -23 32 -23 9Z";
-  return at(4, -4, path(d, p.side)) + path(d, p.shell) +
-    line("M-19 11Q-19 2 -8 1", p.paper, 1.4);
+  return at(4, -4, path(d, p.side)) + path(d, p.shell);
 }
 
 export function chair(p) {

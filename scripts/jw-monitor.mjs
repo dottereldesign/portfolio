@@ -1,5 +1,5 @@
-// Leave room for the curved edges of the 100 × 50 glass. Static and
-// reduced-motion views show the last frame.
+// Leave room for the curved edges of the 100 × 50 glass. Keep the
+// panel dark until the tower's power button is activated.
 
 const bios = `
 <g data-part="acer" opacity="0">
@@ -17,9 +17,7 @@ const bios = `
   </g>
 </g>`;
 
-// Draw the sign-in UI once on a 100 × 50 plane. The flat close-up uses
-// these elements directly. Its smaller, oblique counterpart on the desk
-// gets a larger account block and shifts the tray along the curved bezel.
+// Align the system icons with the local curve at the right of the bezel.
 const system = `
 <g id="jw-system" fill="none" stroke="#fff" stroke-width=".22" stroke-linecap="round" stroke-linejoin="round" opacity=".95">
   <g transform="translate(86 46.2)">
@@ -33,35 +31,7 @@ const system = `
   <path d="M95.43 45.27A1.09 1.09 0 1 0 96.57 45.27M96 44.91V46.1"/>
 </g>`;
 
-function portrait(avatar, mark) {
-  if (avatar === "mark") return `
-    <circle r="6.55" fill="#101927" fill-opacity=".8" stroke="#fff" stroke-opacity=".26" stroke-width=".12"/>
-    <g transform="translate(-3.85 -2.48) scale(.0134)" stroke="none">${mark}</g>`;
-  if (avatar === "initial") return `
-    <circle r="6.55" fill="#eaf4ff" fill-opacity=".86"/>
-    <text fill="#152944" y="2.52" font-size="7.4" font-weight="500">J</text>`;
-  return `
-    <circle r="6.55" fill="#e2f3ff" fill-opacity=".27"/>
-    <g fill="none" stroke="#fff" stroke-width=".54" stroke-linecap="round">
-      <circle cy="-1.93" r="1.82"/>
-      <path d="M-3.38 3.88a3.38 3.1 0 0 1 6.76 0"/>
-    </g>`;
-}
-
-function prompt(control) {
-  if (control === "button") return `
-    <rect x="42" y="30.5" width="16" height="4.35" rx=".48" fill="#f0f6ff" fill-opacity=".19" stroke="#fff" stroke-opacity=".32" stroke-width=".12"/>
-    <text x="50" y="33.37" font-size="1.95">Sign in</text>`;
-  const pin = control === "pin";
-  return `
-    <rect x="36" y="30.65" width="28" height="4.15" rx=".52" fill="#141a24" fill-opacity=".79" stroke="#fff" stroke-opacity=".22" stroke-width=".1"/>
-    <path d="M36.34 34.76H63.66" stroke="#76d3ff" stroke-width=".23"/>
-    <text x="37.25" y="33.35" fill="#e4e7ed" font-size="1.76" text-anchor="start">${pin ? "PIN" : "Password"}</text>
-    <path d="M60.62 32.7h1.98m-.89 -.88 .89 .88 -.89 .89" fill="none" stroke="#fff" stroke-width=".2"/>
-    <text x="50" y="38.8" font-size="1.61">Sign-in options</text>`;
-}
-
-export function monitorScreen({ wallpaper, avatar, control }, mark, tangent) {
+export function monitorScreen(wallpaper, tangent) {
   return `<g stroke="none">
     <title>Jamie’s sign-in screen</title>
     <path d="M-5 0H100V56H-5Z" fill="#060807"/>
@@ -73,17 +43,19 @@ export function monitorScreen({ wallpaper, avatar, control }, mark, tangent) {
         <stop offset="1" stop-color="#081126" stop-opacity=".13"/>
       </radialGradient>
     </defs>
-    <g data-part="wallpaper" opacity="1" transform="translate(-5 0) scale(1.05 1.12)">
+    <g data-part="wallpaper" opacity="0" transform="translate(-5 0) scale(1.05 1.12)">
       <image id="jw-backdrop" width="100" height="50" href="${wallpaper}"/>
-      <path id="jw-shade" data-part="veil" opacity="1" d="M0 0H100V50H0Z" fill="url(#jw-dim)"/>
+      <path id="jw-shade" data-part="veil" opacity="0" d="M0 0H100V50H0Z" fill="url(#jw-dim)"/>
     </g>
-    <g data-part="login" opacity="1">
+    <g data-part="login" opacity="0">
       <g transform="translate(50 25) scale(1.24 1.447) translate(-50 -25)">
         <g id="jw-account" fill="#fff" font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
-          <g transform="translate(0 ${control === "button" ? 2 : 0})">
-            <g transform="translate(50 16)">${portrait(avatar, mark)}</g>
+          <g transform="translate(0 2)">
+            <circle cx="50" cy="16" r="6.55" fill="#eaf4ff" fill-opacity=".86"/>
+            <text x="50" y="18.52" fill="#152944" font-size="7.4" font-weight="500">J</text>
             <text data-account="" x="50" y="27.8" font-weight="500" font-size="4.95">Jamie</text>
-            ${prompt(control)}
+            <rect x="42" y="30.5" width="16" height="4.35" rx=".48" fill="#f0f6ff" fill-opacity=".19" stroke="#fff" stroke-opacity=".32" stroke-width=".12"/>
+            <text x="50" y="33.37" font-size="1.95">Sign in</text>
           </g>
         </g>
       </g>

@@ -1,5 +1,3 @@
-import { setupScreens } from "./workstations.js?v=screens-1";
-
 const range = (t, start, end) => Math.max(0, Math.min(1, (t - start) / (end - start)));
 const ease = (p) => p * p * (3 - 2 * p);
 // A short, damped rebound as rigid parts meet.
@@ -105,19 +103,17 @@ function arrive(el, start, end, x, y) {
   });
 }
 
-// The panel powers up during assembly. Leave a brief black handoff between
-// the Acer boot screen and the full-size sign-in wallpaper.
-const signInEnd = 4650;
+// The tower starts its own clock, independent of the page-load assembly.
 function boot({ acer, spinner, wallpaper, veil, login }) {
   return [
-    track(2370, 3660, p => {
+    track(0, 1290, p => {
       fade(acer, ease(range(p, 0, .15)) * (1 - ease(range(p, .86, 1))));
       spinner.setAttribute("transform", `rotate(${p * 685 - 90})`);
       spinner.setAttribute("stroke-dasharray", `${8 + 44 * Math.sin(p * Math.PI * 2) ** 2} 100`);
     }),
-    track(3760, 4120, p => fade(wallpaper, ease(p))),
-    track(4020, 4430, p => fade(veil, ease(p))),
-    track(4090, 4490, p => {
+    track(1390, 1750, p => fade(wallpaper, ease(p))),
+    track(1650, 2060, p => fade(veil, ease(p))),
+    track(1720, 2120, p => {
       fade(login, ease(p));
       move(login, 0, 3.5 * (1 - p) ** 3);
     }),
@@ -133,7 +129,7 @@ function assembly(parts) {
   keyboard.append(board);
   mouse.append(pad, pointer);
 
-  const tracks = [
+  return [
     ...cascade(parts),
     arrive(tower, 0.5, 0.69, 0, -125),
     arrive(monitor, 0.55, 0.74, 0, -125),
@@ -141,101 +137,106 @@ function assembly(parts) {
     arrive(mouse, 0.69, 0.88, 0, -125),
     arrive(chair, 0.745, 0.97, -90, 90 / Math.sqrt(3)),
   ];
-  const display = boot(parts);
-  return elapsed => {
-    for (const paint of tracks) paint(elapsed / 3200);
-    for (const paint of display) paint(elapsed);
-  };
 }
 
-async function readArtwork(src, signal) {
-  const response = await fetch(src, { signal });
-  if (!response.ok) throw new Error("Could not load JW illustration");
-  const root = new DOMParser().parseFromString(await response.text(), "image/svg+xml").documentElement;
-  if (root.localName !== "svg" || !root.querySelector('[data-part="studio"]'))
-    throw new Error("Invalid JW illustration");
-  // Embedded images have their own rules for small viewports and close-ups.
-  root.querySelectorAll("view, style, #flat-preview").forEach(element => element.remove());
-  root.setAttribute("class", "hero__motion");
-  root.setAttribute("aria-hidden", "true");
-  return root;
-}
-
-function initAssembly(stage) {
-  const image = stage.querySelector(".hero__mark");
-  if (!image) return;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const controller = new AbortController();
-  const { signal } = controller;
-  let svg, frame, start, render, timeout;
-  setupScreens(stage, image, loadDesign);
-  if (reduce.matches || (location.hash && location.hash !== "#top")) return stop();
-  timeout = setTimeout(stop, 2200);
-
-  function stop() {
-    clearTimeout(timeout);
-    controller.abort();
+// Stop scheduling frames at rest. If the motion preference changes during
+// either sequence, finish it immediately without changing the power state.
+function play(duration, reduce, draw, complete) {
+  let start, frame;
+  function finish() {
     cancelAnimationFrame(frame);
-    if (svg?.isConnected) {
-      svg.remove();
-      performance.mark("jw:assembly:end");
-    }
-    // The screen picker stays mounted. Release the detached animation tree.
-    svg = null;
-    render = null;
-    stage.classList.remove("is-playing");
-    stage.classList.add("is-ready");
+    reduce.removeEventListener("change", finish);
+    window.removeEventListener("pagehide", finish);
+    draw(duration);
+    complete();
   }
-
-  function fallback(error) {
-    if (signal.aborted) return;
-    stop();
-    console.warn("Using the static JW illustration.", error);
-  }
-
-  reduce.addEventListener("change", stop, { signal });
-  window.addEventListener("pagehide", stop, { signal });
-
   function tick(now) {
-    try {
-      start ??= now;
-      const elapsed = now - start;
-      if (elapsed >= signInEnd) return stop();
-      render(elapsed);
-      frame = requestAnimationFrame(tick);
-    } catch (error) {
-      fallback(error);
-    }
+    start ??= now;
+    if (now - start >= duration) return finish();
+    draw(now - start);
+    frame = requestAnimationFrame(tick);
   }
+  if (reduce.matches) return finish();
+  draw(0);
+  reduce.addEventListener("change", finish);
+  window.addEventListener("pagehide", finish);
+  frame = requestAnimationFrame(tick);
+}
 
-  // If a new design is chosen during assembly, paint it at the current
-  // point in the same sequence. Once complete only the static img changes.
-  async function loadDesign() {
-    if (signal.aborted) return;
-    const src = image.src;
-    try {
-      const artwork = await readArtwork(src, signal);
-      if (signal.aborted || src !== image.src) return;
-      clearTimeout(timeout);
-      const next = document.adoptNode(artwork);
-      if (image.clientWidth <= 240) next.setAttribute("stroke-width", 3);
-      render = assembly(prepare(next));
-      render(start === undefined ? 0 : performance.now() - start);
-      if (svg) {
-        svg.replaceWith(next);
-      } else {
-        image.after(next);
-        performance.mark("jw:assembly:start");
-        stage.classList.add("is-ready", "is-playing");
-        frame = requestAnimationFrame(tick);
-      }
-      svg = next;
-    } catch (error) {
-      if (src === image.src) fallback(error);
+// The native button follows the projected case, even when the stage has
+// extra space above and below the artwork. Its minimum touch size is in CSS.
+function setupPower(button, parts, reduce) {
+  const box = parts.tower.getBBox();
+  const view = parts.svg.viewBox.baseVal;
+  const scale = 100 / view.width;
+  const centreY = box.y + box.height / 2 - view.y - view.height / 2;
+  button.style.left = `${(box.x + box.width / 2 - view.x) * scale}%`;
+  button.style.top = `calc(50% + ${centreY * scale}cqi)`;
+  button.style.width = `${box.width * scale}%`;
+  button.style.height = `${box.height * scale}cqi`;
+  button.addEventListener("click", () => {
+    button.setAttribute("aria-disabled", "true");
+    button.setAttribute("aria-label", "PC starting");
+    fade(parts["power-light"], 1);
+    const tracks = boot(parts);
+    play(2120, reduce, elapsed => {
+      for (const paint of tracks) paint(elapsed);
+    }, () => button.setAttribute("aria-label", "PC on, Jamie’s sign-in screen"));
+  }, { once: true });
+}
+
+async function initWorkstation(stage) {
+  const image = stage.querySelector(".hero__mark");
+  const power = stage.querySelector(".hero__power");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  // On slow connections, show the static, powered-off desk while we wait.
+  const fallback = setTimeout(() => stage.classList.add("is-ready"), 2200);
+  let svg;
+  try {
+    const response = await fetch(image.src);
+    if (!response.ok) throw new Error("Could not load JW illustration");
+    const root = new DOMParser().parseFromString(await response.text(), "image/svg+xml").documentElement;
+    if (root.localName !== "svg" || !root.querySelector('[data-part="power-light"]'))
+      throw new Error("Invalid JW illustration");
+    root.querySelector("style")?.remove();
+    svg = document.adoptNode(root);
+    svg.setAttribute("class", "hero__art");
+    svg.setAttribute("aria-hidden", "true");
+    image.after(svg);
+    const parts = prepare(svg);
+    setupPower(power, parts, reduce);
+    const skipIntro = reduce.matches || stage.classList.contains("is-ready") ||
+      (location.hash && location.hash !== "#top");
+    stage.classList.add("has-art", "is-ready");
+    if (skipIntro) {
+      power.hidden = false;
+      return;
     }
+
+    const plate = parts.lower.firstElementChild;
+    const tracks = assembly(parts);
+    svg.classList.add("hero__motion");
+    stage.classList.add("is-playing");
+    performance.mark("jw:assembly:start");
+    play(3200, reduce, elapsed => {
+      const progress = elapsed / 3200;
+      for (const paint of tracks) paint(progress);
+      if (power.hidden && progress >= .69) power.hidden = false;
+    }, () => {
+      parts.lower.replaceChildren(plate);
+      svg.classList.remove("hero__motion");
+      stage.classList.remove("is-playing");
+      performance.mark("jw:assembly:end");
+    });
+  } catch (error) {
+    svg?.remove();
+    stage.classList.remove("has-art", "is-playing");
+    stage.classList.add("is-ready");
+    console.warn("Using the static JW illustration.", error);
+  } finally {
+    clearTimeout(fallback);
   }
-  loadDesign();
 }
 
 const stage = document.querySelector(".hero__stage");
-if (stage) initAssembly(stage);
+if (stage) initWorkstation(stage);

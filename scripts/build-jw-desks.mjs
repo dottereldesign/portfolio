@@ -1,7 +1,6 @@
-// Regenerate the Form workstation and ten login screens with
-// node scripts/build-jw-desks.mjs. The first is the no-JS fallback.
+// Regenerate the Form workstation and Sound login with node scripts/build-jw-desks.mjs.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { renderWallpapers } from "./jw-wallpapers.mjs";
+import { renderSound } from "./jw-wallpapers.mjs";
 import { display } from "./jw-displays.mjs";
 import { peripherals } from "./jw-peripherals.mjs";
 import { tower } from "./jw-towers.mjs";
@@ -9,9 +8,6 @@ import { chair } from "./jw-chairs.mjs";
 
 const assets = new URL("../assets/", import.meta.url);
 const source = await readFile(new URL("jw-isometric.svg", assets), "utf8");
-// Only use the filled shapes. The header logo also has a stroke-only guide.
-const mark = (await readFile(new URL("jamie-wilson-mark.svg", assets), "utf8"))
-  .match(/<path [^>]*fill="[^"]+"[^>]*\/>/g).join("").replaceAll(/ stroke="[^"]+"/g, "");
 const form = {
   ink: "#292b2b", paper: "#fffef9", shell: "#eeeee9", side: "#c0c1be",
   trim: "#a1a6a6", accent: "#676e70", pop: "#9fcbba", dark: "#43474a",
@@ -31,11 +27,11 @@ const project = (u, v, z = 0) => `${round(u + v)} ${round(floor + (v - u) / Math
 const surface = (u,v) => `matrix(1 .57735 -1 .57735 ${project(u,v)})`;
 const at = (u,v,z) => `translate(${project(u,v,z)})`;
 
-function artwork(p, design) {
+function artwork(p, wallpaper) {
   const { keyboard, pad, mouse } = peripherals(p);
   return `<g id="equipment" stroke="${p.ink}" stroke-width="1.15" stroke-linecap="round" fill="none">
     <g data-part="studio">
-      <g data-part="monitor">${display(p, project, design, mark)}</g>
+      <g data-part="monitor">${display(p, project, wallpaper)}</g>
       <g data-part="keys">
         <g data-part="keyboard" transform="${surface(104,77)}">${keyboard}</g>
         <g data-part="pad" transform="${surface(105,134)}">${pad}</g>
@@ -47,22 +43,12 @@ function artwork(p, design) {
   </g>`;
 }
 
-// The close-up reuses the same artwork without the isometric projection.
-// Keep it above the JW viewBox so it never covers the workstation.
-const template = source
+const illustration = source
   .replace(/viewBox="[^"]+"/, `viewBox="${viewBox}"`)
-  .replace(/<use href="#plate" y="[^"]+"\/>/, `<view id="detail" viewBox="0 0 100 50"/>
-  <g id="flat-preview" stroke="none">
-    <use href="#jw-backdrop"/><use href="#jw-shade"/>
-    <use href="#jw-account"/><use href="#jw-system"/>
-  </g>
-  <g data-part="lower">$&</g>`);
-
-for await (const design of renderWallpapers()) {
-  const file = design.number === 1 ? "03-pc.svg" : `screen-${design.number}.svg`;
-  const illustration = template.replace("<title>JW</title>", `<title>JW · Form · ${design.name}</title>`)
-    .replace(roof, artwork(form, design)).replace(/[ \t]+$/gm, "");
-  const ids = Array.from(illustration.matchAll(/ id="([^"]+)"/g), match => match[1]);
-  if (new Set(ids).size !== ids.length) throw new Error(`Duplicate SVG id in ${file}`);
-  await writeFile(new URL(file, out), illustration);
-}
+  .replace("<title>JW</title>", "<title>JW · Form · Sound</title>")
+  .replace(/<use href="#plate" y="[^"]+"\/>/, '<g data-part="lower">$&</g>')
+  .replace(roof, artwork(form, await renderSound()))
+  .replace(/[ \t]+$/gm, "");
+const ids = Array.from(illustration.matchAll(/ id="([^"]+)"/g), match => match[1]);
+if (new Set(ids).size !== ids.length) throw new Error("Duplicate SVG id in workstation");
+await writeFile(new URL("03-pc.svg", out), illustration);

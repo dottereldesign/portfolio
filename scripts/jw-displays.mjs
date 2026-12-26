@@ -68,7 +68,7 @@ function tangent(x) {
   return `translate(${point(x - 50, 0)}) matrix(${n(1-slope)} ${n(slope*depthScale)} 0 1 0 0) translate(${-x} 0)`;
 }
 
-export function display(p, project, design, mark) {
+export function display(p, project, wallpaper) {
   const u = 113, v = 110, width = 116;
   const sx = width / 100, sy = sx * 2 * k / depthScale;
   const origin = project(u, v - width / 2, 84.5);
@@ -77,7 +77,7 @@ export function display(p, project, design, mark) {
       ${panel(p)}
       <clipPath id="jw-ultrawide"><path d="${outline(50, 0, 50, 1.5)}"/></clipPath>
       <g clip-path="url(#jw-ultrawide)">
-        <g data-part="screen">${monitorScreen(design, mark, tangent)}</g>
+        <g data-part="screen">${monitorScreen(wallpaper, tangent)}</g>
       </g>
     </g>`;
 }

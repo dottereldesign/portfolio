@@ -228,6 +228,7 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   }
 }
 .hero__stage {
+  container-type: inline-size;
   grid-area: 1 / 2 / -1;
   place-self: center stretch;
   /* Start at the midpoint and stop 8px inside the right frame line. */
@@ -253,7 +254,7 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 html[data-theme="dark"] .hero__stage::before { background: #363733; }
 .hero__stage::after { width: 80%; border: 1px solid var(--line); }
 .hero__mark { display: block; width: 100%; height: auto; }
-.hero__stage > svg.hero__motion {
+.hero__stage > svg.hero__art {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -261,62 +262,24 @@ html[data-theme="dark"] .hero__stage::before { background: #363733; }
   overflow: visible;
   pointer-events: none;
 }
-.hero__stage.is-playing .hero__mark { visibility: hidden; }
-/* View the login screen straight on without changing the hero's scale. */
-.screen-expand { display: none; }
-html.js .screen-expand {
-  display: grid;
+.hero__stage.has-art .hero__mark { opacity: 0; }
+.hero__power {
   position: absolute;
-  right: .3rem;
-  bottom: 3%;
-  pointer-events: auto;
-}
-.screen-expand, #screen-viewer button {
-  -webkit-tap-highlight-color: transparent;
-  place-items: center;
-  width: 44px;
-  height: 44px;
+  translate: -50% -50%;
+  /* Keep the tap area clear of the screen on short landscape phones. */
+  min-width: min(44px, 18cqi);
+  min-height: min(44px, 19cqi);
+  border: 0;
+  border-radius: 24%;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  color: var(--ink);
-  background: var(--background);
-  cursor: pointer;
-}
-html:has(#screen-viewer[open]) { overflow: hidden; }
-#screen-viewer {
-  position: fixed;
-  inset: 0;
-  width: min(56rem, 96vw, 192dvh - 19rem);
-  max-width: none;
-  max-height: 96dvh;
-  margin: auto;
-  padding: clamp(.75rem, 2vw, 1.5rem);
-  border: 1px solid var(--line);
-  background: var(--background);
-  color: var(--ink);
+  background: transparent;
   pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
-#screen-viewer::backdrop { background: rgb(10 10 14 / .76); }
-#screen-viewer img {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-block: .75rem;
-  border-radius: .4rem;
-  user-select: none;
-  touch-action: pan-y pinch-zoom;
-}
-#screen-viewer button { display: grid; font: 1.5rem/1 "Space Grotesk", sans-serif; }
-.screen-expand:hover, #screen-viewer button:hover { color: var(--background); background: var(--ink); }
-.screen-expand:focus-visible, #screen-viewer button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.screen-viewer__header, .screen-viewer__nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.screen-viewer__header { font: .75rem "DM Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
-#screen-name { margin: 0; font: 600 1.35rem "Space Grotesk", sans-serif; }
+.hero__power:focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: 3px; }
+.hero__power[aria-disabled="true"] { cursor: default; }
 @media (prefers-reduced-motion: no-preference) {
   html.js .hero__stage:not(.is-ready) .hero__mark {
     opacity: 0;
