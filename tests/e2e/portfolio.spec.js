@@ -949,6 +949,9 @@ test("the yellow lamp responds to the portfolio theme without changing images", 
   await expect.poll(async () => (await image.screenshot()).equals(daylight)).toBe(true);
 
   await page.goto(await image.evaluate(img => img.currentSrc));
+  // Lamp gradients share a document with the monitor's boot artwork.
+  const ids = await page.locator("[id]").evaluateAll(nodes => nodes.map(node => node.id));
+  expect(new Set(ids).size).toBe(ids.length);
   const hasYellowBeam = await page.locator('[data-part="lamp"] stop').evaluateAll(stops => stops.some(stop => {
     const style = getComputedStyle(stop);
     const [red, green, blue] = style.stopColor.match(/\d+/g).map(Number);
@@ -1002,7 +1005,7 @@ test("the chain follows a drag and settles while the PC keeps booting", async ({
   await page.clock.fastForward(120);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(swing).not.toHaveAttribute("transform", "rotate(0)");
-  await page.getByRole("combobox", { name: "Lamp light" }).selectOption("4");
+  await page.getByRole("combobox", { name: "Lamp design" }).selectOption("4");
   await expect(page.locator(".hero__motion #lamp-4")).toHaveCSS("display", "inline");
   await page.clock.fastForward(1300);
   await expect(swing).toHaveAttribute("transform", "rotate(0)");
@@ -1010,34 +1013,80 @@ test("the chain follows a drag and settles while the PC keeps booting", async ({
   await expect(page.locator('.hero__motion [data-part="login"]')).toHaveCSS("opacity", "1");
 });
 
-test("five distinct lamp lights wrap around and preserve the lettering and saved theme", async ({ page }) => {
+test("Blade and Radio follow a drag and stay put if dragged back before release", async ({ page }) => {
+  await page.goto("/");
+  const control = page.locator("[data-lamp-pull]");
+  const theme = page.locator("html");
+  for (const choice of ["2", "9"]) {
+    await page.locator("#hero-light").selectOption(choice);
+    const box = await control.boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 32, y);
+    await expect(page.locator(".lamp-rig")).toHaveCSS("--contact", "0");
+    await page.mouse.move(x, y);
+    await page.mouse.up();
+    await expect(theme).toHaveAttribute("data-theme", "dark");
+    await page.mouse.down();
+    await page.mouse.move(x - 32, y);
+    await page.mouse.up();
+    await expect(theme).toHaveAttribute("data-theme", "light");
+    await control.press("Space");
+    await expect(theme).toHaveAttribute("data-theme", "dark");
+  }
+});
+
+test("ten distinct lamps switch on and off, wrap around and preserve the lettering and saved theme", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?lettering=3");
-  const picker = page.getByRole("combobox", { name: "Lamp light", exact: true });
-  const next = page.getByRole("button", { name: "Next lamp light" });
+  const picker = page.getByRole("combobox", { name: "Lamp design", exact: true });
+  const next = page.getByRole("button", { name: "Next lamp", exact: true });
+  const control = page.locator("button[data-lamp-pull]");
   const image = page.locator("img.hero__mark");
-  await expect(picker.locator("option")).toHaveCount(5);
+  await expect(picker.locator("option")).toHaveCount(10);
   await next.click();
   await expect(picker).toHaveValue("2");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
-  const previews = new Set();
-  for (const choice of ["1", "2", "3", "4", "5"]) {
+  // Compare just the lamp against a fixed backdrop, excluding changes to the page theme.
+  await page.addStyleTag({ content: ".hero__mark { background: #888 !important; }" });
+  const art = await image.boundingBox();
+  const clip = { x: art.x, y: art.y + art.height * 0.2, width: art.width * 0.25, height: art.height * 0.36 };
+  const capture = async () => (await page.screenshot({ clip })).toString("base64");
+  const lit = new Set();
+  const unlit = new Set();
+  for (let i = 1; i <= 10; i++) {
+    const choice = String(i);
     await picker.selectOption(choice);
     expect(new URL(page.url()).searchParams.get("light")).toBe(choice);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(control).toHaveAccessibleName(/\S/);
+    await expect(control).toHaveAttribute("aria-pressed", "true");
+    await expect(control).toBeInViewport({ ratio: 1 });
     await image.evaluate(img => img.decode());
-    previews.add((await image.screenshot()).toString("base64"));
+    const on = await capture();
+    await control.click();
+    await page.mouse.move(0, 0);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(control).toHaveAttribute("aria-pressed", "false");
+    const off = await capture();
+    expect(off === on, `Lamp ${choice} should change when switched off`).toBe(false);
+    lit.add(on);
+    unlit.add(off);
   }
-  expect(previews.size).toBe(5);
+  expect(lit.size).toBe(10);
+  expect(unlit.size).toBe(10);
   await next.click();
   await expect(picker).toHaveValue("1");
-  await page.getByRole("button", { name: "Previous lamp light" }).click();
-  await expect(picker).toHaveValue("5");
+  await page.getByRole("button", { name: "Previous lamp", exact: true }).click();
+  await expect(picker).toHaveValue("10");
 
   await page.locator("[data-theme-toggle]").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(picker).toHaveValue("5");
+  await expect(picker).toHaveValue("10");
   await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
 });
 

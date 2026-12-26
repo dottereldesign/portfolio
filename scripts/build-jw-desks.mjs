@@ -2,7 +2,7 @@
 // Use the lower JW from the isometric mark as the work surface.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { monitorScreen } from "./jw-monitor.mjs";
-import { lights } from "./jw-lighting.mjs";
+import { lamps } from "./jw-lighting.mjs";
 const assets = new URL("../assets/", import.meta.url);
 const source = await readFile(new URL("jw-isometric.svg", assets), "utf8");
 const out = new URL("jw-desks/", assets);
@@ -159,26 +159,8 @@ function tower() {
   });
 }
 
-// The embedded image follows the page's color-scheme, even on a saved dark theme.
 function lamp() {
-  const bulb = "#fff6a1";
-  at(...project(53, 35), () => {
-    oval(0, 0, 15, 8, shade);
-    oval(0, -3, 15, 8, pearl);
-    rod("M0 -5C-1 -28 -37 -69 -7.9 -85.2", steel, 5);
-
-    // Aim the shade and its bulb along the beam towards the shared work surface.
-    group("translate(12,-67) rotate(-47.5)", () => {
-      rect(-5, -30, 10, 14, 3, steel);
-      dot(0, -27, 4, shade);
-      dot(0, -27, 1.5, ink, "none");
-      path("M-18 0Q-15 -22 -5 -22H5Q15 -22 18 0Z", silver);
-      path("M-12 -6Q-10 -16 -6 -17", "none", paper, 2);
-      oval(0, 0, 18, 6.5, pearl);
-      oval(0, 0, 8, 4, bulb);
-    });
-    draw(lights);
-  });
+  at(...project(53, 35), () => draw(lamps));
 }
 
 // Keep the castors at the underside of the J, facing the display.

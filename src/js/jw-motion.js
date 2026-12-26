@@ -1,4 +1,4 @@
-import { setupLamp } from "./lamp.js?v=lamp-1";
+import { setupLamp } from "./lamp.js?v=lamps-10";
 
 const range = (t, start, end) => Math.max(0, Math.min(1, (t - start) / (end - start)));
 const ease = (p) => p * p * (3 - 2 * p);
@@ -160,7 +160,6 @@ function boot(parts, stage) {
 
 function assembly(parts, stage) {
   const { monitor, tower, lamp, keys, chair } = parts;
-  const lights = lamp.querySelectorAll(".lit");
   // Wrap the peripherals so the arrival leaves their isometric transforms intact.
   const [board, pad, pointer] = keys.children;
   const keyboard = add(keys, "g");
@@ -179,9 +178,7 @@ function assembly(parts, stage) {
     track(0.76, 0.79, p => {
       if (p === 1) stage.classList.add("lamp-ready");
     }),
-    track(0.845, 0.99, p => {
-      for (const light of lights) fade(light, ease(p));
-    }),
+    track(0.845, 0.99, p => lamp.style.setProperty("--lamp-brightness", ease(p))),
   ];
   const display = boot(parts, stage);
   return elapsed => {
