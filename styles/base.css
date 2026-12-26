@@ -97,7 +97,7 @@ html[data-theme="light"] .logo img { filter: invert(1) brightness(0.98); mix-ble
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(145deg, #0dbdf6 20%, #1877f2);
+  background: #0dbdf6;
   transition: opacity 0.8s ease;
 }
 .theme-switcher-grid--small { --unit: 1px; }
@@ -106,7 +106,7 @@ html[data-theme="light"] .logo img { filter: invert(1) brightness(0.98); mix-ble
 .theme-switcher-grid:focus-visible { outline: calc(2 * var(--unit)) solid var(--ink); outline-offset: calc(4 * var(--unit)); }
 .theme-switcher-grid:hover { box-shadow: 0 0 0 4px rgba(140, 207, 227, 0.12); }
 .theme-switcher-grid .orb { position: absolute; z-index: 1; top: calc(2 * var(--unit)); left: calc(2 * var(--unit)); width: calc(20 * var(--unit)); height: calc(20 * var(--unit)); filter: none; transform: translateX(0) rotate(0deg); transform-origin: 50% 50%; transition: transform 0.9s cubic-bezier(0.45, 0, 0.2, 1); will-change: transform; }
-.theme-switcher-grid .orb stop { transition: stop-color 0.9s ease; }
+.theme-switcher-grid .orb > circle { transition: fill 0.9s ease; }
 .theme-switcher-grid .orb-cutout { transform: translateX(-22px); transform-box: fill-box; transform-origin: center; transition: transform 0.9s cubic-bezier(0.45, 0, 0.2, 1); }
 .theme-switcher-grid .cloud-ball {
   position: absolute;
@@ -134,8 +134,8 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] { border-color: 
 html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle]::before { opacity: 0; }
 .theme-switcher-grid.night-theme .orb,
 html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .orb { transform: translateX(calc(30 * var(--unit))) rotate(360deg); }
-.theme-switcher-grid.night-theme .orb stop,
-html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .orb stop { stop-color: var(--moon-color); }
+.theme-switcher-grid.night-theme .orb > circle,
+html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .orb > circle { fill: var(--moon-color); }
 .theme-switcher-grid.night-theme .orb-cutout,
 html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .orb-cutout { transform: translateX(0); }
 .theme-switcher-grid.night-theme .cloud-ball,

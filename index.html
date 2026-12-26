@@ -100,7 +100,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=perch-glow" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=flat-sky" />
     <link rel="modulepreload" href="src/js/text-scramble.js?v=moogle-1" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=perch-glow" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
@@ -119,16 +119,12 @@
         >
           <svg class="orb" aria-hidden="true" viewBox="0 0 20 20">
             <defs>
-              <linearGradient id="portfolio-sun" x2="0" y2="1">
-                <stop offset="0" stop-color="#fabc1c"></stop>
-                <stop offset="1" stop-color="#ff833e"></stop>
-              </linearGradient>
               <mask id="portfolio-crescent-mask" x="0" y="0" width="20" height="20" maskUnits="userSpaceOnUse" style="mask-type: luminance">
                 <rect width="20" height="20" fill="white"></rect>
                 <circle class="orb-cutout" cx="6.5" cy="10" r="9" fill="black"></circle>
               </mask>
             </defs>
-            <circle cx="10" cy="10" r="10" fill="url(#portfolio-sun)" mask="url(#portfolio-crescent-mask)"></circle>
+            <circle cx="10" cy="10" r="10" fill="#fabc1c" mask="url(#portfolio-crescent-mask)"></circle>
           </svg>
           <span class="cloud-ball cloud-ball-left" aria-hidden="true"></span>
           <span class="cloud-ball cloud-ball-middle" aria-hidden="true"></span>

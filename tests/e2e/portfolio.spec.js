@@ -814,13 +814,20 @@ test("reduced motion and old screen links keep the single Form workstation off",
   }
 });
 
-test("the light theme keeps its blue sky and amber sun", async ({ page }) => {
+test("the theme toggle has a flat light blue sky, yellow sun and ivory moon", async ({ page }) => {
   await page.goto("/");
-  const sky = await page.locator(".theme-switcher-grid").evaluate(button => getComputedStyle(button, "::before").backgroundImage);
-  expect(sky).toContain("rgb(24, 119, 242)");
-  expect(sky).toContain("rgb(13, 189, 246)");
-  const sun = await page.locator(".orb stop").evaluateAll(stops => stops.map(stop => getComputedStyle(stop).stopColor));
-  expect(sun).toEqual(["rgb(250, 188, 28)", "rgb(255, 131, 62)"]);
+  const toggle = page.locator("[data-theme-toggle]");
+  const orb = toggle.locator(".orb > circle");
+  const sky = await toggle.evaluate(button => {
+    const style = getComputedStyle(button, "::before");
+    return { colour: style.backgroundColor, image: style.backgroundImage };
+  });
+  expect(sky).toEqual({ colour: "rgb(13, 189, 246)", image: "none" });
+  await expect(orb).toHaveCSS("fill", "rgb(250, 188, 28)");
+  await toggle.click();
+  await expect(orb).toHaveCSS("fill", "rgb(255, 253, 242)");
+  await toggle.click();
+  await expect(orb).toHaveCSS("fill", "rgb(250, 188, 28)");
 });
 
 test("the standalone Sound artwork also starts with the monitor and tower off", async ({ page }) => {
