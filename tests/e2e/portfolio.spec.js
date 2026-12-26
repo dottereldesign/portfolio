@@ -632,24 +632,21 @@ async function resizeHero(page, width, height) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
-test("the hero, education and layout controls use variable Inter", async ({ page }) => {
+test("the hero and education pins use variable Inter", async ({ page }) => {
   await page.goto("/");
   const weights = await page.evaluate(async () => (await document.fonts.load("600 24px Inter")).map(face => face.weight));
   expect(weights).toContain("100 900");
   const copy = page.locator([
     ".hero__content .eyebrow", ".hero__title > span", ".hero__intro", ".hero__name",
-    ".study-picker :is(label, select, button)", ".hero__study-item :is(p, h2)",
+    ".hero__study-item :is(time, p, h2)",
   ].join(", "));
   for (const item of await copy.all()) await expect(item).toHaveCSS("font-family", /^"?Inter"?(,|$)/);
 });
 
-test("all ten education layouts fit with equal space before and after the qualifications", async ({ page }) => {
+test("education pins fit with equal spacing and stay visible with reduced motion", async ({ page }) => {
   await page.goto("/");
-  const picker = page.getByRole("combobox", { name: "Education layout" });
   const study = page.locator(".hero__study");
-  await expect(picker).toHaveValue("1");
-  await expect(picker.locator("option")).toHaveCount(10);
-  await expect(page.getByRole("button", { name: "Replay education animation" })).toBeHidden();
+  await expect(study.locator("button, select")).toHaveCount(0);
   await expect(study.locator(".hero__study-item p")).toContainText(["Certificate", "Diploma", "Bachelor of ICT"]);
   await expect(study.locator(".hero__study-item time")).toHaveText(["2021", "2022", "2025"]);
   await expect(study.locator(".hero__study-item time").first()).toHaveAttribute("datetime", "2021");
@@ -661,108 +658,93 @@ test("all ten education layouts fit with equal space before and after the qualif
     if (theme === "dark") await page.locator("[data-theme-toggle]").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await resizeHero(page, width, 844);
-    for (let choice = 1; choice <= 10; choice++) {
-      await picker.selectOption(String(choice));
-      await expect(study).toHaveAttribute("data-study", String(choice));
-      const layout = await study.evaluate(section => {
-        const grid = section.querySelector(".hero__study-grid").getBoundingClientRect();
-        const labels = section.querySelectorAll(".hero__study-item :is(p, h2)");
-        return {
-          above: grid.top - document.querySelector(".hero__content").getBoundingClientRect().bottom,
-          below: document.querySelector(".work-heading").getBoundingClientRect().top - grid.bottom,
-          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          labelsFit: [...labels].every(label => {
-            const box = label.getBoundingClientRect();
-            return box.width > 0 && box.height > 0 && label.scrollWidth <= label.clientWidth + 1
-              && box.left >= grid.left - 1 && box.right <= grid.right + 1
-              && box.top >= grid.top - 1 && box.bottom <= grid.bottom + 1;
-          }),
-        };
-      });
-      const context = `layout ${choice} at ${width}px in ${theme} mode`;
-      expect(layout.above, context).toBeGreaterThan(0);
-      expect(Math.abs(layout.above - layout.below), context).toBeLessThanOrEqual(1);
-      expect(layout.overflow, context).toBeLessThanOrEqual(0);
-      expect(layout.labelsFit, context).toBe(true);
-    }
+    const layout = await study.evaluate(section => {
+      const grid = section.querySelector(".hero__study-grid").getBoundingClientRect();
+      const labels = section.querySelectorAll(".hero__study-item :is(p, h2)");
+      return {
+        above: grid.top - document.querySelector(".hero__content").getBoundingClientRect().bottom,
+        below: document.querySelector(".work-heading").getBoundingClientRect().top - grid.bottom,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        labelsFit: [...labels].every(label => {
+          const box = label.getBoundingClientRect();
+          return box.width > 0 && box.height > 0 && label.scrollWidth <= label.clientWidth + 1
+            && box.left >= grid.left - 1 && box.right <= grid.right + 1
+            && box.top >= grid.top - 1 && box.bottom <= grid.bottom + 1;
+        }),
+      };
+    });
+    const context = `${width}px in ${theme} mode`;
+    expect(layout.above, context).toBeGreaterThan(0);
+    expect(Math.abs(layout.above - layout.below), context).toBeLessThanOrEqual(1);
+    expect(layout.overflow, context).toBeLessThanOrEqual(0);
+    expect(layout.labelsFit, context).toBe(true);
   }
-  await page.getByRole("button", { name: "Next education layout" }).click();
-  await expect(picker).toHaveValue("1");
-  expect(new URL(page.url()).searchParams.has("study")).toBe(false);
-  await page.getByRole("button", { name: "Previous education layout" }).click();
-  expect(new URL(page.url()).searchParams.get("study")).toBe("10");
-  await page.reload();
-  await expect(picker).toHaveValue("10");
-  await expect(study).toHaveAttribute("data-study", "10");
+  await study.scrollIntoViewIfNeeded();
+  await expect(study.locator(".hero__study-grid")).toBeVisible();
   expect(await study.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 });
 
-test("education animates on approach and replay replaces each active variation", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.setViewportSize({ width: 390, height: 640 });
-  await page.goto("/");
-  const grid = page.locator(".hero__study-grid");
-  const picker = page.getByRole("combobox", { name: "Education layout" });
-  const replay = page.getByRole("button", { name: "Replay education animation" });
-  await expect(replay).toBeVisible();
-  await expect(grid.locator("time, .study-node, .study-copy")).toHaveCount(9);
-  await grid.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
-  const running = () => grid.evaluate(el => el.getAnimations({ subtree: true }).some(a => a.playState === "running"));
-  await expect.poll(running).toBe(true);
-
-  for (let choice = 1; choice <= 10; choice++) {
-    if (choice > 1) await picker.selectOption(String(choice));
-    const result = await replay.evaluate(async button => {
-      const grid = document.querySelector(".hero__study-grid");
-      const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const active = () => grid.getAnimations({ subtree: true }).filter(a => a.playState === "running");
-      await frame();
-      const previous = active();
-      button.click();
-      await frame();
-      const restarted = active();
-      // Finish even delayed effects to test the final state without sleeping.
-      for (const animation of restarted) animation.finish();
-      await frame();
-      return {
-        started: previous.length > 0,
-        replaced: restarted.length > 0 && previous.every(a => !restarted.includes(a)),
-        visible: [...grid.querySelectorAll("time, .study-node, .study-copy")]
-          .every(el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true })),
-      };
+for (const [width, direction] of [[1366, "left to right"], [390, "top to bottom"]]) {
+  test(`education traces ${direction} once, revealing each pin as the line reaches it`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width, height: 420 });
+    await page.goto("/");
+    const grid = page.locator(".hero__study-grid");
+    await expect(grid).not.toBeInViewport();
+    const scrollToStudy = () => grid.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+    await scrollToStudy();
+    // Freeze the first frame so short segments can be measured without timed sleeps.
+    await page.waitForFunction(() => {
+      const effects = document.querySelector(".hero__study-grid").getAnimations({ subtree: true });
+      if (!effects.length) return false;
+      effects.forEach(effect => effect.pause());
+      return true;
     });
-    expect(result, `education animation ${choice}`).toEqual({ started: true, replaced: true, visible: true });
-  }
-
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await expect(grid).not.toBeInViewport();
-  await grid.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
-  await expect(grid).toBeInViewport();
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  expect(await running()).toBe(false);
-});
-
-test("public education links keep the controls for explicit previews and ignore old intro choices", async ({ page, baseURL }) => {
-  // Exercise the public hostname behaviour without requesting the deployed site.
-  const site = "http://portfolio.test/";
-  await page.route(site + "**", route => {
-    const path = route.request().url().slice(site.length);
-    return route.continue({ url: new URL(path, baseURL).href });
+    const segments = await grid.evaluate((el, vertical) => {
+      const start = vertical ? "top" : "left";
+      const size = vertical ? "height" : "width";
+      return [...el.querySelectorAll("article")].map(item => {
+        const part = selector => item.querySelector(selector);
+        const animation = selector => part(selector).getAnimations()[0];
+        const line = animation(".study-line");
+        const { delay, duration, easing } = line.effect.getTiming();
+        line.currentTime = delay + duration / 2;
+        const half = part(".study-line").getBoundingClientRect();
+        const delays = [".study-node", "time", ".study-copy"].map(selector => animation(selector).effect.getTiming().delay);
+        item.getAnimations({ subtree: true }).forEach(effect => effect.finish());
+        const full = part(".study-line").getBoundingClientRect();
+        const pin = part(".study-node").getBoundingClientRect();
+        const fraction = (pin[start] + pin[size] / 2 - full[start]) / full[size];
+        return {
+          delay, duration, easing, delays, arrival: delay + fraction * duration,
+          drift: half[start] - full[start], progress: half[size] / full[size],
+        };
+      });
+    }, width === 390);
+    expect(segments).toHaveLength(3);
+    for (const [i, segment] of segments.entries()) {
+      const [node, year, copy] = segment.delays;
+      expect(segment.easing).toBe("linear");
+      expect(segment.drift).toBeCloseTo(0);
+      expect(segment.progress).toBeCloseTo(0.5);
+      if (i) expect(segment.delay).toBeCloseTo(segments[i - 1].delay + segments[i - 1].duration);
+      expect(Math.abs(node - segment.arrival)).toBeLessThan(5);
+      expect(year).toBe(node);
+      expect(copy).toBeGreaterThan(year);
+    }
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(grid).not.toBeInViewport();
+    await scrollToStudy();
+    await expect(grid).toBeInViewport();
+    expect(await grid.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   });
-  const study = page.locator(".hero__study");
-  const controls = page.locator(".study-picker");
-  await page.goto(site);
-  await expect(study).toHaveAttribute("data-study", "1");
-  await expect(controls).toBeHidden();
-  await page.goto(site + "?preview=intro&intro=1&study=2");
+}
+
+test("old preview links keep the final intro and education pins", async ({ page }) => {
+  await page.goto("/?preview=intro&intro=1&study=2");
   await expect(page.locator(".hero__bio")).toHaveText(heroBio);
-  await expect(page.locator("#hero-intro, .intro-picker")).toHaveCount(0);
-  await expect(study).toHaveAttribute("data-study", "2");
-  await expect(controls).toBeHidden();
-  await page.goto(site + "?preview=study&study=2");
-  await page.getByRole("button", { name: "Previous education layout" }).click();
-  await expect(study).toHaveAttribute("data-study", "1");
-  await expect(page).toHaveURL(site + "?preview=study");
+  await expect(page.locator("#hero-intro, .intro-picker, .study-picker")).toHaveCount(0);
+  await expect(page.locator(".hero__study time").first()).toHaveCSS("background-color", "rgb(247, 181, 38)");
 });
 
 test("the header leaves 16px above and below the controls and 8px at the sides", async ({ page }) => {

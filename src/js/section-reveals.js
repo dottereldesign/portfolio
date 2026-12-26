@@ -1,4 +1,4 @@
-import { setupMilestones } from "./milestones.js";
+import { setupMilestones } from "./milestones.js?v=drop-pins-1";
 
 const study = document.querySelector("[data-study-reveal]");
 
