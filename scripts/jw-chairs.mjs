@@ -15,8 +15,7 @@ function lift(p) {
 
 function seat(p) {
   return path("M-41 -41V-36Q-41 -32 -34 -28L-11 -15Q0 -9 11 -15L35 -29Q41 -33 41 -38V-43Z", p.shell) +
-    path("M-35 -49L-11 -63Q0 -69 12 -63L35 -50Q48 -42 36 -35L11 -20Q0 -14 -11 -20L-35 -34Q-47 -42 -35 -49Z", p.dark) +
-    line("M-6 -62Q1 -65 8 -61L24 -52", p.paper, .5);
+    path("M-35 -49L-11 -63Q0 -69 12 -63L35 -50Q48 -42 36 -35L11 -20Q0 -14 -11 -20L-35 -34Q-47 -42 -35 -49Z", p.dark);
 }
 
 function back(p) {
