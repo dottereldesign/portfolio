@@ -14,7 +14,7 @@ export function instrument(html) {
   if (!html.includes("</footer>")) return html;
   return html.replace("</head>", '<script defer src="/command-centre/capture.js"></script>\n  </head>')
     .replace("</footer>", `<a href="/command-centre/" target="_blank" rel="noopener"
-        style="display:block;width:fit-content;margin:1.5rem auto 0;padding:.65rem .9rem;border:1px solid currentColor;border-radius:3px;font:500 12px monospace;text-decoration:none">
+        style="display:block;width:fit-content;margin:1.5rem auto 0;padding:.65rem .9rem;border:1px solid currentColor;border-radius:3px;font-weight:500;font-size:12px;text-decoration:none">
         Command Centre <span aria-hidden="true">↗</span></a>\n      </footer>`);
 }
 

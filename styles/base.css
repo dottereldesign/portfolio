@@ -40,7 +40,6 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--background);
-  font-family: "Space Grotesk", sans-serif;
 }
 
 a { color: inherit; text-decoration: none; }
@@ -57,7 +56,6 @@ a { color: inherit; text-decoration: none; }
 
 .hero {
   position: relative;
-  font-family: "Inter", sans-serif;
   display: grid;
   grid-template-columns: var(--page-rail-width) minmax(0, 1fr);
   grid-template-rows: var(--site-header-height) auto auto;
@@ -66,7 +64,7 @@ a { color: inherit; text-decoration: none; }
   background: var(--background);
 }
 
-.site-header { display: flex; align-items: center; justify-content: space-between; font-family: "DM Mono", monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.site-header { display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .site-header { position: fixed; z-index: 1000; top: var(--page-frame-inset); right: var(--page-frame-inset); left: var(--page-frame-inset); height: var(--site-header-height); padding: var(--header-padding-block) var(--header-padding-inline); border: 1px solid var(--hero-frame-line); background: var(--background); isolation: isolate; transform: translateY(0); transition: transform 260ms var(--hero-ease); will-change: transform; }
 .site-header.site-header--docked { transform: translateY(calc(-1 * var(--page-frame-inset))); }
 .site-header__actions { display: flex; align-items: center; height: 100%; gap: 12px; }
@@ -153,7 +151,7 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-3 { transf
 .theme-switcher-grid.night-theme .star-4,
 html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transform: scale(1); }
 
-.hero__side-rail { position: fixed; z-index: 28; top: calc(var(--page-frame-inset) + var(--site-header-height) - 1px); bottom: var(--page-frame-inset); left: var(--page-frame-inset); display: flex; width: var(--page-rail-width); flex-direction: column; align-items: center; justify-content: center; gap: clamp(3rem, 8vh, 5rem); padding: clamp(1.25rem, 2.5vh, 2rem) 0; border-right: 1px solid var(--hero-frame-line); border-bottom: 1px solid var(--hero-frame-line); border-left: 1px solid var(--hero-frame-line); background: var(--background); color: rgba(232, 231, 225, 0.58); font-family: "DM Mono", monospace; font-size: 0.61rem; letter-spacing: 0.12em; text-transform: uppercase; animation: hero-rail-in 850ms var(--hero-ease) 260ms backwards; }
+.hero__side-rail { position: fixed; z-index: 28; top: calc(var(--page-frame-inset) + var(--site-header-height) - 1px); bottom: var(--page-frame-inset); left: var(--page-frame-inset); display: flex; width: var(--page-rail-width); flex-direction: column; align-items: center; justify-content: center; gap: clamp(3rem, 8vh, 5rem); padding: clamp(1.25rem, 2.5vh, 2rem) 0; border-right: 1px solid var(--hero-frame-line); border-bottom: 1px solid var(--hero-frame-line); border-left: 1px solid var(--hero-frame-line); background: var(--background); color: rgba(232, 231, 225, 0.58); font-size: 0.61rem; letter-spacing: 0.12em; text-transform: uppercase; animation: hero-rail-in 850ms var(--hero-ease) 260ms backwards; }
 @media (min-width: 1025px) {
   /* Dock with the header. Keep the frame pinned behind it and move the
      links half the distance so they stay centred in the visible rail. */
@@ -310,12 +308,12 @@ html[data-theme="dark"] .hero__art [data-part="glow"] { opacity: 1; }
   }
   @keyframes hero-mark-fallback { to { opacity: 1; } }
 }
-.eyebrow { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1.7rem; color: var(--accent-secondary); font-family: "DM Mono", monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.eyebrow { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1.7rem; color: var(--accent-secondary); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .eyebrow--status { color: var(--accent); }
 .hero__content > .eyebrow { z-index: 50; transform-origin: left center; animation: hero-kicker-in 760ms var(--hero-ease) 320ms backwards; }
 .status-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent-secondary); animation: pulse 2s ease-in-out infinite; }
 .eyebrow--status .status-dot { background: var(--accent); }
-.hero__content .eyebrow--availability { color: #a8f07a; font-family: inherit; font-weight: 600; margin-bottom: clamp(1rem, 1.3vw, 1.5rem); }
+.hero__content .eyebrow--availability { color: #a8f07a; font-weight: 600; margin-bottom: clamp(1rem, 1.3vw, 1.5rem); }
 .hero__content .eyebrow--availability .status-dot { background: #a8f07a; }
 .hero__name { white-space: pre; }
 .hero__name .scramble-character { position: relative; }

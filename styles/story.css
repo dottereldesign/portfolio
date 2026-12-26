@@ -7,12 +7,13 @@
 .story h2 {
   margin: 0;
   font-size: clamp(3.2rem, 5.5vw, 6.2rem);
-  letter-spacing: -0.08em;
+  letter-spacing: -0.055em;
   line-height: 0.98;
   text-align: center;
 }
 .story h2 em {
-  font: italic 500 1.12em/0.98 "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
   letter-spacing: -0.05em;
 }
 .story__timeline {
@@ -67,7 +68,7 @@
 .story__copy .story__chapter {
   margin: 0 0 0.85rem;
   color: var(--muted);
-  font: 0.72rem/1.5 "DM Mono", monospace;
+  font: 0.72rem/1.5 var(--font-sans);
   text-transform: uppercase;
   letter-spacing: 0.09em;
 }
@@ -94,7 +95,7 @@
   gap: 0.625rem;
   margin-top: 0.25rem;
   color: var(--muted);
-  font: 0.72rem "DM Mono", monospace;
+  font: 0.72rem var(--font-sans);
   letter-spacing: 0.04em;
 }
 .story figcaption button {

@@ -261,7 +261,7 @@
       notice = document.createElement("div");
       notice.id = "jw-local-status";
       notice.setAttribute("role", "status");
-      notice.style.cssText = "position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:9999;background:#191a17;color:#fffef9;border:1px solid;padding:12px 18px;font:14px monospace";
+      notice.style.cssText = "position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:9999;background:#191a17;color:#fffef9;border:1px solid;padding:12px 18px;font-size:14px";
       document.body.append(notice);
     }
     notice.textContent = ok ? "Marked in Command Centre" : "Couldn’t save marker. Refresh the local preview.";

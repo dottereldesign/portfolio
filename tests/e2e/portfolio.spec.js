@@ -691,15 +691,34 @@ async function resizeHero(page, width, height) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
-test("the hero and education pins use variable Inter", async ({ page }) => {
+test("the portfolio uses variable Inter for text, italics and Māori macrons", async ({ page }) => {
   await page.goto("/");
-  const weights = await page.evaluate(async () => (await document.fonts.load("600 24px Inter")).map(face => face.weight));
-  expect(weights).toContain("100 900");
+  for (const [style, text] of [["600 24px Inter", "Designer"], ["italic 500 24px Inter", "me."], ["16px Inter", "ā"]]) {
+    const weights = await page.evaluate(async ([style, text]) =>
+      (await document.fonts.load(style, text)).map(face => face.weight), [style, text]);
+    expect(weights).toContain("100 900");
+  }
   const copy = page.locator([
     ".hero__content .eyebrow", ".hero__title > span", ".hero__intro", ".hero__name",
-    ".hero__study-item :is(time, p, h2)",
+    ".hero__study-item :is(time, p, h2)", ".hero__side-rail", ".work-heading em",
+    ".featured-product__label", ".project-card__index", ".project-card__description",
+    ".story h2 em", ".story__chapter", ".story__preview select", ".story__replay",
+    ".activity-panel__key", ".site-footer__copyright",
   ].join(", "));
-  for (const item of await copy.all()) await expect(item).toHaveCSS("font-family", /^"?Inter"?(,|$)/);
+  expect(await copy.evaluateAll(items => [...new Set(items.map(item => getComputedStyle(item).fontFamily))]))
+    .toEqual(["Inter, sans-serif"]);
+  await expect(page.locator(".work-heading em")).toHaveCSS("font-style", "italic");
+});
+
+test("the Inter case study heading fits its column on tablets and phones", async ({ page }) => {
+  await page.goto("/projects/bewriteback/");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator("#case-title span")).toHaveCSS("font-family", /^"?Inter"?(,|$)/);
+  for (const width of [1024, 761, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const title = page.locator("#case-title");
+    await expect.poll(() => title.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
 });
 
 test("education pins fit with equal spacing and stay visible with reduced motion", async ({ page }) => {

@@ -7,11 +7,11 @@
 .capabilities h2,
 .work-placeholder h2 { font-size: clamp(3.35rem, 5.5vw, 6.2rem); }
 .capabilities h2 { margin: 0; font-weight: 500; letter-spacing: -0.09em; line-height: 0.98; }
-.capabilities h2 em { color: var(--accent-secondary); font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.12em; font-style: italic; font-weight: 500; letter-spacing: -0.05em; }
+.capabilities h2 em { color: var(--accent-secondary); font-style: italic; font-weight: 500; letter-spacing: -0.05em; }
 .capabilities h2 span,
 .capabilities h2 em { white-space: nowrap; }
 .capabilities__lede { max-width: 36rem; margin: 1.75rem 0 0; color: var(--supporting-copy); font-size: 17px; line-height: 1.7; }
-.capabilities__cta { position: relative; display: inline-flex; align-items: center; gap: 1rem; margin-top: 2rem; padding-bottom: 0.55rem; color: var(--ink); font-family: "DM Mono", monospace; font-size: 0.72rem; letter-spacing: 0.13em; text-transform: uppercase; transition: gap 180ms ease, color 180ms ease; }
+.capabilities__cta { position: relative; display: inline-flex; align-items: center; gap: 1rem; margin-top: 2rem; padding-bottom: 0.55rem; color: var(--ink); font-size: 0.72rem; letter-spacing: 0.13em; text-transform: uppercase; transition: gap 180ms ease, color 180ms ease; }
 .capabilities__cta::after { position: absolute; right: 0; bottom: 0; left: 0; height: 1px; background: var(--accent-secondary); content: ""; transform-origin: left center; transition: transform 220ms ease; }
 .capabilities__cta span { color: var(--accent-secondary); font-size: 1rem; }
 .capabilities__cta:hover { gap: 1.4rem; color: var(--accent-secondary); }
@@ -67,7 +67,6 @@
   flex-direction: column;
   gap: 0.25rem;
   color: var(--ink);
-  font-family: "DM Mono", monospace;
   text-align: right;
   text-transform: uppercase;
 }
@@ -115,7 +114,6 @@
   padding: 0.45rem 0.8rem 0.45rem 0;
   border-right: 1px solid var(--accent);
   color: var(--ink);
-  font-family: "DM Mono", monospace;
   text-align: right;
   text-transform: uppercase;
   transform: translateY(-50%);
@@ -210,7 +208,7 @@
 .toolkit-carousel__icon--spark { background: transparent; }
 .toolkit-carousel__icon--word,
 .toolkit-carousel__icon--letter,
-.toolkit-carousel__icon--terminal { font-family: "DM Mono", monospace; font-weight: 500; letter-spacing: -0.06em; }
+.toolkit-carousel__icon--terminal { font-weight: 500; letter-spacing: -0.06em; }
 .toolkit-carousel__icon--word { font-size: 0.7rem; letter-spacing: 0.02em; }
 .toolkit-carousel__icon--letter { color: var(--accent); font-size: 1.35rem; }
 .toolkit-carousel__icon--terminal { color: #a8f07a; font-size: 1rem; }
@@ -238,7 +236,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .capability-card { position: relative; display: block; min-width: 0; min-height: 0; padding: 0; }
 .capability-card__visual { position: relative; width: 100%; min-height: 0; overflow: hidden; aspect-ratio: 16 / 9; margin: 0 0 1.3rem; isolation: isolate; }
 .capability-card__animation { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
-.capability-card__index { display: flex; align-items: center; gap: 0.55rem; margin: 0 0 0.6rem; font-family: "DM Mono", monospace; font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.capability-card__index { display: flex; align-items: center; gap: 0.55rem; margin: 0 0 0.6rem; font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .capability-card__index span:first-child { color: var(--accent-secondary); }
 .capability-card__index span:last-child { color: var(--muted); }
 .capability-card h3 { margin: 0; font-size: clamp(1.7rem, 2.2vw, 2.45rem); letter-spacing: -0.07em; line-height: 0.98; }
@@ -373,7 +371,6 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .github-calendar__month,
 .github-calendar__day {
   color: var(--activity-muted);
-  font-family: "DM Mono", monospace;
   font-size: clamp(0.55rem, 2.4cqw, 0.72rem);
   letter-spacing: 0.04em;
   line-height: 1;
@@ -450,7 +447,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   flex-wrap: wrap;
   margin-top: 0.8rem;
   color: var(--activity-muted);
-  font: 400 clamp(0.58rem, 0.74vw, 0.72rem)/1.4 "DM Mono", monospace;
+  font: 400 clamp(0.58rem, 0.74vw, 0.72rem)/1.4 var(--font-sans);
 }
 
 .activity-panel__key p { margin: 0; }
@@ -704,9 +701,9 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   color: var(--ink);
 }
 .work-heading { position: relative; z-index: 3; display: flex; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1.5rem, 2.5vw, 2.25rem); text-align: center; }
-.work-placeholder h2 { max-width: none; margin: 0; letter-spacing: -0.08em; line-height: 0.98; white-space: nowrap; }
-.work-placeholder h2 em { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.12em; font-style: italic; font-weight: 500; letter-spacing: -0.05em; }
-.work-heading__note { max-width: 34rem; margin: 0; color: var(--supporting-copy); font-size: 17px; line-height: 1.65; text-align: center; }
+.work-placeholder h2 { max-width: none; margin: 0; letter-spacing: -0.055em; line-height: 0.98; white-space: nowrap; }
+.work-placeholder h2 em { font-style: italic; font-weight: 500; letter-spacing: -0.05em; }
+.work-heading__note { max-width: 34rem; margin: 0; color: var(--supporting-copy); font-size: 17px; line-height: 1.65; text-align: center; text-wrap: balance; }
 .project-grid { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1rem; margin-top: clamp(2rem, 3vw, 3rem); }
 .featured-product {
   grid-column: 1 / -1;
@@ -745,7 +742,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   align-items: center;
   gap: 0.5rem;
   margin: 0 0 1rem;
-  font: 0.72rem "DM Mono", monospace;
+  font: 0.72rem var(--font-sans);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -781,14 +778,14 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .project-card { display: block; min-width: 0; color: inherit; text-decoration: none; transform-origin: 50% 72%; transition: color 180ms ease, transform 650ms cubic-bezier(0.16, 1, 0.3, 1); }
 .project-card:hover h3 { color: var(--accent); }
 .project-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 0.5rem; }
-.project-card__visual { display: flex; width: 100%; min-height: 0; aspect-ratio: 16 / 9; align-items: end; justify-content: space-between; margin-bottom: 1.3rem; padding: 1rem; font-family: "DM Mono", monospace; font-size: 0.75rem; }
+.project-card__visual { display: flex; width: 100%; min-height: 0; aspect-ratio: 16 / 9; align-items: end; justify-content: space-between; margin-bottom: 1.3rem; padding: 1rem; font-size: 0.75rem; }
 .project-card__visual--lime { background: var(--accent); color: #10110f; }
 .project-card__visual--image { position: relative; overflow: hidden; color: #fff; background: #10110f; }
 .project-card__visual--image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .project-card__visual--line { border: 1px solid rgba(232, 231, 225, 0.2); color: var(--accent); background: repeating-linear-gradient(135deg, rgba(232, 231, 225, 0.025) 0 2rem, rgba(232, 231, 225, 0.1) 2rem 2.05rem); }
 .project-card__visual--dark { background: #111412; color: var(--accent); }
-.visual-mark { font-family: "Space Grotesk", sans-serif; font-size: 4rem; line-height: 0.7; }
-.project-card__index { margin: 0 0 0.6rem; color: rgba(232, 231, 225, 0.58); font-family: "DM Mono", monospace; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.visual-mark { font-size: 4rem; line-height: 0.7; }
+.project-card__index { margin: 0 0 0.6rem; color: rgba(232, 231, 225, 0.58); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .project-card h3 { transition: color 180ms ease; margin: 0; font-size: 1.7rem; letter-spacing: -0.06em; }
 .project-card__description { max-width: 18rem; margin: 0.8rem 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
 
@@ -846,7 +843,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .site-footer__palette [role="status"] {
   position: absolute;
   inset: 100% 0 auto;
-  font: 0.6875rem/1.5 "DM Mono", monospace;
+  font: 0.6875rem/1.5 var(--font-sans);
 }
 .site-footer__palette [role="status"] span { user-select: all; }
 .site-footer__copyright {
@@ -854,15 +851,15 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   order: 1;
   margin-top: 2rem;
   color: var(--muted);
-  font: 0.6875rem/1.5 "DM Mono", monospace;
+  font: 0.6875rem/1.5 var(--font-sans);
   text-align: center;
 }
 .site-footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 1.5rem; }
-.site-footer a { color: var(--muted); font-family: "DM Mono", monospace; font-size: 0.64rem; letter-spacing: 0.09em; text-transform: uppercase; transition: color 180ms ease; }
+.site-footer a { color: var(--muted); font-size: 0.64rem; letter-spacing: 0.09em; text-transform: uppercase; transition: color 180ms ease; }
 .site-footer a span { color: var(--accent-secondary); }
 .site-footer a:hover { color: var(--ink); }
 .site-footer a:focus-visible { border-radius: 2px; outline: 2px solid var(--accent-secondary); outline-offset: 0.3rem; }
 
-.site-credits { position: relative; margin-top: -1px; padding: 1.25rem var(--page-section-inline) 1.75rem; padding-left: var(--page-section-left); background: transparent; color: var(--muted); font-family: "DM Mono", monospace; font-size: 0.62rem; letter-spacing: 0.08em; text-align: right; text-transform: uppercase; }
+.site-credits { position: relative; margin-top: -1px; padding: 1.25rem var(--page-section-inline) 1.75rem; padding-left: var(--page-section-left); background: transparent; color: var(--muted); font-size: 0.62rem; letter-spacing: 0.08em; text-align: right; text-transform: uppercase; }
 .site-credits a { transition: color 180ms ease; }
 .site-credits a:hover { color: var(--ink); }

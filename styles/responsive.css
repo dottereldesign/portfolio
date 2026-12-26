@@ -147,8 +147,8 @@
   .hero__side-rail .social-rail a:focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: -2px; }
   .quick-links__icon { width: 2rem; height: 2rem; }
   .quick-links__copy { display: flex; min-width: 0; flex-direction: column; gap: 0.18rem; letter-spacing: 0; line-height: 1.1; }
-  .quick-links__copy strong { color: var(--ink); font-family: "DM Mono", monospace; font-size: 0.64rem; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; }
-  .quick-links__copy > span { overflow: hidden; color: var(--muted); font-family: "Space Grotesk", sans-serif; font-size: 0.78rem; letter-spacing: 0; text-overflow: ellipsis; text-transform: none; white-space: nowrap; }
+  .quick-links__copy strong { color: var(--ink); font-size: 0.64rem; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; }
+  .quick-links__copy > span { overflow: hidden; color: var(--muted); font-size: 0.78rem; letter-spacing: 0; text-overflow: ellipsis; text-transform: none; white-space: nowrap; }
   .quick-links__arrow { display: inline; color: var(--accent-secondary); font-size: 0.9rem; }
 }
 
