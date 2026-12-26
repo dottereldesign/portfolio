@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.05 75.23 592.7 449.02" stroke="#191a17" stroke-width="1.6" stroke-linejoin="round">
   <title>JW · Form · Sound</title>
-  <style>@media (max-width: 240px) { svg { stroke-width: 3; } }</style>
+  <style>@media (max-width: 240px) { svg { stroke-width: 3; } }
+    svg { --jw-lit:#e2e1de; --jw-shade:#aaa9aa; --jw-ink:#2c2f2f; --jw-shell:#e2e1de;
+      --jw-side:#c5c5c3; --jw-trim:#aaa9aa; --jw-dark:#424548; --jw-accent:#727677; }
+    [data-part="chair"] { --jw-shell:#fffef9; --jw-side:#e2e1de; --jw-dark:#8e8f90; --jw-ink:#595d60; }
+    [data-part="screen"] > g > path { fill:#191a17; }
+  </style>
   <defs>
   <g id="plate">
   <linearGradient id="side-2-0"><stop offset="0.0054" stop-color="var(--jw-lit,#d6d6d6)"/><stop offset="0.9946" stop-color="var(--jw-lit,#d6d6d6)"/></linearGradient>
@@ -98,6 +103,96 @@
         <circle cx="25" cy="38" r="1.5" fill="var(--jw-led,#52f4a2)"/>
       </g></g><g transform="matrix(1 -.57735 0 1 33 -29.95)"><path d="M12 34H25M12 37H25M12 40H25" fill="none" stroke="var(--jw-accent,#676e70)" stroke-width="1.3"/></g></g></g></g>
     </g>
+    <defs>
+  <g id="plush-pom">
+    <circle r="7.4" fill="#ff8348"/>
+    <path d="M-6.75 1.2A6.85 6.85 0 0 0 6 -3.3Q5 2 -1 3Q-5 3 -6.75 1.2" fill="#de591f" stroke="none"/>
+    <path d="M-4.2 -2.3q1.2 -2.6 4 -2.5" fill="none" stroke="#ffbd63" stroke-width="1.55"/>
+  </g>
+  <g id="plush-ear">
+    <path d="M-5 4C-8 -3 -5 -8 -1 -8C4 -8 7 -2 5 3Z" fill="#fffef9"/>
+    <path d="M-2 1Q-5 -5 -1 -5Q2 -5 3 0Z" fill="#ffafbf" stroke="none"/>
+  </g>
+  <g id="plush-head">
+    <use href="#plush-ear" transform="translate(-15 -10) rotate(-32)"/>
+    <use href="#plush-ear" transform="translate(14 -10) rotate(27)"/>
+    <path d="M-20 0C-20 -10 -12 -16 0 -16C12 -16 20 -9 20 2
+      Q21 17 1 17C-14 17 -21 12 -20 0Z" fill="#fffef9"/>
+    <path d="M-17 -7C-20 8 -9 14 5 14Q13 14 17.5 10
+      Q14 16.7 1 16.5C-15 16.5 -21 10 -19 -2Q-18.5 -5 -17 -7Z" fill="#e2e1de" stroke="none"/>
+    <path d="M-13 9l1.5 1.6 1.7 -.6m1.2 1 1.7 1.2 1.7 -.9m-6 -19 1.5 .7 1.2 -1.3"
+      stroke="#c5c5c3" stroke-width=".78" fill="none"/>
+  </g>
+  <g id="plush-nose">
+    <ellipse rx="7" ry="5.65" fill="#ed2858"/>
+    <path d="M-5.95 1.2Q-.3 4.5 5.95 -.8C5.6 5.6 -3.8 6.7 -5.95 1.2Z" fill="#bd184a" stroke="none"/>
+    <path d="M-3.7 -2Q-2 -3.6 0 -3.4" fill="none" stroke="#ff8796" stroke-width="1.2"/>
+  </g>
+  <g id="plush-wing">
+    <path d="M0 0C-2 -7 -10 -13 -15 -11L-12 -7Q-12 -3 -15 -1Q-9 -3 -7 2Q-3 0 0 3Z" fill="#7741a2"/>
+    <path d="M-12 -8Q-6 -7 -2 0L-8 -3Z" fill="#542577" stroke="none"/>
+  </g>
+  <g id="plush-body">
+    <path d="M-9 -6Q-9 -13 0 -13Q9 -13 10 -4C13 7 8 11 0 11Q-14 11 -9 -6Z" fill="#fffef9"/>
+    <path d="M-8 -7Q-9 9 7 8Q5 11 -3 10C-12 9 -10 -1 -8 -7" fill="#e2e1de" stroke="none"/>
+  </g>
+  <g id="plush-paw">
+    <path d="M-3 1C-4 -5 4 -6 3.6 1L4 8C4 15 -4.6 14 -4 8Z" fill="#fffef9"/>
+    <path d="M-2.7 2Q-2 10 2.4 10C-.6 14 -4.7 10 -2.7 2Z" stroke="none" fill="#e2e1de"/>
+  </g>
+  <g id="plush-foot">
+    <path d="M-5 -3C-5 -10 4 -10 5 -4Q7 5 0 6Q-6 6 -5 -3Z" fill="#fffef9"/>
+    <path d="M-4 1Q-2 4.5 4 2Q0 9 -4 1" fill="#e2e1de" stroke="none"/>
+  </g>
+    <g id="moogle-1" transform="translate(87 315.47) scale(0.62)"><use href="#plush-wing" transform="translate(-6 -16) rotate(-5) scale(1.12 1)"/><use href="#plush-wing" transform="translate(6 -16) scale(-1.12 1) rotate(-5)"/><use href="#plush-foot" transform="translate(6 -8) rotate(-12)"/><use href="#plush-foot" transform="translate(-5 -6) rotate(10)"/><use href="#plush-body" transform="translate(0 -17)"/><use href="#plush-paw" transform="translate(-9 -21) rotate(60)"/><use href="#plush-paw" transform="translate(10 -21) rotate(-50)"/><g transform="translate(1 -40) rotate(-5)">
+    <path d="M0 -14Q-2 -28 8 -33" fill="none" stroke-width="2.2"/>
+    <path d="M0 -14Q-2 -28 8 -33" transform="translate(-.55 0)" stroke="#8e8f90" stroke-width=".68" fill="none"/><use href="#plush-pom" transform="translate(8 -33)"/>
+    <use href="#plush-head"/>
+    <g transform="translate(3.5 1) rotate(-4.2)">
+      <path d="M-14 0Q-11 -4 -7 .6M7 .6Q10 -4 13.5 0" fill="none" stroke-width="1.9"/>
+      <use href="#plush-nose" transform="translate(0 5)"/>
+    </g>
+  </g></g>
+    <g id="moogle-2" transform="translate(95 315.47) scale(0.64)"><use href="#plush-wing" transform="translate(-6 -16) rotate(-5) scale(1.12 1)"/><use href="#plush-wing" transform="translate(6 -16) scale(-1.12 1) rotate(-5)"/><use href="#plush-foot" transform="translate(-5 -6) rotate(12)"/><use href="#plush-body" transform="translate(0 -17) rotate(-14)"/><use href="#plush-foot" transform="translate(9 -11) rotate(-55)"/><use href="#plush-paw" transform="translate(-10 -19) rotate(35)"/><use href="#plush-paw" transform="translate(13 -22) rotate(-124) scale(1.08 1.35)"/><g transform="translate(-4 -40) rotate(-16)">
+    <path d="M0 -14Q-2 -28 -8 -32" fill="none" stroke-width="2.2"/>
+    <path d="M0 -14Q-2 -28 -8 -32" transform="translate(-.55 0)" stroke="#8e8f90" stroke-width=".68" fill="none"/><use href="#plush-pom" transform="translate(-8 -32)"/>
+    <use href="#plush-head"/>
+    <g transform="translate(1 1) rotate(-1.2)">
+      <path d="M-14 0Q-11 -4 -7 .6M7 .6Q10 -4 13.5 0" fill="none" stroke-width="1.9"/>
+      <use href="#plush-nose" transform="translate(0 5)"/>
+    </g>
+  </g><path d="M26 -37l2 -4m2 8 4 -2" stroke-width="1.45" fill="none"/></g>
+    <g id="moogle-3" transform="translate(57.6 340.52) scale(0.66)"><use href="#plush-wing" transform="translate(-6 -16) rotate(-5) scale(1.12 1)"/><use href="#plush-wing" transform="translate(6 -16) scale(-1.12 1) rotate(-5)"/><use href="#plush-body" transform="translate(1 -9)"/><use href="#plush-foot" transform="translate(-9 -1) rotate(18)"/><use href="#plush-foot" transform="translate(1 4.8) rotate(12)"/><use href="#plush-paw" transform="translate(-9 -14) rotate(45)"/><use href="#plush-paw" transform="translate(10 -14) rotate(-25)"/><g transform="translate(1 -31) rotate(9)">
+    <path d="M0 -14Q-2 -28 17 -30" fill="none" stroke-width="2.2"/>
+    <path d="M0 -14Q-2 -28 17 -30" transform="translate(-.55 0)" stroke="#8e8f90" stroke-width=".68" fill="none"/><use href="#plush-pom" transform="translate(17 -30)"/>
+    <use href="#plush-head"/>
+    <g transform="translate(-4 1) rotate(4.8)">
+      <path d="M-14 0Q-11 -4 -7 .6M7 .6Q10 -4 13.5 0" fill="none" stroke-width="1.9"/>
+      <use href="#plush-nose" transform="translate(0 5)"/>
+    </g>
+  </g></g>
+    <g id="moogle-4" transform="translate(86 312.58) scale(0.66)"><path d="M16 -34Q-5 -56 -39 -6" fill="none" stroke-width="2.2"/>
+    <path d="M16 -34Q-5 -56 -39 -6" transform="translate(-.55 0)" stroke="#8e8f90" stroke-width=".68" fill="none"/><use href="#plush-foot" transform="translate(-26 -8) rotate(75)"/><use href="#plush-body" transform="translate(-12 -15) rotate(74) scale(1 1.38)"/><use href="#plush-wing" transform="translate(-6 -20) rotate(9) scale(1.13)"/><use href="#plush-paw" transform="translate(-4 -5) rotate(78)"/><g transform="translate(12 -20) rotate(18)">
+
+    <use href="#plush-head"/>
+    <g transform="translate(2 1) rotate(-2.4)">
+      <path d="M-14 -1Q-11 2 -7 0M7 0Q10 2 13 -1" fill="none" stroke-width="1.9"/>
+      <use href="#plush-nose" transform="translate(0 5)"/>
+    </g>
+  </g><use href="#plush-pom" transform="translate(-39 -6)"/><use href="#plush-paw" transform="translate(19 -4) rotate(-83)"/></g>
+    <g id="moogle-5" transform="translate(85 316.62) scale(0.69)"><use href="#plush-wing" transform="translate(-6 -16) rotate(-5) scale(1.12 1)"/><use href="#plush-wing" transform="translate(6 -16) scale(-1.12 1) rotate(-5)"/><use href="#plush-body" transform="translate(0 -13)"/><use href="#plush-foot" transform="translate(-9 -6) rotate(29)"/><use href="#plush-foot" transform="translate(10 -6) rotate(-27)"/><path d="M-1 -48C-4 -73 42 -46 22 -22Q18 -16 6 -15" fill="none" stroke-width="2.2"/>
+    <path d="M-1 -48C-4 -73 42 -46 22 -22Q18 -16 6 -15" transform="translate(-.55 0)" stroke="#8e8f90" stroke-width=".68" fill="none"/><g transform="translate(0 -36) rotate(5)">
+
+    <use href="#plush-head"/>
+    <g transform="translate(1 1) rotate(-1.2)">
+      <path d="M-14 0Q-11 -4 -7 .6M7 .6Q10 -4 13.5 0" fill="none" stroke-width="1.9"/>
+      <use href="#plush-nose" transform="translate(0 5)"/>
+    </g>
+  </g><use href="#plush-pom" transform="translate(2 -14) scale(1.28)"/><use href="#plush-paw" transform="translate(-12 -20) rotate(-44)"/><use href="#plush-paw" transform="translate(13 -20) rotate(34)"/></g>
+  </defs>
+  <g data-part="moogle" fill="#fffef9" stroke="#29252e" stroke-width="1.05" stroke-linejoin="round">
+    <use href="#moogle-1"/>
+  </g>
     <g data-part="chair"><g transform="translate(146 418.51)"><g stroke-width=".82" stroke-linejoin="round">
     <g transform="translate(-1 -18.47)"><ellipse cx="1.1" cy="-4.2" rx="4.3" ry="3.8" fill="var(--jw-dark,#43474a)"/>
      <ellipse cx="-1" cy="-3.6" rx="3.2" ry="3.6" fill="var(--jw-ink,#292b2b)"/></g><path d="M0 -12Q-0.8 -25.7 -1 -25.5" fill="none" stroke="var(--jw-ink,#292b2b)" stroke-width="4.6"/><path d="M0 -12Q-0.8 -25.7 -1 -25.5" fill="none" stroke="var(--jw-side,#c0c1be)" stroke-width="3.2"/><g transform="translate(30.11 -6.26)"><ellipse cx="1.1" cy="-4.2" rx="4.3" ry="3.8" fill="var(--jw-dark,#43474a)"/>

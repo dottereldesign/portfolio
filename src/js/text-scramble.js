@@ -1,4 +1,4 @@
-import { setupHeroPicker } from "./hero-picker.js";
+import { setupHeroPicker } from "./hero-picker.js?v=moogle-1";
 
 const title = document.querySelector(".hero__title span");
 const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";

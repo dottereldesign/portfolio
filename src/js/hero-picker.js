@@ -2,14 +2,15 @@
 export function setupHeroPicker(controls, key, apply) {
   const picker = controls.querySelector("select");
   const requested = new URL(location.href).searchParams.get(key);
-  picker.value = [...picker.options].some(option => option.value === requested)
-    ? requested : picker.options[0].value;
+  const options = [...picker.options];
+  const initial = options.find(option => option.defaultSelected) ?? options[0];
+  picker.value = options.some(option => option.value === requested) ? requested : initial.value;
   apply(picker.value);
 
   function choose() {
     apply(picker.value);
     const url = new URL(location.href);
-    if (picker.value === "0") url.searchParams.delete(key);
+    if (picker.value === initial.value) url.searchParams.delete(key);
     else url.searchParams.set(key, picker.value);
     history.replaceState(history.state, "", url);
   }

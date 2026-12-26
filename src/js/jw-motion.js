@@ -1,4 +1,4 @@
-import { setupHeroPicker } from "./hero-picker.js";
+import { setupHeroPicker } from "./hero-picker.js?v=moogle-1";
 
 const range = (t, start, end) => Math.max(0, Math.min(1, (t - start) / (end - start)));
 const ease = (p) => p * p * (3 - 2 * p);
@@ -123,7 +123,7 @@ function boot({ acer, spinner, wallpaper, veil, login }) {
 }
 
 function assembly(parts) {
-  const { monitor, tower, keys, chair } = parts;
+  const { monitor, tower, keys, moogle, chair } = parts;
   // Wrap the peripherals so the arrival leaves their isometric transforms intact.
   const [board, pad, pointer] = keys.children;
   const keyboard = add(keys, "g");
@@ -137,6 +137,7 @@ function assembly(parts) {
     arrive(monitor, 0.55, 0.74, 0, -125),
     arrive(keyboard, 0.65, 0.84, 0, -125),
     arrive(mouse, 0.69, 0.88, 0, -125),
+    arrive(moogle, 0.72, 0.94, 0, -90),
     arrive(chair, 0.745, 0.97, -90, 90 / Math.sqrt(3)),
   ];
 }
@@ -211,6 +212,10 @@ async function initWorkstation(stage) {
       if (value === "0") delete stage.dataset.palette;
       else stage.dataset.palette = value;
     });
+    const plush = parts.moogle.querySelector("use");
+    setupHeroPicker(document.querySelector(".moogle-picker"), "moogle", value => {
+      plush.setAttribute("href", `#moogle-${value}`);
+    });
     const skipIntro = reduce.matches || stage.classList.contains("is-ready") ||
       (location.hash && location.hash !== "#top");
     stage.classList.add("has-art", "is-ready");
@@ -237,6 +242,7 @@ async function initWorkstation(stage) {
   } catch (error) {
     svg?.remove();
     document.querySelector(".palette-picker")?.remove();
+    document.querySelector(".moogle-picker")?.remove();
     stage.classList.remove("has-art", "is-playing");
     stage.classList.add("is-ready");
     console.warn("Using the static JW illustration.", error);

@@ -85,8 +85,14 @@
   .hero__stage { aspect-ratio: 1.12; }
 }
 
-@media (max-width: 480px) {
+@media (width < 600px) {
   html.js .hero__content { --space: clamp(0.5rem, 1.45svh, 1.25rem); }
+  html.js .hero__stage { margin-bottom: 0; }
+}
+
+/* Stack all three controls together when the text column is narrow.
+   Landscape phones have the full screen width available for a single row. */
+@media (width < 600px), (800px < width < 1360px) and ((width > 1024px) or (height > 540px)) {
   html.js .hero__pickers {
     flex-direction: column;
     align-items: stretch;

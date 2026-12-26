@@ -752,14 +752,15 @@ async function expectSoundLogin(art) {
   await expect(art.locator('[data-part="login"] text')).toHaveText(["J", "Jamie", "Sign in"]);
 }
 
-test("JW colours wrap through six distinct previews and preserve lettering and PC power", async ({ page }) => {
+test("JW colours default to Ivory and preserve lettering and PC power across previews", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto("/?lettering=3");
   const picker = page.getByRole("combobox", { name: "JW colours" });
   const stage = page.locator(".hero__stage");
   const next = page.getByRole("button", { name: "Next JW colours" });
   await expect(picker.locator("option")).toHaveCount(7);
-  await expect(picker).toHaveValue("0");
+  await expect(picker).toHaveValue("6");
+  await expect(stage).toHaveAttribute("data-palette", "6");
   await expect(stage.locator(".hero__art")).toBeVisible();
   const preview = () => stage.evaluate(element => {
     const colour = selector => getComputedStyle(element.querySelector(selector));
@@ -770,8 +771,16 @@ test("JW colours wrap through six distinct previews and preserve lettering and P
       colour('[data-part="pad"] rect').fill,
     ].join("/");
   });
-  const original = await preview();
-  const previews = new Set([original]);
+  const ivory = await preview();
+  await next.click();
+  await expect(picker).toHaveValue("0");
+  expect(new URL(page.url()).searchParams.get("palette")).toBe("0");
+  await page.reload();
+  await expect(stage.locator(".hero__art")).toBeVisible();
+  await expect(picker).toHaveValue("0");
+  expect(await stage.getAttribute("data-palette")).toBeNull();
+
+  const previews = new Set([ivory, await preview()]);
   for (let i = 1; i <= 6; i++) {
     await next.click();
     await expect(picker).toHaveValue(String(i));
@@ -780,23 +789,52 @@ test("JW colours wrap through six distinct previews and preserve lettering and P
   }
   expect(previews.size).toBe(7);
   await expectPcOff(stage);
-  await next.click();
-  await expect(picker).toHaveValue("0");
-  expect(await stage.getAttribute("data-palette")).toBeNull();
   expect(new URL(page.url()).searchParams.has("palette")).toBe(false);
-  expect(await preview()).toBe(original);
+  expect(await preview()).toBe(ivory);
 
+  await next.click();
   await page.getByRole("button", { name: "Previous JW colours" }).click();
-  expect(new URL(page.url()).searchParams.get("palette")).toBe("6");
-  await page.reload();
   await expect(picker).toHaveValue("6");
-  await expect(stage).toHaveAttribute("data-palette", "6");
+  expect(new URL(page.url()).searchParams.has("palette")).toBe(false);
   await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
   await stage.getByRole("button", { name: "Turn on the PC" }).click();
   await expectSoundLogin(stage);
   await picker.selectOption("1");
   await expect(stage).toHaveAttribute("data-palette", "1");
   await expectSoundLogin(stage);
+});
+
+test("all five Moogle poses sit left of the monitor and keep the other hero choices", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?lettering=3");
+  const picker = page.getByRole("combobox", { name: "Moogle" });
+  const next = page.getByRole("button", { name: "Next Moogle" });
+  const art = page.locator("svg.hero__art");
+  const figure = art.locator('#equipment > [data-part="moogle"] use');
+  await expect(picker.locator("option")).toHaveCount(5);
+  await expect(figure).toBeVisible();
+  const left = (await art.boundingBox()).x;
+  const monitor = await art.locator('[data-part="monitor"]').boundingBox();
+  for (let i = 1; i <= 5; i++) {
+    await expect(picker).toHaveValue(String(i));
+    await expect(figure).toHaveAttribute("href", `#moogle-${i}`);
+    const box = await figure.boundingBox();
+    expect(box.width).toBeGreaterThan(0);
+    expect(box.x).toBeGreaterThan(left);
+    expect(box.x + box.width).toBeLessThan(monitor.x);
+    await next.click();
+  }
+  await expect(picker).toHaveValue("1");
+  expect(new URL(page.url()).searchParams.has("moogle")).toBe(false);
+  await page.getByRole("combobox", { name: "JW colours" }).selectOption("3");
+  await page.getByRole("button", { name: "Previous Moogle" }).click();
+  expect(new URL(page.url()).searchParams.get("moogle")).toBe("5");
+  await page.reload();
+  await expect(picker).toHaveValue("5");
+  await expect(figure).toHaveAttribute("href", "#moogle-5");
+  await expect(page.getByRole("combobox", { name: "JW colours" })).toHaveValue("3");
+  await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
+  await expectPcOff(art);
 });
 
 test("reduced motion and old screen links keep the single Form workstation off", async ({ page }) => {
