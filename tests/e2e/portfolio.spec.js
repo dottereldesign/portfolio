@@ -40,6 +40,41 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
 });
 
+test("First Draft spans all three work columns and stacks its logo above the copy on mobile", async ({ page }) => {
+  await page.goto("/#work");
+  const feature = page.getByRole("article", { name: "First Draft" });
+  const logo = feature.getByRole("img", { name: "First Draft" });
+  const repo = feature.getByRole("link", { name: "Private GitHub repository" });
+  await expect(repo).toHaveAttribute("href", "https://github.com/dottereldesign/first-draft");
+  await expect(feature).toContainText("Pocket Studio");
+  await expect(logo).toHaveAttribute("src", "assets/projects/first-draft.svg");
+  await logo.evaluate(img => img.decode());
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const width of [1440, 1101, 768, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const row = await feature.boundingBox();
+    const mark = await logo.boundingBox();
+    const copy = await feature.locator(".featured-product__copy").boundingBox();
+    const grid = await page.locator(".project-grid").boundingBox();
+    const cards = page.locator(".project-card");
+    const first = await cards.first().boundingBox();
+    // Fractional grid tracks can round by 1/64 of a CSS pixel.
+    expect(row.x).toBeCloseTo(grid.x, 1);
+    expect(row.width).toBeCloseTo(grid.width, 1);
+    expect(row.y + row.height).toBeLessThan(first.y);
+    if (width > 1100) {
+      const second = await cards.nth(1).boundingBox();
+      expect(mark.x + mark.width).toBeLessThanOrEqual(first.x + first.width);
+      expect(copy.x).toBeCloseTo(second.x, 1);
+      expect(copy.x + copy.width).toBeCloseTo(row.x + row.width, 1);
+    } else {
+      expect(mark.y + mark.height).toBeLessThan(copy.y);
+      expect(copy.width).toBeCloseTo(row.width, 1);
+    }
+  }
+});
+
 test("footer swatches copy the displayed hex and keep it available when copying is blocked", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/");

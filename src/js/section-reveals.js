@@ -33,7 +33,7 @@ if (window.scrollY > 0 || document.readyState === "complete") watchCalendars();
 
 // The work grid follows the hero. Keep the forward lookahead short enough
 // that offscreen images don't compete with the initial artwork.
-const projectImages = document.querySelectorAll(".project-card__visual img[data-src]");
+const projectImages = document.querySelectorAll(".project-grid img[data-src]");
 
 function loadProjectImage(image) {
   image.onload = image.onerror = () => {

@@ -100,7 +100,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=drop-pins-2" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=first-draft-1" />
     <link rel="modulepreload" href="src/js/text-scramble.js?v=study-1" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=moogle-theme" />
   </head>
@@ -255,7 +255,27 @@
         <p class="work-heading__note">A mix of client work, personal projects and ideas I could not leave alone.</p>
       </div>
       <div class="project-grid">
-        <a class="project-card project-card--feature" href="https://www.waikatodiocesan.school.nz/" target="_blank" rel="noreferrer">
+        <article class="featured-product" aria-label="First Draft">
+          <div class="featured-product__logo">
+            <img hidden data-src="assets/projects/first-draft.svg" alt="First Draft" width="3339" height="800" decoding="async" />
+            <noscript><img src="assets/projects/first-draft.svg" alt="First Draft" width="3339" height="800" /></noscript>
+          </div>
+          <div class="featured-product__copy">
+            <p class="featured-product__label">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f7b526" stroke="#191a17" stroke-width="1.5" stroke-linejoin="round" d="m12 1.5 3.25 6.74 7.45 1.04-5.4 5.21 1.32 7.39L12 18.35l-6.62 3.53 1.32-7.39-5.4-5.21 7.45-1.04Z"/></svg>
+              Featured product
+            </p>
+            <h3>A songwriting notebook you can record into.</h3>
+            <p>I designed and built <strong>First Draft</strong> for Windows to keep lyrics, beats and vocal takes together. Hold Space to record a line, let go to save it, then compare takes before exporting a demo.</p>
+            <p>With <strong>Pocket Studio</strong>, the Android companion, you can record offline. When you reconnect to your PC, each take syncs back to the right spot in the song.</p>
+            <a class="featured-product__repo" href="https://github.com/dottereldesign/first-draft" target="_blank" rel="noreferrer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#github-mark" /></svg>
+              <span>Private GitHub repository</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+            </a>
+          </div>
+        </article>
+        <a class="project-card" href="https://www.waikatodiocesan.school.nz/" target="_blank" rel="noreferrer">
           <div class="project-card__visual project-card__visual--image">
             <img hidden data-src="assets/projects/waikato-diocesan.webp" alt="Waikato Diocesan School for Girls website homepage" width="1440" height="810" decoding="async" />
             <noscript><img src="assets/projects/waikato-diocesan.webp" alt="Waikato Diocesan School for Girls website homepage" width="1440" height="810" decoding="async" /></noscript>
@@ -574,6 +594,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=drop-pins-2"></script>
+    <script type="module" src="script.js?v=first-draft-1"></script>
   </body>
 </html>

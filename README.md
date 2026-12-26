@@ -8,7 +8,7 @@ I’m a Christchurch-based web developer with commercial experience delivering W
 
 ## Featured work
 
-The homepage features six projects.
+The homepage features First Draft, a Windows songwriting and recording app with an Android companion, followed by six web projects.
 
 - Waikato Diocesan School for Girls
 - Schooled’s Election Pilot
