@@ -660,7 +660,7 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
 });
 
 test("reduced motion keeps the J-shaped workstation still, including on old concept links", async ({ page }) => {
-  for (const url of ["/", "/?concept=1&view=empty"]) {
+  for (const url of ["/", "/?concept=1&view=empty&motion=3"]) {
     await page.goto(url);
     const image = page.locator(".hero__stage > img.hero__mark");
     await expect(image).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
@@ -714,34 +714,38 @@ test("old chair links keep the mesh chair in place without a mat or controls", a
   expect(Math.abs(bottom - 433.79)).toBeLessThan(1);
 });
 
-test("legacy links play the JW rotation and workstation assembly while work links skip it", async ({ page }) => {
+test("legacy motion links use Cascade and work links skip the assembly", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const now = Date.now();
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 60_000);
-  await page.goto("/?intro=4&eclipse=5&screen=20", { waitUntil: "domcontentloaded" });
+  await page.goto("/?intro=4&eclipse=5&screen=20&motion=5&lettering=3", { waitUntil: "domcontentloaded" });
   const stage = page.locator(".hero__stage");
   await expect(stage.locator("svg.hero__motion")).toBeVisible();
   await expect(stage).toHaveClass(/is-playing/);
-  await expect(page.locator(".eclipse-motion, .eclipse-picker")).toHaveCount(0);
+  await expect(page.locator(".eclipse-motion, .eclipse-picker, .motion-picker, .hero [data-replay]")).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
   await expect(stage.locator('[data-part="mat"]')).toHaveCount(0);
   await expect(stage.locator('[data-part="chair"]')).toHaveCount(1);
-  await expect(stage.locator('[data-part="lower"] [data-face]')).toHaveCount(3);
+  const faces = stage.locator('[data-part="lower"] [data-face]');
+  await expect(faces).toHaveCount(3);
   await expect(stage.locator('[data-part="upper"], [data-part="leg"], [data-part="top"]')).toHaveCount(0);
   const equipment = await stage.locator('[data-part="studio"] > [data-part]').evaluateAll(
     parts => parts.map(part => part.dataset.part).sort(),
   );
   expect(equipment).toEqual(["keys", "lamp", "monitor", "tower"]);
-  // The wallpaper and power-on line must both stay inside the curved bezel.
-  const screen = stage.locator('[data-part="screen"]');
-  await expect(screen.locator("title")).toHaveText(["Spectrum"]);
-  const display = screen.locator("..");
-  await expect(display).toHaveAttribute("clip-path", "url(#jw-ultrawide)");
-  await expect(display.locator(":scope > rect")).toHaveCount(2);
   const monitor = stage.locator('[data-part="monitor"]');
-  await expect(monitor).toHaveCSS("opacity", "0");
   await page.clock.fastForward(20); // Establish the animation's first frame.
-  await page.clock.fastForward(2650);
+  const poses = () => faces.evaluateAll(strokes => strokes.map(stroke => stroke.parentNode.getAttribute("transform")));
+  const initial = await poses();
+  // Cascade rotates the right stroke, then the middle, then the J.
+  for (let count = 1; count <= 3; count++) {
+    await page.clock.fastForward(count === 1 ? 420 : 210);
+    const current = await poses();
+    expect(current.map((pose, i) => pose !== initial[i])).toEqual([true, count >= 2, count === 3]);
+  }
+  await expect(monitor).toHaveCSS("opacity", "0");
+  await page.clock.fastForward(1810);
   await expect(monitor).toHaveCSS("opacity", "1");
   await page.clock.fastForward(500);
   // The keyboard must still sit in the J's projected plane at handoff.
@@ -764,49 +768,31 @@ test("legacy links play the JW rotation and workstation assembly while work link
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
 });
 
-test("all five JW previews rotate the flat logo before the PC arrives and replay independently of lettering", async ({ page }) => {
-  // Reduced motion suppresses autoplay but allows a deliberate preview.
+test("the monitor uncovers the full-size Spectrum wallpaper inside the curved bezel", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const now = Date.now();
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 60_000);
-  await page.goto("/?motion=5&lettering=3");
-  const picker = page.getByRole("combobox", { name: "JW motion" });
-  const stage = page.locator(".hero__stage");
-  const faces = stage.locator('[data-part="lower"] [data-face]');
-  const monitor = stage.locator('[data-part="monitor"]');
-  const pose = () => faces.evaluateAll(strokes => strokes.map(stroke => {
-    const { x, y, width, height } = stroke.getBoundingClientRect();
-    return [x, y, width, height].map(Math.round);
-  }));
-  await expect(picker.locator("option")).toHaveCount(5);
-  await expect(picker).toHaveValue("5");
-  await expect(stage.locator(".hero__motion")).toHaveCount(0);
-  const poses = new Set();
-  let logo;
-  for (let i = 1; i <= 5; i++) {
-    if (i === 1) await page.getByRole("button", { name: "Next JW motion" }).click();
-    else await picker.selectOption(String(i));
-    await expect(picker).toHaveValue(String(i));
-    await expect(stage.locator(".hero__motion")).toHaveCount(1);
-    await expect(faces).toHaveCount(3);
-    logo ??= await pose();
-    expect(await pose()).toEqual(logo);
-    await page.clock.fastForward(20);
-    await page.clock.fastForward(900);
-    await expect(monitor).toHaveCSS("opacity", "0");
-    const rotation = await pose();
-    expect(rotation).not.toEqual(logo);
-    poses.add(JSON.stringify(rotation));
-  }
-  expect(poses.size).toBe(5);
-  await page.getByRole("button", { name: "Replay JW motion" }).click();
-  await expect.poll(pose).toEqual(logo);
-  await expect(picker).toHaveValue("5");
-  await picker.selectOption("1");
-  await page.getByRole("button", { name: "Previous JW motion" }).click();
-  await expect(picker).toHaveValue("5");
-  await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
-  await expect(stage.locator(".hero__motion")).toHaveCount(1);
+  await page.goto("/");
+  const screen = page.locator('.hero__motion [data-part="screen"]');
+  await expect(screen.locator("title")).toHaveText(["Spectrum"]);
+  const display = screen.locator("..");
+  await expect(display).toHaveAttribute("clip-path", "url(#jw-ultrawide)");
+  await expect(display.locator(":scope > rect")).toHaveCount(0);
+  await expect(screen).toHaveAttribute("clip-path", "url(#jw-screen-reveal)");
+  const edge = display.locator("#jw-screen-reveal path");
+  const offset = () => edge.evaluate(el => el.transform.baseVal.getItem(0).matrix.f);
+  await page.clock.fastForward(20);
+  expect(await offset()).toBeCloseTo(0);
+  await page.clock.fastForward(2700);
+  const halfway = await offset();
+  expect(halfway).toBeGreaterThan(0);
+  expect(halfway).toBeLessThan(52);
+  await expect(screen).not.toHaveAttribute("transform");
+  const revealing = await screen.boundingBox();
+  await page.clock.fastForward(400);
+  expect(await offset()).toBeCloseTo(52);
+  expect(await screen.boundingBox()).toEqual(revealing);
 });
 
 test("the hero stacks the JW, availability, name and roles on phones and tablets", async ({ page }) => {
