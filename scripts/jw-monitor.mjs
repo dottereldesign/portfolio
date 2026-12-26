@@ -1,9 +1,9 @@
-// Artwork inside the curved 100 × 50 screen. Its upper and lower edges
-// bow by 10 units. Static and reduced-motion views show the last frame.
+// Leave room for the curved edges of the 100 × 50 glass. Static and
+// reduced-motion views show the last frame.
 
 const bios = `
 <g data-part="acer" opacity="0">
-  <g transform="translate(23 12) scale(.84375 1)">
+  <g transform="translate(23 11) scale(.84375 .985)">
     <g fill="#83b81a" stroke="none">
       <path fill-rule="evenodd" d="M5.2.3Q10.2 0 15.3 0C20.5 0 21.7 1.3 20.6 5.4L17.9 15.6Q13.5 16 6.2 16C1.4 16 0 15 0 12.8C0 8.9 2.4 6 7.2 6H15L15.2 5.2Q15.8 3.1 12.9 3.1H4.4ZM14.3 8.7H8.9C7 8.7 6 9.7 6 11.6Q6 13 8.2 13H13.1Z"/>
       <path d="M34.4.3 33.5 3.2H28.9C26.8 3.2 26 4.1 25.1 7.7C24 11.7 24.1 12.8 26.8 12.8H32.3L31.5 15.7Q29.1 16 24.4 16C18.6 16 17.5 14.7 19.3 7.9C20.9 1.9 22.9 0 29.4 0Q32 0 34.4.3Z"/>
@@ -61,10 +61,10 @@ function prompt(control) {
     <text x="50" y="38.8" font-size="1.61">Sign-in options</text>`;
 }
 
-export function monitorScreen({ wallpaper, avatar, control }, mark) {
+export function monitorScreen({ wallpaper, avatar, control }, mark, tangent) {
   return `<g stroke="none">
     <title>Jamie’s sign-in screen</title>
-    <path d="M0 0H100V60H0Z" fill="#060807"/>
+    <path d="M-5 0H100V56H-5Z" fill="#060807"/>
     ${bios}
     <defs>
       <radialGradient id="jw-dim" cx=".5" cy=".48" r=".64">
@@ -73,12 +73,12 @@ export function monitorScreen({ wallpaper, avatar, control }, mark) {
         <stop offset="1" stop-color="#081126" stop-opacity=".13"/>
       </radialGradient>
     </defs>
-    <g data-part="wallpaper" opacity="1" transform="scale(1 1.2)">
+    <g data-part="wallpaper" opacity="1" transform="translate(-5 0) scale(1.05 1.12)">
       <image id="jw-backdrop" width="100" height="50" href="${wallpaper}"/>
       <path id="jw-shade" data-part="veil" opacity="1" d="M0 0H100V50H0Z" fill="url(#jw-dim)"/>
     </g>
     <g data-part="login" opacity="1">
-      <g transform="translate(50 25) scale(1.26 1.5) translate(-50 -25)">
+      <g transform="translate(50 25) scale(1.24 1.447) translate(-50 -25)">
         <g id="jw-account" fill="#fff" font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
           <g transform="translate(0 ${control === "button" ? 2 : 0})">
             <g transform="translate(50 16)">${portrait(avatar, mark)}</g>
@@ -87,7 +87,7 @@ export function monitorScreen({ wallpaper, avatar, control }, mark) {
           </g>
         </g>
       </g>
-      <g transform="translate(0 -20.8) skewY(17)">${system}</g>
+      <g transform="${tangent(91)}">${system}</g>
     </g>
   </g>`;
 }

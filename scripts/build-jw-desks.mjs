@@ -2,7 +2,6 @@
 // node scripts/build-jw-desks.mjs. The first is the no-JS fallback.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { renderWallpapers } from "./jw-wallpapers.mjs";
-import { monitorScreen } from "./jw-monitor.mjs";
 import { display } from "./jw-displays.mjs";
 import { peripherals } from "./jw-peripherals.mjs";
 import { tower } from "./jw-towers.mjs";
@@ -32,11 +31,11 @@ const project = (u, v, z = 0) => `${round(u + v)} ${round(floor + (v - u) / Math
 const surface = (u,v) => `matrix(1 .57735 -1 .57735 ${project(u,v)})`;
 const at = (u,v,z) => `translate(${project(u,v,z)})`;
 
-function artwork(p, screen) {
+function artwork(p, design) {
   const { keyboard, pad, mouse } = peripherals(p);
   return `<g id="equipment" stroke="${p.ink}" stroke-width="1.15" stroke-linecap="round" fill="none">
     <g data-part="studio">
-      <g data-part="monitor">${display(p, screen)}</g>
+      <g data-part="monitor">${display(p, project, design, mark)}</g>
       <g data-part="keys">
         <g data-part="keyboard" transform="${surface(104,77)}">${keyboard}</g>
         <g data-part="pad" transform="${surface(105,134)}">${pad}</g>
@@ -62,7 +61,7 @@ const template = source
 for await (const design of renderWallpapers()) {
   const file = design.number === 1 ? "03-pc.svg" : `screen-${design.number}.svg`;
   const illustration = template.replace("<title>JW</title>", `<title>JW · Form · ${design.name}</title>`)
-    .replace(roof, artwork(form, monitorScreen(design, mark))).replace(/[ \t]+$/gm, "");
+    .replace(roof, artwork(form, design)).replace(/[ \t]+$/gm, "");
   const ids = Array.from(illustration.matchAll(/ id="([^"]+)"/g), match => match[1]);
   if (new Set(ids).size !== ids.length) throw new Error(`Duplicate SVG id in ${file}`);
   await writeFile(new URL(file, out), illustration);
