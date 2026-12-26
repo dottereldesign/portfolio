@@ -49,14 +49,14 @@ test("footer swatches copy the displayed hex and keep it available when copying 
   const status = footer.getByRole("status");
   const accents = footer.getByRole("group", { name: "Timeline accents" });
   const neutrals = footer.getByRole("group", { name: "JW neutrals" });
-  await expect(accents.getByRole("button")).toHaveCount(4);
-  await expect(neutrals.getByRole("button")).toHaveCount(9);
-  await accents.getByRole("button", { name: "Copy #FABC1C" }).click();
-  await expect(status).toHaveText("Copied #FABC1C");
-  expect(await page.evaluate(() => window.copiedColour)).toBe("#FABC1C");
-  await neutrals.getByRole("button", { name: "Copy #575B5E" }).press("Enter");
-  await expect(status).toHaveText("Copied #575B5E");
-  expect(await page.evaluate(() => window.copiedColour)).toBe("#575B5E");
+  await expect(accents.getByRole("button")).toHaveCount(5);
+  await expect(neutrals.getByRole("button")).toHaveCount(10);
+  await accents.getByRole("button", { name: "Copy #D360C5" }).click();
+  await expect(status).toHaveText("Copied #D360C5");
+  expect(await page.evaluate(() => window.copiedColour)).toBe("#D360C5");
+  await neutrals.getByRole("button", { name: "Copy #727677" }).press("Enter");
+  await expect(status).toHaveText("Copied #727677");
+  expect(await page.evaluate(() => window.copiedColour)).toBe("#727677");
 
   await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("Blocked")); });
   await neutrals.getByRole("button", { name: "Copy #191A17" }).click();
