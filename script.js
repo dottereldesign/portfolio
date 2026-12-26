@@ -5,3 +5,7 @@ import "./src/js/jw-motion.js?v=screens-1";
 import "./src/js/section-reveals.js?v=activity-3";
 import "./src/js/story.js";
 import "./src/js/story-motion.js";
+
+const year = new Date().getFullYear();
+document.querySelector("#portfolio-label").append(` / ${year}`);
+document.querySelector("[data-current-year]").textContent = year;

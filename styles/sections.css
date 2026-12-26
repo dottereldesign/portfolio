@@ -1,4 +1,4 @@
-.capabilities { position: relative; overflow: hidden; margin-top: -1px; padding: var(--section-gap) var(--page-section-inline) 0; padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
+.capabilities { position: relative; overflow: hidden; padding: var(--section-gap) var(--page-section-inline) 0; padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
 .capability-showcase { position: relative; overflow: hidden; margin-top: -1px; padding: clamp(5rem, 8vw, 8rem) var(--page-section-inline); padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
 .capabilities__principles { position: relative; z-index: 3; display: grid; margin: 0 0 clamp(4rem, 7vw, 7rem); }
 .capabilities__intro { position: relative; display: grid; min-height: clamp(36rem, 48vw, 48rem); grid-template-columns: minmax(20rem, 0.82fr) minmax(30rem, 1.18fr); align-items: center; gap: clamp(2.5rem, 5vw, 7rem); padding-block: clamp(4rem, 6vw, 6rem); text-align: left; }
@@ -698,7 +698,6 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   --work-inset: calc(var(--section-gap) - var(--page-frame-inset));
   position: relative;
   overflow: hidden;
-  margin-top: -1px;
   padding: var(--work-inset) var(--page-section-inline) 0 var(--page-section-left);
   scroll-margin-top: calc(var(--site-header-height) + 1.5rem - var(--work-inset));
   background: transparent;
@@ -732,21 +731,29 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .site-footer-section {
   position: relative;
   overflow: hidden;
-  margin-top: -1px;
-  padding: var(--section-gap) var(--page-section-inline) 0;
-  padding-left: var(--page-section-left);
+  padding: var(--section-gap) var(--page-frame-inset) var(--page-frame-inset);
+  padding-left: calc(var(--page-frame-inset) + var(--page-rail-width));
   background: transparent;
   color: var(--ink);
 }
 
-
 .site-footer {
   position: relative;
   z-index: 3;
-  max-width: 96rem;
-  margin-inline: auto;
-  padding: clamp(2rem, 4vw, 3rem) 0 clamp(3rem, 6vw, 5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(2rem, 4vw, 3rem) 1rem 1.5rem;
   border-top: 1px solid var(--hero-frame-line);
+}
+.site-footer .logo { height: var(--header-control-height); margin-bottom: 1.5rem; animation: none; }
+.site-footer__copyright {
+  /* Keep the local Command Centre link above the closing line. */
+  order: 1;
+  margin-top: 2rem;
+  color: var(--muted);
+  font: 0.6875rem/1.5 "DM Mono", monospace;
+  text-align: center;
 }
 .site-footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem 1.5rem; }
 .site-footer a { color: var(--muted); font-family: "DM Mono", monospace; font-size: 0.64rem; letter-spacing: 0.09em; text-transform: uppercase; transition: color 180ms ease; }

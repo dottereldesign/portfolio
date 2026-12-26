@@ -36,6 +36,47 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
 });
 
+test("the study and footer align with the page frame and show the current year", async ({ page }) => {
+  const date = new Date("2031-06-15T12:00:00Z");
+  await page.clock.setFixedTime(date);
+  await page.goto("/");
+  const footer = page.locator(".site-footer");
+  await expect(footer.locator(".logo")).toHaveAttribute("href", "#top");
+  await expect(footer.locator(".logo img")).toHaveAttribute("src", "assets/jamie-wilson-mark.svg");
+  await expect(page.locator(".hero__side-year")).toHaveText(`Portfolio / ${date.getFullYear()}`);
+  await expect(footer.locator(".site-footer__copyright")).toHaveText(`© ${date.getFullYear()} Jamie Wilson`);
+  await expect(footer.getByRole("link", { name: "Command Centre" })).toBeVisible();
+
+  for (const width of [1920, 1025, 1024, 390, 320]) {
+    await resizeHero(page, width, 844);
+    const layout = await footer.evaluate(element => {
+      const bounds = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
+      const copyright = document.createRange();
+      copyright.selectNodeContents(element.querySelector(".site-footer__copyright"));
+      return {
+        header: bounds(".site-header"), rail: bounds(".hero__side-rail"),
+        frame: bounds(".page-frame"),
+        study: bounds(".hero__study-grid"), footer: bounds(".site-footer"),
+        copyright: copyright.getBoundingClientRect().toJSON(),
+        linksBottom: Math.max(...Array.from(element.querySelectorAll("a"), a => a.getBoundingClientRect().bottom)),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    const left = width > 1024 ? layout.rail.right : layout.header.left;
+    expect(Math.abs(layout.frame.bottom - layout.footer.bottom)).toBeLessThanOrEqual(1);
+    expect(Math.abs(layout.frame.right - layout.header.right)).toBeLessThanOrEqual(1);
+    for (const box of [layout.study, layout.footer]) {
+      expect(Math.abs(box.left - left)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.right - layout.header.right)).toBeLessThanOrEqual(1);
+    }
+    const center = box => box.left + box.width / 2;
+    expect(Math.abs(center(layout.copyright) - center(layout.footer))).toBeLessThanOrEqual(1);
+    expect(layout.copyright.top).toBeGreaterThanOrEqual(layout.linksBottom);
+    expect(layout.copyright.bottom).toBeLessThanOrEqual(layout.footer.bottom);
+    expect(layout.overflow).toBeLessThanOrEqual(0);
+  }
+});
+
 test("the work intro is static and the story leads into activity above the footer", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
@@ -570,7 +611,7 @@ test("all ten name lettering styles fit the hero and the arrows wrap around", as
   expect(fonts).toBe(1);
   for (const width of [390, 1366]) {
     await resizeHero(page, width, 844);
-    const frame = await page.locator(".hero__frame").boundingBox();
+    const frame = await page.locator(".page-frame").boundingBox();
     const right = width === 390 ? frame.x + frame.width : (await page.locator(".hero__mark").boundingBox()).x;
     const styles = new Set();
     for (let choice = 1; choice <= 10; choice++) {
@@ -600,7 +641,7 @@ test("the header leaves 16px above and below the controls and 8px at the sides",
   for (const width of [320, 390, 1440]) {
     await resizeHero(page, width, 844);
     const header = await page.locator(".site-header").boundingBox();
-    const logo = await page.locator(".logo img").boundingBox();
+    const logo = await page.locator(".site-header .logo img").boundingBox();
     const toggle = await page.locator("[data-theme-toggle]").boundingBox();
     const last = width < 800 ? await page.locator(".quick-links__toggle-dots").boundingBox() : toggle;
     const border = 1;
@@ -654,7 +695,7 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
         expect((await page.locator(".hero").boundingBox()).height).toBeLessThan(height);
       }
       expect(title.x + title.width).toBeLessThan(mark.x);
-      const frame = await page.locator(".hero__frame").boundingBox();
+      const frame = await page.locator(".page-frame").boundingBox();
       const innerRight = frame.x + frame.width - 1; // Exclude the 1px border.
       expect(innerRight - (mark.x + mark.width)).toBeCloseTo(8, 0);
       expect(mark.y).toBeGreaterThan(header.y + header.height);
@@ -828,7 +869,7 @@ test("the hero stacks the JW, availability, name and roles on phones and tablets
   for (const [width, height] of [[320, 568], [390, 844], [393, 852], [430, 932], [600, 1024], [768, 1024], [1024, 1200], [844, 390], [800, 600]]) {
     await resizeHero(page, width, height);
     if (width <= 600 && height > width) {
-      const gaps = await page.locator(".hero__frame").evaluate(frame => {
+      const gaps = await page.locator(".page-frame").evaluate(frame => {
         const bounds = frame.getBoundingClientRect();
         const style = getComputedStyle(frame);
         const mark = document.querySelector(".hero__mark").getBoundingClientRect();

@@ -71,11 +71,15 @@ test("crawl files and the first-party case study remain present", async () => {
   assert.doesNotMatch(actionPlan, /type="checkbox"/);
 });
 
-test("homepage footer only contains contact links", async () => {
+test("homepage footer keeps four contact links and a separate logo linking to the top", async () => {
   const html = await read("index.html");
   const footer = html.split('<footer class="site-footer">')[1].split("</footer>")[0];
   assert.doesNotMatch(footer, /full-time web developer|Available in Christchurch|CV|action-plan|logo-options/);
-  assert.equal(footer.match(/<a href=/g).length, 4);
+  const contacts = footer.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.equal(contacts.match(/<a\b[^>]*href=/g).length, 4);
+  assert.doesNotMatch(contacts, /href="#top"/);
+  assert.match(footer, /href="#top"/);
+  assert.match(footer, /class="site-footer__copyright"/);
 });
 
 test("logo options page presents three generated 3x3 navbar concept sheets", async () => {

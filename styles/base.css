@@ -36,6 +36,7 @@ html[data-theme="dark"] { color-scheme: dark; }
 html[data-theme="light"] { color-scheme: light; }
 
 body {
+  position: relative;
   margin: 0;
   color: var(--ink);
   background: var(--background);
@@ -44,19 +45,26 @@ body {
 
 a { color: inherit; text-decoration: none; }
 
+/* Draw the sides once so fractional section heights cannot leave seams. */
+.page-frame {
+  position: absolute;
+  z-index: 20;
+  inset: var(--page-frame-inset);
+  border: 1px solid var(--hero-frame-line);
+  pointer-events: none;
+  animation: hero-frame-in 1100ms var(--hero-ease) 40ms backwards;
+}
+
 .hero {
-  --hero-frame-inset: var(--page-frame-inset);
   position: relative;
   display: grid;
   grid-template-columns: var(--page-rail-width) minmax(0, 1fr);
   grid-template-rows: var(--site-header-height) auto auto;
   overflow: hidden;
-  padding: var(--hero-frame-inset);
+  padding: var(--page-frame-inset);
   background: var(--background);
 }
 
-.hero__frame { position: absolute; z-index: 5; top: var(--hero-frame-inset); right: var(--hero-frame-inset); bottom: 0; left: var(--hero-frame-inset); border: 1px solid var(--hero-frame-line); border-bottom: 0; pointer-events: none; animation: hero-frame-in 1100ms var(--hero-ease) 40ms backwards; }
-.section-frame { position: absolute; z-index: 20; inset: 0 var(--page-frame-inset); pointer-events: none; }
 .site-header { display: flex; align-items: center; justify-content: space-between; font-family: "DM Mono", monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .site-header { position: fixed; z-index: 1000; top: var(--page-frame-inset); right: var(--page-frame-inset); left: var(--page-frame-inset); height: var(--site-header-height); padding: var(--header-padding-block) var(--header-padding-inline); border: 1px solid var(--hero-frame-line); background: var(--background); isolation: isolate; transform: translateY(0); transition: transform 260ms var(--hero-ease); will-change: transform; }
 .site-header.site-header--docked { transform: translateY(calc(-1 * var(--page-frame-inset))); }
@@ -405,7 +413,7 @@ html.js .hero__pickers {
 }
 .hero__study { --study-reveal-delay: 80ms; position: relative; z-index: 4; grid-area: 3 / 2; background: var(--background); }
 .hero__study--initial-reveal { --study-reveal-delay: 1050ms; }
-.hero__study-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 clamp(1.25rem, 2.4vw, 2.25rem); }
+.hero__study-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .hero__study-grid::before, .hero__study-grid::after { position: absolute; z-index: 2; right: 0; left: 0; height: 1px; background: var(--hero-frame-line); content: ""; pointer-events: none; transform: scaleX(1); transform-origin: left center; }
 .hero__study-grid::before { top: 0; }
 .hero__study-grid::after { bottom: 0; }

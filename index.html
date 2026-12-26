@@ -100,12 +100,13 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=half-hero-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=frame-1" />
     <link rel="modulepreload" href="src/js/text-scramble.js?v=lettering-1" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=screens-1" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
   </head>
-  <body>
+  <body id="top">
+    <div class="page-frame" aria-hidden="true"></div>
     <header class="site-header">
       <a class="logo" href="https://dottereldesign.github.io/portfolio/" aria-label="Jamie Wilson home"><img src="assets/jamie-wilson-mark.svg" width="574" height="370" alt="" /></a>
       <div class="site-header__actions">
@@ -142,8 +143,8 @@
       </div>
     </header>
 
-    <aside class="hero__side-rail" aria-label="Portfolio 2026" data-quick-links>
-      <span class="hero__side-year">Portfolio / 2026</span>
+    <aside class="hero__side-rail" aria-labelledby="portfolio-label" data-quick-links>
+      <span class="hero__side-year" id="portfolio-label">Portfolio</span>
 
       <button
         class="quick-links__toggle"
@@ -192,8 +193,6 @@
     </aside>
 
     <main class="hero" aria-labelledby="hero-title">
-      <div class="hero__frame" aria-hidden="true"></div>
-
       <section class="hero__content">
         <p class="eyebrow eyebrow--status eyebrow--availability"><span class="status-dot" aria-hidden="true"></span> Available for work</p>
         <h1 id="hero-title" class="hero__title" aria-label="Jamie Wilson"><span aria-hidden="true">Jamie Wilson</span></h1>
@@ -277,8 +276,6 @@
     </main>
 
     <section id="work" class="work-placeholder" aria-label="Selected work">
-      <div class="section-frame" aria-hidden="true"></div>
-
       <div class="work-heading">
         <h2><span>Made by</span> <em>me.</em></h2>
         <p class="work-heading__note">A mix of client work, personal projects and ideas I could not leave alone.</p>
@@ -342,7 +339,6 @@
     </section>
 
     <section class="story" id="about" aria-labelledby="about-title">
-      <div class="section-frame" aria-hidden="true"></div>
       <h2 id="about-title">About <em>me.</em></h2>
 
       <div class="story__preview" role="group" aria-label="Timeline animation preview" hidden>
@@ -465,7 +461,6 @@
     </section>
 
     <section class="capabilities" aria-label="Development activity">
-      <div class="section-frame" aria-hidden="true"></div>
 
       <div class="contribution-activity-grid">
         <section class="capabilities__github-activity" data-github-activity aria-label="GitHub contribution activity">
@@ -584,17 +579,20 @@
     </section>
 
     <section class="site-footer-section" aria-label="Contact">
-      <div class="section-frame" aria-hidden="true"></div>
       <footer class="site-footer">
+        <a class="logo" href="#top" aria-label="Jamie Wilson, back to top">
+          <img src="assets/jamie-wilson-mark.svg" width="574" height="370" alt="" />
+        </a>
         <nav aria-label="Contact links">
           <a href="mailto:howemanning@gmail.com">Email <span aria-hidden="true">↗</span></a>
           <a href="tel:+642108465072">Phone <span aria-hidden="true">↗</span></a>
           <a href="https://www.linkedin.com/in/jamie-wilson-b1b8351b0" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
           <a href="https://github.com/dottereldesign" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         </nav>
+        <small class="site-footer__copyright">© <span data-current-year></span> Jamie Wilson</small>
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=screens-1"></script>
+    <script type="module" src="script.js?v=frame-1"></script>
   </body>
 </html>
