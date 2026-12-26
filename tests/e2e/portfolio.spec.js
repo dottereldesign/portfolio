@@ -593,7 +593,7 @@ test("old chair links keep the mesh chair in place without a mat or controls", a
   expect(Math.abs(bottom - 433.79)).toBeLessThan(1);
 });
 
-test("legacy links play Assembly without the mat or backdrop and work links skip it", async ({ page }) => {
+test("legacy links play Assembly without the chair mat and work links skip it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/?intro=4&eclipse=5&screen=20", { waitUntil: "domcontentloaded" });
   const stage = page.locator(".hero__stage");
@@ -664,7 +664,7 @@ test("the hero stacks the JW, availability, name and roles on phones and tablets
   }
 });
 
-test("the JW has no disc or ring on any screen, including old layout links", async ({ page }) => {
+test("the JW keeps its static 74% disc and 80% ring across themes and screen sizes", async ({ page }) => {
   await page.goto("/?layout=5");
   await expect(page.locator(".hero__controls")).toHaveCount(0);
   for (const theme of ["light", "dark"]) {
@@ -673,10 +673,31 @@ test("the JW has no disc or ring on any screen, including old layout links", asy
       await resizeHero(page, width, height);
       const stage = page.locator(".hero__stage");
       await expect(stage.locator("img.hero__mark")).toBeVisible();
-      const backdrop = await stage.evaluate(element =>
-        ["::before", "::after"].map(pseudo => getComputedStyle(element, pseudo).content),
-      );
-      expect(backdrop, `${theme} at ${width}px`).toEqual(["none", "none"]);
+      const circles = await stage.evaluate(element => {
+        const markWidth = element.querySelector(".hero__mark").getBoundingClientRect().width;
+        return ["::before", "::after"].map(pseudo => {
+          const style = getComputedStyle(element, pseudo);
+          const paint = pseudo === "::before" ? style.backgroundColor : style.borderTopColor;
+          return {
+            width: parseFloat(style.width) / markWidth,
+            height: parseFloat(style.height) / markWidth,
+            boxSizing: style.boxSizing,
+            radius: style.borderRadius,
+            animation: style.animationName,
+            visible: style.content !== "none" && style.display !== "none" && style.visibility === "visible"
+              && Number(style.opacity) > 0 && paint !== "rgba(0, 0, 0, 0)"
+              && (pseudo === "::before" || parseFloat(style.borderTopWidth) > 0),
+          };
+        });
+      });
+      for (const [index, ratio] of [0.74, 0.8].entries()) {
+        const circle = circles[index];
+        expect(circle, `${theme} at ${width}px`).toMatchObject({
+          visible: true, animation: "none", boxSizing: "border-box", radius: "50%",
+        });
+        expect(circle.width).toBeCloseTo(ratio, 3);
+        expect(circle.height).toBeCloseTo(ratio, 3);
+      }
     }
   }
 });
@@ -688,6 +709,7 @@ test("the yellow lamp responds to the portfolio theme without changing images", 
   // Keep the transparent parts of the SVG identical in both screenshots.
   await page.addStyleTag({ content: `
     .hero { background: #888 !important; }
+    .hero__stage::before, .hero__stage::after { content: none; }
   ` });
   await image.evaluate(img => img.decode());
   const src = await image.getAttribute("src");
