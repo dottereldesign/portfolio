@@ -24,7 +24,10 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page).toHaveTitle("Jamie Wilson | Christchurch Web Developer");
   await expect(page.getByRole("heading", { level: 1, name: "Jamie Wilson" })).toBeVisible();
   await expect(page.locator(".hero__content .eyebrow--availability")).toHaveText("Available for work");
-  await expect(page.locator(".hero__role, .hero__intro, .hero__content .cta")).toHaveCount(0);
+  const role = page.locator(".hero__title + p.hero__role");
+  await expect(role).toBeVisible();
+  await expect(role).toHaveText("Designer, Developer, AI Engineer");
+  await expect(page.locator(".hero__intro, .hero__content .cta")).toHaveCount(0);
   await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
   await expect(page.locator(".site-footer nav a")).toHaveText([/Email/, /Phone/, /LinkedIn/, /GitHub/]);
 
@@ -468,6 +471,7 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       await expect(page.locator(".hero__controls")).toHaveCount(0);
       const header = await page.locator(".site-header").boundingBox();
       const availability = await page.locator(".hero__content .eyebrow--availability").boundingBox();
+      const role = await page.locator(".hero__role").boundingBox();
       const study = await page.locator(".hero__study").boundingBox();
       expect((await page.locator(".hero").boundingBox()).height).toBeLessThan(page.viewportSize().height);
       expect(title.x + title.width).toBeLessThan(mark.x);
@@ -477,6 +481,9 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       expect(availability.y).toBeGreaterThan(header.y + header.height);
       expect(availability.y + availability.height).toBeLessThanOrEqual(title.y);
       expect(title.y + title.height).toBeLessThan(study.y);
+      expect(role.y).toBeGreaterThanOrEqual(title.y + title.height);
+      expect(role.y + role.height).toBeLessThan(study.y);
+      expect(role.x + role.width).toBeLessThanOrEqual(mark.x);
     }
   }
 });
@@ -564,7 +571,7 @@ test("legacy links play Assembly without the mat or backdrop and work links skip
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
 });
 
-test("the hero stacks the JW, name and availability on phones and tablets", async ({ page }) => {
+test("the hero stacks the JW, availability, name and roles on phones and tablets", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".hero__title > span")).toHaveClass(/is-scramble-ready/);
   for (const [width, height] of [[320, 568], [390, 844], [393, 852], [430, 932], [600, 1024], [768, 1024], [1024, 1200], [844, 390], [800, 600]]) {
@@ -585,7 +592,7 @@ test("the hero stacks the JW, name and availability on phones and tablets", asyn
     const header = await page.locator(".site-header").boundingBox();
     const study = await page.locator(".hero__study").boundingBox();
     let bottom = header.y + header.height;
-    for (const selector of [".hero__mark", ".hero__title > span", ".hero__content .eyebrow--availability"]) {
+    for (const selector of [".hero__mark", ".hero__content .eyebrow--availability", ".hero__title > span", ".hero__role"]) {
       const part = await page.locator(selector).boundingBox();
       expect(part.x).toBeGreaterThanOrEqual(0);
       expect(part.x + part.width).toBeLessThanOrEqual(width);

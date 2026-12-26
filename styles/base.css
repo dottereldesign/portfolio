@@ -181,7 +181,7 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   grid-column: 2;
   grid-row: 2;
   grid-template-columns: minmax(0, 1fr) min(35vw, 50rem);
-  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-rows: 1fr auto auto auto 1fr;
   width: min(100%, 132rem);
   padding: clamp(2rem, 3vw, 3.5rem) clamp(1.5rem, 4vw, 4.5rem);
   pointer-events: none;
@@ -189,6 +189,15 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 .hero__content > * { position: relative; z-index: 3; }
 .hero__content .eyebrow { grid-area: 2 / 1; }
 .hero__title { grid-area: 3 / 1; }
+.hero__role {
+  grid-area: 4 / 1;
+  margin: clamp(1.1rem, 1.75vw, 2rem) 0 0;
+  color: var(--supporting-copy);
+  font-size: clamp(1rem, 1.65vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.35;
+}
 .hero__stage {
   grid-area: 1 / 2 / -1;
   place-self: center;
