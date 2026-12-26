@@ -99,7 +99,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=jw-6" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=story-1" />
     <link rel="modulepreload" href="src/js/text-scramble.js?v=perf-1" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=jw-4" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
@@ -282,6 +282,96 @@
       </div>
     </section>
 
+    <section class="story" id="about" aria-labelledby="about-title">
+      <div class="section-frame" aria-hidden="true"></div>
+      <h2 id="about-title">About <em>me.</em></h2>
+
+      <ol class="story__timeline" role="list">
+        <li>
+          <div class="story__copy">
+            <p class="story__chapter">01 / Lewis Pass</p>
+            <h3>Flashcards on the job</h3>
+            <p>When I started studying ICT, I was working 70-hour weeks building kerb and channel at the top of Lewis Pass. Study time was hard to come by.</p>
+            <p>I’d make flashcards at night, then quiz myself on the answers while I worked the next day.</p>
+          </div>
+          <figure data-scene="pass">
+            <noscript><img src="assets/story/pass-1.svg" loading="lazy" alt="Roadworks on Lewis Pass" /></noscript>
+          </figure>
+        </li>
+        <li>
+          <div class="story__copy">
+            <p class="story__chapter">02 / Reefton, 2020</p>
+            <h3>A motel room full of parts</h3>
+            <p>Back at my motel in Reefton, I’d pull a tower PC apart and put it back together. Then I’d pull it apart again.</p>
+            <p>By the time I’d earned my IT certificate, I knew I wanted to keep going. I left construction to study web development and design full-time.</p>
+          </div>
+          <figure data-scene="reefton">
+            <noscript><img src="assets/story/reefton-1.svg" loading="lazy" alt="A tower PC open for practice" /></noscript>
+          </figure>
+        </li>
+        <li>
+          <div class="story__copy">
+            <p class="story__chapter">03 / Diploma, 2022</p>
+            <h3>Shifts between classes</h3>
+            <p>That year I took on another full-time job, this time as a support worker. I worked some pretty odd hours to fit my shifts around classes.</p>
+            <p>I finished my diploma with two awards, one for best project and one for the highest grades.</p>
+            <p>Support work taught me a lot about resilience. I met some amazing people, and one person in particular helped me believe in myself.</p>
+          </div>
+          <figure data-scene="diploma">
+            <noscript><img src="assets/story/diploma-1.svg" loading="lazy" alt="Two awards beside a stack of books" /></noscript>
+          </figure>
+        </li>
+        <li>
+          <div class="story__copy">
+            <p class="story__chapter">04 / Degree, 2024–25</p>
+            <h3>Six months at Hail</h3>
+            <p>I went on to study software development at Ara. I kept working full-time in support until the final year of my Bachelor of ICT, when I started a six-month internship at Hail.</p>
+            <p>I got to build a prototype for their mobile app. After I graduated, they asked me back to join the team.</p>
+          </div>
+          <figure data-scene="degree">
+            <noscript><img src="assets/story/degree-1.svg" loading="lazy" alt="A graduation cap and degree" /></noscript>
+          </figure>
+        </li>
+        <li>
+          <div class="story__copy">
+            <p class="story__chapter">05 / Web development, 2025</p>
+            <h3>The job I’d been chasing</h3>
+            <p>I spent eight months in tech support at Hail, helping people fix problems with their websites. Then I landed my dream job as a web developer.</p>
+            <p>I built websites for schools across New Zealand and Australia, taking them from the first layout through to launch.</p>
+          </div>
+          <figure data-scene="web">
+            <noscript><img src="assets/story/web-1.svg" loading="lazy" alt="A web developer’s workstation" /></noscript>
+          </figure>
+        </li>
+        <li>
+          <div class="story__copy">
+            <p class="story__chapter">06 / August 2026 onwards</p>
+            <h3>My idea of a break</h3>
+            <p>I stepped away from my role in August to focus on learning more about AI. It turns out I’m still the guy in that motel room in Reefton. The best way for me to understand something is to build it.</p>
+            <p>Over the past few months I’ve built a CRM and a digital audio workstation.</p>
+            <p>I’ve also worked on two client rebrands. One involved a homepage refresh and the other a whole new website.</p>
+            <p><strong>For 2027, I’m looking for a new challenge.</strong></p>
+          </div>
+          <figure data-scene="studio">
+            <noscript><img src="assets/story/studio-1.svg" loading="lazy" alt="A digital audio workstation" /></noscript>
+          </figure>
+        </li>
+      </ol>
+
+      <template id="story-illustration">
+        <img width="360" height="260" alt="" draggable="false" />
+        <figcaption>
+          <button type="button" aria-label="Previous illustration">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7" /></svg>
+          </button>
+          <span aria-live="polite" aria-atomic="true"></span>
+          <button type="button" aria-label="Next illustration">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+          </button>
+        </figcaption>
+      </template>
+    </section>
+
     <section class="capabilities" aria-label="Development activity">
       <div class="section-frame" aria-hidden="true"></div>
 
@@ -413,6 +503,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=jw-4"></script>
+    <script type="module" src="script.js?v=story-1"></script>
   </body>
 </html>

@@ -35,7 +35,7 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
 });
 
-test("the work intro is static and activity follows the projects above the footer", async ({ page }) => {
+test("the work intro is static and the story leads into activity above the footer", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const intro = page.locator(".work-heading");
@@ -48,7 +48,7 @@ test("the work intro is static and activity follows the projects above the foote
     expect(still).toBe(true);
   };
   await checkIntro();
-  await expect(page.locator("#work + .capabilities + .site-footer-section")).toHaveCount(1);
+  await expect(page.locator("#work + #about + .capabilities + .site-footer-section")).toHaveCount(1);
   for (const width of [1366, 390]) {
     await page.setViewportSize({ width, height: 768 });
     await intro.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
@@ -60,6 +60,66 @@ test("the work intro is static and activity follows the projects above the foote
       expect(box.y).toBeGreaterThan(last.y + last.height);
       expect(box.y + box.height).toBeLessThan(footer.y);
     }
+  }
+});
+
+test("the story loads each scene on approach and cycles its illustrations independently", async ({ page }) => {
+  const requests = [];
+  page.on("request", request => {
+    if (request.url().includes("/assets/story/")) requests.push(request.url());
+  });
+  await page.goto("/");
+  const story = page.getByRole("region", { name: "About me." });
+  const figures = story.locator("figure");
+  await expect(figures).toHaveCount(6);
+  expect(requests).toHaveLength(0);
+  const height = await story.evaluate(el => el.offsetHeight);
+  for (const figure of await figures.all()) {
+    await figure.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+    const img = figure.locator("img");
+    const scene = await figure.getAttribute("data-scene");
+    const check = async number => {
+      await expect(img).toHaveAttribute("src", `assets/story/${scene}-${number}.svg#still`);
+      await img.evaluate(el => el.decode());
+      await expect(img).not.toHaveAttribute("alt", "");
+      await expect(figure.locator("[aria-live]")).toHaveText(`0${number} / 03`);
+    };
+    await check(1);
+    await figure.getByRole("button", { name: /Previous illustration/ }).click();
+    await check(3);
+    await figure.getByRole("button", { name: /Previous illustration/ }).press("Enter");
+    await check(2);
+  }
+  await expect(story.locator('img[src$="-2.svg#still"]')).toHaveCount(6);
+  await figures.last().getByRole("button", { name: /Next illustration/ }).click();
+  await expect(story.locator('img[src$="-2.svg#still"]')).toHaveCount(5);
+  expect(await story.evaluate(el => el.offsetHeight)).toBe(height);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(story.locator('img[src$=".svg"]')).toHaveCount(6);
+});
+
+test("the mobile story stacks each scene without overflow and supports swiping", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#about");
+  const image = page.locator("#about figure").first().locator("img");
+  await expect(image).toBeVisible();
+  await expect.poll(async () => (await page.locator("#about-title").boundingBox()).y)
+    .toBeGreaterThan((await page.locator(".site-header").boundingBox()).height);
+  const box = await image.boundingBox();
+  await page.mouse.move(box.x + 150, box.y + 50);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 50, box.y + 50);
+  await page.mouse.up();
+  await expect(image).toHaveAttribute("src", /pass-2\.svg/);
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const row of await page.locator("#about li").all()) {
+      const copy = await row.locator(".story__copy").boundingBox();
+      const art = await row.locator("figure").boundingBox();
+      expect(art.y).toBeGreaterThanOrEqual(copy.y + copy.height);
+      expect(art.x + art.width).toBeLessThan(width);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 });
 

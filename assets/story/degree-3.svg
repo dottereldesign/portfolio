@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="still" viewBox="0 0 360 260" fill="none" stroke="#191a17" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round">
+<title>An invitation to join the team</title>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+.offer{animation:open 2.8s cubic-bezier(.2,.7,.1,1) both}
+@keyframes open{0%,18%{transform:translateY(57px)}62%{transform:translateY(-9px)}}
+}
+svg:target * { animation: none !important }
+</style>
+<g transform="translate(17 4) scale(.88)">
+<g transform="translate(31 77) matrix(.866 .5 0 1 0 0)">
+<path d="M0 0L94 -63L188 0V107H0Z" fill="#a8a8a8"/>
+<g class="offer">
+<rect x="28" y="-65" width="133" height="155" rx="2" fill="#fffef9"/>
+<text x="42" y="-34" fill="#191a17" stroke="none" font-family="Arial,sans-serif" font-size="20" font-weight="bold">Hail</text>
+<rect x="43" y="-20" width="45" height="4" rx="1" fill="#ffbf32" stroke="none"/>
+<g transform="translate(43 -4) ">
+<rect x="0" y="0" width="102" height="2.2" rx="1" fill="#494a48" stroke="none"/>
+<rect x="0" y="8" width="102" height="2.2" rx="1" fill="#494a48" stroke="none"/>
+<rect x="0" y="16" width="102" height="2.2" rx="1" fill="#494a48" stroke="none"/>
+<rect x="0" y="24" width="69.36" height="2.2" rx="1" fill="#494a48" stroke="none"/>
+</g>
+<path d="M46 45q7 -15 10 -2t14 -2l8 2" fill="none" stroke-width="1.5"/>
+</g>
+<path d="M0 0L100 66L188 0V108H0Z" fill="#d6d6d6"/>
+<path d="M0 108L88 49Q94 44 101 49L188 108Z" fill="#fffef9"/>
+<ellipse cx="94" cy="62" rx="15" ry="15" fill="#ffbf32"/>
+<ellipse cx="94" cy="62" rx="11.5" ry="11.5" fill="#ffbf32" stroke-width="1"/>
+<path d="M88 62l4 5 9 -12" fill="none" stroke-width="2"/>
+</g>
+<path d="M271 117C199 75 233 16 289 43S340 125 271 117" fill="none" stroke="#191a17" stroke-width="11"/>
+<path d="M271 117C199 75 233 16 289 43S340 125 271 117" fill="none" stroke="#ffbf32" stroke-width="8"/>
+<g transform="translate(223 141) matrix(.866 -.5 0 1 0 0)">
+<rect x="0" y="0" width="90" height="112" rx="10" fill="#d6d6d6"/>
+<rect x="4" y="4" width="82" height="104" rx="8" fill="#fffef9"/>
+<rect x="4" y="91" width="82" height="17" rx="6" fill="#494a48"/>
+<rect x="8" y="91" width="74" height="5" rx="0" fill="#494a48" stroke="none"/>
+<rect x="32" y="10" width="26" height="6" rx="3" fill="#a8a8a8"/>
+<ellipse cx="45" cy="43" rx="20" ry="20" fill="#ffbf32"/>
+<ellipse cx="45" cy="38" rx="7" ry="7" fill="#fffef9"/>
+<path d="M30 56c6 -14 23 -14 30 0Q45 71 30 56Z" fill="#fffef9"/>
+<g transform="translate(21 72) ">
+<rect x="0" y="0" width="50" height="2.2" rx="1" fill="#494a48" stroke="none"/>
+<rect x="0" y="6" width="34" height="2.2" rx="1" fill="#494a48" stroke="none"/>
+</g>
+<rect x="25" y="94" width="2" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="28" y="94" width="1" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="31" y="94" width="1" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="34" y="94" width="2" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="37" y="94" width="1" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="40" y="94" width="1" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="43" y="94" width="2" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="46" y="94" width="1" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="49" y="94" width="1" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="52" y="94" width="2" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="55" y="94" width="1" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="58" y="94" width="1" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="61" y="94" width="2" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="64" y="94" width="1" height="10" rx="0" fill="#fffef9" stroke="none"/>
+<rect x="67" y="94" width="1" height="10" rx="0" fill="#fffef9" stroke="none"/>
+</g>
+<rect x="256" y="110" width="14" height="21" rx="3" fill="#a8a8a8"/>
+<rect x="257" y="116" width="12" height="6" rx="1" fill="#fffef9"/>
+</g>
+</svg>
