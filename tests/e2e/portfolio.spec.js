@@ -720,7 +720,7 @@ test("education pins fit with equal spacing and stay visible with reduced motion
 });
 
 for (const [width, direction] of [[1366, "left to right"], [390, "top to bottom"]]) {
-  test(`education traces ${direction} once and keeps the staggered pin drops`, async ({ page }) => {
+  test(`education traces ${direction} once and drops each pin when the line reaches it`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width, height: 420 });
     await page.goto("/");
@@ -748,10 +748,14 @@ for (const [width, direction] of [[1366, "left to right"], [390, "top to bottom"
         const year = animation("time").effect;
         const delays = ["time", ".study-node", ".study-halo", ".study-copy"]
           .map(selector => animation(selector).effect.getTiming().delay);
+        line.currentTime = delays[0];
+        const tip = part(".study-line").getBoundingClientRect();
         item.getAnimations({ subtree: true }).forEach(effect => effect.finish());
         const full = part(".study-line").getBoundingClientRect();
+        const marker = part(".study-node").getBoundingClientRect();
         return {
           delay, duration, easing, delays,
+          tipAtDrop: tip[start] + tip[size], markerCentre: marker[start] + marker[size] / 2,
           dropDuration: year.getTiming().duration, drop: year.getKeyframes().map(frame => frame.transform),
           drift: half[start] - full[start], progress: half[size] / full[size],
         };
@@ -763,7 +767,8 @@ for (const [width, direction] of [[1366, "left to right"], [390, "top to bottom"
       expect(segment.drift).toBeCloseTo(0);
       expect(segment.progress).toBeCloseTo(0.5);
       if (i) expect(segment.delay).toBeCloseTo(segments[i - 1].delay + segments[i - 1].duration);
-      expect(segment.delays).toEqual([0, 140, 195, 240].map(offset => i * 240 + offset));
+      expect(segment.tipAtDrop).toBeCloseTo(segment.markerCentre, 1);
+      expect(segment.delays).toEqual([0, 140, 195, 240].map(offset => segment.delays[0] + offset));
       expect(segment.dropDuration).toBe(630);
       const axis = width === 390 ? "X" : "Y";
       expect(segment.drop).toEqual([...[-32, 5, -2].map(px => `translate${axis}(${px}px)`), "none"]);
