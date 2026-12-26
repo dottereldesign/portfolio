@@ -770,6 +770,30 @@ test("the JW stays Ivory even on old palette links", async ({ page }) => {
   }
 });
 
+test("hover hints follow the Moogle and tower without switching theme or PC power", async ({ page }) => {
+  await page.goto("/");
+  const art = page.locator("svg.hero__art");
+  async function expectHint(active) {
+    for (const name of ["moogle", "power"]) {
+      const hint = art.locator(`[data-hint="${name}"]`);
+      if (name === active) {
+        await expect.poll(() => hint.evaluate(el => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0);
+      } else {
+        await expect(hint).toHaveCSS("opacity", "0");
+      }
+    }
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expectPcOff(art);
+  }
+  await expectHint();
+  await page.locator(".hero__moogle").hover();
+  await expectHint("moogle");
+  await page.locator(".hero__power").hover();
+  await expectHint("power");
+  await page.mouse.move(0, 0);
+  await expectHint();
+});
+
 test("the Moogle glow and header toggle share the saved theme independently of PC power", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?moogle=11");

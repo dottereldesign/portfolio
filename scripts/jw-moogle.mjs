@@ -89,9 +89,12 @@ export function moogle(at) {
   return `<defs>${pieces}</defs>
   <g data-part="moogle" fill="${wool}" stroke="${ink}" stroke-width="1.05" stroke-linejoin="round">
     <g data-part="plush"><g transform="${position}">${perch}</g></g>
-    <g data-part="glow" transform="${position} ${head} ${pom}" opacity="0" stroke="none">
-      <circle r="29" fill="url(#pom-halo)"/>
-      <circle r="7.7" fill="url(#pom-light)" stroke="#ff9927" stroke-width=".8"/>
+    <g transform="${position} ${head} ${pom}" stroke="none">
+      <circle data-hint="moogle" r="36" fill="url(#pom-halo)" opacity="0"/>
+      <g data-part="glow" opacity="0">
+        <circle r="29" fill="url(#pom-halo)"/>
+        <circle r="7.7" fill="url(#pom-light)" stroke="#ff9927" stroke-width=".8"/>
+      </g>
     </g>
   </g>`;
 }

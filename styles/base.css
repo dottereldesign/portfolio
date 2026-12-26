@@ -280,7 +280,12 @@ html[data-theme="dark"] .hero__art [data-part="glow"] { opacity: 1; }
   touch-action: manipulation;
 }
 .hero__power:focus-visible, .hero__moogle:focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: 3px; }
+@media (hover: hover) {
+  .hero__stage:has(> .hero__moogle:is(:hover, :focus-visible)) [data-hint="moogle"],
+  .hero__stage:has(> .hero__power:is(:hover, :focus-visible)) [data-hint="power"] { opacity: .62; }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .hero__art [data-hint] { transition: opacity 160ms ease-out; }
   .hero__art [data-part="glow"] { transition: opacity 260ms ease-out; }
   html.js .hero__stage:not(.is-ready) .hero__mark {
     opacity: 0;

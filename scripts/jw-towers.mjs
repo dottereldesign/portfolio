@@ -26,8 +26,15 @@ function enclosure(w, d, h, r, [front, side, lid], fascia = "", wall = "") {
 
 // A recessed foot and the vents share the body's projection.
 export function tower(p) {
+  // Undo the fascia's shear so the halo spreads evenly around the LED.
   const led = dot(25, 38, 1.5, p.ink, p.dark)
-    + `<g data-part="power-light" opacity="0" stroke="none">
+    + `<radialGradient id="power-halo">
+        <stop stop-color="${p.yellow}"/>
+        <stop offset=".4" stop-color="${p.yellow}" stop-opacity=".6"/>
+        <stop offset="1" stop-color="${p.yellow}" stop-opacity="0"/>
+      </radialGradient>
+      <circle data-hint="power" transform="matrix(1 -.57735 0 1 25 38)" r="11" fill="url(#power-halo)" stroke="none" opacity="0"/>
+      <g data-part="power-light" opacity="0" stroke="none">
         <circle cx="25" cy="38" r="3.1" fill="${p.yellow}" opacity=".35"/>
         <circle cx="25" cy="38" r="1.5" fill="${p.yellow}"/>
       </g>`;
