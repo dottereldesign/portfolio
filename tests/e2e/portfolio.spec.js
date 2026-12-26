@@ -44,8 +44,11 @@ test("First Draft spans all three work columns and stacks its logo above the cop
   await page.goto("/#work");
   const feature = page.getByRole("article", { name: "First Draft" });
   const logo = feature.getByRole("img", { name: "First Draft" });
-  const repo = feature.getByRole("link", { name: "Private GitHub repository" });
+  const repo = feature.getByRole("link", { name: "View on GitHub" });
   await expect(repo).toHaveAttribute("href", "https://github.com/dottereldesign/first-draft");
+  await expect(feature.getByRole("link", { name: "Download First Draft" })).toHaveAttribute(
+    "href", "https://github.com/dottereldesign/first-draft/releases/latest",
+  );
   await expect(feature).toContainText("Pocket Studio");
   await expect(logo).toHaveAttribute("src", "assets/projects/first-draft.svg");
   await logo.evaluate(img => img.decode());
