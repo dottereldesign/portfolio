@@ -1,3 +1,5 @@
+import { setupHeroPicker } from "./hero-picker.js";
+
 const range = (t, start, end) => Math.max(0, Math.min(1, (t - start) / (end - start)));
 const ease = (p) => p * p * (3 - 2 * p);
 // A short, damped rebound as rigid parts meet.
@@ -205,6 +207,10 @@ async function initWorkstation(stage) {
     image.after(svg);
     const parts = prepare(svg);
     setupPower(power, parts, reduce);
+    setupHeroPicker(document.querySelector(".palette-picker"), "palette", value => {
+      if (value === "0") delete stage.dataset.palette;
+      else stage.dataset.palette = value;
+    });
     const skipIntro = reduce.matches || stage.classList.contains("is-ready") ||
       (location.hash && location.hash !== "#top");
     stage.classList.add("has-art", "is-ready");
@@ -230,6 +236,7 @@ async function initWorkstation(stage) {
     });
   } catch (error) {
     svg?.remove();
+    document.querySelector(".palette-picker")?.remove();
     stage.classList.remove("has-art", "is-playing");
     stage.classList.add("is-ready");
     console.warn("Using the static JW illustration.", error);

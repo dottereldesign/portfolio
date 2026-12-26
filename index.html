@@ -100,9 +100,9 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=footer-palette-2" />
-    <link rel="modulepreload" href="src/js/text-scramble.js?v=lettering-1" />
-    <link rel="modulepreload" href="src/js/jw-motion.js?v=tower-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=jw-colours-1" />
+    <link rel="modulepreload" href="src/js/text-scramble.js?v=jw-colours-1" />
+    <link rel="modulepreload" href="src/js/jw-motion.js?v=jw-colours-1" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
   </head>
   <body id="top">
@@ -215,9 +215,23 @@
             </select>
             <button type="button" aria-label="Next lettering" data-step="1">→</button>
           </div>
+          <div class="palette-picker" role="group" aria-label="Workstation palette">
+            <label for="jw-colours">JW colours</label>
+            <button type="button" aria-label="Previous JW colours" data-step="-1">←</button>
+            <select id="jw-colours">
+              <option value="0">Original</option>
+              <option value="1">01 Graphite</option>
+              <option value="2">02 Cobalt</option>
+              <option value="3">03 Ember</option>
+              <option value="4">04 Orchid</option>
+              <option value="5">05 Prism</option>
+              <option value="6">06 Ivory</option>
+            </select>
+            <button type="button" aria-label="Next JW colours" data-step="1">→</button>
+          </div>
         </div>
         <div class="hero__stage">
-          <img class="hero__mark" src="assets/jw-desks/03-pc.svg?v=tower-1" width="593" height="449" alt="An office chair facing a curved ultrawide monitor, with a keyboard, mouse and PC tower on the J of a single JW logo" draggable="false" />
+          <img class="hero__mark" src="assets/jw-desks/03-pc.svg?v=jw-colours-1" width="593" height="449" alt="An office chair facing a curved ultrawide monitor, with a keyboard, mouse and PC tower on the J of a single JW logo" draggable="false" />
           <button type="button" class="hero__power" aria-label="Turn on the PC" hidden></button>
         </div>
       </section>
@@ -566,6 +580,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=footer-palette-2"></script>
+    <script type="module" src="script.js?v=jw-colours-1"></script>
   </body>
 </html>

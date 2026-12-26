@@ -250,8 +250,8 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   aspect-ratio: 1;
   border-radius: 50%;
 }
-.hero__stage::before { width: 74%; background: #191a17; }
-html[data-theme="dark"] .hero__stage::before { background: #363733; }
+.hero__stage::before { width: 74%; background: var(--jw-disc, #191a17); }
+html[data-theme="dark"] .hero__stage::before { background: var(--jw-disc, #363733); }
 .hero__stage::after { width: 80%; border: 1px solid var(--line); }
 .hero__mark { display: block; width: 100%; height: auto; }
 .hero__stage > svg.hero__art {
@@ -370,6 +370,9 @@ html.js .hero__pickers {
 }
 .hero__pickers button:hover { color: var(--background); background: var(--ink); }
 .hero__pickers :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (min-width: 481px) {
+  .hero__pickers select { min-width: 9.5em; }
+}
 @media (max-width: 1100px) {
   html.js .hero__pickers { --picker-size: 2.125rem; --picker-gap: 0.25rem; }
   .hero__pickers select { font-size: 0.6875rem; }

@@ -752,6 +752,53 @@ async function expectSoundLogin(art) {
   await expect(art.locator('[data-part="login"] text')).toHaveText(["J", "Jamie", "Sign in"]);
 }
 
+test("JW colours wrap through six distinct previews and preserve lettering and PC power", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/?lettering=3");
+  const picker = page.getByRole("combobox", { name: "JW colours" });
+  const stage = page.locator(".hero__stage");
+  const next = page.getByRole("button", { name: "Next JW colours" });
+  await expect(picker.locator("option")).toHaveCount(7);
+  await expect(picker).toHaveValue("0");
+  await expect(stage.locator(".hero__art")).toBeVisible();
+  const preview = () => stage.evaluate(element => {
+    const colour = selector => getComputedStyle(element.querySelector(selector));
+    return [
+      getComputedStyle(element, "::before").backgroundColor,
+      colour("#plate stop").stopColor,
+      colour('#plate polygon:not([fill^="url"])').fill,
+      colour('[data-part="pad"] rect').fill,
+    ].join("/");
+  });
+  const original = await preview();
+  const previews = new Set([original]);
+  for (let i = 1; i <= 6; i++) {
+    await next.click();
+    await expect(picker).toHaveValue(String(i));
+    await expect(stage).toHaveAttribute("data-palette", String(i));
+    previews.add(await preview());
+  }
+  expect(previews.size).toBe(7);
+  await expectPcOff(stage);
+  await next.click();
+  await expect(picker).toHaveValue("0");
+  expect(await stage.getAttribute("data-palette")).toBeNull();
+  expect(new URL(page.url()).searchParams.has("palette")).toBe(false);
+  expect(await preview()).toBe(original);
+
+  await page.getByRole("button", { name: "Previous JW colours" }).click();
+  expect(new URL(page.url()).searchParams.get("palette")).toBe("6");
+  await page.reload();
+  await expect(picker).toHaveValue("6");
+  await expect(stage).toHaveAttribute("data-palette", "6");
+  await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
+  await stage.getByRole("button", { name: "Turn on the PC" }).click();
+  await expectSoundLogin(stage);
+  await picker.selectOption("1");
+  await expect(stage).toHaveAttribute("data-palette", "1");
+  await expectSoundLogin(stage);
+});
+
 test("reduced motion and old screen links keep the single Form workstation off", async ({ page }) => {
   for (const url of ["/", "/?concept=1&view=empty&motion=3&screen=7&setup=9&light=5"]) {
     await page.goto(url);

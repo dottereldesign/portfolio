@@ -12,6 +12,10 @@ const form = {
   ink: "#292b2b", paper: "#fffef9", shell: "#eeeee9", side: "#c0c1be",
   trim: "#a1a6a6", accent: "#676e70", pop: "#9fcbba", dark: "#43474a",
 };
+// SVG presentation attributes keep the original colours when opened on their
+// own. The inline version inherits finishes from the stage or a specific part.
+const finishes = Object.fromEntries(Object.entries(form).map(([name, colour]) =>
+  [name, `var(--jw-${name},${colour})`]));
 const out = new URL("jw-desks/", assets);
 await mkdir(out, { recursive: true });
 const roof = '  <use href="#plate"/>';
@@ -43,12 +47,19 @@ function artwork(p, wallpaper) {
   </g>`;
 }
 
+// Match the back-to-front drawing order in build-jw-mark. The face attributes
+// travel with their polygons during Cascade and survive the handoff to <use>.
+const faces = ["far", "middle", "desk"];
 const illustration = source
+  .replaceAll('fill="#fffef9"', () => `fill="var(--jw-${faces.shift()},var(--jw-top,#fffef9))"`)
+  .replaceAll('stop-color="#d6d6d6"', 'stop-color="var(--jw-lit,#d6d6d6)"')
+  .replaceAll('stop-color="#a8a8a8"', 'stop-color="var(--jw-shade,#a8a8a8)"')
   .replace(/viewBox="[^"]+"/, `viewBox="${viewBox}"`)
   .replace("<title>JW</title>", "<title>JW · Form · Sound</title>")
   .replace(/<use href="#plate" y="[^"]+"\/>/, '<g data-part="lower">$&</g>')
-  .replace(roof, artwork(form, await renderSound()))
+  .replace(roof, artwork(finishes, await renderSound()))
   .replace(/[ \t]+$/gm, "");
+if (faces.length || illustration.includes("--jw-undefined")) throw new Error("Expected three JW top faces");
 const ids = Array.from(illustration.matchAll(/ id="([^"]+)"/g), match => match[1]);
 if (new Set(ids).size !== ids.length) throw new Error("Duplicate SVG id in workstation");
 await writeFile(new URL("03-pc.svg", out), illustration);

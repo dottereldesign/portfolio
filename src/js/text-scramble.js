@@ -1,3 +1,5 @@
+import { setupHeroPicker } from "./hero-picker.js";
+
 const title = document.querySelector(".hero__title span");
 const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const randomBetween = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
@@ -67,35 +69,11 @@ function scrambleText(element) {
   };
 }
 
-function setupLettering(element, controls) {
-  const picker = controls.querySelector("select");
-  const url = new URL(location.href);
-  const requested = url.searchParams.get("lettering");
-  if ([...picker.options].some(option => option.value === requested)) picker.value = requested;
-
-  function applyStyle() {
-    element.parentElement.style.fontFeatureSettings = `"ss${picker.value.padStart(2, "0")}"`;
-  }
-
-  applyStyle();
-  const finish = scrambleText(element);
-
-  function choose() {
+if (title) {
+  let finish;
+  setupHeroPicker(document.querySelector(".lettering-picker"), "lettering", value => {
     finish?.();
-    applyStyle();
-    const url = new URL(location.href);
-    url.searchParams.set("lettering", picker.value);
-    history.replaceState(history.state, "", url);
-  }
-
-  picker.addEventListener("change", choose);
-  for (const button of controls.querySelectorAll("button")) {
-    button.addEventListener("click", () => {
-      const count = picker.options.length;
-      picker.selectedIndex = (picker.selectedIndex + Number(button.dataset.step) + count) % count;
-      choose();
-    });
-  }
+    title.parentElement.style.fontFeatureSettings = `"ss${value.padStart(2, "0")}"`;
+  });
+  finish = scrambleText(title);
 }
-
-if (title) setupLettering(title, document.querySelector(".lettering-picker"));

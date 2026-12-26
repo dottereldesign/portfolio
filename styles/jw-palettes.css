@@ -1,0 +1,105 @@
+/* Only the previews override the artwork's original finishes. */
+.hero__stage[data-palette] {
+  --gold: #f7b526;
+  --orange: #ff8348;
+  --orchid: #d360c5;
+  --blue: #2975f4;
+  --cyan: #0fbceb;
+  --jw-top: #fffef9;
+  --jw-lit: #c5c5c3;
+  --jw-shade: #8e8f90;
+  --jw-ink: #191a17;
+  --jw-shell: #e2e1de;
+  --jw-side: #aaa9aa;
+  --jw-trim: #8e8f90;
+  --jw-dark: #424548;
+  --jw-accent: #727677;
+  --jw-pop: var(--jw-led);
+}
+
+/* Graphite — machined charcoal with a light workstation. */
+.hero__stage[data-palette="1"] {
+  --jw-disc: #e2e1de;
+  --jw-top: #595d60;
+  --jw-lit: #424548;
+  --jw-shade: #2c2f2f;
+  --jw-shell: #fffef9;
+  --jw-side: #c5c5c3;
+  --jw-led: #fffef9;
+}
+.hero__stage[data-palette] [data-part="screen"] > g > path { fill: #191a17; }
+.hero__stage:is([data-palette="1"], [data-palette="6"]) [data-part="screen"] > g > [data-part] {
+  filter: grayscale(1);
+}
+
+/* Cobalt — white tops, two planes of blue and matching upholstery. */
+.hero__stage[data-palette="2"] {
+  --jw-lit: var(--cyan);
+  --jw-shade: var(--blue);
+  --jw-led: var(--cyan);
+  --jw-accent: var(--blue);
+}
+.hero__stage[data-palette="2"] [data-part="chair"] { --jw-shell: var(--blue); }
+.hero__stage[data-palette="2"] [data-part="pad"] { --jw-side: var(--cyan); }
+
+/* Ember — warm backplate and small orange details on a stone desk. */
+.hero__stage[data-palette="3"] {
+  --jw-disc: var(--gold);
+  --jw-led: var(--orange);
+  --jw-accent: var(--orange);
+}
+.hero__stage[data-palette="3"] [data-part="chair"] { --jw-shell: var(--orange); }
+.hero__stage[data-palette="3"] [data-part="pad"] { --jw-side: var(--gold); }
+.hero__stage[data-palette="3"] [data-part="tower"] {
+  --jw-paper: var(--orange);
+  --jw-shell: #424548;
+  --jw-side: #2c2f2f;
+  --jw-dark: #c5c5c3;
+}
+
+/* Orchid — dark desktop and contrasting edges, like coloured stage lighting. */
+.hero__stage[data-palette="4"] {
+  --jw-top: #424548;
+  --jw-disc: #191a17;
+  --jw-lit: var(--orchid);
+  --jw-shade: var(--blue);
+  --jw-led: var(--cyan);
+  --jw-accent: var(--orchid);
+}
+.hero__stage[data-palette="4"] [data-part="chair"] { --jw-dark: var(--orchid); }
+.hero__stage[data-palette="4"] [data-part="pad"] { --jw-side: var(--blue); }
+.hero__stage[data-palette="4"] [data-part="tower"] { --jw-side: var(--orchid); --jw-accent: #2c2f2f; }
+
+/* Prism — each stroke has its own finish, with all five accents on the desk. */
+.hero__stage[data-palette="5"] {
+  --jw-middle: var(--gold);
+  --jw-far: var(--cyan);
+  --jw-accent: var(--orange);
+  --jw-led: var(--cyan);
+}
+.hero__stage[data-palette="5"] [id^="side-1-"] { --jw-lit: var(--orange); --jw-shade: #595d60; }
+.hero__stage[data-palette="5"] [id^="side-2-"] { --jw-lit: var(--blue); --jw-shade: #424548; }
+.hero__stage[data-palette="5"] [data-part="chair"] { --jw-shell: var(--orchid); }
+.hero__stage[data-palette="5"] [data-part="pad"] { --jw-side: var(--cyan); }
+.hero__stage[data-palette="5"] [data-part="tower"] {
+  --jw-paper: var(--gold);
+  --jw-side: var(--orange);
+  --jw-accent: #424548;
+}
+
+/* Ivory — the original light faces and hardware, matched to the neutral scale. */
+.hero__stage[data-palette="6"] {
+  --jw-lit: #e2e1de;
+  --jw-shade: #aaa9aa;
+  --jw-ink: #2c2f2f;
+  --jw-side: #c5c5c3;
+  --jw-trim: #aaa9aa;
+  --jw-led: #fffef9;
+}
+.hero__stage[data-palette="6"] [data-part="chair"] {
+  --jw-shell: #fffef9;
+  --jw-side: #e2e1de;
+  --jw-dark: #8e8f90;
+  --jw-ink: #595d60;
+}
+html[data-theme="dark"] .hero__stage[data-palette="6"] { --jw-disc: #2c2f2f; }
