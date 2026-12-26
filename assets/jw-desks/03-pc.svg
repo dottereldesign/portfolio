@@ -28,11 +28,11 @@
   <g data-part="lower"><use href="#plate" y="310.27"/></g>
 <g id="equipment" stroke="var(--jw-ink,#292b2b)" stroke-width="1.15" stroke-linecap="round" fill="none">
     <g data-part="studio">
-      <g data-part="monitor"><g transform="translate(231 303.92)"><path d="M-18 -2V0a18 10.392 0 0 0 36 0V-2Z" fill="var(--jw-side,#c0c1be)" stroke="inherit" stroke-width="0.9"/><g transform="translate(0 -2)"><path d="M-18 0a18 10.392 0 1 0 36 0a18 10.392 0 1 0 -36 0Z" fill="var(--jw-shell,#eeeee9)" stroke="inherit" stroke-width="0.9"/>
+      <g data-part="monitor"><g transform="translate(251 292.37)"><path d="M-18 -2V0a18 10.392 0 0 0 36 0V-2Z" fill="var(--jw-side,#c0c1be)" stroke="inherit" stroke-width="0.9"/><g transform="translate(0 -2)"><path d="M-18 0a18 10.392 0 1 0 36 0a18 10.392 0 1 0 -36 0Z" fill="var(--jw-shell,#eeeee9)" stroke="inherit" stroke-width="0.9"/>
       <path d="M-5 -34H5V0L0 2.89L-5 0Z" fill="var(--jw-side,#c0c1be)" stroke="inherit" stroke-width="0.9"/>
       <path d="M-5 -34H0V2.89L-5 0Z" fill="var(--jw-shell,#eeeee9)" stroke="inherit" stroke-width="0.9"/>
     </g></g>
-    <g transform="matrix(1.16 0.67 0 1.148 165 190.55)">
+    <g transform="matrix(1.16 0.67 0 1.148 185 179)">
       <path d="M-5.857 4.55L-3.057 1.283Q-2.29 0.389 -0.639 0.096Q57.139 -10.029 97.561 0.096Q99.689 0.646 99.689 3.246L96.889 6.513Z" fill="var(--jw-shell,#eeeee9)" stroke="inherit" stroke-width="0.9"/><path d="M96.889 6.513L99.689 3.246L99.689 52.846Q99.689 54.046 99.235 54.575L96.435 57.842Z" fill="var(--jw-side,#c0c1be)" stroke="inherit" stroke-width="0.9"/><path d="M-6.511 6.513Q-6.511 3.913 -3.439 3.363Q54.339 -6.763 94.761 3.363Q96.889 3.913 96.889 6.513L96.889 56.113Q96.889 58.713 94.761 58.163Q54.339 48.037 -3.439 58.163Q-6.511 58.713 -6.511 56.113Z" fill="var(--jw-ink,#292b2b)" stroke="inherit" stroke-width="0.9"/><path d="M-5.563 56.941Q-5.563 55.841 -4.264 55.608Q54.464 45.192 95.336 55.608Q96.237 55.841 96.237 56.941L96.237 57.041Q96.237 58.141 95.336 57.908Q54.464 47.492 -4.264 57.908Q-5.563 58.141 -5.563 57.041Z" fill="var(--jw-shell,#eeeee9)" stroke="none" stroke-width="0.9"/><circle cx="50" cy="51.55" r="0.58" fill="var(--jw-trim,#a1a6a6)" stroke="none"/>
       <clipPath id="jw-ultrawide"><path d="M-4.5 6.75Q-4.5 5.25 -2.734 4.94Q54.234 -4.94 94.266 4.94Q95.5 5.25 95.5 6.75L95.5 53.75Q95.5 55.25 94.266 54.94Q54.234 45.06 -2.734 54.94Q-4.5 55.25 -4.5 53.75Z"/></clipPath>
       <g clip-path="url(#jw-ultrawide)">

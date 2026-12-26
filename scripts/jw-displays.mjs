@@ -69,7 +69,7 @@ function tangent(x) {
 }
 
 export function display(p, project, wallpaper) {
-  const u = 113, v = 110, width = 116;
+  const u = 133, v = 110, width = 116;
   const sx = width / 100, sy = sx * 2 * k / depthScale;
   const origin = project(u, v - width / 2, 84.5);
   return `<g transform="translate(${project(u + 8, v)})">${stand(p)}</g>
