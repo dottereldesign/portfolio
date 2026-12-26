@@ -718,13 +718,21 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   border-block: 1px solid var(--line);
 }
 .featured-product__logo {
-  width: min(88%, 32rem);
-  aspect-ratio: 3339 / 800;
-  justify-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  text-align: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #191a17;
+  color-scheme: dark;
 }
-.featured-product__logo img { width: 100%; height: auto; vertical-align: middle; }
+.featured-product__logo img { width: min(84%, 32rem); height: auto; vertical-align: middle; }
 .featured-product__copy {
   grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: inherit;
   font-size: clamp(1rem, 1.2vw, 1.1875rem);
   line-height: 1.6;
   color: var(--supporting-copy);
@@ -732,6 +740,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .featured-product__copy p { max-width: 72ch; margin: 0.8rem 0 0; text-wrap: pretty; }
 .featured-product__copy strong { color: var(--ink); font-weight: 650; }
 .featured-product__copy .featured-product__label {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -741,6 +750,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   text-transform: uppercase;
 }
 .featured-product h3 {
+  grid-column: 1 / -1;
   color: var(--ink);
   margin: 0;
   font-size: clamp(1.75rem, 2.5vw, 3.25rem);
@@ -749,9 +759,11 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   text-wrap: balance;
 }
 .featured-product__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.75rem;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: inherit;
+  column-gap: inherit;
+  justify-items: start;
   margin-top: 1.1rem;
 }
 .featured-product__links a {

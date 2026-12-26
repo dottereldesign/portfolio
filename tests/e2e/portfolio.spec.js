@@ -40,7 +40,7 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
 });
 
-test("First Draft spans all three work columns and stacks its logo above the copy on mobile", async ({ page }) => {
+test("First Draft aligns its dark logo panel and two text columns with the work grid", async ({ page }) => {
   await page.goto("/#work");
   const feature = page.getByRole("article", { name: "First Draft" });
   const logo = feature.getByRole("img", { name: "First Draft" });
@@ -49,15 +49,24 @@ test("First Draft spans all three work columns and stacks its logo above the cop
   await expect(feature.getByRole("link", { name: "Download First Draft" })).toHaveAttribute(
     "href", "https://github.com/dottereldesign/first-draft/releases/latest",
   );
-  await expect(feature).toContainText("Pocket Studio");
+  const panel = feature.locator(".featured-product__logo");
+  const windows = feature.getByText("I designed and built", { exact: false });
+  const android = feature.getByText("the Android companion", { exact: false });
+  await expect(feature.locator(".featured-product__label")).toHaveText("Featured");
+  await expect(panel).toHaveCSS("background-color", "rgb(25, 26, 23)");
+  await expect(panel).toHaveCSS("color-scheme", "dark");
+  await expect(android).toContainText("Pocket Studio");
   await expect(logo).toHaveAttribute("src", "assets/projects/first-draft.svg");
   await logo.evaluate(img => img.decode());
   await page.evaluate(() => document.fonts.ready);
 
-  for (const width of [1440, 1101, 768, 320]) {
+  for (const width of [1440, 1101, 1100, 768, 601, 600, 320]) {
     await page.setViewportSize({ width, height: 900 });
     const row = await feature.boundingBox();
     const mark = await logo.boundingBox();
+    const backdrop = await panel.boundingBox();
+    const desktopText = await windows.boundingBox();
+    const phoneText = await android.boundingBox();
     const copy = await feature.locator(".featured-product__copy").boundingBox();
     const grid = await page.locator(".project-grid").boundingBox();
     const cards = page.locator(".project-card");
@@ -66,14 +75,26 @@ test("First Draft spans all three work columns and stacks its logo above the cop
     expect(row.x).toBeCloseTo(grid.x, 1);
     expect(row.width).toBeCloseTo(grid.width, 1);
     expect(row.y + row.height).toBeLessThan(first.y);
+    expect(backdrop.x).toBeCloseTo(first.x, 1);
+    expect(mark.x + mark.width / 2).toBeCloseTo(backdrop.x + backdrop.width / 2, 1);
     if (width > 1100) {
       const second = await cards.nth(1).boundingBox();
-      expect(mark.x + mark.width).toBeLessThanOrEqual(first.x + first.width);
+      expect(backdrop.width).toBeCloseTo(first.width, 1);
       expect(copy.x).toBeCloseTo(second.x, 1);
       expect(copy.x + copy.width).toBeCloseTo(row.x + row.width, 1);
     } else {
-      expect(mark.y + mark.height).toBeLessThan(copy.y);
+      expect(backdrop.y + backdrop.height).toBeLessThan(copy.y);
+      expect(backdrop.width).toBeCloseTo(row.width, 1);
       expect(copy.width).toBeCloseTo(row.width, 1);
+    }
+    expect(desktopText.x).toBeCloseTo(copy.x, 1);
+    if (width > 600) {
+      const last = await cards.nth(width > 1100 ? 2 : 1).boundingBox();
+      expect(phoneText.x).toBeCloseTo(last.x, 1);
+      expect(desktopText.y).toBeCloseTo(phoneText.y, 1);
+    } else {
+      expect(phoneText.x).toBeCloseTo(desktopText.x, 1);
+      expect(phoneText.y).toBeGreaterThan(desktopText.y + desktopText.height);
     }
   }
 });

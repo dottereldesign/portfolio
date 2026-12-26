@@ -16,6 +16,9 @@
 
 @media (max-width: 1100px) {
   .contribution-activity-grid { grid-template-columns: minmax(0, 1fr); }
+  .featured-product { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
+  .featured-product__logo { max-height: 16rem; }
+  .featured-product__copy { grid-column: 1; }
 }
 
 @media (max-width: 800px), (max-width: 1024px) and (max-aspect-ratio: 1/1), (max-width: 1024px) and (max-height: 540px) {
@@ -37,9 +40,6 @@
   .capability-card__description { min-height: 0; }
   .work-heading { padding-top: 0; }
   .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .featured-product { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
-  .featured-product__logo { width: min(86%, 22rem); }
-  .featured-product__copy { grid-column: 1; }
 }
 
 @media (max-width: 600px) {
@@ -55,6 +55,8 @@
   .capability-card h3 { font-size: clamp(1.8rem, 8vw, 2.4rem); }
   .capability-card__description { font-size: 0.8rem; }
   .project-grid { grid-template-columns: 1fr; }
+  .featured-product__copy { grid-template-columns: minmax(0, 1fr); }
+  .featured-product__links { display: flex; flex-wrap: wrap; column-gap: 1.75rem; }
   .toolkit-carousel__track { gap: 1.35rem; }
   .toolkit-carousel__item { width: 4.6rem; min-height: 4.75rem; }
 }
