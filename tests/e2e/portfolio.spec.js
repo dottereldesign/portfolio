@@ -553,7 +553,9 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       const study = await page.locator(".hero__study").boundingBox();
       expect((await page.locator(".hero").boundingBox()).height).toBeLessThan(page.viewportSize().height);
       expect(title.x + title.width).toBeLessThan(mark.x);
-      expect(mark.x + mark.width).toBeLessThan(width);
+      const frame = await page.locator(".hero__frame").boundingBox();
+      const innerRight = frame.x + frame.width - 1; // Exclude the 1px border.
+      expect(innerRight - (mark.x + mark.width)).toBeCloseTo(8, 0);
       expect(mark.y).toBeGreaterThan(header.y + header.height);
       expect(mark.y + mark.height).toBeLessThan(study.y);
       expect(availability.y).toBeGreaterThan(header.y + header.height);

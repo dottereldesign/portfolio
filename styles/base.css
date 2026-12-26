@@ -179,13 +179,15 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 .social-rail a:focus-visible { border-radius: 2px; outline: 2px solid var(--accent-secondary); outline-offset: 0.2rem; }
 
 .hero__content {
+  --hero-gutter: clamp(1.5rem, 4vw, 4.5rem);
+  --art-column: min(35vw, 50rem);
   display: grid;
   grid-column: 2;
   grid-row: 2;
-  grid-template-columns: minmax(0, 1fr) min(35vw, 50rem);
+  /* Keep the text within the original 132rem layout. The art can reach the frame. */
+  grid-template-columns: calc(min(100%, 132rem - 2 * var(--hero-gutter)) - var(--art-column)) minmax(0, 1fr);
   grid-template-rows: 1fr auto auto auto 1fr;
-  width: min(100%, 132rem);
-  padding: clamp(2rem, 3vw, 3.5rem) clamp(1.5rem, 4vw, 4.5rem);
+  padding: clamp(2rem, 3vw, 3.5rem) var(--hero-gutter);
   pointer-events: none;
 }
 .hero__content > * { position: relative; z-index: 3; }
@@ -201,10 +203,13 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   line-height: 1.35;
 }
 .hero__stage {
+  /* Anchor the old centred artwork's left edge and fill to 8px inside the 1px frame. */
+  --anchor-width: min(var(--art-column) * 0.9, clamp(22rem, 58svh, 40rem) / 1.21);
   grid-area: 1 / 2 / -1;
-  place-self: center;
-  width: min(90%, calc(clamp(22rem, 58svh, 40rem) / 1.21));
-  aspect-ratio: 100 / 121;
+  place-self: center stretch;
+  margin-inline: calc((var(--art-column) - var(--anchor-width)) / 2) calc(1px + 8px - var(--hero-gutter));
+  min-height: calc(var(--anchor-width) * 1.21);
+  aspect-ratio: 5 / 4;
   display: grid;
   align-items: center;
   user-select: none;

@@ -7,7 +7,7 @@
 @keyframes quick-links-menu-in { from { opacity: 0; transform: translateY(0.65rem) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes pulse { 50% { opacity: 0.35; transform: scale(0.7); } }
 @media (min-width: 801px) and (max-width: 1100px) {
-  .hero__content { padding-inline: clamp(1.5rem, 3vw, 2.5rem); }
+  .hero__content { --hero-gutter: clamp(1.5rem, 3vw, 2.5rem); }
   .capabilities__intro { grid-template-columns: minmax(18rem, 0.9fr) minmax(26rem, 1.1fr); gap: clamp(2rem, 4vw, 3.5rem); }
   .capabilities h2,
   .work-placeholder h2 { font-size: clamp(3rem, 5vw, 4.25rem); }
