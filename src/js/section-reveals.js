@@ -1,6 +1,9 @@
+import { setupStudyPicker } from "./study-picker.js";
+
 const study = document.querySelector("[data-study-reveal]");
 
 if (study) {
+  setupStudyPicker(study);
   const bounds = study.getBoundingClientRect();
   const visibleHeight = Math.max(0, Math.min(window.innerHeight, bounds.bottom) - Math.max(0, bounds.top));
   const isVisibleOnLoad = window.scrollY < 10 && visibleHeight >= bounds.height * 0.25;

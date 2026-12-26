@@ -111,9 +111,6 @@ html[data-theme="light"] .site-credits {
   background-image: none;
 }
 
-html[data-theme="light"] .hero__study-item--bronze { --study-metal: #8f4f2c; }
-html[data-theme="light"] .hero__study-item--silver { --study-metal: #68727c; }
-html[data-theme="light"] .hero__study-item--gold { --study-metal: #8a6700; }
 
 /* Both themes fill the viewport. Fading the old snapshot over the opaque
    new page gives the same crossfade without blending two translucent layers.

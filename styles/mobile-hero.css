@@ -33,7 +33,7 @@
     align-items: center;
     flex-direction: column;
     gap: var(--space);
-    padding: calc(1.5 * var(--space)) var(--gutter);
+    padding: calc(1.5 * var(--space)) var(--gutter) 0;
   }
   .hero__stage {
     order: -1;
@@ -43,7 +43,6 @@
     aspect-ratio: 1.16;
   }
   .hero__title { margin: 0; font-size: min(17.6cqi, 5.5rem); text-align: center; }
-  html.js .hero__pickers { margin-top: 0.25rem; }
   .hero__intro {
     width: min(100%, 26em);
     margin: 0.4rem 0 0;

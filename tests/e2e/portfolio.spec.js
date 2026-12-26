@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+const heroBio = "I’m looking for a full-time role where I can take a project from the first conversation through to launch.";
+
 const makeContributionFixture = () => {
   const startDate = new Date(Date.UTC(2025, 7, 5));
   return Array.from({ length: 365 }, (_, index) => {
@@ -29,7 +31,8 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.locator(".hero__content .eyebrow--availability")).toHaveText("Available for work");
   await expect(page.locator(".hero__title + p.hero__intro .hero__name")).toHaveText("Jamie Wilson");
   await expect(page.locator(".hero__location")).toHaveText("Christchurch, NZ");
-  await expect(page.locator(".hero__role, .lettering-picker, .hero__content .cta")).toHaveCount(0);
+  await expect(page.locator(".hero__bio")).toHaveText(heroBio);
+  await expect(page.locator(".hero__role, .lettering-picker, .intro-picker, #hero-intro, .hero__content .cta")).toHaveCount(0);
   await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
   await expect(page.locator(".site-footer nav a")).toHaveText([/Email/, /Phone/, /LinkedIn/, /GitHub/]);
 
@@ -629,74 +632,88 @@ async function resizeHero(page, width, height) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
-test("the hero, introduction controls and education use variable Inter", async ({ page }) => {
+test("the hero, education and layout controls use variable Inter", async ({ page }) => {
   await page.goto("/");
   const weights = await page.evaluate(async () => (await document.fonts.load("600 24px Inter")).map(face => face.weight));
   expect(weights).toContain("100 900");
   const copy = page.locator([
     ".hero__content .eyebrow", ".hero__title > span", ".hero__intro", ".hero__name",
-    ".hero__pickers :is(label, select, button)", ".hero__study-item :is(p, h2)",
+    ".study-picker :is(label, select, button)", ".hero__study-item :is(p, h2)",
   ].join(", "));
   for (const item of await copy.all()) await expect(item).toHaveCSS("font-family", /^"?Inter"?(,|$)/);
 });
 
-test("the original introduction and ten alternatives fit the hero and the arrows wrap around", async ({ page }) => {
+test("all ten education layouts fit with equal space before and after the qualifications", async ({ page }) => {
   await page.goto("/");
-  const picker = page.getByRole("combobox", { name: "Introduction" });
-  const intro = page.locator(".hero__intro");
-  await expect(picker).toHaveValue("original");
-  await expect(picker.locator("option[data-bio]")).toHaveCount(10);
-  for (const width of [320, 390, 1366]) {
+  const picker = page.getByRole("combobox", { name: "Education layout" });
+  const study = page.locator(".hero__study");
+  await expect(picker).toHaveValue("1");
+  await expect(picker.locator("option")).toHaveCount(10);
+  await expect(study.locator(".hero__study-item p")).toContainText(["Certificate", "Diploma", "Bachelor of ICT"]);
+  await expect(study.locator(".hero__study-item h2")).toHaveText([
+    "Information Technology Essentials", "Web Development & Design", "Software Development",
+  ]);
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, theme] of [[1366, "light"], [768, "light"], [320, "dark"]]) {
+    if (theme === "dark") await page.locator("[data-theme-toggle]").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await resizeHero(page, width, 844);
-    const frame = await page.locator(".page-frame").boundingBox();
-    const right = width <= 390 ? frame.x + frame.width : (await page.locator(".hero__mark").boundingBox()).x;
-    const controlsY = (await picker.boundingBox()).y;
-    await picker.selectOption("original");
-    const copies = new Set([await intro.locator(".hero__bio").innerText()]);
     for (let choice = 1; choice <= 10; choice++) {
       await picker.selectOption(String(choice));
-      await expect(intro.locator(".hero__name")).toHaveText("Jamie Wilson");
-      copies.add(await intro.locator(".hero__bio").innerText());
-      const box = await intro.boundingBox();
-      expect(box.x).toBeGreaterThanOrEqual(frame.x);
-      expect(box.x + box.width).toBeLessThanOrEqual(right);
-      expect(await intro.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-      expect((await picker.boundingBox()).y).toBeCloseTo(controlsY, 0);
+      await expect(study).toHaveAttribute("data-study", String(choice));
+      const layout = await study.evaluate(section => {
+        const grid = section.querySelector(".hero__study-grid").getBoundingClientRect();
+        const labels = section.querySelectorAll(".hero__study-item :is(p, h2)");
+        return {
+          above: grid.top - document.querySelector(".hero__content").getBoundingClientRect().bottom,
+          below: document.querySelector(".work-heading").getBoundingClientRect().top - grid.bottom,
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          labelsFit: [...labels].every(label => {
+            const box = label.getBoundingClientRect();
+            return box.width > 0 && box.height > 0 && label.scrollWidth <= label.clientWidth + 1
+              && box.left >= grid.left - 1 && box.right <= grid.right + 1
+              && box.top >= grid.top - 1 && box.bottom <= grid.bottom + 1;
+          }),
+        };
+      });
+      const context = `layout ${choice} at ${width}px in ${theme} mode`;
+      expect(layout.above, context).toBeGreaterThan(0);
+      expect(Math.abs(layout.above - layout.below), context).toBeLessThanOrEqual(1);
+      expect(layout.overflow, context).toBeLessThanOrEqual(0);
+      expect(layout.labelsFit, context).toBe(true);
     }
-    expect(copies.size).toBe(11);
-    await page.getByRole("button", { name: "Next introduction" }).click();
-    await expect(picker).toHaveValue("original");
-    expect(new URL(page.url()).searchParams.has("intro")).toBe(false);
-    await page.getByRole("button", { name: "Previous introduction" }).click();
-    await expect(picker).toHaveValue("10");
-    expect(new URL(page.url()).searchParams.get("intro")).toBe("10");
   }
-  const last = await intro.textContent();
+  await page.getByRole("button", { name: "Next education layout" }).click();
+  await expect(picker).toHaveValue("1");
+  expect(new URL(page.url()).searchParams.has("study")).toBe(false);
+  await page.getByRole("button", { name: "Previous education layout" }).click();
+  expect(new URL(page.url()).searchParams.get("study")).toBe("10");
   await page.reload();
   await expect(picker).toHaveValue("10");
-  await expect(intro).toHaveText(last);
+  await expect(study).toHaveAttribute("data-study", "10");
 });
 
-test("public links show one introduction and keep the picker for explicit previews", async ({ page, baseURL }) => {
+test("public education links keep the controls for explicit previews and ignore old intro choices", async ({ page, baseURL }) => {
   // Exercise the public hostname behaviour without requesting the deployed site.
   const site = "http://portfolio.test/";
   await page.route(site + "**", route => {
     const path = route.request().url().slice(site.length);
     return route.continue({ url: new URL(path, baseURL).href });
   });
-  const bio = page.locator(".hero__bio");
-  const controls = page.locator(".hero__pickers");
+  const study = page.locator(".hero__study");
+  const controls = page.locator(".study-picker");
   await page.goto(site);
-  await expect(bio).toContainText("talk to customers, design the interface");
-  const original = await bio.innerText();
+  await expect(study).toHaveAttribute("data-study", "1");
   await expect(controls).toBeHidden();
-  await page.goto(site + "?intro=1");
-  await expect(bio).toContainText("what’s worth building");
+  await page.goto(site + "?preview=intro&intro=1&study=2");
+  await expect(page.locator(".hero__bio")).toHaveText(heroBio);
+  await expect(page.locator("#hero-intro, .intro-picker")).toHaveCount(0);
+  await expect(study).toHaveAttribute("data-study", "2");
   await expect(controls).toBeHidden();
-  await page.goto(site + "?preview=intro&intro=1");
-  await page.getByRole("button", { name: "Previous introduction" }).click();
-  await expect(bio).toHaveText(original);
-  await expect(page).toHaveURL(site + "?preview=intro");
+  await page.goto(site + "?preview=study&study=2");
+  await page.getByRole("button", { name: "Previous education layout" }).click();
+  await expect(study).toHaveAttribute("data-study", "1");
+  await expect(page).toHaveURL(site + "?preview=study");
 });
 
 test("the header leaves 16px above and below the controls and 8px at the sides", async ({ page }) => {
@@ -728,7 +745,7 @@ async function expectHeroCopy(page, { left, right, top, bottom }) {
   expect(rows[1].y).toBeGreaterThan(rows[0].y);
   expect(rows[2].y).toBeGreaterThan(rows[1].y);
 
-  for (const selector of [".hero__content .eyebrow--availability", ".hero__title", ".hero__intro", ".hero__pickers"]) {
+  for (const selector of [".hero__content .eyebrow--availability", ".hero__title", ".hero__intro"]) {
     const item = page.locator(selector);
     const box = await item.boundingBox();
     expect(box.x, selector).toBeGreaterThanOrEqual(left);
@@ -768,11 +785,9 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       await expect(page.locator(".hero__controls")).toHaveCount(0);
       const header = await page.locator(".site-header").boundingBox();
       const study = await page.locator(".hero__study").boundingBox();
-      // On wide, short screens the qualifications can continue below the fold.
+      // The qualifications can continue below the fold, but the JW must fit.
       expect(mark.y + mark.height).toBeLessThan(height);
-      if (width / height <= 1.8) {
-        expect((await page.locator(".hero").boundingBox()).height).toBeLessThan(height);
-      }
+      expect(content.y + content.height).toBeLessThan(height);
       const frame = await page.locator(".page-frame").boundingBox();
       const innerRight = frame.x + frame.width - 1; // Exclude the 1px border.
       expect(innerRight - (mark.x + mark.width)).toBeCloseTo(8, 0);
@@ -949,7 +964,8 @@ test("legacy motion links use Cascade and work links skip the assembly", async (
   const stage = page.locator(".hero__stage");
   await expect(stage.locator("svg.hero__art.hero__motion")).toBeVisible();
   await expect(page.locator(".eclipse-motion, .eclipse-picker, .motion-picker, .hero [data-replay]")).toHaveCount(0);
-  await expect(page.getByRole("combobox", { name: "Introduction" })).toHaveValue("4");
+  await expect(page.locator(".hero__bio")).toHaveText(heroBio);
+  await expect(page.getByRole("combobox", { name: "Introduction" })).toHaveCount(0);
   await expect(stage.locator('[data-part="mat"]')).toHaveCount(0);
   await expect(stage.locator('[data-part="chair"]')).toHaveCount(1);
   const faces = stage.locator('[data-part="lower"] [data-face]');

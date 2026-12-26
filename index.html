@@ -100,8 +100,8 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=intros-2" />
-    <link rel="modulepreload" href="src/js/text-scramble.js?v=intros-2" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=study-1" />
+    <link rel="modulepreload" href="src/js/text-scramble.js?v=study-1" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=moogle-theme" />
   </head>
   <body id="top">
@@ -197,28 +197,8 @@
         </h1>
         <p class="hero__intro">
           <strong><span class="hero__name">Jamie Wilson</span> <span class="hero__location">Christchurch, NZ</span></strong>
-          <span class="hero__bio" aria-live="polite" aria-atomic="true">I’m looking for a full-time role where I can talk to customers, design the interface and write the code behind it.</span>
+          <span class="hero__bio">I’m looking for a full-time role where I can take a project from the first conversation through to launch.</span>
         </p>
-        <div class="hero__pickers" hidden>
-          <div class="intro-picker" role="group" aria-label="Introduction preview">
-            <label for="hero-intro">Introduction</label>
-            <button type="button" aria-label="Previous introduction" data-step="-1">←</button>
-            <select id="hero-intro">
-              <option value="original">Next role · Original</option>
-              <option value="1" data-bio="I’d like to join a team where I can help decide what’s worth building and write the code to make it work.">01 What to build</option>
-              <option value="2" data-bio="I want to ask customers what’s getting in their way, build a fix and go back to see if it helped.">02 Customer focus</option>
-              <option value="3" data-bio="I’m looking for a full-time role where I can take a project from the first conversation through to launch.">03 Ownership</option>
-              <option value="4" data-bio="I’d love a role where I can lead the design on one project and get stuck into the code on the next.">04 Variety</option>
-              <option value="5" data-bio="I’d like to learn a business from the people who run it and build software around how they actually work.">05 Inside the business</option>
-              <option value="6" data-bio="I’d like to use AI to cut down on routine work and measure how much time it saves the team.">06 Practical AI</option>
-              <option value="7" data-bio="I’d love to work somewhere I can sketch out an idea with a colleague and build a version we can try.">07 Collaboration</option>
-              <option value="8" data-bio="I want to build something people use every day and keep improving it as their needs change.">08 Long term</option>
-              <option value="9" data-bio="I’m keen to work with people who know a problem inside out and turn their ideas into working software.">09 Working together</option>
-              <option value="10" data-bio="I’m open to any industry. What matters to me is having a say in what we build and a hand in building it.">10 Open brief</option>
-            </select>
-            <button type="button" aria-label="Next introduction" data-step="1">→</button>
-          </div>
-        </div>
         <div class="hero__stage">
           <img class="hero__mark" src="assets/jw-desks/03-pc.svg?v=desk-hover" width="593" height="449" alt="An office chair facing a curved ultrawide monitor, with a keyboard, mouse, PC tower and a crocheted Moogle perched on the J of a single JW logo" draggable="false" />
           <button type="button" class="hero__moogle" aria-label="Moogle glow and dark mode" aria-pressed="false" hidden></button>
@@ -226,19 +206,51 @@
         </div>
       </section>
 
-      <section class="hero__study" aria-label="Study at Ara Institute of Canterbury" data-study-reveal>
+      <section class="hero__study" id="education" aria-label="Study at Ara Institute of Canterbury" data-study="1" data-study-reveal>
+        <div class="study-picker" role="group" aria-label="Education preview" hidden>
+          <button type="button" aria-label="Previous education layout" data-step="-1">←</button>
+          <select aria-label="Education layout">
+            <option value="1">01 / Workbench</option>
+            <option value="2">02 / Milestones</option>
+            <option value="3">03 / Keycaps</option>
+            <option value="4">04 / Index</option>
+            <option value="5">05 / Paper folds</option>
+            <option value="6">06 / Blueprint</option>
+            <option value="7">07 / Bauhaus</option>
+            <option value="8">08 / Résumé</option>
+            <option value="9">09 / Folders</option>
+            <option value="10">10 / Steps</option>
+          </select>
+          <button type="button" aria-label="Next education layout" data-step="1">→</button>
+        </div>
         <div class="hero__study-grid">
-          <article class="hero__study-item hero__study-item--bronze">
-            <p>Certificate</p>
-            <h2>Information Technology Essentials</h2>
+          <header class="study-heading">
+            <h2>Education</h2>
+            <p>Ara Institute of Canterbury</p>
+          </header>
+          <article class="hero__study-item">
+            <span class="study-art" aria-hidden="true"></span>
+            <time datetime="2020">2020</time>
+            <div class="study-copy">
+              <p>Certificate</p>
+              <h2>Information Technology Essentials</h2>
+            </div>
           </article>
-          <article class="hero__study-item hero__study-item--silver">
-            <p>Diploma</p>
-            <h2>Web Development &amp; Design</h2>
+          <article class="hero__study-item">
+            <span class="study-art" aria-hidden="true"></span>
+            <time datetime="2022">2022</time>
+            <div class="study-copy">
+              <p>Diploma</p>
+              <h2>Web Development &amp; Design</h2>
+            </div>
           </article>
-          <article class="hero__study-item hero__study-item--gold">
-            <p>Bachelor of ICT</p>
-            <h2>Software Development</h2>
+          <article class="hero__study-item">
+            <span class="study-art" aria-hidden="true"></span>
+            <time datetime="2025">2025</time>
+            <div class="study-copy">
+              <p>Bachelor of ICT</p>
+              <h2>Software Development</h2>
+            </div>
           </article>
         </div>
       </section>
@@ -570,6 +582,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=intros-2"></script>
+    <script type="module" src="script.js?v=study-1"></script>
   </body>
 </html>

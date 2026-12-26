@@ -41,13 +41,6 @@
 
 @media (max-width: 600px) {
   :root { --page-frame-inset: 0.45rem; }
-  .hero__study-grid { grid-template-columns: 1fr; }
-  .hero__study-item { min-height: 4.75rem; padding: 0.9rem 1rem; }
-  .hero__study-item + .hero__study-item::before { right: 0; bottom: auto; width: auto; height: 1px; transform: scaleX(1); transform-origin: left center; }
-  .hero__study--reveal-ready .hero__study-item + .hero__study-item::before { transform: scaleX(0); }
-  .hero__study--reveal-ready.is-visible .hero__study-item + .hero__study-item::before { transform: scaleX(1); }
-  .hero__study-item p { font-size: 0.625rem; }
-  .hero__study-item h2 { font-size: 1rem; }
   .capability-showcase { padding-block: 5rem; }
   .capabilities__intro { gap: 2rem; padding-block: 3.25rem; }
   .location-study figcaption { top: 0.85rem; right: 0.85rem; }
@@ -70,7 +63,6 @@
 
 @media (max-width: 1024px) {
   /* The side rail becomes a menu, leaving the full frame for both rules. */
-  .hero__study { grid-column: 1 / -1; }
   .site-footer-section { padding-left: var(--page-frame-inset); }
   .hero__side-rail {
     position: fixed;
@@ -166,7 +158,6 @@
   a.project-card:focus-visible,
   a.project-card:active,
   .toolkit-carousel__item:hover { transform: none; }
-  .hero__study--reveal-ready *, .hero__study--reveal-ready *::before, .hero__study--reveal-ready *::after { transition-delay: 0ms !important; }
   .capabilities--reveal-ready .capabilities__intro .eyebrow,
   .capabilities--reveal-ready .capabilities__intro h2 span,
   .capabilities--reveal-ready .capabilities__intro h2 em,

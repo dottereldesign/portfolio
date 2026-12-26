@@ -1,6 +1,4 @@
-import { setupHeroPicker } from "./hero-picker.js?v=intros-1";
-
-const intro = document.querySelector(".hero__intro");
+const name = document.querySelector(".hero__name");
 const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const randomBetween = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
@@ -36,7 +34,6 @@ function scrambleText(element) {
   performance.mark("jw:scramble:start");
   let currentChange = 0;
   let lastChange = 0;
-  let frame;
 
   function animate(now) {
     if (now - lastChange >= 42) {
@@ -54,31 +51,10 @@ function scrambleText(element) {
       }
       setRandomGlyph(pending[randomBetween(0, pending.length - 1)].letter);
     }
-    frame = requestAnimationFrame(animate);
+    requestAnimationFrame(animate);
   }
 
-  frame = requestAnimationFrame(animate);
-  return () => {
-    if (!pending.length) return;
-    cancelAnimationFrame(frame);
-    for (const { letter } of pending) delete letter.dataset.random;
-    pending.length = 0;
-    performance.mark("jw:scramble:end");
-  };
+  requestAnimationFrame(animate);
 }
 
-if (intro) {
-  const bio = intro.querySelector(".hero__bio");
-  const initial = bio.textContent;
-  // Public links can select a single introduction without exposing the preview controls.
-  const preview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
-    || new URLSearchParams(location.search).get("preview") === "intro";
-  const controls = document.querySelector(".hero__pickers");
-  controls.hidden = !preview;
-  let finish;
-  setupHeroPicker(controls, "intro", option => {
-    finish?.();
-    bio.textContent = option.dataset.bio ?? initial;
-  });
-  finish = scrambleText(intro.querySelector(".hero__name"));
-}
+if (name) scrambleText(name);
