@@ -597,10 +597,20 @@ test("old screen links show only Spectrum without a picker or preview", async ({
   await page.goto("/?screen=20");
   await expect(page.locator(".screen-picker, .screen-preview, .screen-controls")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /previous screen|next screen|enlarge screen/i })).toHaveCount(0);
+  const sky = await page.locator(".theme-switcher-grid").evaluate(button => getComputedStyle(button, "::before").backgroundImage);
+  expect(sky).toContain("rgb(24, 119, 242)");
+  expect(sky).toContain("rgb(13, 189, 246)");
+  const sun = await page.locator(".orb stop").evaluateAll(stops => stops.map(stop => getComputedStyle(stop).stopColor));
+  expect(sun).toEqual(["rgb(250, 188, 28)", "rgb(255, 131, 62)"]);
+
   await page.goto(await page.locator(".hero__mark").evaluate(image => image.currentSrc));
   const screen = page.locator('[data-part="screen"]');
   await expect(screen.locator(":scope > *")).toHaveCount(1);
   await expect(screen.locator("title")).toHaveText(["Spectrum"]);
+  const wallpaper = await screen.locator("stop[stop-color]").evaluateAll(stops =>
+    stops.map(stop => stop.getAttribute("stop-color").toLowerCase()),
+  );
+  expect(wallpaper).toEqual(expect.arrayContaining(["#fabc1c", "#ff833e", "#1877f2", "#0dbdf6"]));
 });
 
 test("old chair links keep the mesh chair in place without a mat or controls", async ({ page }) => {

@@ -99,7 +99,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=roles-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=spectrum-1" />
     <link rel="modulepreload" href="src/js/text-scramble.js?v=perf-1" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=jw-4" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
@@ -117,12 +117,16 @@
         >
           <svg class="orb" aria-hidden="true" viewBox="0 0 20 20">
             <defs>
+              <linearGradient id="portfolio-sun" x2="0" y2="1">
+                <stop offset="0" stop-color="#fabc1c"></stop>
+                <stop offset="1" stop-color="#ff833e"></stop>
+              </linearGradient>
               <mask id="portfolio-crescent-mask" x="0" y="0" width="20" height="20" maskUnits="userSpaceOnUse" style="mask-type: luminance">
                 <rect width="20" height="20" fill="white"></rect>
                 <circle class="orb-cutout" cx="6.5" cy="10" r="9" fill="black"></circle>
               </mask>
             </defs>
-            <circle class="orb-disc" cx="10" cy="10" r="10" mask="url(#portfolio-crescent-mask)"></circle>
+            <circle cx="10" cy="10" r="10" fill="url(#portfolio-sun)" mask="url(#portfolio-crescent-mask)"></circle>
           </svg>
           <span class="cloud-ball cloud-ball-left" aria-hidden="true"></span>
           <span class="cloud-ball cloud-ball-middle" aria-hidden="true"></span>
@@ -194,7 +198,7 @@
         <h1 id="hero-title" class="hero__title" aria-label="Jamie Wilson"><span aria-hidden="true">Jamie Wilson</span></h1>
         <p class="hero__role"><span>Designer,</span> <span>Developer,</span> <span>AI Engineer</span></p>
         <div class="hero__stage">
-          <img class="hero__mark" src="assets/jw-desks/03-pc.svg?v=jw-4" width="593" height="449" alt="A mesh office chair facing a curved ultrawide monitor displaying the colourful Spectrum wallpaper, with a compact keyboard and mouse on the J of a single JW logo" draggable="false" />
+          <img class="hero__mark" src="assets/jw-desks/03-pc.svg?v=spectrum-1" width="593" height="449" alt="A mesh office chair facing a curved ultrawide monitor displaying the colourful Spectrum wallpaper, with a compact keyboard and mouse on the J of a single JW logo" draggable="false" />
         </div>
       </section>
 

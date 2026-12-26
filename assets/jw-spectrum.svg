@@ -1,28 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">
   <g stroke="none">
     <title>Spectrum</title>
-    <linearGradient id="wp-sunset" gradientUnits="userSpaceOnUse" x1="20" y1="3" x2="80" y2="50">
-      <stop offset="0" stop-color="#ff9540"/><stop offset=".31" stop-color="#ff4361"/><stop offset=".67" stop-color="#ae1eb6"/><stop offset="1" stop-color="#340473"/>
+    <linearGradient id="wp-sunset" gradientUnits="userSpaceOnUse" x1="18" y1="27" x2="80" y2="8">
+      <stop stop-color="#ff833e"/><stop offset="1" stop-color="#fabc1c"/>
     </linearGradient>
     <linearGradient id="wp-mandarin" gradientUnits="userSpaceOnUse" x1="22" y1="8" x2="59" y2="42">
-      <stop offset="0" stop-color="#ffeb72"/><stop offset=".32" stop-color="#ffa126"/><stop offset=".7" stop-color="#ff3414"/><stop offset="1" stop-color="#c80145"/>
+      <stop stop-color="#fabc1c"/><stop offset=".75" stop-color="#ff833e"/>
     </linearGradient>
-    <linearGradient id="wp-orchid" gradientUnits="userSpaceOnUse" x1="54" y1="11" x2="77" y2="43">
-      <stop offset="0" stop-color="#ff55a0"/><stop offset=".44" stop-color="#bf16d5"/><stop offset=".69" stop-color="#6109ae"/><stop offset="1" stop-color="#220685"/>
+    <linearGradient id="wp-sky" gradientUnits="userSpaceOnUse" x1="40" y1="32" x2="88" y2="12">
+      <stop stop-color="#0dbdf6"/><stop offset="1" stop-color="#1877f2"/>
     </linearGradient>
-    <linearGradient id="wp-indigo" gradientUnits="userSpaceOnUse" x1="18" y1="56" x2="87" y2="13">
-      <stop offset="0" stop-color="#00baf9"/><stop offset=".23" stop-color="#0463fa"/><stop offset=".6" stop-color="#2916cb"/><stop offset="1" stop-color="#7700d5"/>
+    <linearGradient id="wp-blue" gradientUnits="userSpaceOnUse" x1="44" y1="48" x2="94" y2="14">
+      <stop stop-color="#1877f2"/><stop offset="1" stop-color="#0dbdf6"/>
     </linearGradient>
     <linearGradient id="wp-cyan" gradientUnits="userSpaceOnUse" x1="19" y1="51" x2="81" y2="28">
-      <stop offset="0" stop-color="#22ffe3"/><stop offset=".5" stop-color="#00bdff"/><stop offset=".88" stop-color="#2161fb"/><stop offset="1" stop-color="#4a1be1"/>
+      <stop stop-color="#0dbdf6"/><stop offset="1" stop-color="#1877f2"/>
     </linearGradient>
     <path fill="url(#wp-sunset)" d="M0 0h100v60H0Z"/>
     <path fill="url(#wp-mandarin)" d="M0 0h73C40 20 26 11 0 47Z"/>
-    <path fill="url(#wp-orchid)" d="M17 60C17 21 81 30 89 0h11v60Z"/>
-    <path fill="url(#wp-indigo)" d="M0 60V43C40 60 96 13 100 2v58Z"/>
+    <path fill="url(#wp-sky)" d="M17 60C17 21 81 30 89 0h11v60Z"/>
+    <path fill="url(#wp-blue)" d="M0 60V43C40 60 96 13 100 2v58Z"/>
     <path fill="url(#wp-cyan)" d="M0 36C37 72 72 25 100 20v40H0Z"/>
-    <path fill="#1839bd" d="M46 60C73 42 84 44 100 24v36Z"/>
-    <path fill="#08105b" d="M63 60Q89 52 100 39v21Z"/>
-    <path fill="none" stroke="#fff" opacity=".28" stroke-width=".3" d="M0 47C26 11 40 20 73 0M0 36C37 72 72 25 100 20"/>
+    <path fill="url(#wp-sky)" d="M46 60C73 42 84 44 100 24v36Z"/>
+    <path fill="url(#wp-blue)" d="M63 60Q89 52 100 39v21Z"/>
   </g>
 </svg>
