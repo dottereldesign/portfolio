@@ -560,6 +560,41 @@ async function resizeHero(page, width, height) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
+test("all ten name lettering styles fit the hero and the arrows wrap around", async ({ page }) => {
+  await page.goto("/");
+  const picker = page.getByRole("combobox", { name: "Name lettering" });
+  const title = page.getByRole("heading", { level: 1, name: "Jamie Wilson", exact: true });
+  await expect(title.locator(":scope > span")).toBeVisible();
+  await expect(picker.locator("option")).toHaveCount(10);
+  const fonts = await page.evaluate(async () => (await document.fonts.load('600 100px "JW Lettering"', 'Jamie Wilson')).length);
+  expect(fonts).toBe(1);
+  for (const width of [390, 1366]) {
+    await resizeHero(page, width, 844);
+    const frame = await page.locator(".hero__frame").boundingBox();
+    const right = width === 390 ? frame.x + frame.width : (await page.locator(".hero__mark").boundingBox()).x;
+    const styles = new Set();
+    for (let choice = 1; choice <= 10; choice++) {
+      await picker.selectOption(String(choice));
+      const name = await title.evaluate(async el => {
+        await document.fonts.ready;
+        const span = el.querySelector("span").getBoundingClientRect();
+        return { left: span.left, right: span.right, style: getComputedStyle(el).fontFeatureSettings };
+      });
+      styles.add(name.style);
+      expect(name.left).toBeGreaterThanOrEqual(frame.x);
+      expect(name.right).toBeLessThanOrEqual(right);
+    }
+    expect(styles.size).toBe(10);
+    await page.getByRole("button", { name: "Next lettering", exact: true }).click();
+    await expect(picker).toHaveValue("1");
+    await page.getByRole("button", { name: "Previous lettering", exact: true }).click();
+    await expect(picker).toHaveValue("10");
+  }
+  await page.reload();
+  await expect(picker).toHaveValue("10");
+  await expect(title).toHaveText("Jamie Wilson");
+});
+
 test("the header leaves 16px above and below the controls and 8px at the sides", async ({ page }) => {
   await page.goto("/");
   for (const width of [320, 390, 1440]) {

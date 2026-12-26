@@ -86,7 +86,8 @@
     <link rel="preload" href="assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/dm-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/fonts/fonts.css" />
+    <link rel="preload" href="assets/fonts/jw-lettering.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/fonts/fonts.css?v=lettering-1" />
     <script>
       (() => {
         document.documentElement.classList.add("js");
@@ -99,8 +100,8 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=timeline-1" />
-    <link rel="modulepreload" href="src/js/text-scramble.js?v=perf-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=lettering-1" />
+    <link rel="modulepreload" href="src/js/text-scramble.js?v=lettering-1" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=jw-4" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
   </head>
@@ -197,6 +198,22 @@
         <p class="eyebrow eyebrow--status eyebrow--availability"><span class="status-dot" aria-hidden="true"></span> Available for work</p>
         <h1 id="hero-title" class="hero__title" aria-label="Jamie Wilson"><span aria-hidden="true">Jamie Wilson</span></h1>
         <p class="hero__role"><span>Designer,</span> <span>Developer,</span> <span>AI Engineer</span></p>
+        <div class="lettering-picker" role="group" aria-label="Hero lettering">
+          <button type="button" aria-label="Previous lettering" data-step="-1">←</button>
+          <select aria-label="Name lettering">
+            <option value="1">01 Signature</option>
+            <option value="2">02 Monolith</option>
+            <option value="3">03 Soft Cut</option>
+            <option value="4">04 Sprint</option>
+            <option value="5">05 Split</option>
+            <option value="6">06 Slab</option>
+            <option value="7">07 Circuit</option>
+            <option value="8">08 Mono</option>
+            <option value="9">09 Inline</option>
+            <option value="10">10 Forward</option>
+          </select>
+          <button type="button" aria-label="Next lettering" data-step="1">→</button>
+        </div>
         <div class="hero__stage">
           <img class="hero__mark" src="assets/jw-desks/03-pc.svg?v=spectrum-1" width="593" height="449" alt="A mesh office chair facing a curved ultrawide monitor displaying the colourful Spectrum wallpaper, with a compact keyboard and mouse on the J of a single JW logo" draggable="false" />
         </div>
@@ -540,6 +557,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=timeline-1"></script>
+    <script type="module" src="script.js?v=lettering-1"></script>
   </body>
 </html>

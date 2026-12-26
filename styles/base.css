@@ -194,7 +194,7 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   grid-row: 2;
   /* Keep the text within the original 132rem layout. The art can reach the frame. */
   grid-template-columns: calc(min(100%, 132rem - 2 * var(--hero-gutter)) - var(--art-column)) minmax(0, 1fr);
-  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-rows: 1fr auto auto auto auto 1fr;
   padding: clamp(2rem, 3vw, 3.5rem) var(--hero-gutter);
   pointer-events: none;
 }
@@ -272,13 +272,59 @@ html[data-theme="light"] .hero__motion .lit { display: none; }
 .eyebrow--status .status-dot { background: var(--accent); }
 .hero__content .eyebrow--availability { color: #a8f07a; }
 .hero__content .eyebrow--availability .status-dot { background: #a8f07a; }
-.hero__title { z-index: 50; max-width: none; margin: 0; color: var(--ink); font-size: clamp(3.5rem, 7.5vw, 10.5rem); font-weight: 600; letter-spacing: -0.09em; line-height: 0.86; white-space: nowrap; }
+.hero__title {
+  z-index: 50;
+  margin: 0;
+  color: var(--ink);
+  font: 600 clamp(3.5rem, 7.5vw, 10.5rem)/0.86 "JW Lettering", "Space Grotesk", sans-serif;
+  font-feature-settings: "ss01";
+  white-space: pre;
+}
 .hero__title span { display: inline-block; }
 html.js .hero__title > span:not(.is-scramble-ready) { visibility: hidden; }
-.hero__title .scramble-character { position: relative; min-width: 0; overflow: visible; box-sizing: border-box; }
-.hero__title .scramble-character:not(.is-resolved) .scramble-glyph { font-family: "DM Mono", monospace; font-size: 0.72em; letter-spacing: 0; }
-.hero__title .scramble-space { color: transparent; }
-.hero__title .scramble-glyph { display: inline-block; transform-origin: left center; }
+.hero__title .scramble-character { position: relative; }
+.hero__title [data-random] .scramble-glyph { visibility: hidden; }
+.hero__title [data-random]::after {
+  content: attr(data-random);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  grid-template-columns: 100%;
+  font: 400 0.72em/1 "DM Mono", monospace;
+}
+.hero__title .scramble-narrow::after { transform: scaleX(0.5); }
+
+.lettering-picker { display: none; }
+html.js .lettering-picker {
+  display: flex;
+  align-items: center;
+  grid-area: 5 / 1;
+  justify-self: start;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+  pointer-events: auto;
+}
+.lettering-picker :is(button, select) {
+  height: 2.5rem;
+  background: var(--background);
+  color: var(--ink);
+  border: 0;
+  cursor: pointer;
+}
+.lettering-picker select {
+  font: 400 0.75rem "DM Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.lettering-picker button {
+  width: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font: 1.25rem/1 "Space Grotesk", sans-serif;
+}
+.lettering-picker button:hover { color: var(--background); background: var(--ink); }
+.lettering-picker :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .hero__study { --study-reveal-delay: 80ms; position: relative; z-index: 4; grid-area: 3 / 2; background: var(--background); }
 .hero__study--initial-reveal { --study-reveal-delay: 1050ms; }
 .hero__study-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 clamp(1.25rem, 2.4vw, 2.25rem); }

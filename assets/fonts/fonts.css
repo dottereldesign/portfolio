@@ -1,3 +1,11 @@
+/* Name only. Built from the JW mark in scripts/build-jw-lettering.py. */
+@font-face {
+  font-family: "JW Lettering";
+  font-weight: 600;
+  font-display: swap;
+  src: url("jw-lettering.woff2") format("woff2");
+}
+
 /* Fontsource 6.0.0, unmodified WOFF2 subsets. See the per-family OFL files. */
 @font-face {
   font-family: "Space Grotesk";

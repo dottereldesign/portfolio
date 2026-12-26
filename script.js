@@ -1,6 +1,6 @@
 import "./src/js/theme.js";
 import "./src/js/navigation.js";
-import "./src/js/text-scramble.js?v=perf-1";
+import "./src/js/text-scramble.js?v=lettering-1";
 import "./src/js/jw-motion.js?v=jw-4";
 import "./src/js/section-reveals.js?v=activity-3";
 import "./src/js/story.js";
