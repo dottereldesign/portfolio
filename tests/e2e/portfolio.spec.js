@@ -714,8 +714,11 @@ test("old chair links keep the mesh chair in place without a mat or controls", a
   expect(Math.abs(bottom - 433.79)).toBeLessThan(1);
 });
 
-test("legacy links play Assembly without the chair mat and work links skip it", async ({ page }) => {
+test("legacy links play the JW rotation and workstation assembly while work links skip it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 60_000);
   await page.goto("/?intro=4&eclipse=5&screen=20", { waitUntil: "domcontentloaded" });
   const stage = page.locator(".hero__stage");
   await expect(stage.locator("svg.hero__motion")).toBeVisible();
@@ -723,7 +726,7 @@ test("legacy links play Assembly without the chair mat and work links skip it", 
   await expect(page.locator(".eclipse-motion, .eclipse-picker")).toHaveCount(0);
   await expect(stage.locator('[data-part="mat"]')).toHaveCount(0);
   await expect(stage.locator('[data-part="chair"]')).toHaveCount(1);
-  await expect(stage.locator('[data-part="lower"] > g > g')).toHaveCount(3);
+  await expect(stage.locator('[data-part="lower"] [data-face]')).toHaveCount(3);
   await expect(stage.locator('[data-part="upper"], [data-part="leg"], [data-part="top"]')).toHaveCount(0);
   const equipment = await stage.locator('[data-part="studio"] > [data-part]').evaluateAll(
     parts => parts.map(part => part.dataset.part).sort(),
@@ -735,14 +738,23 @@ test("legacy links play Assembly without the chair mat and work links skip it", 
   const display = screen.locator("..");
   await expect(display).toHaveAttribute("clip-path", "url(#jw-ultrawide)");
   await expect(display.locator(":scope > rect")).toHaveCount(2);
-  // Compare the plate to the SVG viewport so responsive image sizing cancels out.
-  const scale = await stage.locator('[data-part="lower"]').evaluate(plate => {
-    const relative = plate.ownerSVGElement.getScreenCTM().inverse().multiply(plate.getScreenCTM());
-    return [relative.a, relative.d];
+  const monitor = stage.locator('[data-part="monitor"]');
+  await expect(monitor).toHaveCSS("opacity", "0");
+  await page.clock.fastForward(20); // Establish the animation's first frame.
+  await page.clock.fastForward(2650);
+  await expect(monitor).toHaveCSS("opacity", "1");
+  await page.clock.fastForward(500);
+  // The keyboard must still sit in the J's projected plane at handoff.
+  const keyboard = stage.locator('[data-part="keys"] rect').first();
+  const placement = await keyboard.evaluate(el => {
+    const matrix = el.ownerSVGElement.getScreenCTM().inverse().multiply(el.getScreenCTM());
+    return [matrix.b, matrix.e, matrix.f];
   });
-  for (const axis of scale) expect(axis).toBeCloseTo(1, 5);
-  await expect(page.getByRole("button", { name: "Replay animation" })).toHaveCount(0);
-  await expect(stage.locator("svg.hero__motion")).toHaveCount(0, { timeout: 8000 });
+  expect(placement[0]).toBeCloseTo(1 / Math.sqrt(3), 3);
+  expect(placement[1]).toBeCloseTo(181, 1);
+  expect(placement[2]).toBeCloseTo(294.68, 1);
+  await page.clock.fastForward(2000);
+  await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
   await expect(stage).not.toHaveClass(/is-playing/);
   await expect(stage.locator("img.hero__mark")).toBeVisible();
   await expect(stage.locator("img.hero__mark")).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?[^#]*)?$/);
@@ -750,6 +762,51 @@ test("legacy links play Assembly without the chair mat and work links skip it", 
   await page.goto("/?intro=2#work");
   await expect(stage).toHaveClass(/is-ready/);
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
+});
+
+test("all five JW previews rotate the flat logo before the PC arrives and replay independently of lettering", async ({ page }) => {
+  // Reduced motion suppresses autoplay but allows a deliberate preview.
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 60_000);
+  await page.goto("/?motion=5&lettering=3");
+  const picker = page.getByRole("combobox", { name: "JW motion" });
+  const stage = page.locator(".hero__stage");
+  const faces = stage.locator('[data-part="lower"] [data-face]');
+  const monitor = stage.locator('[data-part="monitor"]');
+  const pose = () => faces.evaluateAll(strokes => strokes.map(stroke => {
+    const { x, y, width, height } = stroke.getBoundingClientRect();
+    return [x, y, width, height].map(Math.round);
+  }));
+  await expect(picker.locator("option")).toHaveCount(5);
+  await expect(picker).toHaveValue("5");
+  await expect(stage.locator(".hero__motion")).toHaveCount(0);
+  const poses = new Set();
+  let logo;
+  for (let i = 1; i <= 5; i++) {
+    if (i === 1) await page.getByRole("button", { name: "Next JW motion" }).click();
+    else await picker.selectOption(String(i));
+    await expect(picker).toHaveValue(String(i));
+    await expect(stage.locator(".hero__motion")).toHaveCount(1);
+    await expect(faces).toHaveCount(3);
+    logo ??= await pose();
+    expect(await pose()).toEqual(logo);
+    await page.clock.fastForward(20);
+    await page.clock.fastForward(900);
+    await expect(monitor).toHaveCSS("opacity", "0");
+    const rotation = await pose();
+    expect(rotation).not.toEqual(logo);
+    poses.add(JSON.stringify(rotation));
+  }
+  expect(poses.size).toBe(5);
+  await page.getByRole("button", { name: "Replay JW motion" }).click();
+  await expect.poll(pose).toEqual(logo);
+  await expect(picker).toHaveValue("5");
+  await picker.selectOption("1");
+  await page.getByRole("button", { name: "Previous JW motion" }).click();
+  await expect(picker).toHaveValue("5");
+  await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
+  await expect(stage.locator(".hero__motion")).toHaveCount(1);
 });
 
 test("the hero stacks the JW, availability, name and roles on phones and tablets", async ({ page }) => {

@@ -295,36 +295,63 @@ html.js .hero__title > span:not(.is-scramble-ready) { visibility: hidden; }
 }
 .hero__title .scramble-narrow::after { transform: scaleX(0.5); }
 
-.lettering-picker { display: none; }
-html.js .lettering-picker {
+.hero__pickers { display: none; }
+html.js .hero__pickers {
+  --picker-size: 2.5rem;
+  --picker-gap: 0.625rem;
   display: flex;
   align-items: center;
   grid-area: 5 / 1;
   justify-self: start;
-  gap: 0.625rem;
+  gap: calc(3 * var(--picker-gap));
   margin-top: 1.25rem;
   pointer-events: auto;
 }
-.lettering-picker :is(button, select) {
-  height: 2.5rem;
+.hero__pickers [role="group"]:not([hidden]) {
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-auto-flow: column;
+  align-items: center;
+  column-gap: var(--picker-gap);
+}
+.hero__pickers label {
+  grid-area: 1 / 2;
+  font: 500 0.625rem "DM Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  cursor: pointer;
+}
+.hero__pickers :is(button, select) {
   background: var(--background);
   color: var(--ink);
   border: 0;
   cursor: pointer;
 }
-.lettering-picker select {
+.hero__pickers select {
+  grid-area: 2 / 2;
+  padding: 0;
   font: 400 0.75rem "DM Mono", monospace;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.lettering-picker button {
-  width: 2.5rem;
+.hero__pickers button {
+  display: grid;
+  place-items: center;
+  grid-row: 1 / -1;
+  width: var(--picker-size);
+  height: var(--picker-size);
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 50%;
   font: 1.25rem/1 "Space Grotesk", sans-serif;
 }
-.lettering-picker button:hover { color: var(--background); background: var(--ink); }
-.lettering-picker :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hero__pickers button:hover { color: var(--background); background: var(--ink); }
+.hero__pickers :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 1100px) {
+  html.js .hero__pickers { --picker-size: 2rem; --picker-gap: 0.25rem; }
+  .hero__pickers select { font-size: 0.6875rem; }
+}
 .hero__study { --study-reveal-delay: 80ms; position: relative; z-index: 4; grid-area: 3 / 2; background: var(--background); }
 .hero__study--initial-reveal { --study-reveal-delay: 1050ms; }
 .hero__study-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 clamp(1.25rem, 2.4vw, 2.25rem); }
