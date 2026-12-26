@@ -673,7 +673,7 @@ test("reduced motion keeps the J-shaped workstation still, including on old conc
   }
 });
 
-test("old screen links show GitHub in Chrome without a picker or preview", async ({ page }) => {
+test("old screen links and reduced motion show Jamie’s sign-in screen", async ({ page }) => {
   await page.goto("/?screen=20");
   await expect(page.locator(".screen-picker, .screen-preview, .screen-controls")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /previous screen|next screen|enlarge screen/i })).toHaveCount(0);
@@ -686,14 +686,11 @@ test("old screen links show GitHub in Chrome without a picker or preview", async
   await page.goto(await page.locator(".hero__mark").evaluate(image => image.currentSrc));
   const screen = page.locator('[data-part="screen"]');
   // This standalone SVG is also the reduced-motion and post-animation frame.
-  const chrome = screen.locator('[data-part="chrome"]');
-  const github = chrome.locator('[data-part="github"]');
-  await expect(chrome).toHaveCSS("opacity", "1");
-  await expect(github).toHaveCSS("opacity", "1");
-  await expect(github.locator('[fill="#0d1117"]').first()).toBeVisible();
-  for (const part of ["acer", "wallpaper", "login", "desktop"]) {
-    await expect(screen.locator(`[data-part="${part}"]`)).toHaveCSS("opacity", "0");
-  }
+  await expect(screen.locator('[data-part="acer"]')).toHaveCSS("opacity", "0");
+  await expect(screen.locator('[data-part="wallpaper"]')).toHaveCSS("opacity", "1");
+  await expect(screen.locator('[data-part="login"]')).toHaveCSS("opacity", "1");
+  await expect(screen.locator("text")).toHaveText("Jamie");
+  await expect(screen.locator('[data-part="chrome"], [data-part="desktop"], [data-part="github"]')).toHaveCount(0);
 });
 
 test("old chair links keep the default chair grounded without a mat or chair controls", async ({ page }) => {
@@ -770,21 +767,17 @@ test("legacy motion links use Cascade and work links skip the assembly", async (
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
 });
 
-test("the monitor boots Acer, reveals the fixed login wallpaper and opens GitHub in Chrome", async ({ page }) => {
+test("the monitor fades from Acer through black to Jamie without signing in", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const now = Date.now();
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 60_000);
   await page.goto("/");
   const screen = page.locator('.hero__motion [data-part="screen"]');
-  const display = screen.locator("..");
-  await expect(display).toHaveAttribute("clip-path", "url(#jw-ultrawide)");
+  await expect(screen.locator("..")).toHaveAttribute("clip-path", "url(#jw-ultrawide)");
   const layer = name => screen.locator(`[data-part="${name}"]`);
-  const wallpaper = layer("wallpaper");
-  await expect(wallpaper).toHaveAttribute("clip-path", "url(#jw-screen-reveal)");
-  const edge = display.locator("#jw-screen-reveal path");
-  const offset = () => edge.evaluate(el => el.transform.baseVal.getItem(0).matrix.f);
-  await page.clock.fastForward(20); // Establish the first frame.
+  const opacity = name => layer(name).evaluate(el => Number(el.getAttribute("opacity")));
+  await page.clock.fastForward(20);
   let elapsed = 0;
   async function advanceTo(ms) {
     await page.clock.fastForward(ms - elapsed);
@@ -792,70 +785,30 @@ test("the monitor boots Acer, reveals the fixed login wallpaper and opens GitHub
   }
 
   await advanceTo(2900);
-  await expect(layer("acer")).toHaveCSS("opacity", "1");
-  await expect(layer("login")).toHaveCSS("opacity", "0");
-  expect(await offset()).toBeCloseTo(0);
-
-  await advanceTo(4050);
-  const halfway = await offset();
-  expect(halfway).toBeGreaterThan(0);
-  expect(halfway).toBeLessThan(52);
-  const revealing = await wallpaper.boundingBox();
-  await advanceTo(4900);
-  expect(await offset()).toBeCloseTo(52);
-  expect(await wallpaper.boundingBox()).toEqual(revealing);
-  await expect(wallpaper).toHaveCSS("opacity", "1");
-  await expect(layer("acer")).toHaveCSS("opacity", "0");
-  await expect(layer("login")).toHaveCSS("opacity", "1");
-  await expect(layer("password")).toBeVisible();
-  await expect(layer("chrome")).toHaveCSS("opacity", "0");
-
-  await advanceTo(5900);
-  await expect(layer("login")).toHaveCSS("opacity", "0");
-  await expect(layer("desktop")).toHaveCSS("opacity", "1");
-  await expect(layer("chrome")).toHaveCSS("opacity", "0");
-  await advanceTo(6600);
-  await expect(layer("chrome")).toHaveCSS("opacity", "1");
-  await expect(layer("github")).toHaveCSS("opacity", "0");
-  await expect(page.locator(".hero__github")).toBeHidden();
-  await advanceTo(7500);
-  await expect(layer("github")).toHaveCSS("opacity", "1");
-  await advanceTo(8000);
-  await expect(page.locator(".hero__github")).toBeVisible();
-});
-
-test("the monitor GitHub link aligns with the mark and changes colour on focus and hover", async ({ page, context }) => {
-  await page.goto("/");
-  const link = page.locator("a.hero__github");
-  await expect(link).toHaveAccessibleName(/GitHub/i);
-  await expect(link).toHaveAttribute("target", "_blank");
-  const image = page.locator(".hero__mark");
-  await image.evaluate(img => img.decode());
-  for (const width of [390, 1366]) {
-    await resizeHero(page, width, 844);
-    const art = await image.boundingBox();
-    const hit = await link.boundingBox();
-    expect(Math.abs(hit.x + hit.width / 2 - (art.x + art.width * 0.36115))).toBeLessThan(2);
-    expect(Math.abs(hit.y + hit.height / 2 - (art.y + art.height * 0.3985))).toBeLessThan(2);
-  }
-
-  // Sample just the mark, excluding the focus ring around the larger hit area.
-  const hit = await link.boundingBox();
-  const clip = { x: hit.x + hit.width / 2 - 7, y: hit.y + hit.height / 2 - 7, width: 14, height: 14 };
-  const pixels = () => page.screenshot({ clip, animations: "disabled" });
-  const idle = await pixels();
-  await link.focus();
-  expect((await pixels()).equals(idle)).toBe(false);
-  await link.blur();
-  await link.hover();
-  expect((await pixels()).equals(idle)).toBe(false);
-
-  const destination = "https://github.com/dottereldesign";
-  await expect(link).toHaveAttribute("href", destination);
-  await context.route(destination, route => route.fulfill({ body: "Portfolio" }));
-  const [tab] = await Promise.all([page.waitForEvent("popup"), link.click()]);
-  await expect(tab).toHaveURL(destination);
-  await tab.close();
+  expect(await opacity("acer")).toBe(1);
+  expect(await opacity("wallpaper")).toBe(0);
+  expect(await opacity("login")).toBe(0);
+  const pose = await layer("spinner").getAttribute("transform");
+  await advanceTo(3400);
+  await expect(layer("spinner")).not.toHaveAttribute("transform", pose);
+  await advanceTo(3700);
+  expect(await opacity("acer")).toBe(0);
+  expect(await opacity("wallpaper")).toBe(0);
+  await advanceTo(3940);
+  expect(await opacity("wallpaper")).toBeGreaterThan(0);
+  expect(await opacity("wallpaper")).toBeLessThan(1);
+  const size = await layer("wallpaper").boundingBox();
+  await advanceTo(4250);
+  expect(await opacity("login")).toBeGreaterThan(0);
+  expect(await opacity("login")).toBeLessThan(1);
+  await advanceTo(4520);
+  expect(await layer("wallpaper").boundingBox()).toEqual(size);
+  for (const part of ["wallpaper", "veil", "login"]) expect(await opacity(part)).toBe(1);
+  await expect(layer("login").locator("text")).toHaveText("Jamie");
+  for (const part of ["desktop", "password", "launcher", "chrome", "github"]) await expect(layer(part)).toHaveCount(0);
+  await advanceTo(9000);
+  await expect(page.locator(".hero__motion, .hero__github")).toHaveCount(0);
+  await expect(page.locator(".hero__mark")).toHaveAttribute("alt", /Jamie’s sign-in screen/);
 });
 
 test("the hero stacks the JW, availability, name and roles on phones and tablets", async ({ page }) => {
@@ -946,6 +899,11 @@ test("ten complete workstation designs wrap, keep the chosen theme and replace a
       const ids = [...svg.querySelectorAll("[id]")].map(el => el.id);
       if (ids.length !== new Set(ids).size) throw Error("Duplicate artwork id");
       if (svg.querySelector('[data-part="lamp"], .lamp-design')) throw Error("Unexpected lamp");
+      const screen = svg.querySelector('[data-part="screen"]');
+      if (screen.querySelector('[data-part="login"][opacity="1"] text')?.textContent !== "Jamie" ||
+          screen.querySelector('[data-part="chrome"], [data-part="github"], [data-part="desktop"]')) {
+        throw Error("Workstation must stop on Jamie’s login");
+      }
       // Compare geometry alone, so a recolour can't pass as a new design.
       return keys.map(key => {
         const part = svg.querySelector('[data-part="' + key + '"]');
@@ -979,11 +937,11 @@ test("workstation close-up supports arrows, swipes and keyboard dismissal on mob
   const expand = page.getByRole("button", { name: "Enlarge workstation" });
   const viewer = page.getByRole("dialog");
   await expand.click();
-  await expect(viewer).toHaveAccessibleName("10 Noir");
+  await expect(viewer).toHaveAccessibleName("10 Ink");
   await viewer.getByRole("button", { name: "Next setup" }).click();
-  await expect(viewer).toHaveAccessibleName("01 Studio");
+  await expect(viewer).toHaveAccessibleName("01 Form");
   await page.keyboard.press("ArrowRight");
-  await expect(viewer).toHaveAccessibleName("02 Arcade");
+  await expect(viewer).toHaveAccessibleName("02 Slate");
   const detail = viewer.locator("img");
   await detail.evaluate(img => img.decode());
   await expect(detail).toHaveAttribute("src", /setup-2\.svg.*#detail$/);
@@ -993,14 +951,14 @@ test("workstation close-up supports arrows, swipes and keyboard dismissal on mob
   await page.mouse.down();
   await page.mouse.move(box.x + 40, box.y + 80);
   await page.mouse.up();
-  await expect(viewer).toHaveAccessibleName("03 Matcha");
+  await expect(viewer).toHaveAccessibleName("03 Linen");
   await page.keyboard.press("Escape");
   await expect(viewer).toBeHidden();
   await expect(expand).toBeFocused();
   await expect(page.locator("#hero-desk")).toHaveValue("3");
 });
 
-test("switching setups during boot preserves Cascade timing and the GitHub link", async ({ page }) => {
+test("switching setups during boot preserves Cascade timing and the sign-in frame", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const now = Date.now();
   await page.clock.install({ time: now });
@@ -1011,12 +969,13 @@ test("switching setups during boot preserves Cascade timing and the GitHub link"
   await page.clock.fastForward(20);
   await page.clock.fastForward(4500);
   await page.locator("#hero-desk").selectOption("7");
-  await expect(motion.locator(":scope > title")).toHaveText("JW · Hi-Fi");
+  await expect(motion.locator(":scope > title")).toHaveText("JW · Oak");
   await expect(motion.locator('[data-part="login"]')).toHaveCSS("opacity", "1");
   await page.clock.fastForward(3500);
   await expect(motion).toHaveCount(0);
   await expect(page.locator(".hero__mark")).toHaveAttribute("src", /setup-7\.svg/);
-  await expect(page.locator(".hero__github")).toBeVisible();
+  await expect(page.locator(".hero__mark")).toHaveAttribute("alt", /Oak .*Jamie’s sign-in screen/);
+  await expect(page.locator(".hero__github")).toHaveCount(0);
 });
 
 test("mobile quick links support keyboard dismissal without page overflow", async ({ page }) => {

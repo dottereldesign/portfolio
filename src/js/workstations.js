@@ -13,7 +13,7 @@ export function setupWorkstations(stage, image, onChange) {
     const label = picker.selectedOptions[0].text;
     const src = picker.value === "1" ? original : original.replace("03-pc.svg", `setup-${picker.value}.svg`);
     if (image.getAttribute("src") !== src) image.setAttribute("src", src);
-    image.alt = description.replace("Studio", label.slice(3));
+    image.alt = label.slice(3) + " · " + description;
     title.textContent = label;
     if (viewer.open) detail.src = image.src + "#detail";
   }

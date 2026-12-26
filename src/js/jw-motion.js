@@ -1,4 +1,4 @@
-import { setupWorkstations } from "./workstations.js?v=desk-1";
+import { setupWorkstations } from "./workstations.js?v=signin-1";
 
 const range = (t, start, end) => Math.max(0, Math.min(1, (t - start) / (end - start)));
 const ease = (p) => p * p * (3 - 2 * p);
@@ -105,60 +105,26 @@ function arrive(el, start, end, x, y) {
   });
 }
 
-// Monitor cues are in milliseconds. They run alongside the original 3.2s
-// assembly so a longer login never slows the JW or the desk accessories.
-function boot(parts, stage) {
-  const { screen, acer, spinner, wallpaper, login, password, submit,
-    desktop, launcher, pointer, chrome, loading, github } = parts;
-  // Reveal the wallpaper along the bezel's curve without stretching it.
-  const reveal = add(screen.parentNode, "clipPath", { id: "jw-screen-reveal" });
-  const edge = add(reveal, "path", { d: "M-2 -54H102V10Q50 -12 -2 10Z" });
-  wallpaper.setAttribute("clip-path", "url(#jw-screen-reveal)");
-
-  function scene(el, enter, shown, leave, gone) {
-    return track(enter, gone, (p, last) => {
-      const time = mix(enter, gone, p);
-      if (time <= leave && last !== undefined && mix(enter, gone, last) >= shown) return;
-      fade(el, ease(range(time, enter, shown)) * (1 - ease(range(time, leave, gone))));
-    });
-  }
-
+// The panel powers up during assembly. Leave a brief black handoff between
+// the Acer boot screen and the full-size sign-in wallpaper.
+const signInEnd = 4650;
+function boot({ acer, spinner, wallpaper, veil, login }) {
   return [
-    scene(acer, 2370, 2590, 3570, 3780),
-    track(2370, 3780, p => spinner.setAttribute("transform", `rotate(${p * 720})`)),
-    scene(wallpaper, 3780, 3800, 6600, 6650),
-    track(3800, 4300, p => move(edge, 0, 52 * ease(p))),
-    scene(login, 4150, 4470, 5290, 5520),
-    ...Array.from(password.children, (dot, i) => {
-      const start = 4560 + 150 * i;
-      return track(start, start + 90, p => fade(dot, ease(p)));
+    track(2370, 3660, p => {
+      fade(acer, ease(range(p, 0, .15)) * (1 - ease(range(p, .86, 1))));
+      spinner.setAttribute("transform", `rotate(${p * 685 - 90})`);
+      spinner.setAttribute("stroke-dasharray", `${8 + 44 * Math.sin(p * Math.PI * 2) ** 2} 100`);
     }),
-    track(5150, 5320, p => fade(submit, 1 - 0.65 * Math.sin(Math.PI * p))),
-
-    // Hover, click the taskbar icon and slide the browser up over the desktop.
-    scene(desktop, 5480, 5670, 6520, 6600),
-    track(5480, 5670, p => move(desktop, 0, 10 * (1 - ease(p)))),
-    track(5540, 6020, p => move(pointer, 76 - 20 * ease(p), 19 + 21 * ease(p))),
-    track(5760, 6200, p => {
-      const lift = ease(range(p, 0, 0.55)) - ease(range(p, 0.72, 1));
-      launcher.setAttribute("transform", `translate(0 ${-6 * lift}) scale(${1 + lift})`);
-    }),
-    track(6140, 6580, p => {
-      move(chrome, 0, 60 * (1 - ease(p)));
-      fade(chrome, ease(range(p, 0, 0.3)));
-    }),
-    track(6600, 7260, p => {
-      loading.setAttribute("stroke-dashoffset", 100 * (1 - ease(p)));
-      fade(loading, 1 - ease(range(p, 0.8, 1)));
-    }),
-    track(6990, 7370, p => {
-      fade(github, ease(p));
-      if (p === 1) stage.classList.add("github-ready");
+    track(3760, 4120, p => fade(wallpaper, ease(p))),
+    track(4020, 4430, p => fade(veil, ease(p))),
+    track(4090, 4490, p => {
+      fade(login, ease(p));
+      move(login, 0, 3.5 * (1 - p) ** 3);
     }),
   ];
 }
 
-function assembly(parts, stage) {
+function assembly(parts) {
   const { monitor, tower, keys, chair } = parts;
   // Wrap the peripherals so the arrival leaves their isometric transforms intact.
   const [board, pad, pointer] = keys.children;
@@ -175,7 +141,7 @@ function assembly(parts, stage) {
     arrive(mouse, 0.69, 0.88, 0, -125),
     arrive(chair, 0.745, 0.97, -90, 90 / Math.sqrt(3)),
   ];
-  const display = boot(parts, stage);
+  const display = boot(parts);
   return elapsed => {
     for (const paint of tracks) paint(elapsed / 3200);
     for (const paint of display) paint(elapsed);
@@ -234,7 +200,7 @@ function initAssembly(stage) {
     try {
       start ??= now;
       const elapsed = now - start;
-      if (elapsed >= 7900) return stop();
+      if (elapsed >= signInEnd) return stop();
       render(elapsed);
       frame = requestAnimationFrame(tick);
     } catch (error) {
@@ -253,7 +219,7 @@ function initAssembly(stage) {
       clearTimeout(timeout);
       const next = document.adoptNode(artwork);
       if (image.clientWidth <= 240) next.setAttribute("stroke-width", 3);
-      render = assembly(prepare(next), stage);
+      render = assembly(prepare(next));
       render(start === undefined ? 0 : performance.now() - start);
       if (svg) {
         svg.replaceWith(next);
