@@ -89,7 +89,7 @@ const browser = `
   ${chromeIcon(50, 29, 24)}
   <g data-part="github" opacity="1">
     <path fill="#0d1117" d="M0 0H100V60H0Z"/>
-    <path fill="#f0f6fc" transform="translate(36 12.8) scale(.109375 .13)" d="${github}"/>
+    <path fill="#f0f6fc" transform="translate(50 29) scale(.078125 .09375) translate(-128 -125)" d="${github}"/>
   </g>
   <g data-part="toolbar">
     <path d="M0 0H100V19Q50 -1 0 19Z" fill="#30343b"/>

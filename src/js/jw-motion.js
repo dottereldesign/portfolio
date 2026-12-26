@@ -107,7 +107,7 @@ function arrive(el, start, end, x, y) {
 
 // Monitor cues are in milliseconds. They run alongside the original 3.2s
 // assembly so a longer login never slows the JW or the desk accessories.
-function boot(parts) {
+function boot(parts, stage) {
   const { screen, acer, spinner, wallpaper, login, password, submit,
     desktop, launcher, pointer, chrome, loading, github } = parts;
   // Reveal the wallpaper along the bezel's curve without stretching it.
@@ -151,7 +151,10 @@ function boot(parts) {
       loading.setAttribute("stroke-dashoffset", 100 * (1 - ease(p)));
       fade(loading, 1 - ease(range(p, 0.8, 1)));
     }),
-    track(6990, 7370, p => fade(github, ease(p))),
+    track(6990, 7370, p => {
+      fade(github, ease(p));
+      if (p === 1) stage.classList.add("github-ready");
+    }),
   ];
 }
 
@@ -180,7 +183,7 @@ function assembly(parts, stage) {
       for (const light of lights) fade(light, ease(p));
     }),
   ];
-  const display = boot(parts);
+  const display = boot(parts, stage);
   return elapsed => {
     for (const paint of tracks) paint(elapsed / 3200);
     for (const paint of display) paint(elapsed);
@@ -258,7 +261,7 @@ async function initAssembly(stage) {
     }
 
     render(0);
-    stage.append(svg);
+    image.after(svg);
     performance.mark("jw:assembly:start");
     stage.classList.add("is-ready", "is-playing");
     frame = requestAnimationFrame(tick);

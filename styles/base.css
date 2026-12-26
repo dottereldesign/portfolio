@@ -258,6 +258,47 @@ html[data-theme="dark"] .hero__stage::before { background: #363733; }
 }
 .hero__stage.is-playing .hero__mark { visibility: hidden; }
 html[data-theme="light"] .hero__motion .lit { display: none; }
+/* The projected centre of the GitHub logo is (214, 268.17). The illustration
+   is centred vertically, so offset from its centre in units of its width. */
+.hero__github {
+  position: absolute;
+  left: 36.115%;
+  top: 50%;
+  width: 4.8%;
+  aspect-ratio: 1;
+  margin: calc(-5.32% - 2.4%) 0 0 -2.4%;
+  pointer-events: auto;
+}
+html.js .hero__stage:not(.is-ready) .hero__github,
+.hero__stage.is-playing:not(.github-ready) .hero__github { visibility: hidden; }
+/* Darken only the white mark. The surrounding GitHub canvas is already
+   darker in every channel, so it stays intact across both SVG renderings. */
+.hero__github::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: skewY(30deg);
+  background: #58a6ff;
+  mix-blend-mode: darken;
+  opacity: 0;
+}
+.hero__github:is(:hover, :focus-visible, :active)::before { opacity: 1; }
+.hero__github:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+.hero__github::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
+@media (any-pointer: coarse) {
+  .hero__github::after { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero__github::before { transition: opacity 150ms ease; }
+}
 /* The overlay shares the illustration's viewBox, even when the stage is taller. */
 .lamp-rig {
   position: absolute;

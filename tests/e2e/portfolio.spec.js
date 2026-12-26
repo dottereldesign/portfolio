@@ -818,8 +818,45 @@ test("the monitor boots Acer, reveals the fixed login wallpaper and opens GitHub
   await advanceTo(6600);
   await expect(layer("chrome")).toHaveCSS("opacity", "1");
   await expect(layer("github")).toHaveCSS("opacity", "0");
+  await expect(page.locator(".hero__github")).toBeHidden();
   await advanceTo(7500);
   await expect(layer("github")).toHaveCSS("opacity", "1");
+  await advanceTo(8000);
+  await expect(page.locator(".hero__github")).toBeVisible();
+});
+
+test("the monitor GitHub link aligns with the mark and changes colour on focus and hover", async ({ page, context }) => {
+  await page.goto("/");
+  const link = page.locator("a.hero__github");
+  await expect(link).toHaveAccessibleName(/GitHub/i);
+  await expect(link).toHaveAttribute("target", "_blank");
+  const image = page.locator(".hero__mark");
+  await image.evaluate(img => img.decode());
+  for (const width of [390, 1366]) {
+    await resizeHero(page, width, 844);
+    const art = await image.boundingBox();
+    const hit = await link.boundingBox();
+    expect(Math.abs(hit.x + hit.width / 2 - (art.x + art.width * 0.36115))).toBeLessThan(2);
+    expect(Math.abs(hit.y + hit.height / 2 - (art.y + art.height * 0.4297))).toBeLessThan(2);
+  }
+
+  // Sample just the mark, excluding the focus ring around the larger hit area.
+  const hit = await link.boundingBox();
+  const clip = { x: hit.x + hit.width / 2 - 7, y: hit.y + hit.height / 2 - 7, width: 14, height: 14 };
+  const pixels = () => page.screenshot({ clip, animations: "disabled" });
+  const idle = await pixels();
+  await link.focus();
+  expect((await pixels()).equals(idle)).toBe(false);
+  await link.blur();
+  await link.hover();
+  expect((await pixels()).equals(idle)).toBe(false);
+
+  const destination = "https://github.com/dottereldesign";
+  await expect(link).toHaveAttribute("href", destination);
+  await context.route(destination, route => route.fulfill({ body: "Portfolio" }));
+  const [tab] = await Promise.all([page.waitForEvent("popup"), link.click()]);
+  await expect(tab).toHaveURL(destination);
+  await tab.close();
 });
 
 test("the hero stacks the JW, availability, name and roles on phones and tablets", async ({ page }) => {
