@@ -1,10 +1,10 @@
 // Build the JW workstation with node scripts/build-jw-desks.mjs.
 // Use the lower JW from the isometric mark as the work surface.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { monitorScreen } from "./jw-monitor.mjs";
 const assets = new URL("../assets/", import.meta.url);
 const source = await readFile(new URL("jw-isometric.svg", assets), "utf8");
 const out = new URL("jw-desks/", assets);
-const spectrum = await readFile(new URL("jw-spectrum.svg", assets), "utf8");
 await mkdir(out, { recursive: true });
 const roof = '  <use href="#plate"/>';
 if (!source.includes(roof)) throw new Error("Upper JW plate missing");
@@ -70,11 +70,6 @@ function block(x, y, l, r, h, left = silver, right = shade, top = paper) {
   path(`M${a}L${xy(x - l + r, y - (l + r) * k - h)} ${c} ${b}Z`, top);
 }
 
-function wallpaper() {
-  // Embed the artwork so the standalone workstation needs no external assets.
-  draw(spectrum.match(/<g\b[\s\S]*<\/g>/)[0]);
-}
-
 const centre = 113;
 
 function monitor() {
@@ -88,9 +83,9 @@ function monitor() {
     path("M0 0Q60 -20 120 0V54Q60 34 0 54Z", ink);
 
     // The 3440:1440 panel spans 100 × 50 units plus 10 of bow. Clip the
-    // wallpaper and the assembly's 100 × 60 power-on effect together.
+    // startup sequence and the final browser window to the same glass.
     draw('<clipPath id="jw-ultrawide"><path d="M0 10Q50 -10 100 10V60Q50 40 0 60Z"/></clipPath>');
-    group("translate(2 -8.2) scale(1.16 .9712)", () => part("screen", wallpaper),
+    group("translate(2 -8.2) scale(1.16 .9712)", () => part("screen", () => draw(monitorScreen)),
       'clip-path="url(#jw-ultrawide)"');
     path("M57 42h6", "none", metal, 0.9);
     dot(116, 50.7, 0.7, pearl, "none");

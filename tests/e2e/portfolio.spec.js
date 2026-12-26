@@ -673,7 +673,7 @@ test("reduced motion keeps the J-shaped workstation still, including on old conc
   }
 });
 
-test("old screen links show only Spectrum without a picker or preview", async ({ page }) => {
+test("old screen links show GitHub in Chrome without a picker or preview", async ({ page }) => {
   await page.goto("/?screen=20");
   await expect(page.locator(".screen-picker, .screen-preview, .screen-controls")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /previous screen|next screen|enlarge screen/i })).toHaveCount(0);
@@ -685,12 +685,15 @@ test("old screen links show only Spectrum without a picker or preview", async ({
 
   await page.goto(await page.locator(".hero__mark").evaluate(image => image.currentSrc));
   const screen = page.locator('[data-part="screen"]');
-  await expect(screen.locator(":scope > *")).toHaveCount(1);
-  await expect(screen.locator("title")).toHaveText(["Spectrum"]);
-  const wallpaper = await screen.locator("stop[stop-color]").evaluateAll(stops =>
-    stops.map(stop => stop.getAttribute("stop-color").toLowerCase()),
-  );
-  expect(wallpaper).toEqual(expect.arrayContaining(["#fabc1c", "#ff833e", "#1877f2", "#0dbdf6"]));
+  // This standalone SVG is also the reduced-motion and post-animation frame.
+  const chrome = screen.locator('[data-part="chrome"]');
+  const github = chrome.locator('[data-part="github"]');
+  await expect(chrome).toHaveCSS("opacity", "1");
+  await expect(github).toHaveCSS("opacity", "1");
+  await expect(github.locator('[fill="#0d1117"]').first()).toBeVisible();
+  for (const part of ["acer", "wallpaper", "login", "desktop"]) {
+    await expect(screen.locator(`[data-part="${part}"]`)).toHaveCSS("opacity", "0");
+  }
 });
 
 test("old chair links keep the mesh chair in place without a mat or controls", async ({ page }) => {
@@ -757,7 +760,7 @@ test("legacy motion links use Cascade and work links skip the assembly", async (
   expect(placement[0]).toBeCloseTo(1 / Math.sqrt(3), 3);
   expect(placement[1]).toBeCloseTo(181, 1);
   expect(placement[2]).toBeCloseTo(294.68, 1);
-  await page.clock.fastForward(2000);
+  await page.clock.fastForward(5500);
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
   await expect(stage).not.toHaveClass(/is-playing/);
   await expect(stage.locator("img.hero__mark")).toBeVisible();
@@ -768,31 +771,55 @@ test("legacy motion links use Cascade and work links skip the assembly", async (
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
 });
 
-test("the monitor uncovers the full-size Spectrum wallpaper inside the curved bezel", async ({ page }) => {
+test("the monitor boots Acer, reveals the fixed login wallpaper and opens GitHub in Chrome", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const now = Date.now();
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 60_000);
   await page.goto("/");
   const screen = page.locator('.hero__motion [data-part="screen"]');
-  await expect(screen.locator("title")).toHaveText(["Spectrum"]);
   const display = screen.locator("..");
   await expect(display).toHaveAttribute("clip-path", "url(#jw-ultrawide)");
-  await expect(display.locator(":scope > rect")).toHaveCount(0);
-  await expect(screen).toHaveAttribute("clip-path", "url(#jw-screen-reveal)");
+  const layer = name => screen.locator(`[data-part="${name}"]`);
+  const wallpaper = layer("wallpaper");
+  await expect(wallpaper).toHaveAttribute("clip-path", "url(#jw-screen-reveal)");
   const edge = display.locator("#jw-screen-reveal path");
   const offset = () => edge.evaluate(el => el.transform.baseVal.getItem(0).matrix.f);
-  await page.clock.fastForward(20);
+  await page.clock.fastForward(20); // Establish the first frame.
+  let elapsed = 0;
+  async function advanceTo(ms) {
+    await page.clock.fastForward(ms - elapsed);
+    elapsed = ms;
+  }
+
+  await advanceTo(2900);
+  await expect(layer("acer")).toHaveCSS("opacity", "1");
+  await expect(layer("login")).toHaveCSS("opacity", "0");
   expect(await offset()).toBeCloseTo(0);
-  await page.clock.fastForward(2700);
+
+  await advanceTo(4050);
   const halfway = await offset();
   expect(halfway).toBeGreaterThan(0);
   expect(halfway).toBeLessThan(52);
-  await expect(screen).not.toHaveAttribute("transform");
-  const revealing = await screen.boundingBox();
-  await page.clock.fastForward(400);
+  const revealing = await wallpaper.boundingBox();
+  await advanceTo(4900);
   expect(await offset()).toBeCloseTo(52);
-  expect(await screen.boundingBox()).toEqual(revealing);
+  expect(await wallpaper.boundingBox()).toEqual(revealing);
+  await expect(wallpaper).toHaveCSS("opacity", "1");
+  await expect(layer("acer")).toHaveCSS("opacity", "0");
+  await expect(layer("login")).toHaveCSS("opacity", "1");
+  await expect(layer("password")).toBeVisible();
+  await expect(layer("chrome")).toHaveCSS("opacity", "0");
+
+  await advanceTo(5900);
+  await expect(layer("login")).toHaveCSS("opacity", "0");
+  await expect(layer("desktop")).toHaveCSS("opacity", "1");
+  await expect(layer("chrome")).toHaveCSS("opacity", "0");
+  await advanceTo(6600);
+  await expect(layer("chrome")).toHaveCSS("opacity", "1");
+  await expect(layer("github")).toHaveCSS("opacity", "0");
+  await advanceTo(7500);
+  await expect(layer("github")).toHaveCSS("opacity", "1");
 });
 
 test("the hero stacks the JW, availability, name and roles on phones and tablets", async ({ page }) => {
