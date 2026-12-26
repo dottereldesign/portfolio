@@ -34,7 +34,7 @@ export function peripherals(p) {
   // Equal offsets on both axes give a vertical edge in projection.
   const keyboard = rect(0, 0, 51, 21, 2.5, p.side) +
     group("translate(-1 -1)", rect(0, 0, 51, 21, 2.5, p.shell) + keys(p));
-  const pad = rect(0, 0, 23, 24, 3.4, p.side);
+  const pad = rect(0, 0, 23, 24, 3.4, p.yellow);
   const wheel = group("translate(4.1 -4.6) rotate(-26)",
     rect(-1.99, -.93, 3.98, 1.86, .92, p.ink, .4) +
     rect(-1.53, -.86, 3.06, 1.28, .6, p.dark, .24));

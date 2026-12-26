@@ -263,7 +263,6 @@ html[data-theme="dark"] .hero__stage::before { background: #2c2f2f; }
   pointer-events: none;
 }
 .hero__stage.has-art .hero__mark { opacity: 0; }
-.hero__art [data-part="screen"] > g > [data-part] { filter: grayscale(1); }
 .hero__power, .hero__moogle {
   position: absolute;
   translate: -50% -50%;
@@ -280,7 +279,6 @@ html[data-theme="dark"] .hero__stage::before { background: #2c2f2f; }
   touch-action: manipulation;
 }
 .hero__power:focus-visible, .hero__moogle:focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: 3px; }
-.hero__power[aria-disabled="true"] { cursor: default; }
 @media (prefers-reduced-motion: no-preference) {
   .hero__art [data-part="glow"] { transition: opacity 260ms ease-out; }
   html.js .hero__stage:not(.is-ready) .hero__mark {

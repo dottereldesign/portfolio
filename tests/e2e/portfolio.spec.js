@@ -762,7 +762,10 @@ test("the JW stays Ivory even on old palette links", async ({ page }) => {
     await expect(page.getByRole("button", { name: /JW colours/ })).toHaveCount(0);
     await expect(art.locator('#plate polygon:not([fill^="url"])').first()).toHaveCSS("fill", "rgb(255, 254, 249)");
     await expect(art.locator("#plate stop").first()).toHaveCSS("stop-color", "rgb(226, 225, 222)");
-    await expect(art.locator('[data-part="pad"] rect')).toHaveCSS("fill", "rgb(197, 197, 195)");
+    await expect(art.locator('[data-part="pad"] rect')).toHaveCSS("fill", "rgb(250, 188, 28)");
+    const lights = art.locator('[data-part="power-light"] circle');
+    await expect(lights).toHaveCount(2);
+    for (const light of await lights.all()) await expect(light).toHaveCSS("fill", "rgb(250, 188, 28)");
     await expect(art.locator('[data-part="chair"] ellipse').first()).toHaveCSS("fill", "rgb(142, 143, 144)");
   }
 });
@@ -918,7 +921,7 @@ test("legacy motion links use Cascade and work links skip the assembly", async (
   await expectPcOff(stage);
 });
 
-test("keyboard activation after the tower lands starts a single boot from Acer to Jamie", async ({ page }) => {
+test("the tower boots from Acer to Jamie and can shut down or restart at any point", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const now = Date.now();
   await page.clock.install({ time: now });
@@ -934,9 +937,10 @@ test("keyboard activation after the tower lands starts a single boot from Acer t
   await page.clock.fastForward(2260);
   await expect(art).toHaveClass(/hero__motion/);
   await expectPcOff(art);
-  const power = page.getByRole("button", { name: "Turn on the PC" });
-  await power.focus();
-  await page.keyboard.press("Enter");
+  const power = page.locator(".hero__power");
+  await expect(power).toHaveAccessibleName("Turn on the PC");
+  await power.press("Enter");
+  await expect(power).toHaveAccessibleName("Turn off the PC");
   await expect(art.locator('[data-part="power-light"]')).toHaveCSS("opacity", "1");
   await page.clock.fastForward(20);
   let elapsed = 0;
@@ -947,6 +951,7 @@ test("keyboard activation after the tower lands starts a single boot from Acer t
 
   await advanceTo(300);
   expect(await opacity("acer")).toBe(1);
+  await expect(layer("acer")).toHaveCSS("filter", "none");
   expect(await opacity("wallpaper")).toBe(0);
   expect(await opacity("login")).toBe(0);
   const pose = await layer("spinner").getAttribute("transform");
@@ -966,13 +971,29 @@ test("keyboard activation after the tower lands starts a single boot from Acer t
   await advanceTo(2200);
   expect(await layer("wallpaper").boundingBox()).toEqual(size);
   await expectSoundLogin(art);
+  for (const part of ["wallpaper", "login"]) await expect(layer(part)).toHaveCSS("filter", "none");
   for (const part of ["desktop", "password", "launcher", "chrome", "github"]) await expect(layer(part)).toHaveCount(0);
   const tower = await art.locator('[data-part="tower"]').boundingBox();
   await page.mouse.click(tower.x + tower.width / 2, tower.y + tower.height / 2);
-  await advanceTo(2700);
+  await expectPcOff(art);
+  await expect(power).toHaveAccessibleName("Turn on the PC");
+
+  // Interrupt the second boot and wait past its deadline to catch stale frames.
+  await power.press("Enter");
+  await page.clock.fastForward(20);
+  await page.clock.fastForward(300);
+  expect(await opacity("acer")).toBe(1);
+  expect(await opacity("login")).toBe(0);
+  await power.press("Space");
+  await expectPcOff(art);
+  await page.clock.fastForward(3000);
+  await expectPcOff(art);
+  await expect(power).toHaveAccessibleName("Turn on the PC");
+  await power.press("Enter");
+  await page.clock.fastForward(20);
+  await page.clock.fastForward(2200);
   await expectSoundLogin(art);
-  await advanceTo(9000);
-  await expectSoundLogin(art);
+  await expect(power).toHaveAccessibleName("Turn off the PC");
   await expect(page.locator(".hero__motion, .hero__github")).toHaveCount(0);
 });
 
@@ -1047,7 +1068,7 @@ test("the JW keeps its static 74% disc and 80% ring across themes and screen siz
   }
 });
 
-test("only the tower turns on the PC at mobile size and reduced motion skips boot", async ({ page }) => {
+test("only the tower toggles the PC on mobile and reduced motion skips boot", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const now = Date.now();
   await page.clock.install({ time: now });
@@ -1070,7 +1091,11 @@ test("only the tower turns on the PC at mobile size and reduced motion skips boo
   }
   await clickPart("tower");
   await expectSoundLogin(art);
+  await expect(page.getByRole("button", { name: "Turn off the PC" })).toBeEnabled();
   await expect(page.locator(".hero__motion")).toHaveCount(0);
+  await clickPart("tower");
+  await expectPcOff(art);
+  await expect(page.getByRole("button", { name: "Turn on the PC" })).toBeEnabled();
   await clickPart("tower");
   await expectSoundLogin(art);
 });

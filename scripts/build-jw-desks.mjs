@@ -12,7 +12,7 @@ const source = await readFile(new URL("jw-isometric.svg", assets), "utf8");
 // Both the static image and the animated workstation use the Ivory finish.
 const ivory = {
   ink: "#2c2f2f", paper: "#fffef9", shell: "#e2e1de", side: "#c5c5c3",
-  trim: "#aaa9aa", accent: "#727677", dark: "#424548",
+  trim: "#aaa9aa", accent: "#727677", dark: "#424548", yellow: "#fabc1c",
 };
 const upholstery = {
   ...ivory, shell: ivory.paper, side: ivory.shell, dark: "#8e8f90", ink: "#595d60",

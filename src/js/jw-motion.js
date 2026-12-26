@@ -144,12 +144,15 @@ function assembly(parts) {
 // either sequence, finish it immediately without changing the power state.
 function play(duration, reduce, draw, complete) {
   let start, frame;
-  function finish() {
+  function cancel() {
     cancelAnimationFrame(frame);
     reduce.removeEventListener("change", finish);
     window.removeEventListener("pagehide", finish);
+  }
+  function finish() {
+    cancel();
     draw(duration);
-    complete();
+    complete?.();
   }
   function tick(now) {
     start ??= now;
@@ -162,6 +165,7 @@ function play(duration, reduce, draw, complete) {
   reduce.addEventListener("change", finish);
   window.addEventListener("pagehide", finish);
   frame = requestAnimationFrame(tick);
+  return cancel;
 }
 
 // Align each native button with its part even when the stage has extra
@@ -179,15 +183,24 @@ function positionButton(button, part) {
 
 function setupPower(button, parts, reduce) {
   positionButton(button, parts.tower);
+  const tracks = boot(parts);
+  const draw = elapsed => {
+    for (const paint of tracks) paint(elapsed);
+  };
+  let powered = false;
+  let cancelBoot;
   button.addEventListener("click", () => {
-    button.setAttribute("aria-disabled", "true");
-    button.setAttribute("aria-label", "PC starting");
-    fade(parts["power-light"], 1);
-    const tracks = boot(parts);
-    play(2120, reduce, elapsed => {
-      for (const paint of tracks) paint(elapsed);
-    }, () => button.setAttribute("aria-label", "PC on, Jamie’s sign-in screen"));
-  }, { once: true });
+    powered = !powered;
+    button.setAttribute("aria-label", powered ? "Turn off the PC" : "Turn on the PC");
+    fade(parts["power-light"], powered ? 1 : 0);
+    if (powered) {
+      cancelBoot = play(2120, reduce, draw);
+    } else {
+      // Reset every screen layer, even when powered off during startup.
+      cancelBoot?.();
+      draw(0);
+    }
+  });
 }
 
 async function initWorkstation(stage) {
