@@ -1,20 +1,19 @@
-import { setupHeroPicker } from "./hero-picker.js?v=moogle-1";
+import { setupHeroPicker } from "./hero-picker.js?v=intros-1";
 
-const title = document.querySelector(".hero__title span");
+const intro = document.querySelector(".hero__intro");
 const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const randomBetween = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
 function scrambleText(element) {
   const text = element.textContent.trim();
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const pending = [];
 
   function setRandomGlyph(letter) {
     letter.dataset.random = characters[randomBetween(0, characters.length - 1)];
   }
 
-  // Keep each real glyph in flow. The temporary digits sit over it so a
-  // changed stylistic set or late font load never leaves stale letter widths.
+  // The temporary digits sit over each real glyph so the name keeps its width.
   const letters = [...text].map((character) => {
     const letter = document.createElement("span");
     letter.className = "scramble-character";
@@ -24,7 +23,7 @@ function scrambleText(element) {
     glyph.className = "scramble-glyph";
     glyph.textContent = character;
     letter.appendChild(glyph);
-    if (!reducedMotion && character !== " ") {
+    if (character !== " ") {
       setRandomGlyph(letter);
       pending.push({ letter, resolveAt: randomBetween(10, 42) });
     }
@@ -32,7 +31,6 @@ function scrambleText(element) {
   });
 
   element.replaceChildren(...letters);
-  element.classList.add("is-scramble-ready");
   if (!pending.length) return;
 
   performance.mark("jw:scramble:start");
@@ -69,11 +67,15 @@ function scrambleText(element) {
   };
 }
 
-if (title) {
+if (intro) {
+  const greeting = intro.querySelector(".hero__greeting");
+  const bio = intro.querySelector(".hero__bio");
+  const initial = { greeting: greeting.textContent, bio: bio.textContent };
   let finish;
-  setupHeroPicker(document.querySelector(".lettering-picker"), "lettering", value => {
+  setupHeroPicker(document.querySelector(".intro-picker"), "intro", option => {
     finish?.();
-    title.parentElement.style.fontFeatureSettings = `"ss${value.padStart(2, "0")}"`;
+    greeting.textContent = option.dataset.greeting ?? initial.greeting;
+    bio.textContent = option.dataset.bio ?? initial.bio;
   });
-  finish = scrambleText(title);
+  finish = scrambleText(intro.querySelector(".hero__name"));
 }

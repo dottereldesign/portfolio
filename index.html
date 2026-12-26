@@ -86,8 +86,8 @@
     <link rel="preload" href="assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/dm-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="assets/fonts/jw-lettering.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/fonts/fonts.css?v=lettering-1" />
+    <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/fonts/fonts.css?v=inter-1" />
     <script>
       (() => {
         document.documentElement.classList.add("js");
@@ -100,10 +100,9 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=desk-hover" />
-    <link rel="modulepreload" href="src/js/text-scramble.js?v=moogle-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=inter-1" />
+    <link rel="modulepreload" href="src/js/text-scramble.js?v=intros-1" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=moogle-theme" />
-    <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
   </head>
   <body id="top">
     <div class="page-frame" aria-hidden="true"></div>
@@ -191,25 +190,32 @@
     <main class="hero" aria-labelledby="hero-title">
       <section class="hero__content">
         <p class="eyebrow eyebrow--status eyebrow--availability"><span class="status-dot" aria-hidden="true"></span> Available for work</p>
-        <h1 id="hero-title" class="hero__title" aria-label="Jamie Wilson"><span aria-hidden="true">Jamie Wilson</span></h1>
-        <p class="hero__role"><span>Designer,</span> <span>Developer,</span> <span>AI Engineer</span></p>
+        <h1 id="hero-title" class="hero__title" aria-label="Designer, Developer, AI Engineer">
+          <span>Designer</span>
+          <span>Developer</span>
+          <span>AI Engineer</span>
+        </h1>
+        <p class="hero__intro" aria-live="polite" aria-atomic="true">
+          <strong><span class="hero__greeting">Hello, I’m</span> <span class="hero__name">Jamie Wilson</span>.</strong>
+          <span class="hero__bio">I build websites that bring in enquiries and tools that cut down on admin.</span>
+        </p>
         <div class="hero__pickers">
-          <div class="lettering-picker" role="group" aria-label="Hero lettering">
-            <label for="hero-lettering">Lettering</label>
-            <button type="button" aria-label="Previous lettering" data-step="-1">←</button>
-            <select id="hero-lettering" aria-label="Name lettering">
-              <option value="1">01 Signature</option>
-              <option value="2">02 Monolith</option>
-              <option value="3">03 Soft Cut</option>
-              <option value="4">04 Sprint</option>
-              <option value="5">05 Split</option>
-              <option value="6">06 Slab</option>
-              <option value="7">07 Circuit</option>
-              <option value="8">08 Mono</option>
-              <option value="9">09 Inline</option>
-              <option value="10">10 Forward</option>
+          <div class="intro-picker" role="group" aria-label="Introduction preview">
+            <label for="hero-intro">Introduction</label>
+            <button type="button" aria-label="Previous introduction" data-step="-1">←</button>
+            <select id="hero-intro">
+              <option value="1">01 Business growth</option>
+              <option value="2" data-greeting="Hi, I’m" data-bio="I can design, build and launch the features your customers ask for.">02 Product delivery</option>
+              <option value="3" data-greeting="Kia ora, I’m" data-bio="I build prototypes so you can test demand before investing in a product.">03 Testing demand</option>
+              <option value="4" data-greeting="Hello, I’m" data-bio="I connect your website to your CRM so your sales team can respond faster.">04 Sales follow-up</option>
+              <option value="5" data-greeting="Hi, I’m" data-bio="I can use AI to flag urgent enquiries so your team can respond sooner.">05 Practical AI</option>
+              <option value="6" data-greeting="Hello, I’m" data-bio="I make it easier for customers to get a quote, book or buy from you.">06 Online sales</option>
+              <option value="7" data-greeting="Kia ora, I’m" data-bio="I build sites your marketing team can update without waiting on a developer.">07 Marketing</option>
+              <option value="8" data-greeting="Hi, I’m" data-bio="I use support tickets to spot and fix the issues customers keep calling about.">08 Support costs</option>
+              <option value="9" data-greeting="Hello, I’m" data-bio="I connect your systems so staff only have to enter customer details once.">09 Less admin</option>
+              <option value="10" data-greeting="Hi, I’m" data-bio="I can handle design, development and launch for your next client project.">10 Client work</option>
             </select>
-            <button type="button" aria-label="Next lettering" data-step="1">→</button>
+            <button type="button" aria-label="Next introduction" data-step="1">→</button>
           </div>
         </div>
         <div class="hero__stage">
@@ -223,15 +229,15 @@
         <div class="hero__study-grid">
           <article class="hero__study-item hero__study-item--bronze">
             <p>Certificate</p>
-              <h2>Information Technology Essentials</h2>
+            <h2>Information Technology Essentials</h2>
           </article>
           <article class="hero__study-item hero__study-item--silver">
             <p>Diploma</p>
-              <h2>Web Development &amp; Design</h2>
+            <h2>Web Development &amp; Design</h2>
           </article>
           <article class="hero__study-item hero__study-item--gold">
             <p>Bachelor of ICT</p>
-              <h2>Software Development</h2>
+            <h2>Software Development</h2>
           </article>
         </div>
       </section>
@@ -563,6 +569,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=moogle-theme"></script>
+    <script type="module" src="script.js?v=intros-1"></script>
   </body>
 </html>

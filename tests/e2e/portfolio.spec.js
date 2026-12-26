@@ -22,13 +22,13 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await page.goto("/");
 
   await expect(page).toHaveTitle("Jamie Wilson | Christchurch Web Developer");
-  await expect(page.getByRole("heading", { level: 1, name: "Jamie Wilson" })).toBeVisible();
+  const title = page.getByRole("heading", { level: 1, name: "Designer, Developer, AI Engineer", exact: true });
+  await expect(title).toBeVisible();
+  await expect(title.locator(":scope > span")).toHaveText(["Designer", "Developer", "AI Engineer"]);
+  expect(await title.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   await expect(page.locator(".hero__content .eyebrow--availability")).toHaveText("Available for work");
-  const role = page.locator(".hero__title + p.hero__role");
-  await expect(role).toBeVisible();
-  await expect(role).toHaveText("Designer, Developer, AI Engineer");
-  expect(await role.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
-  await expect(page.locator(".hero__intro, .hero__content .cta")).toHaveCount(0);
+  await expect(page.locator(".hero__title + p.hero__intro .hero__name")).toHaveText("Jamie Wilson");
+  await expect(page.locator(".hero__role, .lettering-picker, .hero__content .cta")).toHaveCount(0);
   await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
   await expect(page.locator(".site-footer nav a")).toHaveText([/Email/, /Phone/, /LinkedIn/, /GitHub/]);
 
@@ -307,11 +307,10 @@ test("the name scrambles and the roles enter in order on mobile, tablet and desk
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    const title = page.locator(".hero__title > span");
-    await expect(title).toHaveClass(/is-scramble-ready/);
-    await expect(title.locator(".scramble-character")).toHaveCount(12);
-    await expect(title.locator(".scramble-space")).toHaveCount(1);
-    const roles = page.locator(".hero__role span");
+    const name = page.locator(".hero__intro .hero__name");
+    await expect(name.locator(".scramble-character")).toHaveCount(12);
+    await expect(name.locator(".scramble-space")).toHaveCount(1);
+    const roles = page.locator(".hero__title > span");
     const delays = await roles.evaluateAll(items => items.map(item => {
       const style = getComputedStyle(item);
       return style.animationName === "hero-role-in" ? parseFloat(style.animationDelay) : 0;
@@ -629,39 +628,51 @@ async function resizeHero(page, width, height) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
-test("all ten name lettering styles fit the hero and the arrows wrap around", async ({ page }) => {
+test("the hero, introduction controls and education use variable Inter", async ({ page }) => {
   await page.goto("/");
-  const picker = page.getByRole("combobox", { name: "Name lettering" });
-  const title = page.getByRole("heading", { level: 1, name: "Jamie Wilson", exact: true });
-  await expect(title.locator(":scope > span")).toBeVisible();
+  const weights = await page.evaluate(async () => (await document.fonts.load("600 24px Inter")).map(face => face.weight));
+  expect(weights).toContain("100 900");
+  const copy = page.locator([
+    ".hero__content .eyebrow", ".hero__title > span", ".hero__intro", ".hero__name",
+    ".hero__pickers :is(label, select, button)", ".hero__study-item :is(p, h2)",
+  ].join(", "));
+  for (const item of await copy.all()) await expect(item).toHaveCSS("font-family", /^"?Inter"?(,|$)/);
+});
+
+test("all ten introductions fit the hero and the arrows wrap around", async ({ page }) => {
+  await page.goto("/");
+  const picker = page.getByRole("combobox", { name: "Introduction" });
+  const intro = page.locator(".hero__intro");
+  await expect(picker).toHaveValue("1");
   await expect(picker.locator("option")).toHaveCount(10);
-  const fonts = await page.evaluate(async () => (await document.fonts.load('600 100px "JW Lettering"', 'Jamie Wilson')).length);
-  expect(fonts).toBe(1);
-  for (const width of [390, 1366]) {
+  for (const width of [320, 390, 1366]) {
     await resizeHero(page, width, 844);
     const frame = await page.locator(".page-frame").boundingBox();
-    const right = width === 390 ? frame.x + frame.width : (await page.locator(".hero__mark").boundingBox()).x;
-    const styles = new Set();
+    const right = width <= 390 ? frame.x + frame.width : (await page.locator(".hero__mark").boundingBox()).x;
+    const controlsY = (await picker.boundingBox()).y;
+    const copies = new Set();
     for (let choice = 1; choice <= 10; choice++) {
       await picker.selectOption(String(choice));
-      const name = await title.evaluate(async el => {
-        await document.fonts.ready;
-        const span = el.querySelector("span").getBoundingClientRect();
-        return { left: span.left, right: span.right, style: getComputedStyle(el).fontFeatureSettings };
-      });
-      styles.add(name.style);
-      expect(name.left).toBeGreaterThanOrEqual(frame.x);
-      expect(name.right).toBeLessThanOrEqual(right);
+      await expect(intro.locator(".hero__name")).toHaveText("Jamie Wilson");
+      copies.add(await intro.textContent());
+      const box = await intro.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(frame.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(right);
+      expect(await intro.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+      expect((await picker.boundingBox()).y).toBeCloseTo(controlsY, 0);
     }
-    expect(styles.size).toBe(10);
-    await page.getByRole("button", { name: "Next lettering", exact: true }).click();
+    expect(copies.size).toBe(10);
+    await page.getByRole("button", { name: "Next introduction" }).click();
     await expect(picker).toHaveValue("1");
-    await page.getByRole("button", { name: "Previous lettering", exact: true }).click();
+    expect(new URL(page.url()).searchParams.has("intro")).toBe(false);
+    await page.getByRole("button", { name: "Previous introduction" }).click();
     await expect(picker).toHaveValue("10");
+    expect(new URL(page.url()).searchParams.get("intro")).toBe("10");
   }
+  const last = await intro.textContent();
   await page.reload();
   await expect(picker).toHaveValue("10");
-  await expect(title).toHaveText("Jamie Wilson");
+  await expect(intro).toHaveText(last);
 });
 
 test("the header leaves 16px above and below the controls and 8px at the sides", async ({ page }) => {
@@ -682,12 +693,35 @@ test("the header leaves 16px above and below the controls and 8px at the sides",
   }
 });
 
+async function expectHeroCopy(page, { left, right, top, bottom }) {
+  const rows = await page.locator(".hero__title > span").evaluateAll(items => items.map(item => {
+    const range = document.createRange();
+    range.selectNodeContents(item);
+    return { display: getComputedStyle(item).display, lines: range.getClientRects().length, y: item.getBoundingClientRect().top };
+  }));
+  expect(rows).toHaveLength(3);
+  for (const row of rows) expect(row).toMatchObject({ display: "block", lines: 1 });
+  expect(rows[1].y).toBeGreaterThan(rows[0].y);
+  expect(rows[2].y).toBeGreaterThan(rows[1].y);
+
+  for (const selector of [".hero__content .eyebrow--availability", ".hero__title", ".hero__intro", ".hero__pickers"]) {
+    const item = page.locator(selector);
+    const box = await item.boundingBox();
+    expect(box.x, selector).toBeGreaterThanOrEqual(left);
+    expect(box.x + box.width, selector).toBeLessThanOrEqual(right);
+    expect(box.y, selector).toBeGreaterThanOrEqual(top);
+    expect(await item.evaluate(el => el.scrollWidth <= el.clientWidth), selector).toBe(true);
+    top = box.y + box.height;
+  }
+  expect(top).toBeLessThan(bottom);
+}
+
 test("the hero fits and matches the solid header in both themes", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const artwork = page.locator(".hero__mark");
   await artwork.evaluate(image => image.decode());
-  await expect(page.locator(".hero__title > span")).toHaveClass(/is-scramble-ready/);
+  await expect(page.locator(".hero__name")).toBeVisible();
   await expect(page.locator(".site-header")).toHaveCSS("background-image", "none");
   for (const theme of ["light", "dark"]) {
     if (theme === "dark") await page.locator("[data-theme-toggle]").click();
@@ -704,36 +738,23 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
     await expect(page.locator(".hero__model, .hero__dock-item")).toHaveCount(0);
     for (const [width, height] of [[1920, 1080], [1920, 844], [1440, 844], [1366, 768], [1024, 844], [801, 660]]) {
       await resizeHero(page, width, height);
-      const title = await page.locator(".hero__title > span").boundingBox();
       const mark = await artwork.boundingBox();
       const content = await page.locator(".hero__content").boundingBox();
       expect(mark.x).toBeCloseTo(content.x + content.width / 2, 0);
-      for (const picker of await page.locator(".hero__pickers [role=group]").all()) {
-        const box = await picker.boundingBox();
-        expect(box.x + box.width).toBeLessThanOrEqual(mark.x);
-      }
       await expect(page.locator(".hero__controls")).toHaveCount(0);
       const header = await page.locator(".site-header").boundingBox();
-      const availability = await page.locator(".hero__content .eyebrow--availability").boundingBox();
-      const role = await page.locator(".hero__role").boundingBox();
       const study = await page.locator(".hero__study").boundingBox();
       // On wide, short screens the qualifications can continue below the fold.
       expect(mark.y + mark.height).toBeLessThan(height);
       if (width / height <= 1.8) {
         expect((await page.locator(".hero").boundingBox()).height).toBeLessThan(height);
       }
-      expect(title.x + title.width).toBeLessThan(mark.x);
       const frame = await page.locator(".page-frame").boundingBox();
       const innerRight = frame.x + frame.width - 1; // Exclude the 1px border.
       expect(innerRight - (mark.x + mark.width)).toBeCloseTo(8, 0);
       expect(mark.y).toBeGreaterThan(header.y + header.height);
       expect(mark.y + mark.height).toBeLessThan(study.y);
-      expect(availability.y).toBeGreaterThan(header.y + header.height);
-      expect(availability.y + availability.height).toBeLessThanOrEqual(title.y);
-      expect(title.y + title.height).toBeLessThan(study.y);
-      expect(role.y).toBeGreaterThanOrEqual(title.y + title.height);
-      expect(role.y + role.height).toBeLessThan(study.y);
-      expect(role.x + role.width).toBeLessThanOrEqual(mark.x);
+      await expectHeroCopy(page, { left: content.x, right: mark.x, top: header.y + header.height, bottom: study.y });
     }
   }
 });
@@ -904,7 +925,7 @@ test("legacy motion links use Cascade and work links skip the assembly", async (
   const stage = page.locator(".hero__stage");
   await expect(stage.locator("svg.hero__art.hero__motion")).toBeVisible();
   await expect(page.locator(".eclipse-motion, .eclipse-picker, .motion-picker, .hero [data-replay]")).toHaveCount(0);
-  await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
+  await expect(page.getByRole("combobox", { name: "Introduction" })).toHaveValue("4");
   await expect(stage.locator('[data-part="mat"]')).toHaveCount(0);
   await expect(stage.locator('[data-part="chair"]')).toHaveCount(1);
   const faces = stage.locator('[data-part="lower"] [data-face]');
@@ -1029,9 +1050,9 @@ test("the tower boots from Acer to Jamie and can shut down or restart at any poi
   await expect(page.locator(".hero__motion, .hero__github")).toHaveCount(0);
 });
 
-test("the hero stacks the JW, availability, name and roles on phones and tablets", async ({ page }) => {
+test("the hero stacks the JW, availability, roles and introduction on phones and tablets", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".hero__title > span")).toHaveClass(/is-scramble-ready/);
+  await expect(page.locator(".hero__name")).toBeVisible();
   for (const [width, height] of [[320, 568], [390, 844], [393, 852], [430, 932], [600, 1024], [768, 1024], [1024, 1200], [844, 390], [800, 600]]) {
     await resizeHero(page, width, height);
     if (width <= 600 && height > width) {
@@ -1049,16 +1070,11 @@ test("the hero stacks the JW, availability, name and roles on phones and tablets
     }
     const header = await page.locator(".site-header").boundingBox();
     const study = await page.locator(".hero__study").boundingBox();
-    let bottom = header.y + header.height;
-    for (const selector of [".hero__mark", ".hero__content .eyebrow--availability", ".hero__title > span", ".hero__role"]) {
-      const part = await page.locator(selector).boundingBox();
-      expect(part.x).toBeGreaterThanOrEqual(0);
-      expect(part.x + part.width).toBeLessThanOrEqual(width);
-      expect(part.y, `${selector} at ${width}px`).toBeGreaterThanOrEqual(bottom);
-      bottom = part.y + part.height;
-    }
-    expect(bottom).toBeLessThan(study.y);
-    expect(study.y).toBeLessThan(height);
+    const mark = await page.locator(".hero__mark").boundingBox();
+    expect(mark.x).toBeGreaterThanOrEqual(0);
+    expect(mark.x + mark.width).toBeLessThanOrEqual(width);
+    expect(mark.y).toBeGreaterThanOrEqual(header.y + header.height);
+    await expectHeroCopy(page, { left: 0, right: width, top: mark.y + mark.height, bottom: study.y });
   }
 });
 

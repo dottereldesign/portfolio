@@ -46,7 +46,7 @@
   .hero__study-item + .hero__study-item::before { right: 0; bottom: auto; width: auto; height: 1px; transform: scaleX(1); transform-origin: left center; }
   .hero__study--reveal-ready .hero__study-item + .hero__study-item::before { transform: scaleX(0); }
   .hero__study--reveal-ready.is-visible .hero__study-item + .hero__study-item::before { transform: scaleX(1); }
-  .hero__study-item p { font-size: 0.56rem; }
+  .hero__study-item p { font-size: 0.625rem; }
   .hero__study-item h2 { font-size: 1rem; }
   .capability-showcase { padding-block: 5rem; }
   .capabilities__intro { gap: 2rem; padding-block: 3.25rem; }

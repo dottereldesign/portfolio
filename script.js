@@ -1,6 +1,6 @@
 import "./src/js/theme.js?v=moogle-theme";
 import "./src/js/navigation.js";
-import "./src/js/text-scramble.js?v=moogle-1";
+import "./src/js/text-scramble.js?v=intros-1";
 import "./src/js/jw-motion.js?v=moogle-theme";
 import "./src/js/section-reveals.js?v=activity-3";
 import "./src/js/story.js";

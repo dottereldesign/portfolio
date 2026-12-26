@@ -75,13 +75,6 @@ html[data-theme="light"] .toolkit-carousel__icon {
   .theme-switcher-grid .star { transition: opacity 320ms ease, background-color 320ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
 }
 
-html[data-theme="light"] .hero__title {
-  width: max-content;
-  color: var(--ink);
-  background: none;
-  -webkit-text-fill-color: currentColor;
-}
-
 html[data-theme="light"] .hero__side-rail {
   color: rgba(25, 26, 23, 0.62);
 }
