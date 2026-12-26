@@ -57,6 +57,17 @@
   .hero__content .eyebrow--availability { font-size: 0.625rem; }
 }
 
+@media (max-width: 600px) {
+  .hero__content { --gutter: max(1rem, 5vw); }
+  .hero__stage {
+    /* Extend into the text gutters, leaving 8px inside each 1px frame line. */
+    align-self: stretch;
+    width: auto;
+    margin-inline: calc(1px + 8px - var(--gutter));
+    aspect-ratio: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Avoid transitioning the stack between desktop and phone dimensions. */
   .hero__content, .hero__content * { transition-property: none; }

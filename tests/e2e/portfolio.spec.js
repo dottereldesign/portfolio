@@ -567,8 +567,21 @@ test("legacy links play Assembly without the mat or backdrop and work links skip
 test("the hero stacks the JW, name and availability on phones and tablets", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".hero__title > span")).toHaveClass(/is-scramble-ready/);
-  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 1200], [844, 390], [800, 600]]) {
+  for (const [width, height] of [[320, 568], [390, 844], [393, 852], [430, 932], [600, 1024], [768, 1024], [1024, 1200], [844, 390], [800, 600]]) {
     await resizeHero(page, width, height);
+    if (width <= 600 && height > width) {
+      const gaps = await page.locator(".hero__frame").evaluate(frame => {
+        const bounds = frame.getBoundingClientRect();
+        const style = getComputedStyle(frame);
+        const mark = document.querySelector(".hero__mark").getBoundingClientRect();
+        return {
+          left: mark.left - bounds.left - parseFloat(style.borderLeftWidth),
+          right: bounds.right - mark.right - parseFloat(style.borderRightWidth),
+        };
+      });
+      expect(gaps.left, `left JW gap at ${width}px`).toBeCloseTo(8, 2);
+      expect(gaps.right, `right JW gap at ${width}px`).toBeCloseTo(8, 2);
+    }
     const header = await page.locator(".site-header").boundingBox();
     const study = await page.locator(".hero__study").boundingBox();
     let bottom = header.y + header.height;
