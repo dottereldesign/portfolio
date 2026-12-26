@@ -68,14 +68,17 @@ function scrambleText(element) {
 }
 
 if (intro) {
-  const greeting = intro.querySelector(".hero__greeting");
   const bio = intro.querySelector(".hero__bio");
-  const initial = { greeting: greeting.textContent, bio: bio.textContent };
+  const initial = bio.textContent;
+  // Public links can select a single introduction without exposing the preview controls.
+  const preview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+    || new URLSearchParams(location.search).get("preview") === "intro";
+  const controls = document.querySelector(".hero__pickers");
+  controls.hidden = !preview;
   let finish;
-  setupHeroPicker(document.querySelector(".intro-picker"), "intro", option => {
+  setupHeroPicker(controls, "intro", option => {
     finish?.();
-    greeting.textContent = option.dataset.greeting ?? initial.greeting;
-    bio.textContent = option.dataset.bio ?? initial.bio;
+    bio.textContent = option.dataset.bio ?? initial;
   });
   finish = scrambleText(intro.querySelector(".hero__name"));
 }

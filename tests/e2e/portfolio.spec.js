@@ -28,6 +28,7 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   expect(await title.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   await expect(page.locator(".hero__content .eyebrow--availability")).toHaveText("Available for work");
   await expect(page.locator(".hero__title + p.hero__intro .hero__name")).toHaveText("Jamie Wilson");
+  await expect(page.locator(".hero__location")).toHaveText("Christchurch, NZ");
   await expect(page.locator(".hero__role, .lettering-picker, .hero__content .cta")).toHaveCount(0);
   await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
   await expect(page.locator(".site-footer nav a")).toHaveText([/Email/, /Phone/, /LinkedIn/, /GitHub/]);
@@ -654,7 +655,7 @@ test("all ten introductions fit the hero and the arrows wrap around", async ({ p
     for (let choice = 1; choice <= 10; choice++) {
       await picker.selectOption(String(choice));
       await expect(intro.locator(".hero__name")).toHaveText("Jamie Wilson");
-      copies.add(await intro.textContent());
+      copies.add(await intro.locator(".hero__bio").innerText());
       const box = await intro.boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(frame.x);
       expect(box.x + box.width).toBeLessThanOrEqual(right);
@@ -673,6 +674,27 @@ test("all ten introductions fit the hero and the arrows wrap around", async ({ p
   await page.reload();
   await expect(picker).toHaveValue("10");
   await expect(intro).toHaveText(last);
+});
+
+test("public links show one introduction and keep the picker for explicit previews", async ({ page, baseURL }) => {
+  // Exercise the public hostname behaviour without requesting the deployed site.
+  const site = "http://portfolio.test/";
+  await page.route(site + "**", route => {
+    const path = route.request().url().slice(site.length);
+    return route.continue({ url: new URL(path, baseURL).href });
+  });
+  const bio = page.locator(".hero__bio");
+  const controls = page.locator(".hero__pickers");
+  await page.goto(site);
+  await expect(bio).toContainText("New Zealand and Australia");
+  await expect(controls).toBeHidden();
+  await page.goto(site + "?intro=2");
+  await expect(bio).toContainText("launch checklist");
+  await expect(controls).toBeHidden();
+  await page.goto(site + "?preview=intro&intro=2");
+  await page.getByRole("button", { name: "Previous introduction" }).click();
+  await expect(bio).toContainText("New Zealand and Australia");
+  await expect(page).toHaveURL(site + "?preview=intro");
 });
 
 test("the header leaves 16px above and below the controls and 8px at the sides", async ({ page }) => {

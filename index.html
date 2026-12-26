@@ -100,8 +100,8 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=inter-1" />
-    <link rel="modulepreload" href="src/js/text-scramble.js?v=intros-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=intros-2" />
+    <link rel="modulepreload" href="src/js/text-scramble.js?v=intros-2" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=moogle-theme" />
   </head>
   <body id="top">
@@ -195,25 +195,25 @@
           <span>Developer</span>
           <span>AI Engineer</span>
         </h1>
-        <p class="hero__intro" aria-live="polite" aria-atomic="true">
-          <strong><span class="hero__greeting">Hello, I’m</span> <span class="hero__name">Jamie Wilson</span>.</strong>
-          <span class="hero__bio">I build websites that bring in enquiries and tools that cut down on admin.</span>
+        <p class="hero__intro">
+          <strong><span class="hero__name">Jamie Wilson</span> <span class="hero__location">Christchurch, NZ</span></strong>
+          <span class="hero__bio" aria-live="polite" aria-atomic="true">At Hail, I designed and built websites that school staff across New Zealand and Australia could update themselves.</span>
         </p>
-        <div class="hero__pickers">
+        <div class="hero__pickers" hidden>
           <div class="intro-picker" role="group" aria-label="Introduction preview">
             <label for="hero-intro">Introduction</label>
             <button type="button" aria-label="Previous introduction" data-step="-1">←</button>
             <select id="hero-intro">
-              <option value="1">01 Business growth</option>
-              <option value="2" data-greeting="Hi, I’m" data-bio="I can design, build and launch the features your customers ask for.">02 Product delivery</option>
-              <option value="3" data-greeting="Kia ora, I’m" data-bio="I build prototypes so you can test demand before investing in a product.">03 Testing demand</option>
-              <option value="4" data-greeting="Hello, I’m" data-bio="I connect your website to your CRM so your sales team can respond faster.">04 Sales follow-up</option>
-              <option value="5" data-greeting="Hi, I’m" data-bio="I can use AI to flag urgent enquiries so your team can respond sooner.">05 Practical AI</option>
-              <option value="6" data-greeting="Hello, I’m" data-bio="I make it easier for customers to get a quote, book or buy from you.">06 Online sales</option>
-              <option value="7" data-greeting="Kia ora, I’m" data-bio="I build sites your marketing team can update without waiting on a developer.">07 Marketing</option>
-              <option value="8" data-greeting="Hi, I’m" data-bio="I use support tickets to spot and fix the issues customers keep calling about.">08 Support costs</option>
-              <option value="9" data-greeting="Hello, I’m" data-bio="I connect your systems so staff only have to enter customer details once.">09 Less admin</option>
-              <option value="10" data-greeting="Hi, I’m" data-bio="I can handle design, development and launch for your next client project.">10 Client work</option>
+              <option value="1">01 Client work</option>
+              <option value="2" data-bio="Before I built websites, I helped clients fix them. The problems I kept seeing became my launch checklist.">02 Support to code</option>
+              <option value="3" data-bio="I take sites from Figma to WordPress, including the testing, migration and fixes after launch.">03 Full delivery</option>
+              <option value="4" data-bio="I connected Hail to WordPress so school staff could post news on both platforms without entering it twice.">04 Integration</option>
+              <option value="5" data-bio="I helped shape Hail’s mobile app by comparing school apps and building a prototype the team could try.">05 Prototyping</option>
+              <option value="6" data-bio="A parent needs to find a notice on their phone. A staff member needs to post it in a hurry. I design for both.">06 Two audiences</option>
+              <option value="7" data-bio="I use AI to help build sites like this one, with automated tests for layout, motion and keyboard access.">07 AI and testing</option>
+              <option value="8" data-bio="I built BeWriteBack, an offline clipboard app that lets you search saved text without sending it to a server.">08 Privacy by design</option>
+              <option value="9" data-bio="I’ve been exploring AI-assisted development by building a CRM and a digital audio workstation.">09 Beyond websites</option>
+              <option value="10" data-bio="I’m looking for a full-time role where I can talk to customers, design the interface and write the code behind it.">10 Next role</option>
             </select>
             <button type="button" aria-label="Next introduction" data-step="1">→</button>
           </div>
@@ -569,6 +569,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=intros-1"></script>
+    <script type="module" src="script.js?v=intros-2"></script>
   </body>
 </html>
