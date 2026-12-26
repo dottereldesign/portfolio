@@ -225,11 +225,6 @@ async function initWorkstation(stage) {
     const parts = prepare(svg);
     setupPower(power, parts, reduce);
     positionButton(moogle, parts.plush);
-    moogle.addEventListener("click", () => {
-      const on = moogle.getAttribute("aria-pressed") !== "true";
-      moogle.setAttribute("aria-pressed", String(on));
-      fade(parts.glow, on ? 1 : 0);
-    });
     const skipIntro = reduce.matches || stage.classList.contains("is-ready") ||
       (location.hash && location.hash !== "#top");
     stage.classList.add("has-art", "is-ready");

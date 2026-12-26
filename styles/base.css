@@ -263,6 +263,7 @@ html[data-theme="dark"] .hero__stage::before { background: #2c2f2f; }
   pointer-events: none;
 }
 .hero__stage.has-art .hero__mark { opacity: 0; }
+html[data-theme="dark"] .hero__art [data-part="glow"] { opacity: 1; }
 .hero__power, .hero__moogle {
   position: absolute;
   translate: -50% -50%;

@@ -762,7 +762,7 @@ test("the JW stays Ivory even on old palette links", async ({ page }) => {
     await expect(page.getByRole("button", { name: /JW colours/ })).toHaveCount(0);
     await expect(art.locator('#plate polygon:not([fill^="url"])').first()).toHaveCSS("fill", "rgb(255, 254, 249)");
     await expect(art.locator("#plate stop").first()).toHaveCSS("stop-color", "rgb(226, 225, 222)");
-    await expect(art.locator('[data-part="pad"] rect')).toHaveCSS("fill", "rgb(250, 188, 28)");
+    await expect(art.locator('[data-part="pad"] rect')).toHaveCSS("fill", "rgb(197, 197, 195)");
     const lights = art.locator('[data-part="power-light"] circle');
     await expect(lights).toHaveCount(2);
     for (const light of await lights.all()) await expect(light).toHaveCSS("fill", "rgb(250, 188, 28)");
@@ -770,32 +770,40 @@ test("the JW stays Ivory even on old palette links", async ({ page }) => {
   }
 });
 
-test("Perch stays on the J and its Moogle glow toggles independently of the PC", async ({ page }) => {
+test("the Moogle glow and header toggle share the saved theme independently of PC power", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?moogle=11");
   const art = page.locator("svg.hero__art");
   const figure = art.locator('[data-part="moogle"]');
   const glow = art.locator('[data-part="glow"]');
-  const button = page.getByRole("button", { name: "Moogle glow" });
+  const button = page.getByRole("button", { name: "Moogle glow and dark mode", exact: true });
+  const header = page.locator("[data-theme-toggle]");
+  async function expectTheme(theme) {
+    const dark = theme === "dark";
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect(header).toHaveAttribute("aria-pressed", String(dark));
+    await expect(button).toHaveAttribute("aria-pressed", String(dark));
+    await expect(glow).toHaveCSS("opacity", dark ? "1" : "0");
+  }
   await expect(page.locator(".moogle-picker, #hero-moogle")).toHaveCount(0);
   await expect(figure).toBeVisible();
-  await expect(button).toHaveAttribute("aria-pressed", "false");
-  await expect(glow).toHaveCSS("opacity", "0");
+  await expectTheme("light");
 
   await button.scrollIntoViewIfNeeded();
   const box = await figure.boundingBox();
   const monitor = await art.locator('[data-part="monitor"]').boundingBox();
   expect(box.x + box.width).toBeLessThan(monitor.x);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(button).toHaveAttribute("aria-pressed", "true");
-  await expect(glow).toHaveCSS("opacity", "1");
+  await expectTheme("dark");
   await expectPcOff(art);
+  await page.reload();
+  await expectTheme("dark");
 
   await page.getByRole("button", { name: "Turn on the PC" }).click();
-  await expect(glow).toHaveCSS("opacity", "1");
+  await header.click();
+  await expectTheme("light");
   await button.press("Space");
-  await expect(button).toHaveAttribute("aria-pressed", "false");
-  await expect(glow).toHaveCSS("opacity", "0");
+  await expectTheme("dark");
   await expectSoundLogin(art);
 });
 

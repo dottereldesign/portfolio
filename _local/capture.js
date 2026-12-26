@@ -149,8 +149,9 @@
     scrollEnd = setTimeout(() => end("Scroll"), 160);
   }, { passive: true });
   document.addEventListener("click", e => {
-    if (e.target.closest("[data-theme-toggle], [data-quick-links-toggle]")) {
-      log("Action", e.target.closest("[data-theme-toggle]") ? "Theme switch" : "Quick links");
+    const themeSwitch = e.target.closest("[data-theme-toggle], .hero__moogle");
+    if (themeSwitch || e.target.closest("[data-quick-links-toggle]")) {
+      log("Action", themeSwitch ? "Theme switch" : "Quick links");
       sample(1200);
     }
   }, true);
