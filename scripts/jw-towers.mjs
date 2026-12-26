@@ -24,13 +24,12 @@ function enclosure(w, d, h, r, [front, side, lid], fascia = "", wall = "") {
     group(`matrix(1 -.57735 0 1 ${w} ${n(mid - h)})`, wall);
 }
 
-// A recessed foot and the vents share the body's projection. Keep the
-// power indicator small enough to be the only coloured point on a panel.
+// A recessed foot and the vents share the body's projection.
 export function tower(p) {
   const led = dot(25, 38, 1.5, p.ink, p.dark)
     + `<g data-part="power-light" opacity="0" stroke="none">
-        <circle cx="25" cy="38" r="3.1" fill="${p.pop}" opacity=".35"/>
-        <circle cx="25" cy="38" r="1.5" fill="var(--jw-led,#52f4a2)"/>
+        <circle cx="25" cy="38" r="3.1" fill="${p.paper}" opacity=".35"/>
+        <circle cx="25" cy="38" r="1.5" fill="${p.paper}"/>
       </g>`;
   return at(4, 0, enclosure(29, 33, 5, 9, [p.dark, p.ink, p.dark])) +
     at(0, -4, enclosure(33, 37, 49, 11, [p.shell, p.side, p.paper],

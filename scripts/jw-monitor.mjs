@@ -34,7 +34,7 @@ const system = `
 export function monitorScreen(wallpaper, tangent) {
   return `<g stroke="none">
     <title>Jamie’s sign-in screen</title>
-    <path d="M-5 0H100V56H-5Z" fill="#060807"/>
+    <path d="M-5 0H100V56H-5Z" fill="#191a17"/>
     ${bios}
     <defs>
       <radialGradient id="jw-dim" cx=".5" cy=".48" r=".64">

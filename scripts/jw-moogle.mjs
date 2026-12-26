@@ -1,5 +1,4 @@
-// The crocheted desk mascot. Each pose has its own point of contact with
-// the desktop. The head, felt wings, feet and bobble are shared SVG pieces.
+// Jamie’s crocheted Moogle, perched on the near edge of the J.
 const wool = "#fffef9";
 const shade = "#e2e1de";
 const ink = "#29252e";
@@ -46,48 +45,25 @@ const pieces = `
   <g id="plush-foot">
     <path d="M-5 -3C-5 -10 4 -10 5 -4Q7 5 0 6Q-6 6 -5 -3Z" fill="${wool}"/>
     <path d="M-4 1Q-2 4.5 4 2Q0 9 -4 1" fill="${shade}" stroke="none"/>
-  </g>`;
+  </g>
+  <radialGradient id="pom-halo">
+    <stop stop-color="#ffb32e"/>
+    <stop offset=".27" stop-color="#ff9826" stop-opacity=".82"/>
+    <stop offset=".5" stop-color="#ff9522" stop-opacity=".34"/>
+    <stop offset=".78" stop-color="#ff8324" stop-opacity=".09"/>
+    <stop offset="1" stop-color="#ff8324" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="pom-light" cx=".41" cy=".38" r=".62">
+    <stop stop-color="#fffef9"/>
+    <stop offset=".4" stop-color="#fff5a5"/>
+    <stop offset=".8" stop-color="#ffbf27"/>
+    <stop offset="1" stop-color="#ff8521"/>
+  </radialGradient>`;
 
-// The lighter strand keeps the dark yarn visible against the black disc.
-function thread(d) {
-  return `<path d="${d}" fill="none" stroke-width="2.2"/>
-    <path d="${d}" transform="translate(-.55 0)" stroke="#8e8f90" stroke-width=".68" fill="none"/>`;
-}
-
-// Move the stitched features together for the slightly turned poses.
-function face(transform, { turn = 0, asleep = false, pom = [6, -33] } = {}) {
-  const eyes = asleep ? "M-14 -1Q-11 2 -7 0M7 0Q10 2 13 -1"
-    : "M-14 0Q-11 -4 -7 .6M7 .6Q10 -4 13.5 0";
-  const antenna = pom ? thread(`M0 -14Q-2 -28 ${pom.join(" ")}`)
-    + use("pom", `translate(${pom.join(" ")})`) : "";
-  return `<g transform="${transform}">
-    ${antenna}
-    ${use("head")}
-    <g transform="translate(${turn} 1) rotate(${-turn * 1.2})">
-      <path d="${eyes}" fill="none" stroke-width="1.9"/>
-      ${use("nose", "translate(0 5)")}
-    </g>
-  </g>`;
-}
-
+const head = "translate(1 -31) rotate(9)";
+const pom = "translate(17 -30)";
 const wings = use("wing", "translate(-6 -16) rotate(-5) scale(1.12 1)")
   + use("wing", "translate(6 -16) scale(-1.12 1) rotate(-5)");
-const classic = wings
-  + use("foot", "translate(6 -8) rotate(-12)")
-  + use("foot", "translate(-5 -6) rotate(10)")
-  + use("body", "translate(0 -17)")
-  + use("paw", "translate(-9 -21) rotate(60)")
-  + use("paw", "translate(10 -21) rotate(-50)")
-  + face("translate(1 -40) rotate(-5)", { turn: 3.5, pom: [8, -33] });
-
-const wave = wings
-  + use("foot", "translate(-5 -6) rotate(12)")
-  + use("body", "translate(0 -17) rotate(-14)")
-  + use("foot", "translate(9 -11) rotate(-55)")
-  + use("paw", "translate(-10 -19) rotate(35)")
-  + use("paw", "translate(13 -22) rotate(-124) scale(1.08 1.35)")
-  + face("translate(-4 -40) rotate(-16)", { turn: 1, pom: [-8, -32] })
-  + `<path d="M26 -37l2 -4m2 8 4 -2" stroke-width="1.45" fill="none"/>`;
 
 // The two feet follow the slope of the near edge of the J.
 const perch = wings
@@ -96,39 +72,26 @@ const perch = wings
   + use("foot", "translate(1 4.8) rotate(12)")
   + use("paw", "translate(-9 -14) rotate(45)")
   + use("paw", "translate(10 -14) rotate(-25)")
-  + face("translate(1 -31) rotate(9)", { turn: -4, pom: [17, -30] });
-
-const snooze = thread("M16 -34Q-5 -56 -39 -6")
-  + use("foot", "translate(-26 -8) rotate(75)")
-  + use("body", "translate(-12 -15) rotate(74) scale(1 1.38)")
-  + use("wing", "translate(-6 -20) rotate(9) scale(1.13)")
-  + use("paw", "translate(-4 -5) rotate(78)")
-  + face("translate(12 -20) rotate(18)", { turn: 2, asleep: true, pom: null })
-  + use("pom", "translate(-39 -6)")
-  + use("paw", "translate(19 -4) rotate(-83)");
-
-const hug = wings
-  + use("body", "translate(0 -13)")
-  + use("foot", "translate(-9 -6) rotate(29)")
-  + use("foot", "translate(10 -6) rotate(-27)")
-  + thread("M-1 -48C-4 -73 42 -46 22 -22Q18 -16 6 -15")
-  + face("translate(0 -36) rotate(5)", { turn: 1, pom: null })
-  + use("pom", "translate(2 -14) scale(1.28)")
-  + use("paw", "translate(-12 -20) rotate(-44)")
-  + use("paw", "translate(13 -20) rotate(34)");
+  + `<g transform="${head}">
+    <path d="M0 -14Q-2 -28 17 -30" fill="none" stroke-width="2.2"/>
+    <path d="M0 -14Q-2 -28 17 -30" transform="translate(-.55 0)" stroke="#8e8f90" stroke-width=".68" fill="none"/>
+    ${use("pom", pom)}
+    ${use("head")}
+    <g transform="translate(-4 1) rotate(4.8)">
+      <path d="M-14 0Q-11 -4 -7 .6M7 .6Q10 -4 13.5 0" fill="none" stroke-width="1.9"/>
+      ${use("nose", "translate(0 5)")}
+    </g>
+  </g>`;
 
 export function moogle(at) {
-  // u and v are positions on the J in the same plane as the keyboard.
-  const poses = [
-    [classic, 39, 48, .62], [wave, 43, 52, .64], [perch, 2.6, 55, .66],
-    [snooze, 41, 45, .66], [hug, 37, 48, .69],
-  ];
-  const views = poses.map(([drawing, u, v, scale], i) =>
-    `<g id="moogle-${i + 1}" transform="${at(u, v)} scale(${scale})">${drawing}</g>`);
-  return `<defs>${pieces}
-    ${views.join("\n    ")}
-  </defs>
+  const position = `${at(2.6, 55)} scale(.66)`;
+  // Measure just the toy for its button. The light extends past its silhouette.
+  return `<defs>${pieces}</defs>
   <g data-part="moogle" fill="${wool}" stroke="${ink}" stroke-width="1.05" stroke-linejoin="round">
-    <use href="#moogle-1"/>
+    <g data-part="plush"><g transform="${position}">${perch}</g></g>
+    <g data-part="glow" transform="${position} ${head} ${pom}" opacity="0" stroke="none">
+      <circle r="29" fill="url(#pom-halo)"/>
+      <circle r="7.7" fill="url(#pom-light)" stroke="#ff9927" stroke-width=".8"/>
+    </g>
   </g>`;
 }

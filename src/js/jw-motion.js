@@ -1,5 +1,3 @@
-import { setupHeroPicker } from "./hero-picker.js?v=moogle-1";
-
 const range = (t, start, end) => Math.max(0, Math.min(1, (t - start) / (end - start)));
 const ease = (p) => p * p * (3 - 2 * p);
 // A short, damped rebound as rigid parts meet.
@@ -166,17 +164,21 @@ function play(duration, reduce, draw, complete) {
   frame = requestAnimationFrame(tick);
 }
 
-// The native button follows the projected case, even when the stage has
-// extra space above and below the artwork. Its minimum touch size is in CSS.
-function setupPower(button, parts, reduce) {
-  const box = parts.tower.getBBox();
-  const view = parts.svg.viewBox.baseVal;
+// Align each native button with its part even when the stage has extra
+// space above and below the artwork. CSS provides the minimum touch size.
+function positionButton(button, part) {
+  const box = part.getBBox();
+  const view = part.ownerSVGElement.viewBox.baseVal;
   const scale = 100 / view.width;
   const centreY = box.y + box.height / 2 - view.y - view.height / 2;
   button.style.left = `${(box.x + box.width / 2 - view.x) * scale}%`;
   button.style.top = `calc(50% + ${centreY * scale}cqi)`;
   button.style.width = `${box.width * scale}%`;
   button.style.height = `${box.height * scale}cqi`;
+}
+
+function setupPower(button, parts, reduce) {
+  positionButton(button, parts.tower);
   button.addEventListener("click", () => {
     button.setAttribute("aria-disabled", "true");
     button.setAttribute("aria-label", "PC starting");
@@ -191,6 +193,7 @@ function setupPower(button, parts, reduce) {
 async function initWorkstation(stage) {
   const image = stage.querySelector(".hero__mark");
   const power = stage.querySelector(".hero__power");
+  const moogle = stage.querySelector(".hero__moogle");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   // On slow connections, show the static, powered-off desk while we wait.
   const fallback = setTimeout(() => stage.classList.add("is-ready"), 2200);
@@ -208,19 +211,18 @@ async function initWorkstation(stage) {
     image.after(svg);
     const parts = prepare(svg);
     setupPower(power, parts, reduce);
-    setupHeroPicker(document.querySelector(".palette-picker"), "palette", value => {
-      if (value === "0") delete stage.dataset.palette;
-      else stage.dataset.palette = value;
-    });
-    const plush = parts.moogle.querySelector("use");
-    setupHeroPicker(document.querySelector(".moogle-picker"), "moogle", value => {
-      plush.setAttribute("href", `#moogle-${value}`);
+    positionButton(moogle, parts.plush);
+    moogle.addEventListener("click", () => {
+      const on = moogle.getAttribute("aria-pressed") !== "true";
+      moogle.setAttribute("aria-pressed", String(on));
+      fade(parts.glow, on ? 1 : 0);
     });
     const skipIntro = reduce.matches || stage.classList.contains("is-ready") ||
       (location.hash && location.hash !== "#top");
     stage.classList.add("has-art", "is-ready");
     if (skipIntro) {
       power.hidden = false;
+      moogle.hidden = false;
       return;
     }
 
@@ -233,6 +235,7 @@ async function initWorkstation(stage) {
       const progress = elapsed / 3200;
       for (const paint of tracks) paint(progress);
       if (power.hidden && progress >= .69) power.hidden = false;
+      if (moogle.hidden && progress >= .94) moogle.hidden = false;
     }, () => {
       parts.lower.replaceChildren(plate);
       svg.classList.remove("hero__motion");
@@ -241,8 +244,7 @@ async function initWorkstation(stage) {
     });
   } catch (error) {
     svg?.remove();
-    document.querySelector(".palette-picker")?.remove();
-    document.querySelector(".moogle-picker")?.remove();
+    power.hidden = moogle.hidden = true;
     stage.classList.remove("has-art", "is-playing");
     stage.classList.add("is-ready");
     console.warn("Using the static JW illustration.", error);

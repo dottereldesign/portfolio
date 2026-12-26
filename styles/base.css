@@ -250,8 +250,8 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   aspect-ratio: 1;
   border-radius: 50%;
 }
-.hero__stage::before { width: 74%; background: var(--jw-disc, #191a17); }
-html[data-theme="dark"] .hero__stage::before { background: var(--jw-disc, #363733); }
+.hero__stage::before { width: 74%; background: #191a17; }
+html[data-theme="dark"] .hero__stage::before { background: #2c2f2f; }
 .hero__stage::after { width: 80%; border: 1px solid var(--line); }
 .hero__mark { display: block; width: 100%; height: auto; }
 .hero__stage > svg.hero__art {
@@ -263,7 +263,8 @@ html[data-theme="dark"] .hero__stage::before { background: var(--jw-disc, #36373
   pointer-events: none;
 }
 .hero__stage.has-art .hero__mark { opacity: 0; }
-.hero__power {
+.hero__art [data-part="screen"] > g > [data-part] { filter: grayscale(1); }
+.hero__power, .hero__moogle {
   position: absolute;
   translate: -50% -50%;
   /* Keep the tap area clear of the screen on short landscape phones. */
@@ -278,9 +279,10 @@ html[data-theme="dark"] .hero__stage::before { background: var(--jw-disc, #36373
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-.hero__power:focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: 3px; }
+.hero__power:focus-visible, .hero__moogle:focus-visible { outline: 2px solid var(--accent-secondary); outline-offset: 3px; }
 .hero__power[aria-disabled="true"] { cursor: default; }
 @media (prefers-reduced-motion: no-preference) {
+  .hero__art [data-part="glow"] { transition: opacity 260ms ease-out; }
   html.js .hero__stage:not(.is-ready) .hero__mark {
     opacity: 0;
     animation: hero-mark-fallback 1ms 2.4s forwards;

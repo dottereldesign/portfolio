@@ -752,89 +752,48 @@ async function expectSoundLogin(art) {
   await expect(art.locator('[data-part="login"] text')).toHaveText(["J", "Jamie", "Sign in"]);
 }
 
-test("JW colours default to Ivory and preserve lettering and PC power across previews", async ({ page }) => {
+test("the JW stays Ivory even on old palette links", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/?lettering=3");
-  const picker = page.getByRole("combobox", { name: "JW colours" });
-  const stage = page.locator(".hero__stage");
-  const next = page.getByRole("button", { name: "Next JW colours" });
-  await expect(picker.locator("option")).toHaveCount(7);
-  await expect(picker).toHaveValue("6");
-  await expect(stage).toHaveAttribute("data-palette", "6");
-  await expect(stage.locator(".hero__art")).toBeVisible();
-  const preview = () => stage.evaluate(element => {
-    const colour = selector => getComputedStyle(element.querySelector(selector));
-    return [
-      getComputedStyle(element, "::before").backgroundColor,
-      colour("#plate stop").stopColor,
-      colour('#plate polygon:not([fill^="url"])').fill,
-      colour('[data-part="pad"] rect').fill,
-    ].join("/");
-  });
-  const ivory = await preview();
-  await next.click();
-  await expect(picker).toHaveValue("0");
-  expect(new URL(page.url()).searchParams.get("palette")).toBe("0");
-  await page.reload();
-  await expect(stage.locator(".hero__art")).toBeVisible();
-  await expect(picker).toHaveValue("0");
-  expect(await stage.getAttribute("data-palette")).toBeNull();
-
-  const previews = new Set([ivory, await preview()]);
-  for (let i = 1; i <= 6; i++) {
-    await next.click();
-    await expect(picker).toHaveValue(String(i));
-    await expect(stage).toHaveAttribute("data-palette", String(i));
-    previews.add(await preview());
+  for (const url of ["/", "/?palette=4"]) {
+    await page.goto(url);
+    const art = page.locator("svg.hero__art");
+    await expect(art).toBeVisible();
+    await expect(page.locator(".palette-picker, #jw-colours")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /JW colours/ })).toHaveCount(0);
+    await expect(art.locator('#plate polygon:not([fill^="url"])').first()).toHaveCSS("fill", "rgb(255, 254, 249)");
+    await expect(art.locator("#plate stop").first()).toHaveCSS("stop-color", "rgb(226, 225, 222)");
+    await expect(art.locator('[data-part="pad"] rect')).toHaveCSS("fill", "rgb(197, 197, 195)");
+    await expect(art.locator('[data-part="chair"] ellipse').first()).toHaveCSS("fill", "rgb(142, 143, 144)");
   }
-  expect(previews.size).toBe(7);
-  await expectPcOff(stage);
-  expect(new URL(page.url()).searchParams.has("palette")).toBe(false);
-  expect(await preview()).toBe(ivory);
-
-  await next.click();
-  await page.getByRole("button", { name: "Previous JW colours" }).click();
-  await expect(picker).toHaveValue("6");
-  expect(new URL(page.url()).searchParams.has("palette")).toBe(false);
-  await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
-  await stage.getByRole("button", { name: "Turn on the PC" }).click();
-  await expectSoundLogin(stage);
-  await picker.selectOption("1");
-  await expect(stage).toHaveAttribute("data-palette", "1");
-  await expectSoundLogin(stage);
 });
 
-test("all five Moogle poses sit left of the monitor and keep the other hero choices", async ({ page }) => {
+test("Perch stays on the J and its Moogle glow toggles independently of the PC", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/?lettering=3");
-  const picker = page.getByRole("combobox", { name: "Moogle" });
-  const next = page.getByRole("button", { name: "Next Moogle" });
+  await page.goto("/?moogle=11");
   const art = page.locator("svg.hero__art");
-  const figure = art.locator('#equipment > [data-part="moogle"] use');
-  await expect(picker.locator("option")).toHaveCount(5);
+  const figure = art.locator('[data-part="moogle"]');
+  const glow = art.locator('[data-part="glow"]');
+  const button = page.getByRole("button", { name: "Moogle glow" });
+  await expect(page.locator(".moogle-picker, #hero-moogle")).toHaveCount(0);
   await expect(figure).toBeVisible();
-  const left = (await art.boundingBox()).x;
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect(glow).toHaveCSS("opacity", "0");
+
+  await button.scrollIntoViewIfNeeded();
+  const box = await figure.boundingBox();
   const monitor = await art.locator('[data-part="monitor"]').boundingBox();
-  for (let i = 1; i <= 5; i++) {
-    await expect(picker).toHaveValue(String(i));
-    await expect(figure).toHaveAttribute("href", `#moogle-${i}`);
-    const box = await figure.boundingBox();
-    expect(box.width).toBeGreaterThan(0);
-    expect(box.x).toBeGreaterThan(left);
-    expect(box.x + box.width).toBeLessThan(monitor.x);
-    await next.click();
-  }
-  await expect(picker).toHaveValue("1");
-  expect(new URL(page.url()).searchParams.has("moogle")).toBe(false);
-  await page.getByRole("combobox", { name: "JW colours" }).selectOption("3");
-  await page.getByRole("button", { name: "Previous Moogle" }).click();
-  expect(new URL(page.url()).searchParams.get("moogle")).toBe("5");
-  await page.reload();
-  await expect(picker).toHaveValue("5");
-  await expect(figure).toHaveAttribute("href", "#moogle-5");
-  await expect(page.getByRole("combobox", { name: "JW colours" })).toHaveValue("3");
-  await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
+  expect(box.x + box.width).toBeLessThan(monitor.x);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(glow).toHaveCSS("opacity", "1");
   await expectPcOff(art);
+
+  await page.getByRole("button", { name: "Turn on the PC" }).click();
+  await expect(glow).toHaveCSS("opacity", "1");
+  await button.press("Space");
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect(glow).toHaveCSS("opacity", "0");
+  await expectSoundLogin(art);
 });
 
 test("reduced motion and old screen links keep the single Form workstation off", async ({ page }) => {
