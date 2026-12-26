@@ -1,4 +1,4 @@
-import { setupWorkstations } from "./workstations.js?v=signin-1";
+import { setupScreens } from "./workstations.js?v=screens-1";
 
 const range = (t, start, end) => Math.max(0, Math.min(1, (t - start) / (end - start)));
 const ease = (p) => p * p * (3 - 2 * p);
@@ -155,7 +155,7 @@ async function readArtwork(src, signal) {
   if (root.localName !== "svg" || !root.querySelector('[data-part="studio"]'))
     throw new Error("Invalid JW illustration");
   // Embedded images have their own rules for small viewports and close-ups.
-  root.querySelectorAll("view, style").forEach(element => element.remove());
+  root.querySelectorAll("view, style, #flat-preview").forEach(element => element.remove());
   root.setAttribute("class", "hero__motion");
   root.setAttribute("aria-hidden", "true");
   return root;
@@ -168,7 +168,7 @@ function initAssembly(stage) {
   const controller = new AbortController();
   const { signal } = controller;
   let svg, frame, start, render, timeout;
-  setupWorkstations(stage, image, loadDesign);
+  setupScreens(stage, image, loadDesign);
   if (reduce.matches || (location.hash && location.hash !== "#top")) return stop();
   timeout = setTimeout(stop, 2200);
 
@@ -180,7 +180,7 @@ function initAssembly(stage) {
       svg.remove();
       performance.mark("jw:assembly:end");
     }
-    // The setup picker stays mounted. Release the detached animation tree.
+    // The screen picker stays mounted. Release the detached animation tree.
     svg = null;
     render = null;
     stage.classList.remove("is-playing");

@@ -17,57 +17,77 @@ const bios = `
   </g>
 </g>`;
 
-// Blue folds behind a diffused sign-in background. Both layers stay at
-// full size while the monitor wakes, including at the curved edges.
-const wallpaper = `
-<g data-part="wallpaper" opacity="1">
-  <defs>
-    <linearGradient id="jw-blue" x1="0" y1="0" x2=".85" y2="1">
-      <stop stop-color="#70b9e1"/><stop offset=".48" stop-color="#3071b5"/><stop offset="1" stop-color="#0e295d"/>
-    </linearGradient>
-    <linearGradient id="jw-fold" x1=".08" y1=".3" x2=".72" y2=".76">
-      <stop stop-color="#89e0fa"/><stop offset=".34" stop-color="#3e9cfa"/><stop offset=".77" stop-color="#1056cc"/><stop offset="1" stop-color="#0b3280"/>
-    </linearGradient>
-    <linearGradient id="jw-ribbon" x1="0" y1=".95" x2=".85" y2=".05">
-      <stop stop-color="#102961"/><stop offset=".6" stop-color="#1263d4"/><stop offset="1" stop-color="#69daff"/>
-    </linearGradient>
-    <radialGradient id="jw-veil" cx=".48" cy=".42" r=".62">
-      <stop stop-color="#102d64" stop-opacity=".9"/><stop offset=".57" stop-color="#123d83" stop-opacity=".72"/>
-      <stop offset="1" stop-color="#528ed3" stop-opacity=".42"/>
-    </radialGradient>
-  </defs>
-  <path d="M0 0H100V60H0Z" fill="url(#jw-blue)"/>
-  <path d="M0 53C20 41 3 19 28 15S45 22 58 7Q62 1 73 0H100V60H0Z" fill="url(#jw-fold)"/>
-  <path d="M0 60C28 41 5 29 36 22S60 6 74 4Q86 2 82 15L58 60Z" fill="url(#jw-ribbon)"/>
-  <path d="M10 60C42 25 55 54 70 18C77 1 94 0 93 17L84 60Z" fill="url(#jw-fold)"/>
-  <path d="M18 60C38 43 64 54 75 29C82 12 88 12 100 11V60Z" fill="url(#jw-ribbon)"/>
-  <path d="M39 60C79 45 75 22 100 18V60Z" fill="url(#jw-fold)"/>
-  <path data-part="veil" d="M0 0H100V60H0Z" fill="url(#jw-veil)" opacity="1"/>
+// Draw the sign-in UI once on a 100 × 50 plane. The flat close-up uses
+// these elements directly. Its smaller, oblique counterpart on the desk
+// gets a larger account block and shifts the tray along the curved bezel.
+const system = `
+<g id="jw-system" fill="none" stroke="#fff" stroke-width=".22" stroke-linecap="round" stroke-linejoin="round" opacity=".95">
+  <g transform="translate(86 46.2)">
+    <path d="M-1.35 -.51Q0 -1.76 1.35 -.51M-.94 -.03Q0 -.95 .94 -.03M-.52 .45Q0 -.08 .52 .45"/>
+    <circle cy=".87" r=".19" fill="#fff" stroke="none"/>
+  </g>
+  <g transform="translate(91 46.2)">
+    <circle cy="-1.02" r=".23" fill="#fff"/>
+    <path d="M-1.1 -.62Q0 -.24 1.1 -.62M0 -.42V.24L-.6 1.2M0 .24L.6 1.2"/>
+  </g>
+  <path d="M95.43 45.27A1.09 1.09 0 1 0 96.57 45.27M96 44.91V46.1"/>
 </g>`;
 
-const signIn = `
-<g data-part="login" fill="#fff" opacity="1">
-  <g transform="translate(50 14) scale(1 1.19)">
-    <circle r="8.6" fill="#e5f2ff" fill-opacity=".27"/>
-    <g fill="none" stroke="#fff" stroke-width="1.05">
-      <circle cy="-2.25" r="2.55"/>
-      <path d="M-4.8 5A4.8 4.8 0 0 1 4.8 5"/>
+function portrait(avatar, mark) {
+  if (avatar === "mark") return `
+    <circle r="6.55" fill="#101927" fill-opacity=".8" stroke="#fff" stroke-opacity=".26" stroke-width=".12"/>
+    <g transform="translate(-3.85 -2.48) scale(.0134)" stroke="none">${mark}</g>`;
+  if (avatar === "initial") return `
+    <circle r="6.55" fill="#eaf4ff" fill-opacity=".86"/>
+    <text fill="#152944" y="2.52" font-size="7.4" font-weight="500">J</text>`;
+  return `
+    <circle r="6.55" fill="#e2f3ff" fill-opacity=".27"/>
+    <g fill="none" stroke="#fff" stroke-width=".54" stroke-linecap="round">
+      <circle cy="-1.93" r="1.82"/>
+      <path d="M-3.38 3.88a3.38 3.1 0 0 1 6.76 0"/>
+    </g>`;
+}
+
+function prompt(control) {
+  if (control === "button") return `
+    <rect x="42" y="30.5" width="16" height="4.35" rx=".48" fill="#f0f6ff" fill-opacity=".19" stroke="#fff" stroke-opacity=".32" stroke-width=".12"/>
+    <text x="50" y="33.37" font-size="1.95">Sign in</text>`;
+  const pin = control === "pin";
+  return `
+    <rect x="36" y="30.65" width="28" height="4.15" rx=".52" fill="#141a24" fill-opacity=".79" stroke="#fff" stroke-opacity=".22" stroke-width=".1"/>
+    <path d="M36.34 34.76H63.66" stroke="#76d3ff" stroke-width=".23"/>
+    <text x="37.25" y="33.35" fill="#e4e7ed" font-size="1.76" text-anchor="start">${pin ? "PIN" : "Password"}</text>
+    <path d="M60.62 32.7h1.98m-.89 -.88 .89 .88 -.89 .89" fill="none" stroke="#fff" stroke-width=".2"/>
+    <text x="50" y="38.8" font-size="1.61">Sign-in options</text>`;
+}
+
+export function monitorScreen({ wallpaper, avatar, control }, mark) {
+  return `<g stroke="none">
+    <title>Jamie’s sign-in screen</title>
+    <path d="M0 0H100V60H0Z" fill="#060807"/>
+    ${bios}
+    <defs>
+      <radialGradient id="jw-dim" cx=".5" cy=".48" r=".64">
+        <stop stop-color="#040e24" stop-opacity=".53"/>
+        <stop offset=".58" stop-color="#081126" stop-opacity=".24"/>
+        <stop offset="1" stop-color="#081126" stop-opacity=".13"/>
+      </radialGradient>
+    </defs>
+    <g data-part="wallpaper" opacity="1" transform="scale(1 1.2)">
+      <image id="jw-backdrop" width="100" height="50" href="${wallpaper}"/>
+      <path id="jw-shade" data-part="veil" opacity="1" d="M0 0H100V50H0Z" fill="url(#jw-dim)"/>
     </g>
-  </g>
-  <text x="50" y="32.6" font-family="Segoe UI,Arial,sans-serif" font-size="8" font-weight="500" text-anchor="middle">Jamie</text>
-  <rect x="34" y="36.5" width="32" height="7.2" rx="1.4" fill="#0e203a" fill-opacity=".66" stroke="#fff" stroke-opacity=".42" stroke-width=".45"/>
-  <path d="M35 43.6H65" stroke="#83d9ff" stroke-width=".75"/>
-  <path d="M60 40H63.8M62.2 38.1L64 40 62.2 41.9" fill="none" stroke="#fff" stroke-width=".72"/>
-  <g fill="none" stroke="white" stroke-width=".7" opacity=".86" transform="translate(92 52) skewY(18)">
-    <path d="M-10 -1Q-7.5 -3.3 -5 -1M-9 .1Q-7.5 -1.3 -6 .1M-8 1.2H-7"/>
-    <path d="M-1.2 -1.4A2 2 0 1 0 1.2 -1.4M0 -2.8V0"/>
-  </g>
-</g>`;
-
-export const monitorScreen = `<g stroke="none">
-  <title>Jamie’s sign-in screen</title>
-  <path d="M0 0H100V60H0Z" fill="#060807"/>
-  ${bios}
-  ${wallpaper}
-  ${signIn}
-</g>`;
+    <g data-part="login" opacity="1">
+      <g transform="translate(50 25) scale(1.26 1.5) translate(-50 -25)">
+        <g id="jw-account" fill="#fff" font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+          <g transform="translate(0 ${control === "button" ? 2 : 0})">
+            <g transform="translate(50 16)">${portrait(avatar, mark)}</g>
+            <text data-account="" x="50" y="27.8" font-weight="500" font-size="4.95">Jamie</text>
+            ${prompt(control)}
+          </g>
+        </g>
+      </g>
+      <g transform="translate(0 -20.8) skewY(17)">${system}</g>
+    </g>
+  </g>`;
+}

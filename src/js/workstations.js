@@ -1,17 +1,17 @@
 // Keep the hero, close-up and shareable URL on the same design.
-export function setupWorkstations(stage, image, onChange) {
-  const picker = document.querySelector("#hero-desk");
-  const viewer = document.querySelector("#desk-viewer");
+export function setupScreens(stage, image, onChange) {
+  const picker = document.querySelector("#hero-screen");
+  const viewer = document.querySelector("#screen-viewer");
   const detail = viewer.querySelector("img");
-  const title = viewer.querySelector("#desk-name");
+  const title = viewer.querySelector("#screen-name");
   const original = image.getAttribute("src");
   const description = image.alt;
-  const requested = new URLSearchParams(location.search).get("setup");
+  const requested = new URLSearchParams(location.search).get("screen");
   if ([...picker.options].some(option => option.value === requested)) picker.value = requested;
 
   function show() {
     const label = picker.selectedOptions[0].text;
-    const src = picker.value === "1" ? original : original.replace("03-pc.svg", `setup-${picker.value}.svg`);
+    const src = picker.value === "1" ? original : original.replace("03-pc.svg", `screen-${picker.value}.svg`);
     if (image.getAttribute("src") !== src) image.setAttribute("src", src);
     image.alt = label.slice(3) + " · " + description;
     title.textContent = label;
@@ -20,7 +20,8 @@ export function setupWorkstations(stage, image, onChange) {
   function choose() {
     show();
     const url = new URL(location.href);
-    url.searchParams.set("setup", picker.value);
+    url.searchParams.delete("setup");
+    url.searchParams.set("screen", picker.value);
     history.replaceState(history.state, "", url);
     onChange();
   }
@@ -32,11 +33,11 @@ export function setupWorkstations(stage, image, onChange) {
 
   show();
   picker.addEventListener("change", choose);
-  for (const button of document.querySelectorAll(".desk-picker [data-step], #desk-viewer [data-step]")) {
+  for (const button of document.querySelectorAll(".screen-picker [data-step], #screen-viewer [data-step]")) {
     button.addEventListener("click", () => step(Number(button.dataset.step)));
   }
 
-  stage.querySelector(".desk-expand").addEventListener("click", () => {
+  stage.querySelector(".screen-expand").addEventListener("click", () => {
     detail.src = image.src + "#detail";
     viewer.showModal();
   });

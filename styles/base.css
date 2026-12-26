@@ -257,16 +257,16 @@ html[data-theme="dark"] .hero__stage::before { background: #363733; }
   pointer-events: none;
 }
 .hero__stage.is-playing .hero__mark { visibility: hidden; }
-/* Inspect the small peripherals without changing the hero's scale. */
-.desk-expand { display: none; }
-html.js .desk-expand {
+/* View the login screen straight on without changing the hero's scale. */
+.screen-expand { display: none; }
+html.js .screen-expand {
   display: grid;
   position: absolute;
   right: .3rem;
   bottom: 3%;
   pointer-events: auto;
 }
-.desk-expand, #desk-viewer button {
+.screen-expand, #screen-viewer button {
   -webkit-tap-highlight-color: transparent;
   place-items: center;
   width: 44px;
@@ -278,11 +278,11 @@ html.js .desk-expand {
   background: var(--background);
   cursor: pointer;
 }
-html:has(#desk-viewer[open]) { overflow: hidden; }
-#desk-viewer {
+html:has(#screen-viewer[open]) { overflow: hidden; }
+#screen-viewer {
   position: fixed;
   inset: 0;
-  width: min(46rem, 96vw);
+  width: min(56rem, 96vw, 192dvh - 19rem);
   max-width: none;
   max-height: 96dvh;
   margin: auto;
@@ -292,26 +292,26 @@ html:has(#desk-viewer[open]) { overflow: hidden; }
   color: var(--ink);
   pointer-events: auto;
 }
-#desk-viewer::backdrop { background: rgb(10 10 14 / .76); }
-#desk-viewer img {
+#screen-viewer::backdrop { background: rgb(10 10 14 / .76); }
+#screen-viewer img {
   display: block;
   width: 100%;
   height: auto;
-  max-height: calc(96dvh - 9rem);
-  object-fit: contain;
+  margin-block: .75rem;
+  border-radius: .4rem;
   user-select: none;
   touch-action: pan-y pinch-zoom;
 }
-#desk-viewer button { display: grid; font: 1.5rem/1 "Space Grotesk", sans-serif; }
-.desk-expand:hover, #desk-viewer button:hover { color: var(--background); background: var(--ink); }
-.desk-expand:focus-visible, #desk-viewer button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.desk-viewer__header, .desk-viewer__nav {
+#screen-viewer button { display: grid; font: 1.5rem/1 "Space Grotesk", sans-serif; }
+.screen-expand:hover, #screen-viewer button:hover { color: var(--background); background: var(--ink); }
+.screen-expand:focus-visible, #screen-viewer button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.screen-viewer__header, .screen-viewer__nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-.desk-viewer__header { font: .75rem "DM Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
-#desk-name { margin: 0; font: 600 1.35rem "Space Grotesk", sans-serif; }
+.screen-viewer__header { font: .75rem "DM Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+#screen-name { margin: 0; font: 600 1.35rem "Space Grotesk", sans-serif; }
 @media (prefers-reduced-motion: no-preference) {
   html.js .hero__stage:not(.is-ready) .hero__mark {
     opacity: 0;

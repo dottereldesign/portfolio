@@ -673,10 +673,11 @@ test("reduced motion keeps the J-shaped workstation still, including on old conc
   }
 });
 
-test("old screen links and reduced motion show Jamie’s sign-in screen", async ({ page }) => {
-  await page.goto("/?screen=20");
-  await expect(page.locator(".screen-picker, .screen-preview, .screen-controls")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /previous screen|next screen|enlarge screen/i })).toHaveCount(0);
+test("invalid screen links fall back to Bloom and reduced motion shows Jamie’s sign-in screen", async ({ page }) => {
+  await page.goto("/?screen=20&setup=9");
+  await expect(page.locator("#hero-screen")).toHaveValue("1");
+  await expect(page.locator(".hero__mark")).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
+  await expect(page.locator(".desk-picker, #hero-desk, .hero__motion")).toHaveCount(0);
   const sky = await page.locator(".theme-switcher-grid").evaluate(button => getComputedStyle(button, "::before").backgroundImage);
   expect(sky).toContain("rgb(24, 119, 242)");
   expect(sky).toContain("rgb(13, 189, 246)");
@@ -689,7 +690,7 @@ test("old screen links and reduced motion show Jamie’s sign-in screen", async 
   await expect(screen.locator('[data-part="acer"]')).toHaveCSS("opacity", "0");
   await expect(screen.locator('[data-part="wallpaper"]')).toHaveCSS("opacity", "1");
   await expect(screen.locator('[data-part="login"]')).toHaveCSS("opacity", "1");
-  await expect(screen.locator("text")).toHaveText("Jamie");
+  await expect(screen.locator("[data-account]")).toHaveText("Jamie");
   await expect(screen.locator('[data-part="chrome"], [data-part="desktop"], [data-part="github"]')).toHaveCount(0);
 });
 
@@ -804,7 +805,7 @@ test("the monitor fades from Acer through black to Jamie without signing in", as
   await advanceTo(4520);
   expect(await layer("wallpaper").boundingBox()).toEqual(size);
   for (const part of ["wallpaper", "veil", "login"]) expect(await opacity(part)).toBe(1);
-  await expect(layer("login").locator("text")).toHaveText("Jamie");
+  await expect(layer("login").locator("[data-account]")).toHaveText("Jamie");
   for (const part of ["desktop", "password", "launcher", "chrome", "github"]) await expect(layer(part)).toHaveCount(0);
   await advanceTo(9000);
   await expect(page.locator(".hero__motion, .hero__github")).toHaveCount(0);
@@ -882,47 +883,53 @@ test("the JW keeps its static 74% disc and 80% ring across themes and screen siz
   }
 });
 
-test("ten complete workstation designs wrap, keep the chosen theme and replace all five objects", async ({ page }) => {
+test("ten login screens change the wallpaper, preserve Form hardware and wrap in both directions", async ({ page }) => {
   await page.goto("/?lettering=3&light=5");
   await expect(page.locator(".lamp-rig, .light-picker, [data-lamp-pull]")).toHaveCount(0);
-  const picker = page.getByRole("combobox", { name: "Workstation design" });
+  const picker = page.getByRole("combobox", { name: "Login screen" });
   const image = page.locator("img.hero__mark");
-  await expect(picker.locator("option")).toHaveCount(10);
+  const names = ["01 Bloom", "02 Alpine", "03 Indigo", "04 Prism", "05 Sound",
+    "06 Halo", "07 Aurora", "08 Dune", "09 Eclipse", "10 Silk"];
+  await expect(picker.locator("option")).toHaveText(names);
   await expect(picker).toHaveValue("1");
-  const designs = new Map(["monitor", "keyboard", "mouse", "tower", "chair"].map(key => [key, new Set()]));
-  for (let i = 1; i <= 10; i++) {
+  const wallpapers = new Set();
+  const hardware = new Set();
+  for (let i = 1; i <= names.length; i++) {
     await picker.selectOption(String(i));
+    const file = i === 1 ? "03-pc.svg" : `screen-${i}.svg`;
+    expect(await image.evaluate(img => new URL(img.src).pathname)).toBe(`/assets/jw-desks/${file}`);
     await image.evaluate(img => img.decode());
-    const parts = await image.evaluate(async (img, keys) => {
+    const { wallpaper, equipment } = await image.evaluate(async img => {
       const response = await fetch(img.currentSrc);
       const svg = new DOMParser().parseFromString(await response.text(), "image/svg+xml");
       const ids = [...svg.querySelectorAll("[id]")].map(el => el.id);
       if (ids.length !== new Set(ids).size) throw Error("Duplicate artwork id");
       if (svg.querySelector('[data-part="lamp"], .lamp-design')) throw Error("Unexpected lamp");
       const screen = svg.querySelector('[data-part="screen"]');
-      if (screen.querySelector('[data-part="login"][opacity="1"] text')?.textContent !== "Jamie" ||
+      if (screen.querySelector('[data-part="login"][opacity="1"] [data-account]')?.textContent !== "Jamie" ||
           screen.querySelector('[data-part="chrome"], [data-part="github"], [data-part="desktop"]')) {
         throw Error("Workstation must stop on Jamie’s login");
       }
-      // Compare geometry alone, so a recolour can't pass as a new design.
-      return keys.map(key => {
-        const part = svg.querySelector('[data-part="' + key + '"]');
-        return [...part.querySelectorAll("path, rect, circle, ellipse")]
-          .map(shape => shape.getAttribute("d") || ["x", "y", "width", "height", "cx", "cy", "r", "rx", "ry"]
-            .map(name => shape.getAttribute(name)).join(",")).join(" ");
-      });
-    }, [...designs.keys()]);
-    [...designs.values()].forEach((set, j) => {
-      expect(parts[j]).toBeTruthy();
-      set.add(parts[j]);
+      const wallpaper = svg.querySelector("image#jw-backdrop").getAttribute("href");
+      // Only artwork inside the monitor may change, including colours and transforms.
+      screen.replaceChildren();
+      const equipment = svg.querySelector("#equipment");
+      for (const part of ["monitor", "keyboard", "mouse", "tower", "chair"]) {
+        if (!equipment.querySelector(`[data-part="${part}"]`)) throw Error(`Missing ${part}`);
+      }
+      return { wallpaper, equipment: equipment.outerHTML };
     });
+    expect(wallpaper).toMatch(/^data:image\/webp;base64,UklGR/);
+    wallpapers.add(wallpaper);
+    hardware.add(equipment);
   }
-  for (const [part, designsForPart] of designs) expect(designsForPart.size, part).toBe(10);
-  await page.getByRole("button", { name: "Next setup" }).click();
+  expect(wallpapers.size).toBe(names.length);
+  expect(hardware.size).toBe(1);
+  await page.getByRole("button", { name: "Next screen" }).click();
   await expect(picker).toHaveValue("1");
-  await page.getByRole("button", { name: "Previous setup" }).click();
+  await page.getByRole("button", { name: "Previous screen" }).click();
   await expect(picker).toHaveValue("10");
-  expect(new URL(page.url()).searchParams.get("setup")).toBe("10");
+  expect(new URL(page.url()).searchParams.get("screen")).toBe("10");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.locator("[data-theme-toggle]").click();
   await page.reload();
@@ -931,34 +938,40 @@ test("ten complete workstation designs wrap, keep the chosen theme and replace a
   await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
 });
 
-test("workstation close-up supports arrows, swipes and keyboard dismissal on mobile", async ({ page }) => {
+test("the flat login preview supports arrows, swipes and keyboard dismissal on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/?setup=10");
-  const expand = page.getByRole("button", { name: "Enlarge workstation" });
-  const viewer = page.getByRole("dialog");
+  await page.goto("/?screen=10");
+  const expand = page.getByRole("button", { name: "Enlarge screen" });
+  const viewer = page.locator("#screen-viewer");
   await expand.click();
-  await expect(viewer).toHaveAccessibleName("10 Ink");
-  await viewer.getByRole("button", { name: "Next setup" }).click();
-  await expect(viewer).toHaveAccessibleName("01 Form");
+  await expect(viewer).toHaveAccessibleName("10 Silk");
+  await viewer.getByRole("button", { name: "Next screen" }).click();
+  await expect(viewer).toHaveAccessibleName("01 Bloom");
   await page.keyboard.press("ArrowRight");
-  await expect(viewer).toHaveAccessibleName("02 Slate");
+  await expect(viewer).toHaveAccessibleName("02 Alpine");
   const detail = viewer.locator("img");
   await detail.evaluate(img => img.decode());
-  await expect(detail).toHaveAttribute("src", /setup-2\.svg.*#detail$/);
+  await expect(detail).toHaveAttribute("src", /screen-2\.svg.*#detail$/);
+  await expect(detail).toHaveAttribute("width", "900");
+  await expect(detail).toHaveAttribute("height", "450");
   await expect(viewer).toBeInViewport({ ratio: 1 });
   const box = await detail.boundingBox();
-  await page.mouse.move(box.x + 140, box.y + 80);
+  await page.mouse.move(box.x + box.width * .75, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x + 40, box.y + 80);
+  await page.mouse.move(box.x + box.width * .25, box.y + box.height / 2);
   await page.mouse.up();
-  await expect(viewer).toHaveAccessibleName("03 Linen");
+  await expect(viewer).toHaveAccessibleName("03 Indigo");
   await page.keyboard.press("Escape");
   await expect(viewer).toBeHidden();
   await expect(expand).toBeFocused();
-  await expect(page.locator("#hero-desk")).toHaveValue("3");
+  await expect(page.locator("#hero-screen")).toHaveValue("3");
+  await expand.click();
+  await expect(detail).toHaveAttribute("src", /screen-3\.svg.*#detail$/);
+  await viewer.getByRole("button", { name: "Close screen" }).click();
+  await expect(viewer).toBeHidden();
 });
 
-test("switching setups during boot preserves Cascade timing and the sign-in frame", async ({ page }) => {
+test("switching screens during boot preserves Cascade timing and the sign-in frame", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const now = Date.now();
   await page.clock.install({ time: now });
@@ -967,14 +980,19 @@ test("switching setups during boot preserves Cascade timing and the sign-in fram
   const motion = page.locator(".hero__motion");
   await expect(motion).toBeVisible();
   await page.clock.fastForward(20);
-  await page.clock.fastForward(4500);
-  await page.locator("#hero-desk").selectOption("7");
-  await expect(motion.locator(":scope > title")).toHaveText("JW · Oak");
+  await page.clock.fastForward(3000);
+  const wallpaper = motion.locator("image#jw-backdrop");
+  const original = await wallpaper.getAttribute("href");
+  await page.locator("#hero-screen").selectOption("7");
+  await expect(wallpaper).not.toHaveAttribute("href", original);
+  await expect(motion.locator('[data-part="acer"]')).toHaveCSS("opacity", "1");
+  await page.clock.fastForward(1500);
   await expect(motion.locator('[data-part="login"]')).toHaveCSS("opacity", "1");
+  await expect(motion.locator("[data-account]")).toHaveText("Jamie");
   await page.clock.fastForward(3500);
   await expect(motion).toHaveCount(0);
-  await expect(page.locator(".hero__mark")).toHaveAttribute("src", /setup-7\.svg/);
-  await expect(page.locator(".hero__mark")).toHaveAttribute("alt", /Oak .*Jamie’s sign-in screen/);
+  await expect(page.locator(".hero__mark")).toHaveAttribute("src", /screen-7\.svg/);
+  await expect(page.locator(".hero__mark")).toHaveAttribute("alt", /Aurora .*Jamie’s sign-in screen/);
   await expect(page.locator(".hero__github")).toHaveCount(0);
 });
 
