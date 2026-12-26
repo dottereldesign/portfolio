@@ -1,8 +1,12 @@
-// Build the JW workstation with node scripts/build-jw-desks.mjs.
-// Use the lower JW from the isometric mark as the work surface.
+// Regenerate the ten standalone workstation illustrations with
+// node scripts/build-jw-desks.mjs. The first is the no-JS fallback.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { monitorScreen } from "./jw-monitor.mjs";
-import { lamps } from "./jw-lighting.mjs";
+import { palettes } from "./jw-palettes.mjs";
+import { display } from "./jw-displays.mjs";
+import { peripherals } from "./jw-peripherals.mjs";
+import { tower } from "./jw-towers.mjs";
+import { chair } from "./jw-chairs.mjs";
+
 const assets = new URL("../assets/", import.meta.url);
 const source = await readFile(new URL("jw-isometric.svg", assets), "utf8");
 const out = new URL("jw-desks/", assets);
@@ -10,224 +14,44 @@ await mkdir(out, { recursive: true });
 const roof = '  <use href="#plate"/>';
 if (!source.includes(roof)) throw new Error("Upper JW plate missing");
 
-const k = 1 / Math.sqrt(3);
-// Use the JW extremes with neutral steps for the small illustrated surfaces.
-const paper = "#fffef9",
-  pearl = "#f0f0f0",
-  silver = "#d2d2d2",
-  shade = "#b2b2b2",
-  metal = "#8a8a8a",
-  steel = "#636363",
-  dark = "#303030",
-  ink = "#191a17";
-const n = (x) => +x.toFixed(2);
-const xy = (x, y) => n(x) + "," + n(y);
-let art = "";
-const draw = (str) => {
-  art += str + "\n";
-};
-// Separate motion layers leave the standalone illustration unchanged at rest.
-function part(name, paint) {
-  draw(`<g data-part="${name}">`);
-  paint();
-  draw("</g>");
-}
-function group(transform, paint, attrs = "") {
-  draw(`<g transform="${transform}" ${attrs}>`);
-  paint();
-  draw("</g>");
-}
-const at = (x, y, paint, s = 1) => group(`translate(${xy(x, y)}) scale(${s})`, paint);
-// In the J's own plane, u goes away from the chair and v goes to its right.
-// Crop the space above the lower JW without moving its origin.
 const floor = Number(source.match(/<use href="#plate" y="([^"]+)"/)[1]);
 const [left, top, width, height] = source.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
-const viewBox = [left, n(top + floor), width, n(height - floor)].join(" ");
-const project = (u, v, z = 0) => [u + v, floor + (v - u) * k - z];
-const desktop = (u, v, z, paint) =>
-  group(`matrix(1 0.57735 -1 0.57735 ${xy(...project(u, v, z))})`, paint);
-const face = (x, y, paint, sign = -1) => group(`matrix(1 ${sign * 0.57735} 0 1 ${xy(x, y)})`, paint);
-const path = (d, fill = "none", stroke = ink, sw = 1.3) =>
-  draw(`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
-const rect = (x, y, w, h, r, fill, stroke = ink, sw = 1.3) =>
-  draw(
-    `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`,
-  );
-const oval = (x, y, rx, ry, fill, stroke = ink, sw = 1.3) =>
-  draw(
-    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`,
-  );
-const dot = (x, y, r, fill, stroke) => oval(x, y, r, r, fill, stroke);
-function rod(d, colour, thickness, outline = 2.4) {
-  path(d, "none", ink, thickness + outline);
-  path(d, "none", colour, thickness);
-}
-function block(x, y, l, r, h, left = silver, right = shade, top = paper) {
-  const a = xy(x - l, y - l * k - h),
-    b = xy(x, y - h),
-    c = xy(x + r, y - r * k - h);
-  path(`M${a}L${b}v${h}L${xy(x - l, y - l * k)}Z`, left);
-  path(`M${b}L${c}v${h}L${xy(x, y)}Z`, right);
-  path(`M${a}L${xy(x - l + r, y - (l + r) * k - h)} ${c} ${b}Z`, top);
+const round = n => +n.toFixed(2);
+const viewBox = [left, round(top + floor), width, round(height - floor)].join(" ");
+
+// In the J plane, u goes away from the chair and v to its right.
+const project = (u, v, z = 0) => `${round(u + v)} ${round(floor + (v - u) / Math.sqrt(3) - z)}`;
+const surface = (u,v) => `matrix(1 .57735 -1 .57735 ${project(u,v)})`;
+const at = (u,v,z) => `translate(${project(u,v,z)})`;
+
+function artwork(p) {
+  const { keyboard, pad, mouse } = peripherals(p);
+  return `<g id="equipment" stroke="${p.ink}" stroke-width="1.15" stroke-linecap="round" fill="none">
+    <g data-part="studio">
+      <g data-part="monitor">${display(p)}</g>
+      <g data-part="keys">
+        <g data-part="keyboard" transform="${surface(104,77)}">${keyboard}</g>
+        <g data-part="pad" transform="${surface(105,134)}">${pad}</g>
+        <g data-part="mouse" transform="${at(92,145.5)}">${mouse}</g>
+      </g>
+      <g data-part="tower"><g transform="${at(42,221)}">${tower(p)}</g></g>
+    </g>
+    <g data-part="chair"><g transform="${at(33,113,-62.05)}">${chair(p)}</g></g>
+  </g>`;
 }
 
-const centre = 113;
-
-function monitor() {
-  // A low graphite base and a single upright behind the curve.
-  block(...project(110, centre + 17), 34, 24, 2, dark, ink, steel);
-  block(...project(117, centre + 5, 2), 10, 8, 25, steel, dark, metal);
-  block(...project(109, centre + 5, 20), 10, 9, 5, dark, ink, silver);
-  face(...project(101, centre - 60, 69), () => {
-    path("M0 0l3 -3.46Q63 -23.46 123 -3.46L120 0Q60 -20 0 0Z", metal);
-    path("M120 0l3 -3.46v54L120 54Z", steel);
-    path("M0 0Q60 -20 120 0V54Q60 34 0 54Z", ink);
-
-    // The 3440:1440 panel spans 100 × 50 units plus 10 of bow. Clip the
-    // startup sequence and the final browser window to the same glass.
-    draw('<clipPath id="jw-ultrawide"><path d="M0 10Q50 -10 100 10V60Q50 40 0 60Z"/></clipPath>');
-    group("translate(2 -8.2) scale(1.16 .9712)", () => part("screen", () => draw(monitorScreen)),
-      'clip-path="url(#jw-ultrawide)"');
-    path("M57 42h6", "none", metal, 0.9);
-    dot(116, 50.7, 0.7, pearl, "none");
-  }, 1);
-}
-
-function keyboard() {
-  // Compact six-row layout with the Mini's short function row and arrow cluster.
-  const rows = [
-    Array(14).fill(1),
-    [...Array(12).fill(1), 2],
-    [1.5, ...Array(11).fill(1), 1.5],
-    [1.75, ...Array(10).fill(1), 2.25],
-    [2.25, ...Array(9).fill(1), 2.75],
-    [1, 1, 1, 1.25, 4.5, 1.25, 1, 1, 1, 1],
-  ];
-  rect(0, 0, 52, 22, 2, dark, ink, 1);
-  at(-1.4, -1.4, () => {
-    rect(0, 0, 52, 22, 2, silver, ink, 0.9);
-    rows.forEach((row, i) => {
-      let x = 1.7;
-      const y = i === 0 ? 1.3 : 4.1 + (i - 1) * 3.45;
-      row.forEach((units, j) => {
-        const w = units * 3.5 - 0.45;
-        const paired = i === 0 && j >= 1 && j <= 3;
-        rect(x, y, w, i === 0 ? 2.1 : 2.95, 0.7, paired ? pearl : steel, ink, 0.45);
-        if (i === 5 && j === 8) path(`M${xy(x, y + 1.45)}h3`, "none", metal, 0.55);
-        else if (i && units === 1) dot(n(x + w / 2), n(y + 1.45), 1, "#505050", "none");
-        x += units * 3.5;
-      });
-    });
-  });
-}
-
-function mouse() {
-  // Draw the curved shell in the projected view so its height stays vertical.
-  path("M-10.5 0C-10.9 6 -5 8 -0.4 5.7L8.4 0.6Q11.5 -1.4 10.1 -5L4 -7Z", dark, ink, 0.85);
-  path("M-10.5 0C-10.1 -3 -7.1 -5.7 -3.2 -7.1C1 -8.7 5.5 -8 8.4 -6.3Q12.8 -4 8.3 -1.8C4.1 0.2 2.7 0.1 -1.2 2.4C-5.9 5.1 -10.9 4 -10.5 0Z", steel, ink, 0.85);
-  path("M-9.1 -0.7Q-7.8 -4.2 -3.1 -5.8", "none", metal, 0.65);
-  path("M-3.2 -7.1Q2.8 -7.1 4.6 -0.25M2.6 -4.53L8 -6.5", "none", ink, 0.65);
-  group("translate(4.65 -5.25) rotate(-20)", () => {
-    rect(-2, -1.05, 4, 2.1, 1, ink, "none");
-    rect(-1.35, -0.85, 2.7, 1.4, 0.7, silver, "none");
-  });
-}
-
-function peripherals() {
-  desktop(104, centre - 36, 0, keyboard);
-  desktop(105, centre + 21, 0, () => rect(0, 0, 23, 24, 3, silver, steel, 0.85));
-  at(...project(92, centre + 32.5), mouse);
-}
-
-function tower() {
-  // Turn the chassis a quarter turn so its narrow face looks into the same
-  // opening as the display and its depth follows the right-hand return.
-  const u = 48, v = 220, width = 30, depth = 38, height = 62;
-  block(...project(u, v + width), width, depth, height, pearl, shade, pearl);
-  face(...project(u, v, height), () => {
-    rect(3, 5, 24, 13, 2, silver);
-    dot(9, 11.5, 3.1, steel);
-    path("M17 12h2m3 0h2", "none", ink, 1.6);
-    rect(4, 23, 22, 34, 2, dark);
-    for (let y = 27; y <= 54; y += 4) path("M8 " + y + "h14", "none", metal, 1.55);
-  }, 1);
-  face(...project(u, v + width, height), () => {
-    rect(4, 5, depth - 8, height - 10, 2, silver, steel, 1);
-    for (let j = 0; j < 6; j++) path("M" + (9 + 3.6 * j) + " 39v12", "none", steel, 1.5);
-    dot(31, 10, 1.2, steel, "none");
-    dot(31, height - 10, 1.2, steel, "none");
-  });
-}
-
-function lamp() {
-  at(...project(53, 35), () => draw(lamps));
-}
-
-// Keep the castors at the underside of the J, facing the display.
-const swivel = project(33, centre, -62.05);
-
-function chairBase() {
-  const feet = Array.from({ length: 5 }, (_, i) => {
-    const angle = (i / 5 - 0.055) * 2 * Math.PI;
-    return { x: 32 * Math.cos(angle), y: 32 * k * Math.sin(angle) };
-  }).sort((a, b) => a.y - b.y);
-  for (const { x, y } of feet) {
-    at(x, y, () => {
-      oval(1, -4.6, 4.8, 4, dark, ink, 1);
-      oval(-1, -3.9, 3.5, 3.9, ink, ink, 1);
-      oval(-1, -3.9, 1.65, 1.95, silver, ink, 0.5);
-    });
-    rod(`M0 -11Q${xy(x * 0.85, y * 0.7 - 11)} ${xy(x, y - 8)}`, silver, 4, 2);
-  }
-  rod("M0 -11V-32", silver, 7, 2);
-  rod("M0 -11V-20", steel, 9, 2);
-  oval(0, -30, 14, 6, dark, ink, 1);
-  path("M9 -31l9 8h5", "none", ink, 2.5);
-}
-
-function armrest(side) {
-  const p = (u, z, v = 26) => xy(u + side * v, (side * v - u) * k - z);
-  rod(`M${p(1, 34, 16)}L${p(1, 35)}L${p(1, 56)}`, metal, 3.8, 2);
-  rod(`M${p(-12, 57)}L${p(14, 57)}`, dark, 6, 2);
-  path(`M${p(-12, 59)}L${p(14, 59)}`, "none", steel, 2);
-}
-
-function meshChair() {
-  chairBase();
-  armrest(-1);
-  path("M-42 -43V-35Q-42 -32 -35 -28L-10 -14Q0 -8 11 -14L37 -29Q43 -32 43 -36V-43Z", dark);
-  path("M-37 -49L-11 -64Q0 -70 12 -64L37 -50Q49 -43 38 -36L10 -20Q0 -15 -11 -20L-37 -35Q-48 -42 -37 -49Z", steel);
-  path("M6 -15Q10 -16 13 -18L38 -32", "none", steel, 0.9);
-  armrest(1);
-
-  // Reclined back with a woven inset and forked lumbar support.
-  draw(`<defs>
-<pattern id="weave" width="3" height="3" patternUnits="userSpaceOnUse">
-  <rect width="3" height="3" fill="${dark}" stroke="none"/>
-  <path d="M0 0H3M0 0V3" fill="none" stroke="${metal}" stroke-width="1.3"/>
-</pattern>
-</defs>`);
-  group("matrix(1 0.57735 0.12 0.93 -29.48 -76.98)", () => {
-    path("M-22 6Q-21 -6 -7 -6H20Q30 -6 29 6L25 35Q24 42 17 46L-17 39Z", shade);
-    path("M-23 9Q-24 0 -14 0H15Q25 0 24 10L20 37Q19 46 9 46H-9Q-19 46 -20 37Z", paper);
-    path("M-19 10Q-20 4 -14 4H15Q21 4 20 11L16 36Q15 42 9 42H-9Q-15 42 -16 36Z", "url(#weave)", ink, 1);
-    path("M-19 24Q-14 23 -11 28L0 36L12 27Q15 24 19 24L17 31L5 43V53L-5 55V43L-17 31Z", silver);
-    path("M-4 38Q0 35 4 38V56L0 61H-5Z", paper, ink, 1);
-    oval(0, 42, 2.6, 2.6, dark, ink, 1);
-    path("M-7 11H7", "none", silver, 1.5);
-  });
-}
-
-part("studio", () => {
-  part("monitor", monitor);
-  part("keys", peripherals);
-  part("lamp", lamp);
-  part("tower", tower);
-});
-part("chair", () => at(...swivel, meshChair));
-
-const illustration = source
+// The close-up uses the exact same SVG with a tighter view and no JW plate.
+const template = source
   .replace(/viewBox="[^"]+"/, `viewBox="${viewBox}"`)
-  .replace(/<use href="#plate" y="[^"]+"\/>/, '<g data-part="lower">$&</g>')
-  .replace(roof, `<g stroke-linejoin="round" stroke-linecap="round" stroke-width="1.3">\n${art}</g>`);
-await writeFile(new URL("03-pc.svg", out), illustration);
+  .replace(/<use href="#plate" y="[^"]+"\/>/, `<view id="detail" viewBox="61 145 308 302"/>
+  <style>#detail:target ~ [data-part="lower"] { display: none; }</style>
+  <g data-part="lower">$&</g>`);
+
+for (const p of palettes) {
+  const file = p.id === 1 ? "03-pc.svg" : `setup-${p.id}.svg`;
+  const illustration = template.replace("<title>JW</title>", `<title>JW · ${p.name}</title>`)
+    .replace(roof, artwork(p)).replace(/[ \t]+$/gm, "");
+  const ids = Array.from(illustration.matchAll(/ id="([^"]+)"/g), match => match[1]);
+  if (new Set(ids).size !== ids.length) throw new Error(`Duplicate SVG id in ${file}`);
+  await writeFile(new URL(file, out), illustration);
+}

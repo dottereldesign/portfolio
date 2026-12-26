@@ -664,7 +664,7 @@ test("reduced motion keeps the J-shaped workstation still, including on old conc
     await page.goto(url);
     const image = page.locator(".hero__stage > img.hero__mark");
     await expect(image).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
-    await expect(image).toHaveAttribute("alt", /mesh office chair.*curved ultrawide monitor.*on the J of a single JW logo/i);
+    await expect(image).toHaveAttribute("alt", /office chair.*curved ultrawide monitor.*on the J of a single JW logo/i);
     await image.evaluate(img => img.decode());
     await expect(page.locator(".hero__controls")).toHaveCount(0);
     await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
@@ -696,7 +696,7 @@ test("old screen links show GitHub in Chrome without a picker or preview", async
   }
 });
 
-test("old chair links keep the mesh chair in place without a mat or controls", async ({ page }) => {
+test("old chair links keep the default chair grounded without a mat or chair controls", async ({ page }) => {
   await page.goto("/?chair=5");
   await expect(page.locator(".chair-picker, .hero__chair")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /previous chair|next chair/i })).toHaveCount(0);
@@ -705,7 +705,6 @@ test("old chair links keep the mesh chair in place without a mat or controls", a
   await page.goto(await page.locator(".hero__mark").evaluate(image => image.currentSrc));
   const chair = page.locator('[data-part="chair"]');
   await expect(chair).toBeVisible();
-  await expect(chair.locator('[fill="url(#weave)"]')).toBeVisible();
   await expect(page.locator('[data-part="mat"]')).toHaveCount(0);
   const { height, bottom } = await chair.evaluate(element => {
     const seat = element.getBBox();
@@ -736,7 +735,7 @@ test("legacy motion links use Cascade and work links skip the assembly", async (
   const equipment = await stage.locator('[data-part="studio"] > [data-part]').evaluateAll(
     parts => parts.map(part => part.dataset.part).sort(),
   );
-  expect(equipment).toEqual(["keys", "lamp", "monitor", "tower"]);
+  expect(equipment).toEqual(["keys", "monitor", "tower"]);
   const monitor = stage.locator('[data-part="monitor"]');
   await page.clock.fastForward(20); // Establish the animation's first frame.
   const poses = () => faces.evaluateAll(strokes => strokes.map(stroke => stroke.parentNode.getAttribute("transform")));
@@ -837,7 +836,7 @@ test("the monitor GitHub link aligns with the mark and changes colour on focus a
     const art = await image.boundingBox();
     const hit = await link.boundingBox();
     expect(Math.abs(hit.x + hit.width / 2 - (art.x + art.width * 0.36115))).toBeLessThan(2);
-    expect(Math.abs(hit.y + hit.height / 2 - (art.y + art.height * 0.4297))).toBeLessThan(2);
+    expect(Math.abs(hit.y + hit.height / 2 - (art.y + art.height * 0.3985))).toBeLessThan(2);
   }
 
   // Sample just the mark, excluding the focus ring around the larger hit area.
@@ -930,164 +929,94 @@ test("the JW keeps its static 74% disc and 80% ring across themes and screen siz
   }
 });
 
-test("the yellow lamp responds to the portfolio theme without changing images", async ({ page }) => {
-  await page.goto("/");
+test("ten complete workstation designs wrap, keep the chosen theme and replace all five objects", async ({ page }) => {
+  await page.goto("/?lettering=3&light=5");
+  await expect(page.locator(".lamp-rig, .light-picker, [data-lamp-pull]")).toHaveCount(0);
+  const picker = page.getByRole("combobox", { name: "Workstation design" });
   const image = page.locator("img.hero__mark");
-  const toggle = page.locator("[data-theme-toggle]");
-  // Keep the transparent parts of the SVG identical in both screenshots.
-  await page.addStyleTag({ content: `
-    .hero { background: #888 !important; }
-    .hero__stage::before, .hero__stage::after { content: none; }
-  ` });
-  await image.evaluate(img => img.decode());
-  const src = await image.getAttribute("src");
-  const daylight = await image.screenshot();
-  await toggle.click();
-  await expect(image).toHaveAttribute("src", src);
-  await expect.poll(async () => (await image.screenshot()).equals(daylight)).toBe(false);
-  await toggle.click();
-  await expect.poll(async () => (await image.screenshot()).equals(daylight)).toBe(true);
-
-  await page.goto(await image.evaluate(img => img.currentSrc));
-  // Lamp gradients share a document with the monitor's boot artwork.
-  const ids = await page.locator("[id]").evaluateAll(nodes => nodes.map(node => node.id));
-  expect(new Set(ids).size).toBe(ids.length);
-  const hasYellowBeam = await page.locator('[data-part="lamp"] stop').evaluateAll(stops => stops.some(stop => {
-    const style = getComputedStyle(stop);
-    const [red, green, blue] = style.stopColor.match(/\d+/g).map(Number);
-    return Number(style.stopOpacity) > 0 && red >= green && green > blue + 40;
-  }));
-  expect(hasYellowBeam).toBe(true);
+  await expect(picker.locator("option")).toHaveCount(10);
+  await expect(picker).toHaveValue("1");
+  const designs = new Map(["monitor", "keyboard", "mouse", "tower", "chair"].map(key => [key, new Set()]));
+  for (let i = 1; i <= 10; i++) {
+    await picker.selectOption(String(i));
+    await image.evaluate(img => img.decode());
+    const parts = await image.evaluate(async (img, keys) => {
+      const response = await fetch(img.currentSrc);
+      const svg = new DOMParser().parseFromString(await response.text(), "image/svg+xml");
+      const ids = [...svg.querySelectorAll("[id]")].map(el => el.id);
+      if (ids.length !== new Set(ids).size) throw Error("Duplicate artwork id");
+      if (svg.querySelector('[data-part="lamp"], .lamp-design')) throw Error("Unexpected lamp");
+      // Compare geometry alone, so a recolour can't pass as a new design.
+      return keys.map(key => {
+        const part = svg.querySelector('[data-part="' + key + '"]');
+        return [...part.querySelectorAll("path, rect, circle, ellipse")]
+          .map(shape => shape.getAttribute("d") || ["x", "y", "width", "height", "cx", "cy", "r", "rx", "ry"]
+            .map(name => shape.getAttribute(name)).join(",")).join(" ");
+      });
+    }, [...designs.keys()]);
+    [...designs.values()].forEach((set, j) => {
+      expect(parts[j]).toBeTruthy();
+      set.add(parts[j]);
+    });
+  }
+  for (const [part, designsForPart] of designs) expect(designsForPart.size, part).toBe(10);
+  await page.getByRole("button", { name: "Next setup" }).click();
+  await expect(picker).toHaveValue("1");
+  await page.getByRole("button", { name: "Previous setup" }).click();
+  await expect(picker).toHaveValue("10");
+  expect(new URL(page.url()).searchParams.get("setup")).toBe("10");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.locator("[data-theme-toggle]").click();
+  await page.reload();
+  await expect(picker).toHaveValue("10");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
 });
 
-test("the lamp pull switches the saved theme with a click or keyboard", async ({ page }) => {
-  await page.goto("/");
-  const pull = page.locator("button[data-lamp-pull]");
-  const header = page.locator("[data-theme-toggle]");
-  async function expectTheme(theme) {
-    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    await expect(header).toHaveAttribute("aria-pressed", String(theme === "dark"));
-    expect(await page.evaluate(() => localStorage.getItem("jw-theme"))).toBe(theme);
-  }
-
-  for (const width of [320, 1366]) {
-    await resizeHero(page, width, 844);
-    await pull.click();
-    await expectTheme("dark");
-    await pull.press("Enter");
-    await expectTheme("light");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-  }
+test("workstation close-up supports arrows, swipes and keyboard dismissal on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/?setup=10");
+  const expand = page.getByRole("button", { name: "Enlarge workstation" });
+  const viewer = page.getByRole("dialog");
+  await expand.click();
+  await expect(viewer).toHaveAccessibleName("10 Noir");
+  await viewer.getByRole("button", { name: "Next setup" }).click();
+  await expect(viewer).toHaveAccessibleName("01 Studio");
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer).toHaveAccessibleName("02 Arcade");
+  const detail = viewer.locator("img");
+  await detail.evaluate(img => img.decode());
+  await expect(detail).toHaveAttribute("src", /setup-2\.svg.*#detail$/);
+  await expect(viewer).toBeInViewport({ ratio: 1 });
+  const box = await detail.boundingBox();
+  await page.mouse.move(box.x + 140, box.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 40, box.y + 80);
+  await page.mouse.up();
+  await expect(viewer).toHaveAccessibleName("03 Matcha");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(expand).toBeFocused();
+  await expect(page.locator("#hero-desk")).toHaveValue("3");
 });
 
-test("the chain follows a drag and settles while the PC keeps booting", async ({ page }) => {
+test("switching setups during boot preserves Cascade timing and the GitHub link", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const now = Date.now();
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 60_000);
   await page.goto("/");
-  const pull = page.locator("[data-lamp-pull]");
-  const cord = page.locator("#lamp-cord");
-  const swing = page.locator("[data-swing]");
-  await expect(page.locator(".hero__motion")).toBeVisible();
-  await expect(pull).toBeHidden();
+  const motion = page.locator(".hero__motion");
+  await expect(motion).toBeVisible();
   await page.clock.fastForward(20);
-  await page.clock.fastForward(3350);
-  await expect(pull).toBeVisible();
-  const box = await pull.boundingBox();
-  const resting = await cord.evaluate(el => el.getTotalLength());
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height + 8);
-  expect(await cord.evaluate(el => el.getTotalLength())).toBeGreaterThan(resting);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.mouse.up();
-  await page.clock.fastForward(120);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(swing).not.toHaveAttribute("transform", "rotate(0)");
-  await page.getByRole("combobox", { name: "Lamp design" }).selectOption("4");
-  await expect(page.locator(".hero__motion #lamp-4")).toHaveCSS("display", "inline");
-  await page.clock.fastForward(1300);
-  await expect(swing).toHaveAttribute("transform", "rotate(0)");
-  expect(await cord.evaluate(el => el.getTotalLength())).toBe(resting);
-  await expect(page.locator('.hero__motion [data-part="login"]')).toHaveCSS("opacity", "1");
-});
-
-test("Blade and Radio follow a drag and stay put if dragged back before release", async ({ page }) => {
-  await page.goto("/");
-  const control = page.locator("[data-lamp-pull]");
-  const theme = page.locator("html");
-  for (const choice of ["2", "9"]) {
-    await page.locator("#hero-light").selectOption(choice);
-    const box = await control.boundingBox();
-    const x = box.x + box.width / 2;
-    const y = box.y + box.height / 2;
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x - 32, y);
-    await expect(page.locator(".lamp-rig")).toHaveCSS("--contact", "0");
-    await page.mouse.move(x, y);
-    await page.mouse.up();
-    await expect(theme).toHaveAttribute("data-theme", "dark");
-    await page.mouse.down();
-    await page.mouse.move(x - 32, y);
-    await page.mouse.up();
-    await expect(theme).toHaveAttribute("data-theme", "light");
-    await control.press("Space");
-    await expect(theme).toHaveAttribute("data-theme", "dark");
-  }
-});
-
-test("ten distinct lamps switch on and off, wrap around and preserve the lettering and saved theme", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/?lettering=3");
-  const picker = page.getByRole("combobox", { name: "Lamp design", exact: true });
-  const next = page.getByRole("button", { name: "Next lamp", exact: true });
-  const control = page.locator("button[data-lamp-pull]");
-  const image = page.locator("img.hero__mark");
-  await expect(picker.locator("option")).toHaveCount(10);
-  await next.click();
-  await expect(picker).toHaveValue("2");
-
-  // Compare just the lamp against a fixed backdrop, excluding changes to the page theme.
-  await page.addStyleTag({ content: ".hero__mark { background: #888 !important; }" });
-  const art = await image.boundingBox();
-  const clip = { x: art.x, y: art.y + art.height * 0.2, width: art.width * 0.25, height: art.height * 0.36 };
-  const capture = async () => (await page.screenshot({ clip })).toString("base64");
-  const lit = new Set();
-  const unlit = new Set();
-  for (let i = 1; i <= 10; i++) {
-    const choice = String(i);
-    await picker.selectOption(choice);
-    expect(new URL(page.url()).searchParams.get("light")).toBe(choice);
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(control).toHaveAccessibleName(/\S/);
-    await expect(control).toHaveAttribute("aria-pressed", "true");
-    await expect(control).toBeInViewport({ ratio: 1 });
-    await image.evaluate(img => img.decode());
-    const on = await capture();
-    await control.click();
-    await page.mouse.move(0, 0);
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await expect(control).toHaveAttribute("aria-pressed", "false");
-    const off = await capture();
-    expect(off === on, `Lamp ${choice} should change when switched off`).toBe(false);
-    lit.add(on);
-    unlit.add(off);
-  }
-  expect(lit.size).toBe(10);
-  expect(unlit.size).toBe(10);
-  await next.click();
-  await expect(picker).toHaveValue("1");
-  await page.getByRole("button", { name: "Previous lamp", exact: true }).click();
-  await expect(picker).toHaveValue("10");
-
-  await page.locator("[data-theme-toggle]").click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(picker).toHaveValue("10");
-  await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
+  await page.clock.fastForward(4500);
+  await page.locator("#hero-desk").selectOption("7");
+  await expect(motion.locator(":scope > title")).toHaveText("JW · Hi-Fi");
+  await expect(motion.locator('[data-part="login"]')).toHaveCSS("opacity", "1");
+  await page.clock.fastForward(3500);
+  await expect(motion).toHaveCount(0);
+  await expect(page.locator(".hero__mark")).toHaveAttribute("src", /setup-7\.svg/);
+  await expect(page.locator(".hero__github")).toBeVisible();
 });
 
 test("mobile quick links support keyboard dismissal without page overflow", async ({ page }) => {

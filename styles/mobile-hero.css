@@ -81,8 +81,7 @@
   }
 }
 
-/* Reclaim the empty space above and below the illustration for the
-   lamp hint on short screens. Leave the artwork's width unchanged. */
+/* Keep the artwork at full width on short screens with preview controls. */
 @media (max-width: 800px) and (max-height: 640px), (max-width: 1024px) and (max-height: 540px) {
   .hero__stage { aspect-ratio: 1.12; }
 }

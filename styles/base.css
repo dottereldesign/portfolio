@@ -257,10 +257,7 @@ html[data-theme="dark"] .hero__stage::before { background: #363733; }
   pointer-events: none;
 }
 .hero__stage.is-playing .hero__mark { visibility: hidden; }
-html[data-theme="light"] .hero__motion .lit,
-html[data-theme="dark"] .hero__motion .unlit { display: none; }
-.hero__motion .lit { opacity: var(--lamp-brightness, 1); }
-/* The projected centre of the GitHub logo is (214, 268.17). The illustration
+/* The projected centre of the GitHub logo is (214, 254.17). The illustration
    is centred vertically, so offset from its centre in units of its width. */
 .hero__github {
   position: absolute;
@@ -268,7 +265,7 @@ html[data-theme="dark"] .hero__motion .unlit { display: none; }
   top: 50%;
   width: 4.8%;
   aspect-ratio: 1;
-  margin: calc(-5.32% - 2.4%) 0 0 -2.4%;
+  margin: calc(-7.69% - 2.4%) 0 0 -2.4%;
   pointer-events: auto;
 }
 html.js .hero__stage:not(.is-ready) .hero__github,
@@ -301,69 +298,60 @@ html.js .hero__stage:not(.is-ready) .hero__github,
 @media (prefers-reduced-motion: no-preference) {
   .hero__github::before { transition: opacity 150ms ease; }
 }
-/* The overlay shares the illustration's viewBox, even when the stage is taller. */
-.lamp-rig {
-  --contact: 0;
+/* Inspect the small peripherals without changing the hero's scale. */
+.desk-expand { display: none; }
+html.js .desk-expand {
+  display: grid;
   position: absolute;
-  z-index: 1;
-  width: 100%;
-  top: 50%;
-  transform: translateY(-50%);
-  visibility: hidden;
-  pointer-events: none;
-}
-.hero__stage.is-ready:not(.is-playing) .lamp-rig,
-.hero__stage.lamp-ready .lamp-rig { visibility: visible; }
-.lamp-rig svg { display: block; width: 100%; }
-html[data-theme="dark"] .lamp-rig { --contact: 1; }
-.lamp-rig:not([data-lamp="1"]) [data-chain],
-.lamp-rig:not([data-lamp="2"]) [data-slider],
-.lamp-rig:not([data-lamp="9"]) [data-dial] { display: none; }
-.lamp-rig [data-slider] {
-  transform: translate(calc(85px + var(--contact) * 16px), calc(296.88px - var(--contact) * 9px));
-}
-.lamp-rig [data-dial] { transform: rotate(calc(-45deg + var(--contact) * 90deg)); }
-@media (prefers-reduced-motion: no-preference) {
-  .lamp-rig:not(:has(button:active)) :is([data-slider], [data-dial]) {
-    transition: transform 220ms cubic-bezier(.2, .9, .3, 1.3);
-  }
-}
-[data-lamp-pull] {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: max(44px, 8%);
-  height: max(44px, 13%);
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
+  right: .3rem;
+  bottom: 3%;
   pointer-events: auto;
-  touch-action: manipulation;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
-.lamp-rig:is([data-lamp="1"], [data-lamp="2"], [data-lamp="9"]) button {
-  cursor: grab;
-  touch-action: none;
-}
-.lamp-rig:is([data-lamp="1"], [data-lamp="2"], [data-lamp="9"]) button:active { cursor: grabbing; }
-[data-lamp-pull]:focus-visible { outline: 2px dashed #df9020; outline-offset: 2px; }
-.lamp-rig:not([data-lamp="1"]) button::after {
-  content: "";
-  position: absolute;
-  inset: 20%;
+.desk-expand, #desk-viewer button {
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  border: 1.5px solid #fabc1c;
-  opacity: 0;
-  transform: scale(.75);
+  color: var(--ink);
+  background: var(--background);
+  cursor: pointer;
 }
-@media (hover: hover) {
-  .lamp-rig:not([data-lamp="1"]) button:hover::after { opacity: 1; transform: scale(1); }
+html:has(#desk-viewer[open]) { overflow: hidden; }
+#desk-viewer {
+  position: fixed;
+  inset: 0;
+  width: min(46rem, 96vw);
+  max-width: none;
+  max-height: 96dvh;
+  margin: auto;
+  padding: clamp(.75rem, 2vw, 1.5rem);
+  border: 1px solid var(--line);
+  background: var(--background);
+  color: var(--ink);
+  pointer-events: auto;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .lamp-rig button::after { transition: opacity 150ms ease, transform 150ms ease; }
+#desk-viewer::backdrop { background: rgb(10 10 14 / .76); }
+#desk-viewer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(96dvh - 9rem);
+  object-fit: contain;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
 }
-.lamp-rig:has(button:is(:hover, :focus-visible)) [data-grip] path:nth-child(2) { fill: #ffe681; }
+#desk-viewer button { display: grid; font: 1.5rem/1 "Space Grotesk", sans-serif; }
+.desk-expand:hover, #desk-viewer button:hover { color: var(--background); background: var(--ink); }
+.desk-expand:focus-visible, #desk-viewer button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.desk-viewer__header, .desk-viewer__nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.desk-viewer__header { font: .75rem "DM Mono", monospace; text-transform: uppercase; letter-spacing: .08em; }
+#desk-name { margin: 0; font: 600 1.35rem "Space Grotesk", sans-serif; }
 @media (prefers-reduced-motion: no-preference) {
   html.js .hero__stage:not(.is-ready) .hero__mark {
     opacity: 0;
@@ -411,27 +399,7 @@ html.js .hero__pickers {
   justify-self: start;
   gap: calc(3 * var(--picker-gap));
   margin-top: 1.25rem;
-  padding-bottom: 1.5rem;
   pointer-events: auto;
-}
-.light-picker { position: relative; }
-#lamp-hint {
-  position: absolute;
-  top: calc(100% + .5rem);
-  width: 100%;
-  text-align: center;
-  font: 400 .6875rem/1.3 "DM Mono", monospace;
-  color: var(--muted);
-}
-#lamp-hint::before {
-  content: "";
-  display: inline-block;
-  width: .55em;
-  height: .55em;
-  margin-right: .6em;
-  border-radius: 50%;
-  background: #fabc1c;
-  vertical-align: .09em;
 }
 .hero__pickers [role="group"] {
   display: grid;

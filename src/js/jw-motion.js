@@ -1,4 +1,4 @@
-import { setupLamp } from "./lamp.js?v=lamps-10";
+import { setupWorkstations } from "./workstations.js?v=desk-1";
 
 const range = (t, start, end) => Math.max(0, Math.min(1, (t - start) / (end - start)));
 const ease = (p) => p * p * (3 - 2 * p);
@@ -159,7 +159,7 @@ function boot(parts, stage) {
 }
 
 function assembly(parts, stage) {
-  const { monitor, tower, lamp, keys, chair } = parts;
+  const { monitor, tower, keys, chair } = parts;
   // Wrap the peripherals so the arrival leaves their isometric transforms intact.
   const [board, pad, pointer] = keys.children;
   const keyboard = add(keys, "g");
@@ -171,14 +171,9 @@ function assembly(parts, stage) {
     ...cascade(parts),
     arrive(tower, 0.5, 0.69, 0, -125),
     arrive(monitor, 0.55, 0.74, 0, -125),
-    arrive(lamp, 0.6, 0.79, 0, -125),
     arrive(keyboard, 0.65, 0.84, 0, -125),
     arrive(mouse, 0.69, 0.88, 0, -125),
     arrive(chair, 0.745, 0.97, -90, 90 / Math.sqrt(3)),
-    track(0.76, 0.79, p => {
-      if (p === 1) stage.classList.add("lamp-ready");
-    }),
-    track(0.845, 0.99, p => lamp.style.setProperty("--lamp-brightness", ease(p))),
   ];
   const display = boot(parts, stage);
   return elapsed => {
@@ -193,27 +188,23 @@ async function readArtwork(src, signal) {
   const root = new DOMParser().parseFromString(await response.text(), "image/svg+xml").documentElement;
   if (root.localName !== "svg" || !root.querySelector('[data-part="studio"]'))
     throw new Error("Invalid JW illustration");
-  // An inline SVG shares its document's stylesheet. Use the site's theme here
-  // instead of copying the standalone image's media queries into the page.
-  root.querySelectorAll("style").forEach((style) => style.remove());
+  // Embedded images have their own rules for small viewports and close-ups.
+  root.querySelectorAll("view, style").forEach(element => element.remove());
   root.setAttribute("class", "hero__motion");
   root.setAttribute("aria-hidden", "true");
   return root;
 }
 
-async function initAssembly(stage) {
+function initAssembly(stage) {
   const image = stage.querySelector(".hero__mark");
-  const selectLight = setupLamp(stage);
+  if (!image) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  if (!image || reduce.matches || (location.hash && location.hash !== "#top")) {
-    stage.classList.add("is-ready");
-    return;
-  }
-
   const controller = new AbortController();
   const { signal } = controller;
-  const timeout = setTimeout(stop, 2200);
-  let svg, frame;
+  let svg, frame, start, render, timeout;
+  setupWorkstations(stage, image, loadDesign);
+  if (reduce.matches || (location.hash && location.hash !== "#top")) return stop();
+  timeout = setTimeout(stop, 2200);
 
   function stop() {
     clearTimeout(timeout);
@@ -223,6 +214,9 @@ async function initAssembly(stage) {
       svg.remove();
       performance.mark("jw:assembly:end");
     }
+    // The setup picker stays mounted. Release the detached animation tree.
+    svg = null;
+    render = null;
     stage.classList.remove("is-playing");
     stage.classList.add("is-ready");
   }
@@ -236,35 +230,45 @@ async function initAssembly(stage) {
   reduce.addEventListener("change", stop, { signal });
   window.addEventListener("pagehide", stop, { signal });
 
-  try {
-    const artwork = await readArtwork(image.src, signal);
-    clearTimeout(timeout);
-    if (signal.aborted) return;
-    svg = document.adoptNode(artwork);
-    if (image.clientWidth <= 240) svg.setAttribute("stroke-width", 3);
-    selectLight(svg);
-    const render = assembly(prepare(svg), stage);
-    let start;
-    function tick(now) {
-      try {
-        start ??= now;
-        const elapsed = now - start;
-        if (elapsed >= 7900) return stop();
-        render(elapsed);
-        frame = requestAnimationFrame(tick);
-      } catch (error) {
-        fallback(error);
-      }
+  function tick(now) {
+    try {
+      start ??= now;
+      const elapsed = now - start;
+      if (elapsed >= 7900) return stop();
+      render(elapsed);
+      frame = requestAnimationFrame(tick);
+    } catch (error) {
+      fallback(error);
     }
-
-    render(0);
-    image.after(svg);
-    performance.mark("jw:assembly:start");
-    stage.classList.add("is-ready", "is-playing");
-    frame = requestAnimationFrame(tick);
-  } catch (error) {
-    fallback(error);
   }
+
+  // If a new design is chosen during assembly, paint it at the current
+  // point in the same sequence. Once complete only the static img changes.
+  async function loadDesign() {
+    if (signal.aborted) return;
+    const src = image.src;
+    try {
+      const artwork = await readArtwork(src, signal);
+      if (signal.aborted || src !== image.src) return;
+      clearTimeout(timeout);
+      const next = document.adoptNode(artwork);
+      if (image.clientWidth <= 240) next.setAttribute("stroke-width", 3);
+      render = assembly(prepare(next), stage);
+      render(start === undefined ? 0 : performance.now() - start);
+      if (svg) {
+        svg.replaceWith(next);
+      } else {
+        image.after(next);
+        performance.mark("jw:assembly:start");
+        stage.classList.add("is-ready", "is-playing");
+        frame = requestAnimationFrame(tick);
+      }
+      svg = next;
+    } catch (error) {
+      if (src === image.src) fallback(error);
+    }
+  }
+  loadDesign();
 }
 
 const stage = document.querySelector(".hero__stage");
