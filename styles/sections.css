@@ -747,8 +747,38 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   border-top: 1px solid var(--hero-frame-line);
 }
 .site-footer .logo { height: var(--header-control-height); animation: none; }
-.site-footer__palette { display: flex; gap: 4px; margin: 1rem 0 1.5rem; }
-.site-footer__palette span { width: 16px; height: 16px; }
+.site-footer__palette {
+  position: relative;
+  margin: 0.75rem 0 1.5rem;
+  color: var(--ink);
+  text-align: center;
+}
+.site-footer__palette [data-colours] { display: flex; justify-content: center; }
+.site-footer__palette button {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.site-footer__palette button::before {
+  content: "";
+  background: var(--swatch);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+.site-footer__palette button:is(:hover, :focus-visible)::before {
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+}
+.site-footer__palette [role="status"] {
+  position: absolute;
+  inset: 100% 0 auto;
+  font: 0.6875rem/1.5 "DM Mono", monospace;
+}
+.site-footer__palette [role="status"] span { user-select: all; }
 .site-footer__copyright {
   /* Keep the local Command Centre link above the closing line. */
   order: 1;

@@ -36,6 +36,34 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
 });
 
+test("footer swatches copy the displayed hex and keep it available when copying is blocked", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/");
+  // Keep the system clipboard untouched during local runs.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async hex => { window.copiedColour = hex; } },
+    });
+  });
+  const footer = page.locator(".site-footer");
+  const status = footer.getByRole("status");
+  const accents = footer.getByRole("group", { name: "Timeline accents" });
+  const neutrals = footer.getByRole("group", { name: "JW neutrals" });
+  await expect(accents.getByRole("button")).toHaveCount(4);
+  await expect(neutrals.getByRole("button")).toHaveCount(9);
+  await accents.getByRole("button", { name: "Copy #FABC1C" }).click();
+  await expect(status).toHaveText("Copied #FABC1C");
+  expect(await page.evaluate(() => window.copiedColour)).toBe("#FABC1C");
+  await neutrals.getByRole("button", { name: "Copy #575B5E" }).press("Enter");
+  await expect(status).toHaveText("Copied #575B5E");
+  expect(await page.evaluate(() => window.copiedColour)).toBe("#575B5E");
+
+  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("Blocked")); });
+  await neutrals.getByRole("button", { name: "Copy #191A17" }).click();
+  await expect(status.locator("span")).toHaveText("#191A17");
+  await expect(status).not.toContainText("Copied");
+});
+
 test("the study and footer align with the page frame and show the current year", async ({ page }) => {
   const date = new Date("2031-06-15T12:00:00Z");
   await page.clock.setFixedTime(date);

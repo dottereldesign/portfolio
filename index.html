@@ -100,7 +100,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=footer-palette-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=footer-palette-2" />
     <link rel="modulepreload" href="src/js/text-scramble.js?v=lettering-1" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=tower-1" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
@@ -549,11 +549,10 @@
         <a class="logo" href="#top" aria-label="Jamie Wilson, back to top">
           <img src="assets/jamie-wilson-mark.svg" width="574" height="370" alt="" />
         </a>
-        <div class="site-footer__palette" role="img" aria-label="Timeline colours: gold #FABC1C, orange #FF833E, blue #1877F2 and cyan #0DBDF6">
-          <span title="#FABC1C" style="background-color: #fabc1c"></span>
-          <span title="#FF833E" style="background-color: #ff833e"></span>
-          <span title="#1877F2" style="background-color: #1877f2"></span>
-          <span title="#0DBDF6" style="background-color: #0dbdf6"></span>
+        <div class="site-footer__palette">
+          <div role="group" aria-label="Timeline accents" data-colours="#FABC1C #FF833E #1877F2 #0DBDF6"></div>
+          <div role="group" aria-label="JW neutrals" data-colours="#FFFEF9 #F8F5EE #EEEEE9 #D6D6D6 #C0C1BE #A8A8A8 #575B5E #43474A #191A17"></div>
+          <span role="status"></span>
         </div>
         <nav aria-label="Contact links">
           <a href="mailto:howemanning@gmail.com">Email <span aria-hidden="true">↗</span></a>
@@ -565,6 +564,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=tower-1"></script>
+    <script type="module" src="script.js?v=footer-palette-2"></script>
   </body>
 </html>
