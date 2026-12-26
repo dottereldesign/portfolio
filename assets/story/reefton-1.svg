@@ -51,7 +51,7 @@ svg:target * { animation: none !important }
 <path d="M51 4v12" fill="none" stroke-width="1.6"/>
 <ellipse cx="89" cy="3" rx="4" ry="4" fill="#666" stroke-width="0.9"/>
 <g class="power">
-<ellipse cx="89" cy="3" rx="2.4" ry="2.4" fill="#ffbf32" stroke="none"/>
+<ellipse cx="89" cy="3" rx="2.4" ry="2.4" fill="#0dbdf6" stroke="none"/>
 </g>
 <path d="M87 14h6m-6 6h6" fill="none" stroke-width="2.8"/>
 </g>
@@ -102,10 +102,10 @@ svg:target * { animation: none !important }
 <rect x="60" y="52.5" width="2.7" height="6.2" rx="0.4" fill="#d6d6d6" stroke="none"/>
 <rect x="58.5" y="20.5" width="5.7" height="2.4" rx="0.4" fill="#fffef9" stroke-width="0.7"/>
 <rect x="66.3" y="21" width="4.7" height="45" rx="1" fill="#383938" stroke-width="0.75"/>
-<rect x="67.3" y="24" width="2.7" height="6.2" rx="0.4" fill="#ffbf32" stroke="none"/>
-<rect x="67.3" y="33.5" width="2.7" height="6.2" rx="0.4" fill="#ffbf32" stroke="none"/>
-<rect x="67.3" y="43" width="2.7" height="6.2" rx="0.4" fill="#ffbf32" stroke="none"/>
-<rect x="67.3" y="52.5" width="2.7" height="6.2" rx="0.4" fill="#ffbf32" stroke="none"/>
+<rect x="67.3" y="24" width="2.7" height="6.2" rx="0.4" fill="#0dbdf6" stroke="none"/>
+<rect x="67.3" y="33.5" width="2.7" height="6.2" rx="0.4" fill="#0dbdf6" stroke="none"/>
+<rect x="67.3" y="43" width="2.7" height="6.2" rx="0.4" fill="#0dbdf6" stroke="none"/>
+<rect x="67.3" y="52.5" width="2.7" height="6.2" rx="0.4" fill="#0dbdf6" stroke="none"/>
 <rect x="65.8" y="20.5" width="5.7" height="2.4" rx="0.4" fill="#fffef9" stroke-width="0.7"/>
 <rect x="73.6" y="21" width="4.7" height="45" rx="1" fill="#383938" stroke-width="0.75"/>
 <rect x="74.6" y="24" width="2.7" height="6.2" rx="0.4" fill="#d6d6d6" stroke="none"/>
@@ -120,9 +120,9 @@ svg:target * { animation: none !important }
 <path d="M92 22h10" fill="none" stroke="#666" stroke-width="1.5"/>
 <path d="M92 27h10" fill="none" stroke="#666" stroke-width="1.5"/>
 <path d="M90 34v3q0 8 8 8t8 9v12q0 7 -9 7h-8" fill="none" stroke-width="3.7"/>
-<path d="M90 34v3q0 8 8 8t8 9v12q0 7 -9 7h-8" fill="none" stroke="#d6d6d6" stroke-width="2.4"/>
+<path d="M90 34v3q0 8 8 8t8 9v12q0 7 -9 7h-8" fill="none" stroke="#0dbdf6" stroke-width="2.4"/>
 <path d="M96 34q0 7 7 7t7 9v38q0 5-7 5H79" fill="none" stroke-width="3.45"/>
-<path d="M96 34q0 7 7 7t7 9v38q0 5-7 5H79" fill="none" stroke="#ffbf32" stroke-width="2.1"/>
+<path d="M96 34q0 7 7 7t7 9v38q0 5-7 5H79" fill="none" stroke="#ff833e" stroke-width="2.1"/>
 <rect x="5" y="97" width="106" height="23" rx="0.75" fill="#a8a8a8"/>
 <rect x="10" y="101" width="32" height="14" rx="1" fill="#fffef9" stroke-width="1"/>
 <path d="M14 105h18M14 108h11M14 111h19" fill="none" stroke="#666" stroke-width="1.25"/>
@@ -175,9 +175,9 @@ svg:target * { animation: none !important }
 <path d="M-1 1C-4-4-15-11-9-15Q-6-18.5 2-18C-6-12 4-10 4 0Z" fill="#fffef9" stroke-width="0.68"/>
 </g>
 </g>
-<ellipse cx="0" cy="0" rx="7" ry="7" fill="#a8a8a8" stroke-width="0.9"/>
+<ellipse cx="0" cy="0" rx="7" ry="7" fill="#0dbdf6" stroke-width="0.9"/>
 <ellipse cx="0" cy="0" rx="5" ry="5" fill="#383938" stroke-width="0.8"/>
-<ellipse cx="0" cy="0" rx="2" ry="2" fill="#ffbf32" stroke="none"/>
+<ellipse cx="0" cy="0" rx="2" ry="2" fill="#fabc1c" stroke="none"/>
 </g>
 </g>
 </g>
@@ -197,7 +197,7 @@ svg:target * { animation: none !important }
 <path d="M52 77v7" fill="none" stroke="#a8a8a8" stroke-width="1"/>
 <path d="M56 77v7" fill="none" stroke="#a8a8a8" stroke-width="1"/>
 <path d="M60 77v7" fill="none" stroke="#a8a8a8" stroke-width="1"/>
-<rect x="66" y="74" width="10" height="13" rx="1" fill="#ffbf32" stroke-width="1"/>
+<rect x="66" y="74" width="10" height="13" rx="1" fill="#ff833e" stroke-width="1"/>
 </g>
 </g>
 <g transform="translate(270 115)">
@@ -214,7 +214,7 @@ svg:target * { animation: none !important }
 <g transform="translate(0 0)">
 <rect x="0" y="0" width="58" height="35" rx="2" fill="#fffef9" stroke-width="0.95"/>
 </g>
-<rect x="0" y="0" width="58" height="7" rx="1" fill="#ffbf32" stroke-width="0.9"/>
+<rect x="0" y="0" width="58" height="7" rx="1" fill="#1877f2" stroke-width="0.9"/>
 <rect x="6" y="14" width="16" height="14" rx="1" fill="#a8a8a8" stroke-width="0.9"/>
 <rect x="9" y="16" width="10" height="9" rx="1" fill="#fffef9" stroke-width="0.75"/>
 <path d="M8 12v3m0 12v3" fill="none" stroke-width="0.9"/>
@@ -231,7 +231,7 @@ svg:target * { animation: none !important }
 <path d="M0 0l11-3 4 1h46v4H15l-4 1Z" fill="#a8a8a8" stroke-width="1"/>
 <rect x="55" y="-6" width="8" height="12" rx="2" fill="#666"/>
 <rect x="59" y="-9" width="4" height="18" rx="1.5" fill="#383938"/>
-<path d="M63-7h9q3-3 9-3h35a10 10 0 0 1 0 20H81q-6 0-9-3h-9Z" fill="#ffbf32"/>
+<path d="M63-7h9q3-3 9-3h35a10 10 0 0 1 0 20H81q-6 0-9-3h-9Z" fill="#fabc1c"/>
 <rect x="78" y="-3" width="38" height="6" rx="3" fill="#383938" stroke-width="1"/>
 <path d="M81-7h33" fill="none" stroke="#fffef9" stroke-width="1"/>
 </g>

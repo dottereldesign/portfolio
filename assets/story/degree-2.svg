@@ -71,12 +71,12 @@ svg:target * { animation: none !important }
 <rect x="36" y="9" width="35" height="7" rx="4" fill="#191a17"/>
 <ellipse cx="66" cy="12.5" rx="1.6" ry="1.6" fill="#d6d6d6" stroke="none"/>
 <rect x="39" y="176" width="31" height="3" rx="1" fill="#191a17" stroke="none"/>
-<rect x="10" y="23" width="89" height="44" rx="3" fill="#ffbf32"/>
+<rect x="10" y="23" width="89" height="44" rx="3" fill="#d6d6d6"/>
 <path d="M10 60l21 -20 20 20 23 -13 25 11v9H10Z" fill="#fffef9"/>
-<ellipse cx="55" cy="36" rx="6" ry="6" fill="#fffef9"/>
+<ellipse cx="55" cy="36" rx="6" ry="6" fill="#fabc1c"/>
 <g class="row r0">
 <g transform="translate(10 76) ">
-<rect x="0" y="0" width="23" height="22" rx="3" fill="#ffbf32"/>
+<rect x="0" y="0" width="23" height="22" rx="3" fill="#ff833e"/>
 <g transform="translate(29 3) ">
 <rect x="0" y="0" width="55" height="2.2" rx="1" fill="#494a48" stroke="none"/>
 <rect x="0" y="6" width="55" height="2.2" rx="1" fill="#494a48" stroke="none"/>
@@ -87,7 +87,7 @@ svg:target * { animation: none !important }
 </g>
 <g class="row r1">
 <g transform="translate(10 106) ">
-<rect x="0" y="0" width="23" height="22" rx="3" fill="#d6d6d6"/>
+<rect x="0" y="0" width="23" height="22" rx="3" fill="#0dbdf6"/>
 <g transform="translate(29 3) ">
 <rect x="0" y="0" width="55" height="2.2" rx="1" fill="#494a48" stroke="none"/>
 <rect x="0" y="6" width="55" height="2.2" rx="1" fill="#494a48" stroke="none"/>
@@ -98,7 +98,7 @@ svg:target * { animation: none !important }
 </g>
 <g class="row r2">
 <g transform="translate(10 136) ">
-<rect x="0" y="0" width="23" height="22" rx="3" fill="#d6d6d6"/>
+<rect x="0" y="0" width="23" height="22" rx="3" fill="#1877f2"/>
 <g transform="translate(29 3) ">
 <rect x="0" y="0" width="55" height="2.2" rx="1" fill="#494a48" stroke="none"/>
 <rect x="0" y="6" width="55" height="2.2" rx="1" fill="#494a48" stroke="none"/>
@@ -107,7 +107,7 @@ svg:target * { animation: none !important }
 <path d="M5 16L12 8L19 16M6 6h2" fill="none"/>
 </g>
 </g>
-<ellipse cx="20" cy="169" rx="3.1" ry="3.1" fill="#ffbf32" stroke-width="0.9"/>
+<ellipse cx="20" cy="169" rx="3.1" ry="3.1" fill="#1877f2" stroke-width="0.9"/>
 <ellipse cx="43" cy="169" rx="3.1" ry="3.1" fill="#a8a8a8" stroke-width="0.9"/>
 <ellipse cx="66" cy="169" rx="3.1" ry="3.1" fill="#a8a8a8" stroke-width="0.9"/>
 <ellipse cx="89" cy="169" rx="3.1" ry="3.1" fill="#a8a8a8" stroke-width="0.9"/>
@@ -116,14 +116,14 @@ svg:target * { animation: none !important }
 <g class="notice">
 <rect x="0" y="0" width="95" height="46" rx="8" fill="#494a48"/>
 <path d="M15 46V56L30 46" fill="#494a48"/>
-<ellipse cx="18" cy="21" rx="10" ry="10" fill="#ffbf32"/>
+<ellipse cx="18" cy="21" rx="10" ry="10" fill="#0dbdf6"/>
 <path d="M13 21l4 4 7 -9" fill="none" stroke-width="2"/>
 <path d="M35 16H84M35 23H76M35 30H58" fill="none" stroke="#fffef9" stroke-width="2"/>
 </g>
 </g>
 <g transform="translate(248 238) rotate(-30) scale(.81)">
 <path d="M0 0L0 10 118 10 135 5 118 0Z" fill="#fffef9"/>
-<path d="M12 0H117V10H12Z" fill="#ffbf32"/>
+<path d="M12 0H117V10H12Z" fill="#fabc1c"/>
 <path d="M0 5H117M11 0V10M16 0V10M119 0L119 10" fill="none" stroke-width="0.8"/>
 <path d="M127 3L136 5L127 7Z" fill="#191a17"/>
 </g>

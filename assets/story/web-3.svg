@@ -13,9 +13,9 @@ svg:target * { animation: none !important }
 <g transform="translate(0 0) scale(1.21 1.13)">
 <rect x="0" y="0" width="171" height="92" rx="1" fill="#fffef9" stroke="none"/>
 <rect x="0" y="0" width="171" height="11" rx="1" fill="#d6d6d6" stroke-width="0.8"/>
-<ellipse cx="6" cy="5.5" rx="1.8" ry="1.8" fill="#ffbf32" stroke-width="0.7"/>
-<ellipse cx="12" cy="5.5" rx="1.8" ry="1.8" fill="#fffef9" stroke-width="0.7"/>
-<ellipse cx="18" cy="5.5" rx="1.8" ry="1.8" fill="#fffef9" stroke-width="0.7"/>
+<ellipse cx="6" cy="5.5" rx="1.8" ry="1.8" fill="#ff833e" stroke-width="0.7"/>
+<ellipse cx="12" cy="5.5" rx="1.8" ry="1.8" fill="#fabc1c" stroke-width="0.7"/>
+<ellipse cx="18" cy="5.5" rx="1.8" ry="1.8" fill="#0dbdf6" stroke-width="0.7"/>
 <rect x="29" y="3" width="108" height="5" rx="2" fill="#fffef9" stroke-width="0.65"/>
 <path d="M148 4h7m-7 3h7m5 -2h6m-3 -3v6" fill="none" stroke-width="0.75"/>
 <g transform="translate(5 22) ">
@@ -151,16 +151,16 @@ svg:target * { animation: none !important }
 </g>
 </g>
 <g transform="translate(-15 -42) matrix(.866 .5 0 1 0 0)">
-<rect x="5" y="53" width="24" height="37" rx="0" fill="#ffbf32"/>
+<rect x="5" y="53" width="24" height="37" rx="0" fill="#1877f2"/>
 <path d="M17 55v34M8 60h18M10 75h1M22 75h1" fill="none" stroke-width="0.85"/>
-<ellipse cx="17" cy="24" rx="11" ry="11" fill="#fffef9"/>
+<ellipse cx="17" cy="24" rx="11" ry="11" fill="#0dbdf6"/>
 <path d="M17 16v8l5 3" fill="none" stroke-width="1.6"/>
 </g>
 <path d="M-18 -41L12 -86L19 -19Z" fill="#494a48"/>
 <path d="M12 -86L48 -35L19 -19Z" fill="#a8a8a8"/>
 <path d="M12 -86V-117" fill="none" stroke-width="2"/>
 <g class="flag">
-<path d="M13 -115Q22 -124 30 -114T50 -111L50 -96Q38 -91 29 -100Q20 -107 13 -101Z" fill="#ffbf32"/>
+<path d="M13 -115Q22 -124 30 -114T50 -111L50 -96Q38 -91 29 -100Q20 -107 13 -101Z" fill="#ff833e"/>
 </g>
 </g>
 </g>
@@ -198,5 +198,5 @@ svg:target * { animation: none !important }
 <path d="M-14 -37L0 -83L14 -37L0 -28Z" fill="#d6d6d6"/>
 <path d="M0 -83L14 -37L0 -28Z" fill="#a8a8a8"/>
 </g>
-<path d="M253 197V239L266 228L276 246L284 241L274 222L292 221Z" fill="#ffbf32" stroke-width="1.5"/>
+<path d="M253 197V239L266 228L276 246L284 241L274 222L292 221Z" fill="#fabc1c" stroke-width="1.5"/>
 </svg>

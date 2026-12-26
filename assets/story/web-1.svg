@@ -39,13 +39,13 @@ svg:target * { animation: none !important }
 <g transform="translate(6 6) ">
 <rect x="0" y="0" width="171" height="92" rx="1" fill="#fffef9" stroke="none"/>
 <rect x="0" y="0" width="171" height="11" rx="1" fill="#d6d6d6" stroke-width="0.8"/>
-<ellipse cx="6" cy="5.5" rx="1.8" ry="1.8" fill="#ffbf32" stroke-width="0.7"/>
-<ellipse cx="12" cy="5.5" rx="1.8" ry="1.8" fill="#fffef9" stroke-width="0.7"/>
-<ellipse cx="18" cy="5.5" rx="1.8" ry="1.8" fill="#fffef9" stroke-width="0.7"/>
+<ellipse cx="6" cy="5.5" rx="1.8" ry="1.8" fill="#ff833e" stroke-width="0.7"/>
+<ellipse cx="12" cy="5.5" rx="1.8" ry="1.8" fill="#fabc1c" stroke-width="0.7"/>
+<ellipse cx="18" cy="5.5" rx="1.8" ry="1.8" fill="#0dbdf6" stroke-width="0.7"/>
 <rect x="29" y="3" width="108" height="5" rx="2" fill="#fffef9" stroke-width="0.65"/>
 <path d="M148 4h7m-7 3h7m5 -2h6m-3 -3v6" fill="none" stroke-width="0.75"/>
 <path d="M7 24L12 15L17 23L20 18L24 24Z" fill="#191a17" stroke-width="0.8"/>
-<rect x="145" y="15" width="21" height="9" rx="1" fill="#ffbf32" stroke-width="0.8"/>
+<rect x="145" y="15" width="21" height="9" rx="1" fill="#0dbdf6" stroke-width="0.8"/>
 <g transform="translate(150 18) ">
 <rect x="0" y="0" width="7.48" height="2.2" rx="1" fill="#494a48" stroke="none"/>
 </g>
@@ -54,7 +54,7 @@ svg:target * { animation: none !important }
 <rect x="112" y="19" width="11" height="1.5" rx="0" fill="#494a48" stroke="none"/>
 <rect x="127" y="19" width="11" height="1.5" rx="0" fill="#494a48" stroke="none"/>
 <rect x="5" y="28" width="161" height="45" rx="1" fill="#d6d6d6" stroke-width="0.75"/>
-<ellipse cx="134" cy="42" rx="8" ry="8" fill="#ffbf32" stroke-width="0.85"/>
+<ellipse cx="134" cy="42" rx="8" ry="8" fill="#fabc1c" stroke-width="0.85"/>
 <path d="M70 73L107 42L122 58L140 49L166 73Z" fill="#fffef9" stroke-width="0.8"/>
 <path d="M70 73L109 56L127 69L143 58L166 73Z" fill="#a8a8a8" stroke-width="0.8"/>
 <rect x="12" y="35" width="48" height="5" rx="1" fill="#191a17" stroke="none"/>
@@ -62,24 +62,24 @@ svg:target * { animation: none !important }
 <rect x="0" y="0" width="51" height="2.2" rx="1" fill="#494a48" stroke="none"/>
 <rect x="0" y="5" width="34.68" height="2.2" rx="1" fill="#494a48" stroke="none"/>
 </g>
-<rect x="12" y="58" width="27" height="9" rx="2" fill="#ffbf32" stroke-width="1"/>
+<rect x="12" y="58" width="27" height="9" rx="2" fill="#1877f2" stroke-width="1"/>
 <path d="M17 62h12m2 -2l2 2 -2 2" fill="none" stroke-width="0.85"/>
 <g transform="translate(5 77) ">
-<rect x="0" y="0" width="12" height="11" rx="1" fill="#d6d6d6" stroke-width="0.65"/>
+<rect x="0" y="0" width="12" height="11" rx="1" fill="#0dbdf6" stroke-width="0.65"/>
 <g transform="translate(16 2) ">
 <rect x="0" y="0" width="35" height="2.2" rx="1" fill="#494a48" stroke="none"/>
 <rect x="0" y="5" width="23.8" height="2.2" rx="1" fill="#494a48" stroke="none"/>
 </g>
 </g>
 <g transform="translate(60 77) ">
-<rect x="0" y="0" width="12" height="11" rx="1" fill="#ffbf32" stroke-width="0.65"/>
+<rect x="0" y="0" width="12" height="11" rx="1" fill="#ff833e" stroke-width="0.65"/>
 <g transform="translate(16 2) ">
 <rect x="0" y="0" width="35" height="2.2" rx="1" fill="#494a48" stroke="none"/>
 <rect x="0" y="5" width="23.8" height="2.2" rx="1" fill="#494a48" stroke="none"/>
 </g>
 </g>
 <g transform="translate(115 77) ">
-<rect x="0" y="0" width="12" height="11" rx="1" fill="#d6d6d6" stroke-width="0.65"/>
+<rect x="0" y="0" width="12" height="11" rx="1" fill="#fabc1c" stroke-width="0.65"/>
 <g transform="translate(16 2) ">
 <rect x="0" y="0" width="35" height="2.2" rx="1" fill="#494a48" stroke="none"/>
 <rect x="0" y="5" width="23.8" height="2.2" rx="1" fill="#494a48" stroke="none"/>
@@ -116,7 +116,7 @@ svg:target * { animation: none !important }
 </g>
 <g transform="translate(3 2) matrix(.866 .5 -.866 .5 0 0)">
 <g transform="translate(0 0) ">
-<rect x="0" y="0" width="6" height="5" rx="0.8" fill="#ffbf32" stroke-width="0.6"/>
+<rect x="0" y="0" width="6" height="5" rx="0.8" fill="#ff833e" stroke-width="0.6"/>
 <rect x="7" y="0" width="6" height="5" rx="0.8" fill="#494a48" stroke-width="0.6"/>
 <rect x="14" y="0" width="6" height="5" rx="0.8" fill="#494a48" stroke-width="0.6"/>
 <rect x="21" y="0" width="6" height="5" rx="0.8" fill="#494a48" stroke-width="0.6"/>

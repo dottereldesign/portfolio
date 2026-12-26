@@ -39,29 +39,29 @@ svg:target * { animation: none !important }
 </g>
 <g id="pins">
 <path d="M0 0v10" fill="none" stroke-width="2.8"/>
-<path d="M0 0v10" fill="none" stroke="#ffbf32" stroke-width="1.38"/>
+<path d="M0 0v10" fill="none" stroke="#fabc1c" stroke-width="1.38"/>
 <path d="M4 2.31v10" fill="none" stroke-width="2.8"/>
-<path d="M4 2.31v10" fill="none" stroke="#ffbf32" stroke-width="1.38"/>
+<path d="M4 2.31v10" fill="none" stroke="#fabc1c" stroke-width="1.38"/>
 <path d="M8 4.62v10" fill="none" stroke-width="2.8"/>
-<path d="M8 4.62v10" fill="none" stroke="#ffbf32" stroke-width="1.38"/>
+<path d="M8 4.62v10" fill="none" stroke="#fabc1c" stroke-width="1.38"/>
 <path d="M12 6.93v10" fill="none" stroke-width="2.8"/>
-<path d="M12 6.93v10" fill="none" stroke="#ffbf32" stroke-width="1.38"/>
+<path d="M12 6.93v10" fill="none" stroke="#fabc1c" stroke-width="1.38"/>
 <path d="M16 9.24v10" fill="none" stroke-width="2.8"/>
-<path d="M16 9.24v10" fill="none" stroke="#ffbf32" stroke-width="1.38"/>
+<path d="M16 9.24v10" fill="none" stroke="#fabc1c" stroke-width="1.38"/>
 <path d="M20 11.55v10" fill="none" stroke-width="2.8"/>
-<path d="M20 11.55v10" fill="none" stroke="#ffbf32" stroke-width="1.38"/>
+<path d="M20 11.55v10" fill="none" stroke="#fabc1c" stroke-width="1.38"/>
 <path d="M24 13.86v10" fill="none" stroke-width="2.8"/>
-<path d="M24 13.86v10" fill="none" stroke="#ffbf32" stroke-width="1.38"/>
+<path d="M24 13.86v10" fill="none" stroke="#fabc1c" stroke-width="1.38"/>
 <path d="M28 16.17v10" fill="none" stroke-width="2.8"/>
-<path d="M28 16.17v10" fill="none" stroke="#ffbf32" stroke-width="1.38"/>
+<path d="M28 16.17v10" fill="none" stroke="#fabc1c" stroke-width="1.38"/>
 <path d="M32 18.48v10" fill="none" stroke-width="2.8"/>
-<path d="M32 18.48v10" fill="none" stroke="#ffbf32" stroke-width="1.38"/>
+<path d="M32 18.48v10" fill="none" stroke="#fabc1c" stroke-width="1.38"/>
 <path d="M36 20.78v10" fill="none" stroke-width="2.8"/>
-<path d="M36 20.78v10" fill="none" stroke="#ffbf32" stroke-width="1.38"/>
+<path d="M36 20.78v10" fill="none" stroke="#fabc1c" stroke-width="1.38"/>
 <path d="M40 23.09v10" fill="none" stroke-width="2.8"/>
-<path d="M40 23.09v10" fill="none" stroke="#ffbf32" stroke-width="1.38"/>
+<path d="M40 23.09v10" fill="none" stroke="#fabc1c" stroke-width="1.38"/>
 <path d="M44 25.4v10" fill="none" stroke-width="2.8"/>
-<path d="M44 25.4v10" fill="none" stroke="#ffbf32" stroke-width="1.38"/>
+<path d="M44 25.4v10" fill="none" stroke="#fabc1c" stroke-width="1.38"/>
 </g>
 </defs>
 <path d="M42 157.75L197 247.24L197 252.24L42 162.75Z" fill="#d6d6d6"/>
@@ -109,7 +109,7 @@ svg:target * { animation: none !important }
 <ellipse cx="115" cy="24" rx="1" ry="1" fill="#d6d6d6" stroke-width="0.4"/>
 <ellipse cx="115" cy="39" rx="1" ry="1" fill="#d6d6d6" stroke-width="0.4"/>
 <g class="bus">
-<path d="M42 77l-14 14v15h-12l-6 6M63 32V14h23l6-6h23M68 92v10h23l10 10h18l7-7h25" fill="none" stroke="#ffbf32" stroke-width="1.7"/>
+<path d="M42 77l-14 14v15h-12l-6 6M63 32V14h23l6-6h23M68 92v10h23l10 10h18l7-7h25" fill="none" stroke="#0dbdf6" stroke-width="1.7"/>
 </g>
 </g>
 <path d="M118 111.95L130 118.88L130 128.88L118 121.95Z" fill="#a8a8a8" stroke-width="0.95"/>
@@ -190,7 +190,7 @@ svg:target * { animation: none !important }
 <ellipse cx="3" cy="59" rx="1.2" ry="1.2" fill="#383938" stroke="none"/>
 <ellipse cx="63" cy="3" rx="1.2" ry="1.2" fill="#383938" stroke="none"/>
 <ellipse cx="63" cy="59" rx="1.2" ry="1.2" fill="#383938" stroke="none"/>
-<path d="M6 50v7h7Z" fill="#ffbf32" stroke-width="0.65"/>
+<path d="M6 50v7h7Z" fill="#ff833e" stroke-width="0.65"/>
 </g>
 <path d="M237 157.94l4 -5L178 194.09l-14-8" fill="none" stroke-width="3.7"/>
 <path d="M237 157.94l4 -5L178 194.09l-14-8" fill="none" stroke="#d6d6d6" stroke-width="1.8"/>
@@ -205,16 +205,16 @@ svg:target * { animation: none !important }
 <path d="M192 205.86L199 209.9L275 166.03L268 161.98Z" fill="#d6d6d6" stroke-width="1"/>
 <path d="M196 185.71L200 188.02L200 207.02L196 204.71Z" fill="#666" stroke-width="1"/>
 <path d="M200 188.02L270 147.6L270 166.6L200 207.02Z" fill="#383938" stroke-width="1"/>
-<path d="M196 185.71L200 188.02L270 147.6L266 145.29Z" fill="#d6d6d6" stroke-width="1"/>
+<path d="M196 185.71L200 188.02L270 147.6L266 145.29Z" fill="#0dbdf6" stroke-width="1"/>
 <g transform="matrix(1 -.57735 0 1 200 188.02)">
-<rect x="0" y="0" width="70" height="19" rx="0.8" fill="#a8a8a8" stroke-width="0.9"/>
+<rect x="0" y="0" width="70" height="19" rx="0.8" fill="#1877f2" stroke-width="0.9"/>
 <rect x="2.5" y="3" width="9" height="11" rx="0.8" fill="#383938" stroke-width="0.85"/>
 <rect x="13.5" y="3" width="9" height="11" rx="0.8" fill="#383938" stroke-width="0.85"/>
 <rect x="24.5" y="3" width="9" height="11" rx="0.8" fill="#383938" stroke-width="0.85"/>
 <rect x="35.5" y="3" width="9" height="11" rx="0.8" fill="#383938" stroke-width="0.85"/>
 <rect x="46.5" y="3" width="9" height="11" rx="0.8" fill="#383938" stroke-width="0.85"/>
 <rect x="57.5" y="3" width="9" height="11" rx="0.8" fill="#383938" stroke-width="0.85"/>
-<path d="M2 17h65" fill="none" stroke="#ffbf32"/>
+<path d="M2 17h65" fill="none" stroke="#0dbdf6"/>
 </g>
 <path d="M257 150.79L264 154.83L264 165.83L257 161.79Z" fill="#fffef9" stroke-width="1"/>
 <path d="M264 154.83L268 152.52L268 163.52L264 165.83Z" fill="#d6d6d6" stroke-width="1"/>
@@ -262,14 +262,14 @@ svg:target * { animation: none !important }
 <path d="M165 218.76L183 208.37L183 218.37L165 228.76Z" fill="#666" stroke-width="1"/>
 <path d="M150 210.1L165 218.76L183 208.37L168 199.71Z" fill="#d6d6d6" stroke-width="1"/>
 <g transform="matrix(1 .57735 0 1 150 210.1)">
-<rect x="2" y="2" width="11" height="6" rx="0.3" fill="#383938" stroke-width="0.8"/>
+<rect x="2" y="2" width="11" height="6" rx="0.3" fill="#0dbdf6" stroke-width="0.8"/>
 <path d="M4 4h7" fill="none" stroke="#d6d6d6" stroke-width="1"/>
 </g>
 <path d="M168 220.49L183 229.15L183 239.15L168 230.49Z" fill="#a8a8a8" stroke-width="1"/>
 <path d="M183 229.15L201 218.76L201 228.76L183 239.15Z" fill="#666" stroke-width="1"/>
 <path d="M168 220.49L183 229.15L201 218.76L186 210.1Z" fill="#d6d6d6" stroke-width="1"/>
 <g transform="matrix(1 .57735 0 1 168 220.49)">
-<rect x="2" y="2" width="11" height="6" rx="0.3" fill="#383938" stroke-width="0.8"/>
+<rect x="2" y="2" width="11" height="6" rx="0.3" fill="#0dbdf6" stroke-width="0.8"/>
 <path d="M4 4h7" fill="none" stroke="#d6d6d6" stroke-width="1"/>
 </g>
 <g transform="matrix(1 .57735 -1 .57735 160 210.86)">
@@ -299,7 +299,7 @@ svg:target * { animation: none !important }
 <rect x="22" y="47" width="6" height="2" rx="0" fill="#d6d6d6" stroke-width="0.6"/>
 <rect x="32" y="3" width="6" height="2" rx="0" fill="#d6d6d6" stroke-width="0.6"/>
 <rect x="32" y="47" width="6" height="2" rx="0" fill="#d6d6d6" stroke-width="0.6"/>
-<path d="M4 43v5h5Z" fill="#ffbf32" stroke-width="0.65"/>
+<path d="M4 43v5h5Z" fill="#ff833e" stroke-width="0.65"/>
 </g>
 <path d="M136 105.21L174 127.15L174 130.15L136 108.21Z" fill="#a8a8a8" stroke-width="1"/>
 <path d="M174 127.15L212 105.21L212 108.21L174 130.15Z" fill="#666" stroke-width="1"/>
@@ -312,7 +312,7 @@ svg:target * { animation: none !important }
 <g transform="matrix(1 .57735 -1 .57735 174 36.5)">
 <rect x="4" y="4" width="40" height="40" rx="2" fill="none" stroke="#a8a8a8" stroke-width="0.84"/>
 <rect x="16" y="16" width="16" height="16" rx="1" fill="#383938" stroke-width="0.85"/>
-<rect x="19" y="19" width="10" height="10" rx="1" fill="#ffbf32" stroke-width="1"/>
+<rect x="19" y="19" width="10" height="10" rx="1" fill="#ff833e" stroke-width="1"/>
 <g transform="rotate(0 24 24)">
 <path d="M18 16v-3l-4-4M24 16v-6M30 16v-3l4-4" fill="none" stroke="#383938" stroke-width="1.25"/>
 <ellipse cx="14" cy="9" rx="1.2" ry="1.2" fill="#fffef9" stroke-width="0.84"/>

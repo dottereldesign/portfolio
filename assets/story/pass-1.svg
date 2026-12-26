@@ -10,7 +10,7 @@
 <path fill="#757673" d="M0-50 7-31l-3-1 6 13-4-2 7 12L0-4v-9l-5-2 5 1v-9l-3-2 3 1Z" stroke-width=".8"/></g>
 <g id="cone">
 <path fill="#3a3b38" d="m-9 0 9-5 9 5v2L0 7l-9-5Z"/><path fill="#fffef9" stroke-width=".8" d="m-9 0 9-5 9 5-9 5Z"/>
-<path fill="#ffbf32" d="M-5 0-1.5-17q1.5-1 3 0L5 0q-5 4-10 0Z"/><path fill="#fffef9" stroke-width=".7" d="M-4-5q4 2.5 8 0l-1-4q-3 2-6 0Z"/></g>
+<path fill="#ff833e" d="M-5 0-1.5-17q1.5-1 3 0L5 0q-5 4-10 0Z"/><path fill="#fffef9" stroke-width=".7" d="M-4-5q4 2.5 8 0l-1-4q-3 2-6 0Z"/></g>
 </defs>
 <path fill="#d6d6d6" d="M20 159.4 180 251.8 180 240.8 20 148.4Z"/>
 <path fill="#a8a8a8" d="M340 159.4 180 251.8 180 240.8 340 148.4Z"/>
@@ -136,12 +136,12 @@
 <path fill="#a8a8a8" d="M243 146 198 172 198 147 243 121Z"/>
 <path fill="#fffef9" d="M211 102.5 243 121 198 147 166 128.5Z"/>
 <g transform="matrix(1 -.57735 0 1 200 157)">
-<path fill="#ffbf32" d="M0 0H42V9H0Z"/>
+<path fill="#fabc1c" d="M0 0H42V9H0Z"/>
 <path stroke-width="1.4" d="M10-13H36m-26 3H36m-26 3H36m-26 3H36"/>
 <path fill="#3a3b38" d="M2-9h4v5H2Z"/>
 </g>
 <g transform="matrix(1 .57735 0 1 166 141)">
-<path fill="#fffef9" stroke-width="1" d="M5-9H24V6H5Z"/>
+<path fill="#0dbdf6" stroke-width="1" d="M5-9H24V6H5Z"/>
 <path stroke-width="0.9" d="M9-5h10M9-2h10M9 1h10"/>
 </g>
 <path fill="#a8a8a8" d="M197 119.8 212 128.5 212 125.5 197 116.8Z"/>
@@ -150,27 +150,27 @@
 <path fill="#757673" d="M208 116.2 213 119.1 213 106.1 208 103.2Z"/>
 <path fill="#3a3b38" d="M218 116.2 213 119.1 213 106.1 218 103.2Z"/>
 <path fill="#191a17" d="M213 100.4 218 103.2 213 106.1 208 103.2Z"/>
-<path fill="#ffbf32" d="M180 119l12 7-8 5-12-7Z"/>
+<path fill="#1877f2" d="M180 119l12 7-8 5-12-7Z"/>
 <path fill="#fffef9" d="M135 136 143 94 169 109 171 157Z"/>
 <path fill="#a8a8a8" d="M169 109 188 98 190 146 171 157Z"/>
 <path fill="#3a3b38" d="M138.5 129 145 99 164.5 110 166 145Z"/>
-<path fill="#3a3b38" d="M172 111 185 103 186 136 174 143Z"/>
-<path stroke-width="1" stroke="#757673" d="M141 124l15-17m-15 23 18-21m15 13 9-11m-9 18 9-11"/>
+<path fill="#1877f2" d="M172 111 185 103 186 136 174 143Z"/>
+<path stroke-width="1" stroke="#0dbdf6" d="M141 124l15-17m-15 23 18-21m15 13 9-11m-9 18 9-11"/>
 <path stroke-width="0.9" stroke="#fffef9" d="M149 104v29l17 10m-6 5 4 2"/>
-<path fill="#a8a8a8" d="M141 94v-3l28 16 21-12v4l-21 12Z"/>
+<path fill="#1877f2" d="M141 94v-3l28 16 21-12v4l-21 12Z"/>
 <path fill="#fffef9" d="M141 91 162 79 190 95 169 107Z"/>
-<path fill="#ffbf32" d="M165 91v-6q2-4 5 0v6q-2 2-5 0Z"/>
+<path fill="#fabc1c" d="M165 91v-6q2-4 5 0v6q-2 2-5 0Z"/>
 <path fill="#757673" d="M123 134 133 124 150 131 145 144 127 139Z"/>
 <g transform="translate(-17 0)">
 <g class="boom">
 <path fill="#a8a8a8" d="M160 137 147 108 105 57 96 46 106 40 151 90 173 128 168 133Z"/>
 <path fill="#d6d6d6" d="M157 137 137 104 95 52Q88 42 100 42L147 91 167 131Q166 142 157 137Z"/>
 <path fill="#fffef9" d="M93 45 102 39q3-2 6 1l47 46 19 38q2 5-7 9l-20-42-47-48Z"/>
-<path fill="#ffbf32" stroke-width="0.85" d="M106 53 112 56 133 80 126 78Z"/>
+<path fill="#fabc1c" stroke-width="0.85" d="M106 53 112 56 133 80 126 78Z"/>
 <path stroke-width="3.8" stroke="#191a17" d="M150 138 135 108"/>
 <path stroke-width="2" stroke="#fffef9" d="M150 138 135 108"/>
 <path stroke-width="5.8" stroke="#191a17" d="M150 138 142 121"/>
-<path stroke-width="4" stroke="#a8a8a8" d="M150 138 142 121"/>
+<path stroke-width="4" stroke="#1877f2" d="M150 138 142 121"/>
 <path stroke-width="4.8" stroke="#191a17" d="M149 85 128 54"/>
 <path stroke-width="3" stroke="#a8a8a8" d="M149 85 128 54"/>
 <path stroke-width="3.8" stroke="#191a17" d="M128 54 95 33"/>
@@ -182,7 +182,7 @@
 <path stroke-width="3.8" stroke="#191a17" d="M82 46 59 82 64 96"/>
 <path stroke-width="2" stroke="#fffef9" d="M82 46 59 82 64 96"/>
 <path stroke-width="5.8" stroke="#191a17" d="M80 48 68 67"/>
-<path stroke-width="4" stroke="#757673" d="M80 48 68 67"/>
+<path stroke-width="4" stroke="#1877f2" d="M80 48 68 67"/>
 <circle cx="92" cy="43" r="2.3" fill="#fffef9" stroke-width="1"/>
 <circle cx="86" cy="54" r="2.3" fill="#fffef9" stroke-width="1"/>
 <circle cx="161" cy="133" r="2.3" fill="#fffef9" stroke-width="1"/>

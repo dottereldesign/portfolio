@@ -39,7 +39,7 @@ svg:target * { animation: none !important }
 <g transform="translate(6 6) ">
 <rect x="0" y="0" width="171" height="92" rx="0" fill="#494a48"/>
 <rect x="0" y="0" width="171" height="12" rx="0" fill="#191a17"/>
-<ellipse cx="7" cy="6" rx="2.5" ry="2.5" fill="#ffbf32" stroke="none"/>
+<ellipse cx="7" cy="6" rx="2.5" ry="2.5" fill="#ff833e" stroke="none"/>
 <ellipse cx="15" cy="6" rx="2.5" ry="2.5" fill="#fffef9" stroke="none"/>
 <ellipse cx="23" cy="6" rx="2.5" ry="2.5" fill="#fffef9" stroke="none"/>
 <ellipse cx="31" cy="6" rx="2.5" ry="2.5" fill="#fffef9" stroke="none"/>
@@ -93,7 +93,7 @@ svg:target * { animation: none !important }
 <rect x="55.9" y="5" width="1.4" height="3" rx="0" fill="#191a17" stroke="none"/>
 </g>
 <g transform="translate(103 1) ">
-<rect x="0" y="0" width="59" height="13" rx="1" fill="#ffbf32" stroke-width="0.8"/>
+<rect x="0" y="0" width="59" height="13" rx="1" fill="#0dbdf6" stroke-width="0.8"/>
 <rect x="3" y="4.5" width="1.4" height="4" rx="0" fill="#191a17" stroke="none"/>
 <rect x="5.3" y="4.5" width="1.4" height="4" rx="0" fill="#191a17" stroke="none"/>
 <rect x="7.6" y="3" width="1.4" height="7" rx="0" fill="#191a17" stroke="none"/>
@@ -126,7 +126,7 @@ svg:target * { animation: none !important }
 <rect x="10" y="3" width="13" height="3" rx="0" fill="#fffef9" stroke="none"/>
 <rect x="4" y="9" width="19" height="3" rx="0" fill="#494a48" stroke="none"/>
 <g transform="translate(39 1) ">
-<rect x="0" y="0" width="59" height="13" rx="1" fill="#ffbf32" stroke-width="0.8"/>
+<rect x="0" y="0" width="59" height="13" rx="1" fill="#1877f2" stroke-width="0.8"/>
 <rect x="3" y="3.5" width="1.4" height="6" rx="0" fill="#191a17" stroke="none"/>
 <rect x="5.3" y="4" width="1.4" height="5" rx="0" fill="#191a17" stroke="none"/>
 <rect x="7.6" y="4.5" width="1.4" height="4" rx="0" fill="#191a17" stroke="none"/>
@@ -273,7 +273,7 @@ svg:target * { animation: none !important }
 <rect x="55.9" y="4.5" width="1.4" height="4" rx="0" fill="#191a17" stroke="none"/>
 </g>
 <g transform="translate(94 1) ">
-<rect x="0" y="0" width="59" height="13" rx="1" fill="#ffbf32" stroke-width="0.8"/>
+<rect x="0" y="0" width="59" height="13" rx="1" fill="#ff833e" stroke-width="0.8"/>
 <rect x="3" y="4" width="1.4" height="5" rx="0" fill="#191a17" stroke="none"/>
 <rect x="5.3" y="5.5" width="1.4" height="2" rx="0" fill="#191a17" stroke="none"/>
 <rect x="7.6" y="3" width="1.4" height="7" rx="0" fill="#191a17" stroke="none"/>
@@ -306,7 +306,7 @@ svg:target * { animation: none !important }
 <rect x="10" y="3" width="13" height="3" rx="0" fill="#fffef9" stroke="none"/>
 <rect x="4" y="9" width="19" height="3" rx="0" fill="#494a48" stroke="none"/>
 <g transform="translate(30 1) ">
-<rect x="0" y="0" width="59" height="13" rx="1" fill="#ffbf32" stroke-width="0.8"/>
+<rect x="0" y="0" width="59" height="13" rx="1" fill="#fabc1c" stroke-width="0.8"/>
 <rect x="3" y="4" width="1.4" height="5" rx="0" fill="#191a17" stroke="none"/>
 <rect x="5.3" y="3.5" width="1.4" height="6" rx="0" fill="#191a17" stroke="none"/>
 <rect x="7.6" y="5" width="1.4" height="3" rx="0" fill="#191a17" stroke="none"/>
@@ -362,7 +362,7 @@ svg:target * { animation: none !important }
 </g>
 <g class="play">
 <path d="M40 12v79" fill="none" stroke="#fffef9" stroke-width="1.5"/>
-<path d="M37 10H43L40 16Z" fill="#ffbf32" stroke-width="0.75"/>
+<path d="M37 10H43L40 16Z" fill="#fabc1c" stroke-width="0.75"/>
 </g>
 </g>
 <ellipse cx="91.5" cy="2.6" rx="0.85" ry="0.85" fill="#fffef9" stroke="none"/>
@@ -388,9 +388,9 @@ svg:target * { animation: none !important }
 <ellipse cx="21" cy="53" rx="14" ry="14" fill="#a8a8a8"/>
 <ellipse cx="21" cy="53" rx="11" ry="11" fill="#494a48"/>
 <g class="woofer">
-<ellipse cx="21" cy="53" rx="7" ry="7" fill="#ffbf32"/>
+<ellipse cx="21" cy="53" rx="7" ry="7" fill="#fabc1c"/>
 </g>
-<ellipse cx="8" cy="8" rx="1" ry="1" fill="#ffbf32" stroke="none"/>
+<ellipse cx="8" cy="8" rx="1" ry="1" fill="#0dbdf6" stroke="none"/>
 </g>
 </g>
 <g transform="translate(297 121) ">
@@ -414,9 +414,9 @@ svg:target * { animation: none !important }
 <ellipse cx="21" cy="53" rx="14" ry="14" fill="#a8a8a8"/>
 <ellipse cx="21" cy="53" rx="11" ry="11" fill="#494a48"/>
 <g class="woofer">
-<ellipse cx="21" cy="53" rx="7" ry="7" fill="#ffbf32"/>
+<ellipse cx="21" cy="53" rx="7" ry="7" fill="#fabc1c"/>
 </g>
-<ellipse cx="8" cy="8" rx="1" ry="1" fill="#ffbf32" stroke="none"/>
+<ellipse cx="8" cy="8" rx="1" ry="1" fill="#0dbdf6" stroke="none"/>
 </g>
 </g>
 <g transform="translate(81 145) scale(.95)">
@@ -485,9 +485,9 @@ svg:target * { animation: none !important }
 <ellipse cx="80" cy="10" rx="3.5" ry="3.5" fill="#d6d6d6" stroke-width="0.8"/>
 <path d="M80 10l1 -2" fill="none" stroke-width="0.9"/>
 <rect x="93" y="6" width="22" height="8" rx="1" fill="#191a17"/>
-<rect x="96" y="8" width="16" height="4" rx="1" fill="#ffbf32" stroke="none"/>
+<rect x="96" y="8" width="16" height="4" rx="1" fill="#0dbdf6" stroke="none"/>
 <rect x="120" y="6" width="6" height="8" rx="1" fill="#d6d6d6" stroke-width="0.7"/>
-<rect x="128" y="6" width="6" height="8" rx="1" fill="#ffbf32" stroke-width="0.7"/>
+<rect x="128" y="6" width="6" height="8" rx="1" fill="#ff833e" stroke-width="0.7"/>
 <rect x="136" y="6" width="6" height="8" rx="1" fill="#d6d6d6" stroke-width="0.7"/>
 <rect x="144" y="6" width="6" height="8" rx="1" fill="#d6d6d6" stroke-width="0.7"/>
 </g>
