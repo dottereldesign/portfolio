@@ -100,9 +100,9 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=cascade-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=lamp-1" />
     <link rel="modulepreload" href="src/js/text-scramble.js?v=lettering-1" />
-    <link rel="modulepreload" href="src/js/jw-motion.js?v=boot-1" />
+    <link rel="modulepreload" href="src/js/jw-motion.js?v=lamp-1" />
     <noscript><style>.hero__title > span { visibility: visible !important; }</style></noscript>
   </head>
   <body>
@@ -198,24 +198,57 @@
         <p class="eyebrow eyebrow--status eyebrow--availability"><span class="status-dot" aria-hidden="true"></span> Available for work</p>
         <h1 id="hero-title" class="hero__title" aria-label="Jamie Wilson"><span aria-hidden="true">Jamie Wilson</span></h1>
         <p class="hero__role"><span>Designer,</span> <span>Developer,</span> <span>AI Engineer</span></p>
-        <div class="lettering-picker" role="group" aria-label="Hero lettering">
-          <button type="button" aria-label="Previous lettering" data-step="-1">←</button>
-          <select aria-label="Name lettering">
-            <option value="1">01 Signature</option>
-            <option value="2">02 Monolith</option>
-            <option value="3">03 Soft Cut</option>
-            <option value="4">04 Sprint</option>
-            <option value="5">05 Split</option>
-            <option value="6">06 Slab</option>
-            <option value="7">07 Circuit</option>
-            <option value="8">08 Mono</option>
-            <option value="9">09 Inline</option>
-            <option value="10">10 Forward</option>
-          </select>
-          <button type="button" aria-label="Next lettering" data-step="1">→</button>
+        <div class="hero__pickers">
+          <div class="lettering-picker" role="group" aria-label="Hero lettering">
+            <label for="hero-lettering">Lettering</label>
+            <button type="button" aria-label="Previous lettering" data-step="-1">←</button>
+            <select id="hero-lettering" aria-label="Name lettering">
+              <option value="1">01 Signature</option>
+              <option value="2">02 Monolith</option>
+              <option value="3">03 Soft Cut</option>
+              <option value="4">04 Sprint</option>
+              <option value="5">05 Split</option>
+              <option value="6">06 Slab</option>
+              <option value="7">07 Circuit</option>
+              <option value="8">08 Mono</option>
+              <option value="9">09 Inline</option>
+              <option value="10">10 Forward</option>
+            </select>
+            <button type="button" aria-label="Next lettering" data-step="1">→</button>
+          </div>
+          <div class="light-picker" role="group" aria-label="Lamp lighting">
+            <label for="hero-light">Lamp light</label>
+            <button type="button" aria-label="Previous lamp light" data-step="-1">←</button>
+            <select id="hero-light" aria-label="Lamp light">
+              <option value="1">01 Softbox</option>
+              <option value="2">02 Focus</option>
+              <option value="3">03 Honey</option>
+              <option value="4">04 Prism</option>
+              <option value="5">05 Dusk</option>
+            </select>
+            <button type="button" aria-label="Next lamp light" data-step="1">→</button>
+          </div>
         </div>
         <div class="hero__stage">
-          <img class="hero__mark" src="assets/jw-desks/03-pc.svg?v=boot-1" width="593" height="449" alt="A mesh office chair facing a curved ultrawide monitor showing GitHub in Chrome, with a compact keyboard and mouse on the J of a single JW logo" draggable="false" />
+          <img class="hero__mark" src="assets/jw-desks/03-pc.svg?v=lamp-1" width="593" height="449" alt="A mesh office chair facing a curved ultrawide monitor showing GitHub in Chrome, with a compact keyboard and mouse on the J of a single JW logo" draggable="false" />
+          <div class="lamp-rig">
+            <svg viewBox="-0.05 75.23 592.7 449.02" aria-hidden="true">
+              <g transform="translate(95 244)" stroke="#191a17" stroke-width="1.4" stroke-linecap="round">
+                <g data-swing>
+                  <path id="lamp-cord" d="M0 0V24" fill="none"/>
+                  <use href="#lamp-cord" stroke-width="3.8" stroke-dasharray=".1 3.25"/>
+                  <use href="#lamp-cord" stroke="#ffdd87" stroke-width="2" stroke-dasharray=".1 3.25"/>
+                  <g data-grip transform="translate(0 24)">
+                    <path d="M-2 -2H2L2.5 1H-2.5Z" fill="#b88442"/>
+                    <path d="M-2.5 0H2.5Q6 3 5.5 7Q0 10 -5.5 7Q-6 3 -2.5 0Z" fill="#fabc1c"/>
+                    <path d="M-2 2L-3 5" stroke="#fff5c6"/>
+                  </g>
+                </g>
+                <circle r="2.25" fill="#e1b75c"/>
+              </g>
+            </svg>
+            <button type="button" data-lamp-pull aria-label="Pull lamp chain to toggle dark mode" aria-pressed="false"></button>
+          </div>
         </div>
       </section>
 
@@ -557,6 +590,6 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=boot-1"></script>
+    <script type="module" src="script.js?v=lamp-1"></script>
   </body>
 </html>

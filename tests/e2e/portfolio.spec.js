@@ -912,12 +912,96 @@ test("the yellow lamp responds to the portfolio theme without changing images", 
   await expect.poll(async () => (await image.screenshot()).equals(daylight)).toBe(true);
 
   await page.goto(await image.evaluate(img => img.currentSrc));
-  const hasYellowBeam = await page.locator("#beam stop").evaluateAll(stops => stops.some(stop => {
+  const hasYellowBeam = await page.locator('[data-part="lamp"] stop').evaluateAll(stops => stops.some(stop => {
     const style = getComputedStyle(stop);
     const [red, green, blue] = style.stopColor.match(/\d+/g).map(Number);
     return Number(style.stopOpacity) > 0 && red >= green && green > blue + 40;
   }));
   expect(hasYellowBeam).toBe(true);
+});
+
+test("the lamp pull switches the saved theme with a click or keyboard", async ({ page }) => {
+  await page.goto("/");
+  const pull = page.locator("button[data-lamp-pull]");
+  const header = page.locator("[data-theme-toggle]");
+  async function expectTheme(theme) {
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await expect(header).toHaveAttribute("aria-pressed", String(theme === "dark"));
+    expect(await page.evaluate(() => localStorage.getItem("jw-theme"))).toBe(theme);
+  }
+
+  for (const width of [320, 1366]) {
+    await resizeHero(page, width, 844);
+    await pull.click();
+    await expectTheme("dark");
+    await pull.press("Enter");
+    await expectTheme("light");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
+test("the chain follows a drag and settles while the PC keeps booting", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 60_000);
+  await page.goto("/");
+  const pull = page.locator("[data-lamp-pull]");
+  const cord = page.locator("#lamp-cord");
+  const swing = page.locator("[data-swing]");
+  await expect(page.locator(".hero__motion")).toBeVisible();
+  await expect(pull).toBeHidden();
+  await page.clock.fastForward(20);
+  await page.clock.fastForward(3350);
+  await expect(pull).toBeVisible();
+  const box = await pull.boundingBox();
+  const resting = await cord.evaluate(el => el.getTotalLength());
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height + 8);
+  expect(await cord.evaluate(el => el.getTotalLength())).toBeGreaterThan(resting);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.mouse.up();
+  await page.clock.fastForward(120);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(swing).not.toHaveAttribute("transform", "rotate(0)");
+  await page.getByRole("combobox", { name: "Lamp light" }).selectOption("4");
+  await expect(page.locator(".hero__motion #lamp-4")).toHaveCSS("display", "inline");
+  await page.clock.fastForward(1300);
+  await expect(swing).toHaveAttribute("transform", "rotate(0)");
+  expect(await cord.evaluate(el => el.getTotalLength())).toBe(resting);
+  await expect(page.locator('.hero__motion [data-part="login"]')).toHaveCSS("opacity", "1");
+});
+
+test("five distinct lamp lights wrap around and preserve the lettering and saved theme", async ({ page }) => {
+  await page.goto("/?lettering=3");
+  const picker = page.getByRole("combobox", { name: "Lamp light", exact: true });
+  const next = page.getByRole("button", { name: "Next lamp light" });
+  const image = page.locator("img.hero__mark");
+  await expect(picker.locator("option")).toHaveCount(5);
+  await next.click();
+  await expect(picker).toHaveValue("2");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  const previews = new Set();
+  for (const choice of ["1", "2", "3", "4", "5"]) {
+    await picker.selectOption(choice);
+    expect(new URL(page.url()).searchParams.get("light")).toBe(choice);
+    await image.evaluate(img => img.decode());
+    previews.add((await image.screenshot()).toString("base64"));
+  }
+  expect(previews.size).toBe(5);
+  await next.click();
+  await expect(picker).toHaveValue("1");
+  await page.getByRole("button", { name: "Previous lamp light" }).click();
+  await expect(picker).toHaveValue("5");
+
+  await page.locator("[data-theme-toggle]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(picker).toHaveValue("5");
+  await expect(page.getByRole("combobox", { name: "Name lettering" })).toHaveValue("3");
 });
 
 test("mobile quick links support keyboard dismissal without page overflow", async ({ page }) => {

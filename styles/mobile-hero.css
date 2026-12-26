@@ -45,7 +45,7 @@
     margin-bottom: var(--space);
   }
   .hero__title { font-size: min(99cqi / 6.1, 10svh); }
-  html.js .lettering-picker { margin-top: 0; }
+  html.js .hero__pickers { margin-top: 0; }
   .hero__role {
     margin: 0;
     font-size: clamp(0.875rem, 5cqi, 1.375rem);
@@ -79,6 +79,20 @@
     margin-inline: calc(1px + 8px - var(--gutter));
     aspect-ratio: 1;
   }
+}
+
+@media (max-width: 480px) {
+  html.js .hero__content { --space: clamp(0.5rem, 1.45svh, 1.25rem); }
+  html.js .hero__pickers {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+  }
+  .hero__pickers [role="group"] {
+    grid-template: auto / auto var(--picker-size) 6.5rem var(--picker-size);
+  }
+  .hero__pickers label { grid-area: auto; }
+  .hero__pickers select { grid-area: auto; height: var(--picker-size); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,6 +2,7 @@ import { getNextTheme, getThemeColour, normaliseTheme } from "./lib/theme-state.
 
 const root = document.documentElement;
 const themeToggle = document.querySelector("[data-theme-toggle]");
+const lampPull = document.querySelector("[data-lamp-pull]");
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 const themeMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 const themeViewTransitionPreference = window.matchMedia("(min-width: 801px) and (pointer: fine)");
@@ -13,13 +14,14 @@ const storeValue = (key, value) => {
   } catch {}
 };
 
-const applyTheme = (theme, { persist = true } = {}) => {
+export const applyTheme = (theme, { persist = true } = {}) => {
   const nextTheme = normaliseTheme(theme);
   const isDark = nextTheme === "dark";
 
   root.dataset.theme = nextTheme;
   root.style.colorScheme = nextTheme;
   themeToggle?.setAttribute("aria-pressed", String(isDark));
+  lampPull?.setAttribute("aria-pressed", String(isDark));
   themeToggle?.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
   if (themeColorMeta) themeColorMeta.content = getThemeColour(nextTheme);
   if (persist) storeValue(themeStorageKey, nextTheme);

@@ -1,3 +1,5 @@
+import { setupLamp } from "./lamp.js?v=lamp-1";
+
 const range = (t, start, end) => Math.max(0, Math.min(1, (t - start) / (end - start)));
 const ease = (p) => p * p * (3 - 2 * p);
 // A short, damped rebound as rigid parts meet.
@@ -153,7 +155,7 @@ function boot(parts) {
   ];
 }
 
-function assembly(parts) {
+function assembly(parts, stage) {
   const { monitor, tower, lamp, keys, chair } = parts;
   const lights = lamp.querySelectorAll(".lit");
   // Wrap the peripherals so the arrival leaves their isometric transforms intact.
@@ -171,6 +173,9 @@ function assembly(parts) {
     arrive(keyboard, 0.65, 0.84, 0, -125),
     arrive(mouse, 0.69, 0.88, 0, -125),
     arrive(chair, 0.745, 0.97, -90, 90 / Math.sqrt(3)),
+    track(0.76, 0.79, p => {
+      if (p === 1) stage.classList.add("lamp-ready");
+    }),
     track(0.845, 0.99, p => {
       for (const light of lights) fade(light, ease(p));
     }),
@@ -198,6 +203,7 @@ async function readArtwork(src, signal) {
 
 async function initAssembly(stage) {
   const image = stage.querySelector(".hero__mark");
+  const selectLight = setupLamp(stage);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   if (!image || reduce.matches || (location.hash && location.hash !== "#top")) {
     stage.classList.add("is-ready");
@@ -236,7 +242,8 @@ async function initAssembly(stage) {
     if (signal.aborted) return;
     svg = document.adoptNode(artwork);
     if (image.clientWidth <= 240) svg.setAttribute("stroke-width", 3);
-    const render = assembly(prepare(svg));
+    selectLight(svg);
+    const render = assembly(prepare(svg), stage);
     let start;
     function tick(now) {
       try {

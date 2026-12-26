@@ -2,6 +2,7 @@
 // Use the lower JW from the isometric mark as the work surface.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { monitorScreen } from "./jw-monitor.mjs";
+import { lights } from "./jw-lighting.mjs";
 const assets = new URL("../assets/", import.meta.url);
 const source = await readFile(new URL("jw-isometric.svg", assets), "utf8");
 const out = new URL("jw-desks/", assets);
@@ -160,33 +161,8 @@ function tower() {
 
 // The embedded image follows the page's color-scheme, even on a saved dark theme.
 function lamp() {
-  const light = "#ffda44";
   const bulb = "#fff6a1";
   at(...project(53, 35), () => {
-    draw(`<style>.lit { display: none } @media (prefers-color-scheme: dark) { .lit { display: inline } }</style>
-<defs>
-  <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="12" y1="-67" x2="120" y2="32">
-    <stop stop-color="${bulb}" stop-opacity=".95"/>
-    <stop offset=".25" stop-color="${light}" stop-opacity=".55"/>
-    <stop offset=".65" stop-color="${light}" stop-opacity=".16"/>
-    <stop offset="1" stop-color="${light}" stop-opacity="0"/>
-  </linearGradient>
-  <radialGradient id="glow">
-    <stop stop-color="${bulb}"/>
-    <stop offset=".3" stop-color="${light}" stop-opacity=".83"/>
-    <stop offset="1" stop-color="${light}" stop-opacity="0"/>
-  </radialGradient>
-  <radialGradient id="pool">
-    <stop stop-color="${light}" stop-opacity=".3"/>
-    <stop offset=".72" stop-color="${light}" stop-opacity=".13"/>
-    <stop offset="1" stop-color="${light}" stop-opacity="0"/>
-  </radialGradient>
-</defs>
-<g class="lit" stroke="none">
-  <path d="M-0.2 -53.7L24.2 -80.3L145 23Q135 50 76 23Z" fill="url(#beam)"/>
-  <ellipse transform="translate(120 32) rotate(30)" rx="55" ry="19" fill="url(#pool)"/>
-</g>`);
-
     oval(0, 0, 15, 8, shade);
     oval(0, -3, 15, 8, pearl);
     rod("M0 -5C-1 -28 -37 -69 -7.9 -85.2", steel, 5);
@@ -200,11 +176,8 @@ function lamp() {
       path("M-12 -6Q-10 -16 -6 -17", "none", paper, 2);
       oval(0, 0, 18, 6.5, pearl);
       oval(0, 0, 8, 4, bulb);
-      draw('<g class="lit">');
-      oval(0, 9, 34, 34, "url(#glow)", "none");
-      oval(0, 1, 12, 4, bulb, "none");
-      draw("</g>");
     });
+    draw(lights);
   });
 }
 

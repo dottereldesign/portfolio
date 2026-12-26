@@ -258,6 +258,38 @@ html[data-theme="dark"] .hero__stage::before { background: #363733; }
 }
 .hero__stage.is-playing .hero__mark { visibility: hidden; }
 html[data-theme="light"] .hero__motion .lit { display: none; }
+/* The overlay shares the illustration's viewBox, even when the stage is taller. */
+.lamp-rig {
+  position: absolute;
+  z-index: 1;
+  width: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  visibility: hidden;
+  pointer-events: none;
+}
+.hero__stage.is-ready:not(.is-playing) .lamp-rig,
+.hero__stage.lamp-ready .lamp-rig { visibility: visible; }
+.lamp-rig svg { display: block; width: 100%; }
+[data-lamp-pull] {
+  position: absolute;
+  left: 16.04%;
+  top: 41.4%;
+  transform: translate(-50%, -50%);
+  width: max(44px, 8%);
+  height: max(44px, 13%);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-lamp-pull]:active { cursor: grabbing; }
+[data-lamp-pull]:focus-visible { outline: 2px dashed #df9020; outline-offset: 2px; }
+.lamp-rig:has(button:is(:hover, :focus-visible)) [data-grip] path:nth-child(2) { fill: #ffe681; }
 @media (prefers-reduced-motion: no-preference) {
   html.js .hero__stage:not(.is-ready) .hero__mark {
     opacity: 0;
@@ -295,36 +327,62 @@ html.js .hero__title > span:not(.is-scramble-ready) { visibility: hidden; }
 }
 .hero__title .scramble-narrow::after { transform: scaleX(0.5); }
 
-.lettering-picker { display: none; }
-html.js .lettering-picker {
+.hero__pickers { display: none; }
+html.js .hero__pickers {
+  --picker-size: 2.5rem;
+  --picker-gap: 0.625rem;
   display: flex;
   align-items: center;
   grid-area: 5 / 1;
   justify-self: start;
-  gap: 0.625rem;
+  gap: calc(3 * var(--picker-gap));
   margin-top: 1.25rem;
   pointer-events: auto;
 }
-.lettering-picker :is(button, select) {
-  height: 2.5rem;
+.hero__pickers [role="group"] {
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-auto-flow: column;
+  align-items: center;
+  column-gap: var(--picker-gap);
+}
+.hero__pickers label {
+  grid-area: 1 / 2;
+  font: 500 0.625rem "DM Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  cursor: pointer;
+}
+.hero__pickers :is(button, select) {
+  padding: 0;
   background: var(--background);
   color: var(--ink);
   border: 0;
   cursor: pointer;
 }
-.lettering-picker select {
+.hero__pickers select {
+  grid-area: 2 / 2;
   font: 400 0.75rem "DM Mono", monospace;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.lettering-picker button {
-  width: 2.5rem;
+.hero__pickers button {
+  display: grid;
+  place-items: center;
+  grid-row: 1 / -1;
+  width: var(--picker-size);
+  height: var(--picker-size);
   border: 1px solid var(--line);
   border-radius: 50%;
   font: 1.25rem/1 "Space Grotesk", sans-serif;
 }
-.lettering-picker button:hover { color: var(--background); background: var(--ink); }
-.lettering-picker :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.hero__pickers button:hover { color: var(--background); background: var(--ink); }
+.hero__pickers :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 1000px) {
+  html.js .hero__pickers { --picker-size: 2.125rem; --picker-gap: 0.25rem; }
+  .hero__pickers select { font-size: 0.6875rem; }
+}
 .hero__study { --study-reveal-delay: 80ms; position: relative; z-index: 4; grid-area: 3 / 2; background: var(--background); }
 .hero__study--initial-reveal { --study-reveal-delay: 1050ms; }
 .hero__study-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 clamp(1.25rem, 2.4vw, 2.25rem); }
