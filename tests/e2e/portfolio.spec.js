@@ -640,18 +640,19 @@ test("the hero, introduction controls and education use variable Inter", async (
   for (const item of await copy.all()) await expect(item).toHaveCSS("font-family", /^"?Inter"?(,|$)/);
 });
 
-test("all ten introductions fit the hero and the arrows wrap around", async ({ page }) => {
+test("the original introduction and ten alternatives fit the hero and the arrows wrap around", async ({ page }) => {
   await page.goto("/");
   const picker = page.getByRole("combobox", { name: "Introduction" });
   const intro = page.locator(".hero__intro");
-  await expect(picker).toHaveValue("1");
-  await expect(picker.locator("option")).toHaveCount(10);
+  await expect(picker).toHaveValue("original");
+  await expect(picker.locator("option[data-bio]")).toHaveCount(10);
   for (const width of [320, 390, 1366]) {
     await resizeHero(page, width, 844);
     const frame = await page.locator(".page-frame").boundingBox();
     const right = width <= 390 ? frame.x + frame.width : (await page.locator(".hero__mark").boundingBox()).x;
     const controlsY = (await picker.boundingBox()).y;
-    const copies = new Set();
+    await picker.selectOption("original");
+    const copies = new Set([await intro.locator(".hero__bio").innerText()]);
     for (let choice = 1; choice <= 10; choice++) {
       await picker.selectOption(String(choice));
       await expect(intro.locator(".hero__name")).toHaveText("Jamie Wilson");
@@ -662,9 +663,9 @@ test("all ten introductions fit the hero and the arrows wrap around", async ({ p
       expect(await intro.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
       expect((await picker.boundingBox()).y).toBeCloseTo(controlsY, 0);
     }
-    expect(copies.size).toBe(10);
+    expect(copies.size).toBe(11);
     await page.getByRole("button", { name: "Next introduction" }).click();
-    await expect(picker).toHaveValue("1");
+    await expect(picker).toHaveValue("original");
     expect(new URL(page.url()).searchParams.has("intro")).toBe(false);
     await page.getByRole("button", { name: "Previous introduction" }).click();
     await expect(picker).toHaveValue("10");
@@ -686,14 +687,15 @@ test("public links show one introduction and keep the picker for explicit previe
   const bio = page.locator(".hero__bio");
   const controls = page.locator(".hero__pickers");
   await page.goto(site);
-  await expect(bio).toContainText("New Zealand and Australia");
+  await expect(bio).toContainText("talk to customers, design the interface");
+  const original = await bio.innerText();
   await expect(controls).toBeHidden();
-  await page.goto(site + "?intro=2");
-  await expect(bio).toContainText("launch checklist");
+  await page.goto(site + "?intro=1");
+  await expect(bio).toContainText("what’s worth building");
   await expect(controls).toBeHidden();
-  await page.goto(site + "?preview=intro&intro=2");
+  await page.goto(site + "?preview=intro&intro=1");
   await page.getByRole("button", { name: "Previous introduction" }).click();
-  await expect(bio).toContainText("New Zealand and Australia");
+  await expect(bio).toHaveText(original);
   await expect(page).toHaveURL(site + "?preview=intro");
 });
 
