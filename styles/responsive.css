@@ -65,9 +65,6 @@
 }
 
 @media (max-width: 360px) {
-  .site-header { padding-inline: 0.6rem; }
-  .site-header__actions { gap: 0.35rem; }
-  .theme-switcher-grid--compact { --unit: 1px; }
   .work-placeholder h2 { font-size: clamp(2.6rem, 13vw, 3rem); }
 }
 

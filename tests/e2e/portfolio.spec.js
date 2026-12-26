@@ -504,6 +504,24 @@ async function resizeHero(page, width, height) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
+test("the header leaves 8px inside its border around the logo and controls", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [320, 390, 1440]) {
+    await resizeHero(page, width, 844);
+    const header = await page.locator(".site-header").boundingBox();
+    const logo = await page.locator(".logo img").boundingBox();
+    const toggle = await page.locator("[data-theme-toggle]").boundingBox();
+    const last = width < 800 ? await page.locator(".quick-links__toggle-dots").boundingBox() : toggle;
+    const border = 1;
+    expect(logo.x - header.x - border).toBeCloseTo(8, 0);
+    expect(header.x + header.width - last.x - last.width - border).toBeCloseTo(8, 0);
+    for (const item of [logo, toggle]) {
+      expect(item.y - header.y - border).toBeCloseTo(8, 0);
+      expect(header.y + header.height - item.y - item.height - border).toBeCloseTo(8, 0);
+    }
+  }
+});
+
 test("the hero fits and matches the solid header in both themes", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
