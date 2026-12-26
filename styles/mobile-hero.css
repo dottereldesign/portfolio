@@ -34,7 +34,6 @@
     flex-direction: column;
     gap: var(--space);
     padding: calc(1.5 * var(--space)) var(--gutter);
-    container-type: inline-size;
   }
   .hero__stage {
     order: -1;
@@ -45,7 +44,7 @@
     margin-bottom: var(--space);
   }
   .hero__title { font-size: min(99cqi / 6.1, 10svh); }
-  html.js .hero__pickers { margin-top: 0; }
+  html.js .hero__pickers { margin-top: 0; flex-wrap: nowrap; }
   .hero__role {
     margin: 0;
     font-size: clamp(0.875rem, 5cqi, 1.375rem);

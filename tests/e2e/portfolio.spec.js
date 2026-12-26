@@ -633,16 +633,26 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       await expect(page.locator(selector)).toHaveCSS("backdrop-filter", "none");
     }
     await expect(page.locator(".hero__model, .hero__dock-item")).toHaveCount(0);
-    for (const width of [1920, 1440, 1024]) {
-      await resizeHero(page, width, 844);
+    for (const [width, height] of [[1920, 1080], [1920, 844], [1440, 844], [1366, 768], [1024, 844], [801, 660]]) {
+      await resizeHero(page, width, height);
       const title = await page.locator(".hero__title > span").boundingBox();
       const mark = await artwork.boundingBox();
+      const content = await page.locator(".hero__content").boundingBox();
+      expect(mark.x).toBeCloseTo(content.x + content.width / 2, 0);
+      for (const picker of await page.locator(".hero__pickers [role=group]").all()) {
+        const box = await picker.boundingBox();
+        expect(box.x + box.width).toBeLessThanOrEqual(mark.x);
+      }
       await expect(page.locator(".hero__controls")).toHaveCount(0);
       const header = await page.locator(".site-header").boundingBox();
       const availability = await page.locator(".hero__content .eyebrow--availability").boundingBox();
       const role = await page.locator(".hero__role").boundingBox();
       const study = await page.locator(".hero__study").boundingBox();
-      expect((await page.locator(".hero").boundingBox()).height).toBeLessThan(page.viewportSize().height);
+      // On wide, short screens the qualifications can continue below the fold.
+      expect(mark.y + mark.height).toBeLessThan(height);
+      if (width / height <= 1.8) {
+        expect((await page.locator(".hero").boundingBox()).height).toBeLessThan(height);
+      }
       expect(title.x + title.width).toBeLessThan(mark.x);
       const frame = await page.locator(".hero__frame").boundingBox();
       const innerRight = frame.x + frame.width - 1; // Exclude the 1px border.

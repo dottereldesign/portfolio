@@ -188,14 +188,13 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 
 .hero__content {
   --hero-gutter: clamp(1.5rem, 4vw, 4.5rem);
-  --art-column: min(35vw, 50rem);
+  container-type: inline-size;
   display: grid;
   grid-column: 2;
   grid-row: 2;
-  /* Keep the text within the original 132rem layout. The art can reach the frame. */
-  grid-template-columns: calc(min(100%, 132rem - 2 * var(--hero-gutter)) - var(--art-column)) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: 1fr auto auto auto auto 1fr;
-  padding: clamp(2rem, 3vw, 3.5rem) var(--hero-gutter);
+  padding: clamp(1.25rem, 100svh - 50vw, min(3vw, 3.5rem)) var(--hero-gutter);
   pointer-events: none;
 }
 .hero__content > * { position: relative; z-index: 3; }
@@ -221,12 +220,10 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   }
 }
 .hero__stage {
-  /* Anchor the old centred artwork's left edge and fill to 8px inside the 1px frame. */
-  --anchor-width: min(var(--art-column) * 0.9, clamp(22rem, 58svh, 40rem) / 1.21);
   grid-area: 1 / 2 / -1;
   place-self: center stretch;
-  margin-inline: calc((var(--art-column) - var(--anchor-width)) / 2) calc(1px + 8px - var(--hero-gutter));
-  min-height: calc(var(--anchor-width) * 1.21);
+  /* Start at the midpoint and stop 8px inside the right frame line. */
+  margin-inline-end: calc(1px + 8px - var(--hero-gutter));
   aspect-ratio: 5 / 4;
   display: grid;
   align-items: center;
@@ -330,7 +327,7 @@ html:has(#screen-viewer[open]) { overflow: hidden; }
   z-index: 50;
   margin: 0;
   color: var(--ink);
-  font: 600 clamp(3.5rem, 7.5vw, 10.5rem)/0.86 "JW Lettering", "Space Grotesk", sans-serif;
+  font: 600 min(7.5cqi, 10.5rem)/0.86 "JW Lettering", "Space Grotesk", sans-serif;
   font-feature-settings: "ss01";
   white-space: pre;
 }
@@ -357,7 +354,8 @@ html.js .hero__pickers {
   align-items: center;
   grid-area: 5 / 1;
   justify-self: start;
-  gap: calc(3 * var(--picker-gap));
+  flex-wrap: wrap;
+  gap: .625rem calc(3 * var(--picker-gap));
   margin-top: 1.25rem;
   pointer-events: auto;
 }
@@ -401,7 +399,7 @@ html.js .hero__pickers {
 }
 .hero__pickers button:hover { color: var(--background); background: var(--ink); }
 .hero__pickers :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
   html.js .hero__pickers { --picker-size: 2.125rem; --picker-gap: 0.25rem; }
   .hero__pickers select { font-size: 0.6875rem; }
 }
