@@ -230,7 +230,7 @@ async function initWorkstation(stage) {
     const skipIntro = reduce.matches || stage.classList.contains("is-ready") ||
       (location.hash && location.hash !== "#top");
     stage.classList.add("has-art", "is-ready");
-    import("./chair-ride.js").then(({ setupRide }) => setupRide(parts, reduce))
+    import("./chair-ride.js?v=public-picker").then(({ setupRide }) => setupRide(parts, reduce))
       .catch(error => console.warn("Keeping the desk chair in place.", error));
     if (skipIntro) {
       power.hidden = false;

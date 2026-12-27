@@ -2,6 +2,32 @@ import { test, expect } from "@playwright/test";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
+test.describe("public mobile portfolio", () => {
+  test.use({ hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+
+  test("the regular Pages URL lets visitors tap through all ten styles", async ({ page }) => {
+    // Serve the local build under a non-loopback host and Pages subdirectory.
+    const root = "https://portfolio.test/portfolio/";
+    await page.route(root + "**", async route => {
+      const file = route.request().url().slice(root.length);
+      await route.fulfill({ response: await page.request.get("/" + file) });
+    });
+    await page.goto(root);
+    const select = page.getByLabel("Jamie illustration style");
+    const next = page.getByRole("button", { name: "Next Jamie style" });
+    await expect(select).toHaveValue("1");
+    for (let i = 1; i <= 10; i++) {
+      await next.tap();
+      await expect(select).toHaveValue(String(i % 10 + 1));
+    }
+    await page.getByRole("button", { name: "Previous Jamie style" }).tap();
+    await expect(page).toHaveURL(root + "?jamie=10");
+    await expect(page.locator(".hero__ride [data-face]")).toBeInViewport();
+    await page.reload();
+    await expect(select).toHaveValue("10");
+  });
+});
+
 async function scrollToY(page, top) {
   await page.evaluate(y => {
     window.scrollTo({ top: y, behavior: "instant" });

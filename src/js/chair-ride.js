@@ -236,16 +236,13 @@ export function setupRide({ svg, chair }, reduce) {
     stopPreview();
     resize();
   });
-  const url = new URL(location.href);
-  if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) || url.searchParams.has("jamie")) {
-    setupPreview(controls, replay, stopPreview, (style, manual) => {
-      const next = createJamie(style);
-      rider.group.replaceWith(next.group);
-      rider = next;
-      paint(ready ? progress : 0);
-      if (manual && replayStart == null && (progress < .78 || (!reduce.matches && scrollY > layout.travel + 60))) replay();
-    });
-  }
+  setupPreview(controls, replay, stopPreview, (style, manual) => {
+    const next = createJamie(style);
+    rider.group.replaceWith(next.group);
+    rider = next;
+    paint(ready ? progress : 0);
+    if (manual && replayStart == null && (progress < .78 || (!reduce.matches && scrollY > layout.travel + 60))) replay();
+  });
 }
 
 async function setupPreview(controls, replay, stopPreview, selectStyle) {
