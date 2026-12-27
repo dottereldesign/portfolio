@@ -97,15 +97,28 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=work-intro" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=jamie-ride" />
     <script type="module" src="src/js/frame-motion.js?v=trace-1"></script>
     <link rel="modulepreload" href="src/js/text-scramble.js?v=role-scramble" />
-    <link rel="modulepreload" href="src/js/jw-motion.js?v=moogle-theme" />
+    <link rel="modulepreload" href="src/js/jw-motion.js?v=jamie-ride" />
   </head>
   <body id="top">
     <div class="page-frame" aria-hidden="true"></div>
     <header class="site-header">
       <a class="logo" href="https://dottereldesign.github.io/portfolio/" aria-label="Jamie Wilson home"><img src="assets/jamie-wilson-mark.svg?v=charcoal" width="574" height="370" alt="" /></a>
+      <div class="jamie-picker" role="group" aria-label="Jamie illustration preview" hidden>
+        <button type="button" aria-label="Previous Jamie style" data-step="-1">←</button>
+        <div class="jamie-picker__style">
+          <output aria-hidden="true"></output>
+          <select aria-label="Jamie illustration style"></select>
+        </div>
+        <button type="button" aria-label="Next Jamie style" data-step="1">→</button>
+        <button type="button" class="jamie-picker__replay" aria-label="Replay chair ride" title="Replay chair ride">
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>
+          </svg>
+        </button>
+      </div>
       <div class="site-header__actions">
         <button
           class="theme-switcher-grid theme-switcher-grid--compact"
@@ -618,7 +631,7 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=role-scramble"></script>
+    <script type="module" src="script.js?v=jamie-ride"></script>
     <script type="module">
       // Show wording controls locally and on shared preview links.
       const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);

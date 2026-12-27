@@ -1,7 +1,7 @@
 import "./src/js/theme.js?v=charcoal";
 import "./src/js/navigation.js";
 import "./src/js/text-scramble.js?v=role-scramble";
-import "./src/js/jw-motion.js?v=moogle-theme";
+import "./src/js/jw-motion.js?v=jamie-ride";
 import "./src/js/section-reveals.js?v=drop-pins-3";
 import "./src/js/contact-cards.js?v=thread-1";
 import "./src/js/story.js";

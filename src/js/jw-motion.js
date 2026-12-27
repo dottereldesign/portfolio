@@ -142,8 +142,8 @@ function assembly(parts) {
 
 // Stop scheduling frames at rest. If the motion preference changes during
 // either sequence, finish it immediately without changing the power state.
-function play(duration, reduce, draw, complete) {
-  let start, frame;
+function play(duration, reduce, draw, complete, hurry) {
+  let previous, frame, elapsed = 0;
   function cancel() {
     cancelAnimationFrame(frame);
     reduce.removeEventListener("change", finish);
@@ -155,9 +155,11 @@ function play(duration, reduce, draw, complete) {
     complete?.();
   }
   function tick(now) {
-    start ??= now;
-    if (now - start >= duration) return finish();
-    draw(now - start);
+    previous ??= now;
+    elapsed += (now - previous) * (hurry?.() ? 6 : 1);
+    previous = now;
+    if (elapsed >= duration) return finish();
+    draw(elapsed);
     frame = requestAnimationFrame(tick);
   }
   if (reduce.matches) return finish();
@@ -228,6 +230,8 @@ async function initWorkstation(stage) {
     const skipIntro = reduce.matches || stage.classList.contains("is-ready") ||
       (location.hash && location.hash !== "#top");
     stage.classList.add("has-art", "is-ready");
+    import("./chair-ride.js").then(({ setupRide }) => setupRide(parts, reduce))
+      .catch(error => console.warn("Keeping the desk chair in place.", error));
     if (skipIntro) {
       power.hidden = false;
       moogle.hidden = false;
@@ -239,6 +243,8 @@ async function initWorkstation(stage) {
     svg.classList.add("hero__motion");
     stage.classList.add("is-playing");
     performance.mark("jw:assembly:start");
+    // If the visitor is already scrolling, finish assembling before the
+    // chair leaves the viewport. The monitor keeps its own normal clock.
     play(3200, reduce, elapsed => {
       const progress = elapsed / 3200;
       for (const paint of tracks) paint(progress);
@@ -249,7 +255,8 @@ async function initWorkstation(stage) {
       svg.classList.remove("hero__motion");
       stage.classList.remove("is-playing");
       performance.mark("jw:assembly:end");
-    });
+      svg.dispatchEvent(new Event("assemblyend"));
+    }, () => window.scrollY > 8 || svg.hasAttribute("data-ride-requested"));
   } catch (error) {
     svg?.remove();
     power.hidden = moogle.hidden = true;
