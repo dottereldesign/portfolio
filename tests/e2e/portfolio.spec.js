@@ -741,7 +741,7 @@ test("education pins fit with equal spacing and stay visible with reduced motion
       const labels = section.querySelectorAll(".hero__study-item :is(p, h2)");
       return {
         above: grid.top - document.querySelector(".hero__content").getBoundingClientRect().bottom,
-        below: document.querySelector(".work-heading").getBoundingClientRect().top - grid.bottom,
+        below: document.querySelector("#connect").getBoundingClientRect().top - grid.bottom,
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         labelsFit: [...labels].every(label => {
           const box = label.getBoundingClientRect();
