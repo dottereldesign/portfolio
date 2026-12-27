@@ -692,13 +692,21 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .capabilities--reveal-ready.is-flow-visible .capability-card h3 { transition-delay: calc(var(--capability-reveal-delay) + 250ms); }
 .capabilities--reveal-ready.is-flow-visible .capability-card__description { transition-delay: calc(var(--capability-reveal-delay) + 340ms); }
 .work-placeholder {
-  --work-inset: calc(var(--section-gap) - var(--page-frame-inset));
+  --half-gap: calc(var(--section-gap) / 2);
   position: relative;
   overflow: hidden;
-  padding: var(--work-inset) var(--page-section-inline) 0 var(--page-section-left);
-  scroll-margin-top: calc(var(--site-header-height) + 1.5rem - var(--work-inset));
+  margin-top: calc(var(--half-gap) - var(--page-frame-inset));
+  padding: var(--half-gap) var(--page-section-inline) 0 var(--page-section-left);
+  scroll-margin-top: calc(var(--site-header-height) + 1rem);
   background: transparent;
   color: var(--ink);
+}
+.work-placeholder::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: calc(var(--page-frame-inset) + var(--page-rail-width)) var(--page-frame-inset);
+  border-top: 1px solid var(--hero-frame-line);
 }
 .work-heading { position: relative; z-index: 3; display: flex; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1.5rem, 2.5vw, 2.25rem); text-align: center; }
 .work-placeholder h2 { max-width: none; margin: 0; letter-spacing: -0.055em; line-height: 0.98; white-space: nowrap; }
@@ -713,7 +721,6 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   column-gap: inherit;
   align-items: center;
   padding-block: clamp(2rem, 3.5vw, 4rem);
-  border-block: 1px solid var(--line);
 }
 .featured-product__logo {
   display: grid;
