@@ -1266,26 +1266,33 @@ test("the hero stacks the JW, availability, roles and introduction on phones and
 test("the JW keeps its static 74% disc and 80% ring across themes and screen sizes", async ({ page }) => {
   await page.goto("/?layout=5");
   await expect(page.locator(".hero__controls")).toHaveCount(0);
+  const stage = page.locator(".hero__stage");
+  const waves = stage.locator("svg.hero__waves");
+  await expect(waves).toHaveAttribute("aria-hidden", "true");
+  const accents = await page.locator('[aria-label="Timeline accents"]').getAttribute("data-colours");
+  const [yellow, orange, , blue, cyan] = accents.split(" ");
+  const fills = await waves.locator("rect, path").evaluateAll(shapes =>
+    shapes.map(shape => shape.getAttribute("fill").toUpperCase()));
+  expect(fills).toEqual([yellow, orange, blue, cyan]);
   for (const theme of ["light", "dark"]) {
     if (theme === "dark") await page.locator("[data-theme-toggle]").click();
     for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
       await resizeHero(page, width, height);
-      const stage = page.locator(".hero__stage");
       await expect(stage.locator("img.hero__mark")).toBeVisible();
       const circles = await stage.evaluate(element => {
         const markWidth = element.querySelector(".hero__mark").getBoundingClientRect().width;
-        return ["::before", "::after"].map(pseudo => {
-          const style = getComputedStyle(element, pseudo);
-          const paint = pseudo === "::before" ? style.backgroundColor : style.borderTopColor;
+        const disc = getComputedStyle(element.querySelector(".hero__waves"));
+        const ring = getComputedStyle(element, "::after");
+        return [disc, ring].map(style => {
           return {
             width: parseFloat(style.width) / markWidth,
             height: parseFloat(style.height) / markWidth,
             boxSizing: style.boxSizing,
             radius: style.borderRadius,
             animation: style.animationName,
-            visible: style.content !== "none" && style.display !== "none" && style.visibility === "visible"
-              && Number(style.opacity) > 0 && paint !== "rgba(0, 0, 0, 0)"
-              && (pseudo === "::before" || parseFloat(style.borderTopWidth) > 0),
+            visible: style.display !== "none" && style.visibility === "visible" && Number(style.opacity) > 0
+              && (style === disc || (style.content !== "none" && style.borderTopColor !== "rgba(0, 0, 0, 0)"
+                && parseFloat(style.borderTopWidth) > 0)),
           };
         });
       });

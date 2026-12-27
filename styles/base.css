@@ -253,9 +253,8 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   align-items: center;
   user-select: none;
 }
-.hero__stage::before,
+.hero__waves,
 .hero__stage::after {
-  content: "";
   position: absolute;
   z-index: -1;
   top: 50%;
@@ -265,9 +264,8 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   aspect-ratio: 1;
   border-radius: 50%;
 }
-.hero__stage::before { width: 74%; background: #191a17; }
-html[data-theme="dark"] .hero__stage::before { background: #2c2f2f; }
-.hero__stage::after { width: 80%; border: 1px solid var(--line); }
+.hero__waves { width: 74%; overflow: hidden; }
+.hero__stage::after { content: ""; width: 80%; border: 1px solid var(--line); }
 .hero__mark { display: block; width: 100%; height: auto; }
 .hero__stage > svg.hero__art {
   position: absolute;
