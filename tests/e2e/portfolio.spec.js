@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const heroBio = "I’m looking for a full-time role where I can take a project from the first conversation through to launch.";
-const heroRoles = ["DESIGNER", "Developer", "AI Engineer"];
+const heroRoles = ["DESIGNER", "Developer"];
 
 const makeContributionFixture = () => {
   const startDate = new Date(Date.UTC(2025, 7, 5));
@@ -25,12 +25,15 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await page.goto("/");
 
   await expect(page).toHaveTitle("Jamie Wilson | Christchurch Web Developer");
-  const title = page.getByRole("heading", { level: 1, name: "Designer, Developer, AI Engineer", exact: true });
+  const title = page.getByRole("heading", { level: 1, name: "Designer and Developer", exact: true });
   await expect(title).toBeVisible();
+  const ampersand = title.locator(":scope > svg.hero__ampersand");
+  await expect(ampersand).toBeVisible();
+  await expect(ampersand).toHaveAttribute("aria-hidden", "true");
   const roles = title.locator(":scope > span");
   await expect(roles).toHaveText(heroRoles);
   expect(await roles.first().evaluate(el => Number(getComputedStyle(el).fontWeight))).toBeLessThanOrEqual(300);
-  await expect(page.locator(".hero .scramble-character, .hero .role-pixels")).toHaveCount(0);
+  await expect(page.locator(".hero .scramble-character, .hero__title canvas, .role-picker")).toHaveCount(0);
   expect(await title.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   await expect(page.locator(".hero__content .eyebrow--availability")).toHaveText("Available for work");
   await expect(page.locator(".hero__title + p.hero__intro .hero__name")).toHaveText("Jamie Wilson");
@@ -468,7 +471,7 @@ test("theme state is announced and persists across a reload", async ({ page }) =
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("Orbit plays Designer, Developer and AI Engineer in order without shifting the hero", async ({ page }) => {
+test("Orbit plays Designer and Developer in sync with the JW assembly without shifting the hero", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const now = Date.now();
   await page.clock.install({ time: now });
@@ -481,63 +484,77 @@ test("Orbit plays Designer, Developer and AI Engineer in order without shifting 
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
+    const stage = page.locator(".hero__stage");
     const roles = page.locator(".hero__title > span");
-    const glyphs = roles.nth(1).locator(":scope[data-scramble] .scramble-character[data-random]");
-    const pixels = roles.nth(2).locator(":scope[data-pixels] canvas.role-pixels");
-    await expect(page.locator(".role-picker__name")).toHaveText("Orbit");
     await expect(roles).toHaveText(heroRoles);
     await expect(page.locator(".hero__name")).toHaveText("Jamie Wilson");
     await page.evaluate(() => document.fonts.ready);
+    await expect(stage).toHaveClass(/is-playing/);
+    await page.clock.fastForward(20); // Establish the assembly's first frame.
+    let elapsed = 0;
+    async function advanceTo(ms) {
+      await page.clock.fastForward(ms - elapsed);
+      elapsed = ms;
+      // Read the artwork and the two type treatments on the same frame.
+      return page.evaluate(() => {
+        const [designer, developer] = document.querySelectorAll(".hero__title > span");
+        const art = document.querySelector(".hero__art");
+        return {
+          stroke: art.querySelector('[data-face="0"]')?.parentNode.getAttribute("transform"),
+          tower: Number(art.querySelector('[data-part="tower"]').getAttribute("opacity")),
+          chair: Number(art.querySelector('[data-part="chair"]').getAttribute("opacity")),
+          designer: getComputedStyle(designer).visibility,
+          developer: getComputedStyle(developer).visibility,
+          animating: designer.getAnimations({ subtree: true }).length > 0,
+          glyphs: developer.querySelectorAll(".scramble-character[data-random]").length,
+        };
+      });
+    }
+
     const widths = await roles.evaluateAll(items => items.map(item => item.clientWidth));
-    await expect(glyphs).toHaveCount(9);
-    expect(await roles.first().evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
-    await expect(roles.nth(2)).toBeHidden();
-    await expect(pixels).toHaveCount(0);
-    await page.clock.fastForward(1500);
-    await expect(glyphs).toHaveCount(0);
-    await expect(pixels).toHaveCount(1);
-    await page.clock.fastForward(800);
-    expect(await pixels.evaluate(canvas => {
-      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
-      return data.some((value, index) => index % 4 === 3 && value > 0);
-    })).toBe(true);
-    await page.clock.fastForward(1200);
-    await expect(roles.locator(".scramble-character, canvas")).toHaveCount(0);
+    const flat = await stage.locator('[data-face="0"]').locator("..").getAttribute("transform");
+    expect(await advanceTo(300)).toMatchObject({
+      stroke: flat, designer: "hidden", developer: "hidden", animating: false, glyphs: 0,
+    });
+    const turn = await advanceTo(360);
+    expect(turn.stroke).not.toBe(flat);
+    expect(turn).toMatchObject({ designer: "visible", animating: true });
+    expect(await advanceTo(1570)).toMatchObject({ tower: 0, developer: "hidden", glyphs: 0 });
+    const desk = await advanceTo(1640);
+    expect(desk.tower).toBeGreaterThan(0);
+    expect(desk).toMatchObject({ animating: false, developer: "visible", glyphs: 9 });
+    const seating = await advanceTo(2600);
+    expect(seating.chair).toBeGreaterThan(0);
+    expect(seating.glyphs).toBeGreaterThan(0);
+    await advanceTo(3260);
+    await expect(stage).not.toHaveClass(/is-playing/);
+    await expect(roles.locator(".scramble-character")).toHaveCount(0);
     await expect(roles).toHaveText(heroRoles);
     expect(await roles.evaluateAll(items => items.map(item => item.scrollWidth))).toEqual(widths);
-    await page.getByRole("button", { name: "Replay titles" }).click();
-    await expect(roles.nth(1)).toBeHidden();
-    await expect(roles.nth(2)).toBeHidden();
-    await expect(glyphs).toHaveCount(9);
-    await expect(pixels).toHaveCount(0);
   }
 });
 
-test("title presets wrap and custom motions survive a reload on mobile and desktop", async ({ page }) => {
-  const picker = page.locator(".role-picker");
-  const options = page.locator(".role-picker__options");
-  const customise = picker.getByRole("button", { name: "Customise title motions" });
-  const motionNames = ["Designer motion", "Developer motion", "AI Engineer motion"];
+test("ampersand styles wrap and survive a reload on mobile and desktop", async ({ page }) => {
+  const picker = page.locator(".site-header .amp-picker");
+  const select = picker.getByRole("combobox", { name: "Ampersand style" });
   const choices = Array.from({ length: 10 }, (_, i) => String(i + 1));
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/?roles=1");
-    await picker.getByRole("button", { name: "Previous preset" }).click();
-    await expect(page).toHaveURL(url => url.searchParams.get("roles") === "10");
-    await picker.getByRole("button", { name: "Next preset" }).click();
-    for (const [i, name] of motionNames.entries()) {
-      await customise.click();
-      const select = options.getByRole("combobox", { name });
-      await expect(select).toHaveValue("1");
-      expect(await select.locator("option").evaluateAll(items => items.map(item => item.value))).toEqual(choices);
-      await select.selectOption(String(i + 2));
-      await expect(options).toBeHidden();
-    }
+    await page.goto("/?amp=1");
+    await expect(select).toHaveValue("1");
+    expect(await select.locator("option").evaluateAll(items => items.map(item => item.value))).toEqual(choices);
+    await picker.getByRole("button", { name: "Previous ampersand" }).click();
+    await expect(select).toHaveValue("10");
+    await expect(page).toHaveURL(url => url.searchParams.get("amp") === "10");
+    await picker.getByRole("button", { name: "Next ampersand" }).click();
+    await expect(select).toHaveValue("1");
+    await select.selectOption("4");
+    await expect(page).toHaveURL(url => url.searchParams.get("amp") === "4");
     await page.reload();
-    await customise.click();
-    expect(await options.locator("select").evaluateAll(items => items.map(item => item.value))).toEqual(["2", "3", "4"]);
+    await expect(select).toHaveValue("4");
+    await expect(page.locator(".hero__title > svg.hero__ampersand")).toBeVisible();
     await expect(page.locator(".hero__title > span")).toHaveText(heroRoles);
-    await expect(page.locator(".hero .scramble-character, .hero .role-pixels")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
 
@@ -1013,10 +1030,9 @@ async function expectHeroCopy(page, { left, right, top, bottom }) {
     const lines = new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top))).size;
     return { display: getComputedStyle(item).display, lines, y: item.getBoundingClientRect().top };
   }));
-  expect(rows).toHaveLength(3);
+  expect(rows).toHaveLength(heroRoles.length);
   for (const row of rows) expect(row).toMatchObject({ display: "block", lines: 1 });
   expect(rows[1].y).toBeGreaterThan(rows[0].y);
-  expect(rows[2].y).toBeGreaterThan(rows[1].y);
 
   for (const selector of [".hero__content .eyebrow--availability", ".hero__title", ".hero__intro"]) {
     const item = page.locator(selector);

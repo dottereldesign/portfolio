@@ -219,9 +219,7 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   word-spacing: 0.035em;
 }
 .hero__title > span { display: block; white-space: nowrap; }
-.hero__title [data-designer] { font-weight: 220; letter-spacing: 0.006em; }
-.hero__title [data-pixels] { position: relative; }
-.role-pixels { position: absolute; inset: -0.14em 0 auto; width: 100%; height: calc(100% + 0.28em); pointer-events: none; }
+.hero__title [data-designer] { font-weight: 180; letter-spacing: 0.015em; }
 .hero__intro {
   grid-area: 4 / 1;
   width: min(46cqi, 28em);
@@ -325,7 +323,7 @@ html[data-theme="dark"] .hero__art [data-part="glow"] { opacity: 1; }
   position: absolute;
   top: 50%;
   left: 50%;
-  translate: -50% calc(-50% + var(--glyph-offset, 0%));
+  translate: -50% -50%;
   transform: scaleX(0.78);
   letter-spacing: 0;
   font-size: 0.8em;
@@ -334,4 +332,3 @@ html[data-theme="dark"] .hero__art [data-part="glow"] { opacity: 1; }
 .scramble-character.scramble-narrow::after { transform: scaleX(0.34); }
 .scramble-character.scramble-short::after { transform: scaleX(0.52); }
 .scramble-character:is([data-random="W"], [data-random="M"])::after { scale: 0.76 1; }
-.scramble-character[data-cursor]::after { transform: scaleX(0.26); background: var(--ink); width: 0.38em; height: 0.9em; }

@@ -1,3 +1,6 @@
+import { setupTitles } from "./text-scramble.js?v=jw-sync";
+
+const intro = { duration: 3200, turn: 0.1, desk: 0.5 };
 const range = (t, start, end) => Math.max(0, Math.min(1, (t - start) / (end - start)));
 const ease = (p) => p * p * (3 - 2 * p);
 // A short, damped rebound as rigid parts meet.
@@ -68,7 +71,7 @@ function cascade({ svg, lower }) {
     const pivot = [489, 319, 116][i] - 287;
     const px = originX + pivot / Math.SQRT2;
     const py = originY - pivot / Math.sqrt(6);
-    return track(0.1 + delay, 0.36 + delay, p => {
+    return track(intro.turn + delay, 0.36 + delay, p => {
       const t = ease(p);
       const arc = Math.sin(Math.PI * t);
       const angle = 45 * (1 - t) - 18 * arc;
@@ -131,7 +134,7 @@ function assembly(parts) {
 
   return [
     ...cascade(parts),
-    arrive(tower, 0.5, 0.69, 0, -125),
+    arrive(tower, intro.desk, 0.69, 0, -125),
     arrive(monitor, 0.55, 0.74, 0, -125),
     arrive(keyboard, 0.65, 0.84, 0, -125),
     arrive(mouse, 0.69, 0.88, 0, -125),
@@ -204,17 +207,23 @@ function setupPower(button, parts, reduce) {
 }
 
 async function initWorkstation(stage) {
+  const titles = setupTitles(intro);
   const image = stage.querySelector(".hero__mark");
   const power = stage.querySelector(".hero__power");
   const moogle = stage.querySelector(".hero__moogle");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   // On slow connections, show the static, powered-off desk while we wait.
-  const fallback = setTimeout(() => stage.classList.add("is-ready"), 2200);
+  function showStatic() {
+    stage.classList.add("is-ready");
+    titles.skip();
+  }
+  const fallback = setTimeout(showStatic, 2200);
   let svg;
   try {
     const response = await fetch(image.src);
     if (!response.ok) throw new Error("Could not load JW illustration");
-    const root = new DOMParser().parseFromString(await response.text(), "image/svg+xml").documentElement;
+    const [source] = await Promise.all([response.text(), titles.fontReady]);
+    const root = new DOMParser().parseFromString(source, "image/svg+xml").documentElement;
     if (root.localName !== "svg" || !root.querySelector('[data-part="power-light"]'))
       throw new Error("Invalid JW illustration");
     root.querySelector("style")?.remove();
@@ -229,6 +238,7 @@ async function initWorkstation(stage) {
       (location.hash && location.hash !== "#top");
     stage.classList.add("has-art", "is-ready");
     if (skipIntro) {
+      titles.skip();
       power.hidden = false;
       moogle.hidden = false;
       return;
@@ -239,9 +249,10 @@ async function initWorkstation(stage) {
     svg.classList.add("hero__motion");
     stage.classList.add("is-playing");
     performance.mark("jw:assembly:start");
-    play(3200, reduce, elapsed => {
-      const progress = elapsed / 3200;
+    play(intro.duration, reduce, elapsed => {
+      const progress = elapsed / intro.duration;
       for (const paint of tracks) paint(progress);
+      if (progress < 1) titles.sync(progress);
       if (power.hidden && progress >= .69) power.hidden = false;
       if (moogle.hidden && progress >= .94) moogle.hidden = false;
     }, () => {
@@ -249,12 +260,13 @@ async function initWorkstation(stage) {
       svg.classList.remove("hero__motion");
       stage.classList.remove("is-playing");
       performance.mark("jw:assembly:end");
+      titles.sync(1);
     });
   } catch (error) {
     svg?.remove();
     power.hidden = moogle.hidden = true;
     stage.classList.remove("has-art", "is-playing");
-    stage.classList.add("is-ready");
+    showStatic();
     console.warn("Using the static JW illustration.", error);
   } finally {
     clearTimeout(fallback);

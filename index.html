@@ -97,10 +97,10 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=role-pixels" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=ampersands" />
     <script type="module" src="src/js/frame-motion.js?v=trace-1"></script>
-    <link rel="modulepreload" href="src/js/text-scramble.js?v=role-pixels" />
-    <link rel="modulepreload" href="src/js/jw-motion.js?v=moogle-theme" />
+    <link rel="modulepreload" href="src/js/text-scramble.js?v=jw-sync" />
+    <link rel="modulepreload" href="src/js/jw-motion.js?v=jw-sync" />
   </head>
   <body id="top">
     <div class="page-frame" aria-hidden="true"></div>
@@ -188,10 +188,12 @@
     <main class="hero" aria-labelledby="hero-title">
       <section class="hero__content">
         <p class="eyebrow eyebrow--status eyebrow--availability"><span class="status-dot" aria-hidden="true"></span> Available for work</p>
-        <h1 id="hero-title" class="hero__title" aria-label="Designer, Developer, AI Engineer">
+        <h1 id="hero-title" class="hero__title" aria-label="Designer and Developer">
           <span data-designer>DESIGNER</span>
           <span data-scramble>Developer</span>
-          <span data-pixels>AI Engineer</span>
+          <svg class="hero__ampersand" aria-hidden="true" focusable="false" viewBox="0 0 100 100">
+            <text x="50" y="88" text-anchor="middle" font-family="Georgia, serif" font-size="114">&amp;</text>
+          </svg>
         </h1>
         <p class="hero__intro">
           <strong><span class="hero__name">Jamie Wilson</span> <span class="hero__location">Christchurch, NZ</span></strong>
@@ -618,7 +620,7 @@
       </footer>
     </section>
 
-    <script type="module" src="script.js?v=role-pixels"></script>
+    <script type="module" src="script.js?v=jw-sync"></script>
     <script type="module">
       // Show wording controls locally and on shared preview links.
       const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
