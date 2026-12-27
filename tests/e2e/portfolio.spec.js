@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const heroBio = "I’m looking for a full-time role where I can take a project from the first conversation through to launch.";
+const heroRoles = ["DESIGNER", "Developer", "AI Engineer"];
 
 const makeContributionFixture = () => {
   const startDate = new Date(Date.UTC(2025, 7, 5));
@@ -26,8 +27,10 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page).toHaveTitle("Jamie Wilson | Christchurch Web Developer");
   const title = page.getByRole("heading", { level: 1, name: "Designer, Developer, AI Engineer", exact: true });
   await expect(title).toBeVisible();
-  await expect(title.locator(":scope > span")).toHaveText(["Designer", "Developer", "AI Engineer"]);
-  await expect(page.locator(".hero .scramble-character")).toHaveCount(0);
+  const roles = title.locator(":scope > span");
+  await expect(roles).toHaveText(heroRoles);
+  expect(await roles.first().evaluate(el => Number(getComputedStyle(el).fontWeight))).toBeLessThanOrEqual(300);
+  await expect(page.locator(".hero .scramble-character, .hero .role-pixels")).toHaveCount(0);
   expect(await title.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   await expect(page.locator(".hero__content .eyebrow--availability")).toHaveText("Available for work");
   await expect(page.locator(".hero__title + p.hero__intro .hero__name")).toHaveText("Jamie Wilson");
@@ -465,7 +468,7 @@ test("theme state is announced and persists across a reload", async ({ page }) =
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("only AI Engineer scrambles as the roles enter in order on mobile, tablet and desktop", async ({ page }) => {
+test("Orbit plays Designer, Developer and AI Engineer in order without shifting the hero", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const now = Date.now();
   await page.clock.install({ time: now });
@@ -479,28 +482,62 @@ test("only AI Engineer scrambles as the roles enter in order on mobile, tablet a
     await page.setViewportSize(viewport);
     await page.goto("/");
     const roles = page.locator(".hero__title > span");
-    const engineer = roles.nth(2);
-    await expect(roles).toHaveText(["Designer", "Developer", "AI Engineer"]);
-    await expect(page.locator(".hero .scramble-character")).toHaveCount(11);
-    await expect(engineer.locator(".scramble-character")).toHaveCount(11);
-    await expect(engineer.locator(".scramble-space")).toHaveCount(1);
-    await expect(engineer.locator("[data-random]")).toHaveCount(10);
+    const glyphs = roles.nth(1).locator(":scope[data-scramble] .scramble-character[data-random]");
+    const pixels = roles.nth(2).locator(":scope[data-pixels] canvas.role-pixels");
+    await expect(page.locator(".role-picker__name")).toHaveText("Orbit");
+    await expect(roles).toHaveText(heroRoles);
     await expect(page.locator(".hero__name")).toHaveText("Jamie Wilson");
     await page.evaluate(() => document.fonts.ready);
-    const roleWidth = await engineer.evaluate(el => el.clientWidth);
-    expect(await engineer.evaluate(el => el.scrollWidth)).toBe(roleWidth);
-    const delays = await roles.evaluateAll(items => items.map(item => {
-      const style = getComputedStyle(item);
-      return style.animationName === "hero-role-in" ? parseFloat(style.animationDelay) : 0;
-    }));
-    expect(delays).toHaveLength(3);
-    expect(delays[0]).toBeGreaterThan(0);
-    expect(delays[1]).toBeGreaterThan(delays[0]);
-    expect(delays[2]).toBeGreaterThan(delays[1]);
-    await page.clock.runFor(2500);
-    await expect(engineer.locator(".scramble-character")).toHaveCount(0);
-    await expect(engineer).toHaveText("AI Engineer");
-    expect(await engineer.evaluate(el => el.clientWidth)).toBe(roleWidth);
+    const widths = await roles.evaluateAll(items => items.map(item => item.clientWidth));
+    await expect(glyphs).toHaveCount(9);
+    expect(await roles.first().evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+    await expect(roles.nth(2)).toBeHidden();
+    await expect(pixels).toHaveCount(0);
+    await page.clock.fastForward(1500);
+    await expect(glyphs).toHaveCount(0);
+    await expect(pixels).toHaveCount(1);
+    await page.clock.fastForward(800);
+    expect(await pixels.evaluate(canvas => {
+      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+      return data.some((value, index) => index % 4 === 3 && value > 0);
+    })).toBe(true);
+    await page.clock.fastForward(1200);
+    await expect(roles.locator(".scramble-character, canvas")).toHaveCount(0);
+    await expect(roles).toHaveText(heroRoles);
+    expect(await roles.evaluateAll(items => items.map(item => item.scrollWidth))).toEqual(widths);
+    await page.getByRole("button", { name: "Replay titles" }).click();
+    await expect(roles.nth(1)).toBeHidden();
+    await expect(roles.nth(2)).toBeHidden();
+    await expect(glyphs).toHaveCount(9);
+    await expect(pixels).toHaveCount(0);
+  }
+});
+
+test("title presets wrap and custom motions survive a reload on mobile and desktop", async ({ page }) => {
+  const picker = page.locator(".role-picker");
+  const options = page.locator(".role-picker__options");
+  const customise = picker.getByRole("button", { name: "Customise title motions" });
+  const motionNames = ["Designer motion", "Developer motion", "AI Engineer motion"];
+  const choices = Array.from({ length: 10 }, (_, i) => String(i + 1));
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/?roles=1");
+    await picker.getByRole("button", { name: "Previous preset" }).click();
+    await expect(page).toHaveURL(url => url.searchParams.get("roles") === "10");
+    await picker.getByRole("button", { name: "Next preset" }).click();
+    for (const [i, name] of motionNames.entries()) {
+      await customise.click();
+      const select = options.getByRole("combobox", { name });
+      await expect(select).toHaveValue("1");
+      expect(await select.locator("option").evaluateAll(items => items.map(item => item.value))).toEqual(choices);
+      await select.selectOption(String(i + 2));
+      await expect(options).toBeHidden();
+    }
+    await page.reload();
+    await customise.click();
+    expect(await options.locator("select").evaluateAll(items => items.map(item => item.value))).toEqual(["2", "3", "4"]);
+    await expect(page.locator(".hero__title > span")).toHaveText(heroRoles);
+    await expect(page.locator(".hero .scramble-character, .hero .role-pixels")).toHaveCount(0);
   }
 });
 

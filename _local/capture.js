@@ -57,7 +57,8 @@
     const events = report.events;
     events.push({ at: round(at), section, kind, message: message.slice(0, 175) });
     if (events.length > 62) {
-      const index = events.findIndex(e => e.kind !== "Flag" && e.kind !== "Error");
+      // A run of slow frames shouldn't evict a warning about the motion.
+      const index = events.findIndex(e => e.kind !== "Flag" && e.kind !== "Error" && e.kind !== "Warning");
       events.splice(index < 0 ? 0 : index, 1);
     }
     if (kind === "Error") metrics.errors++;
@@ -109,10 +110,13 @@
     new PerformanceObserver(list => list.getEntries().forEach(read)).observe({ type, buffered: true, ...options });
     report.supported.push(type);
   }
-  const phases = { assembly: "JW assembly", scramble: "AI Engineer scramble", github: "GitHub", codex: "Codex" };
+  const phases = {
+    assembly: "JW assembly", designer: "Designer lettering", scramble: "Developer scramble",
+    pixels: "AI Engineer pixels", github: "GitHub", codex: "Codex",
+  };
   watch("mark", entry => {
-    const [, id, action] = /^jw:(assembly|scramble|github|codex):(start|end)$/.exec(entry.name) || [];
-    if (id) (action === "start" ? begin : end)(phases[id], entry.startTime);
+    const [, id, action] = /^jw:(\w+):(start|end)$/.exec(entry.name) || [];
+    if (Object.hasOwn(phases, id)) (action === "start" ? begin : end)(phases[id], entry.startTime);
   });
   const intro = { "hero-header-in": "Header intro", "hero-kicker-in": "Availability",
     "hero-frame-in": "Hero frame", "hero-rail-in": "Side rail", "hero-side-in": "Social links" };
