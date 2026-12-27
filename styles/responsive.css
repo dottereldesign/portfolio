@@ -15,7 +15,7 @@
 @media (max-width: 1100px) {
   .contribution-activity-grid { grid-template-columns: minmax(0, 1fr); }
   .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .featured-product { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
+  .featured-product { grid-template-columns: minmax(0, 1fr); row-gap: var(--work-gap); }
   .featured-product__logo { max-height: 16rem; }
   .featured-product__copy { grid-column: 1; }
 }
@@ -52,7 +52,7 @@
   .activity-panel__brand strong { font-size: 1.1rem; }
   .capability-card h3 { font-size: clamp(1.8rem, 8vw, 2.4rem); }
   .capability-card__description { font-size: 0.8rem; }
-  .project-grid { gap: 1.5rem 0.75rem; }
+  .project-grid { column-gap: 0.75rem; }
   .featured-product__copy { grid-template-columns: minmax(0, 1fr); }
   .toolkit-carousel__track { gap: 1.35rem; }
   .toolkit-carousel__item { width: 4.6rem; min-height: 4.75rem; }

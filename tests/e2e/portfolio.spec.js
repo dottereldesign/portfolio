@@ -242,6 +242,23 @@ test("the work intro is static and the story leads into activity above the foote
     await page.setViewportSize({ width, height: 768 });
     await intro.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
     await checkIntro();
+    const gaps = await intro.evaluate(el => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      const contacts = box("#connect");
+      const divider = box("#work").top;
+      const note = box(".work-heading__note");
+      const feature = Math.min(box(".featured-product__logo").top, box(".featured-product__copy").top);
+      return {
+        section: contacts.top - box("#education").bottom,
+        aboveDivider: divider - contacts.bottom,
+        belowDivider: el.getBoundingClientRect().top - divider,
+        aboveNote: note.top - box(".work-heading h2").bottom,
+        belowNote: feature - note.bottom,
+      };
+    });
+    expect(Math.abs(gaps.aboveDivider - gaps.section)).toBeLessThanOrEqual(1);
+    expect(Math.abs(gaps.belowDivider - gaps.section)).toBeLessThanOrEqual(1);
+    expect(Math.abs(gaps.belowNote - gaps.aboveNote)).toBeLessThanOrEqual(1);
     const last = await page.locator(".project-card").last().boundingBox();
     const footer = await page.locator(".site-footer").boundingBox();
     for (const id of ["github", "codex"]) {
@@ -368,7 +385,8 @@ test("selected work lands below the header and the desktop rail stays connected"
     await expect(page.locator("#work .eyebrow")).toHaveCount(0);
     const heading = page.locator("#work .work-heading h2");
     await expect.poll(async () => (await heading.boundingBox()).y - await headerBottom()).toBeGreaterThan(8);
-    expect((await heading.boundingBox()).y).toBeLessThan(150);
+    const sectionGap = await page.locator("#work").evaluate(el => parseFloat(getComputedStyle(el).paddingTop));
+    await expect.poll(async () => Math.abs((await heading.boundingBox()).y - await headerBottom() - sectionGap)).toBeLessThanOrEqual(2);
 
     if (width > 1024) {
       const rail = page.locator(".hero__side-rail");

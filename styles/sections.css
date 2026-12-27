@@ -692,12 +692,12 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .capabilities--reveal-ready.is-flow-visible .capability-card h3 { transition-delay: calc(var(--capability-reveal-delay) + 250ms); }
 .capabilities--reveal-ready.is-flow-visible .capability-card__description { transition-delay: calc(var(--capability-reveal-delay) + 340ms); }
 .work-placeholder {
-  --half-gap: calc(var(--section-gap) / 2);
+  --work-gap: clamp(1.5rem, 2.5vw, 2.25rem);
   position: relative;
   overflow: hidden;
-  margin-top: calc(var(--half-gap) - var(--page-frame-inset));
-  padding: var(--half-gap) var(--page-section-inline) 0 var(--page-section-left);
-  scroll-margin-top: calc(var(--site-header-height) + 1rem);
+  margin-top: calc(var(--section-gap) - var(--page-frame-inset));
+  padding: var(--section-gap) var(--page-section-inline) 0 var(--page-section-left);
+  scroll-margin-top: calc(var(--site-header-height) - 1px);
   background: transparent;
   color: var(--ink);
 }
@@ -708,11 +708,11 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   inset-inline: calc(var(--page-frame-inset) + var(--page-rail-width)) var(--page-frame-inset);
   border-top: 1px solid var(--hero-frame-line);
 }
-.work-heading { position: relative; z-index: 3; display: flex; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1.5rem, 2.5vw, 2.25rem); text-align: center; }
+.work-heading { position: relative; z-index: 3; display: flex; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: var(--work-gap); text-align: center; }
 .work-placeholder h2 { max-width: none; margin: 0; letter-spacing: -0.055em; line-height: 0.98; white-space: nowrap; }
 .work-placeholder h2 em { font-style: italic; font-weight: 500; letter-spacing: -0.05em; }
 .work-heading__note { max-width: 34rem; margin: 0; color: var(--supporting-copy); font-size: 17px; line-height: 1.65; text-align: center; text-wrap: balance; }
-.project-grid { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1rem; margin-top: clamp(2rem, 3vw, 3rem); }
+.project-grid { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--work-gap) 1rem; margin-top: var(--work-gap); }
 .featured-product {
   grid-column: 1 / -1;
   scroll-margin-top: calc(var(--site-header-height) + 1rem);
@@ -720,7 +720,6 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: inherit;
   align-items: center;
-  padding-block: clamp(2rem, 3.5vw, 4rem);
 }
 .featured-product__logo {
   display: grid;
