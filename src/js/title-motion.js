@@ -51,6 +51,16 @@ function joinWords(svg) {
   };
 }
 
+function fadeInCopy(element) {
+  return {
+    draw(t) {
+      element.style.opacity = fade(t);
+      element.style.transform = `translateY(${5 * (1 - t) ** 3}px)`;
+    },
+    stop() { element.style.removeProperty("transform"); },
+  };
+}
+
 function phase(element, name, start, end, play) {
   element.style.opacity = 0;
   let effect, done = false;
@@ -79,17 +89,22 @@ export function setupTitles({ turn, desk, duration }) {
   const designer = title.querySelector("[data-designer]");
   const developer = title.querySelector("[data-developer]");
   const ampersand = title.querySelector(".hero__ampersand");
+  const byline = document.querySelector(".hero__intro strong");
+  const bio = document.querySelector(".hero__bio");
   const style = getComputedStyle(designer);
   const fontReady = document.fonts.load(style.fontWeight + " " + style.fontSize + " " + style.fontFamily, designer.textContent)
     .catch(() => {}); // Measurements also work with the fallback face.
 
-  // Share the actual JW clock. Each entrance starts where the previous one
-  // finishes, with Developer arriving alongside the first desk accessory.
+  // Follow the JW clock. The byline starts on Developer's last frame,
+  // with the paragraph following 120ms later.
   const join = desk - 600 / duration;
+  const developerEnd = desk + 800 / duration;
   const phases = [
     phase(designer, "designer", turn, join, el => liftWord(el, .23)),
     phase(ampersand, "ampersand", join, desk, joinWords),
-    phase(developer, "developer", desk, desk + 800 / duration, el => liftWord(el, .17)),
+    phase(developer, "developer", desk, developerEnd, el => liftWord(el, .17)),
+    phase(byline, "byline", developerEnd, developerEnd + 500 / duration, fadeInCopy),
+    phase(bio, "bio", developerEnd + 120 / duration, developerEnd + 700 / duration, fadeInCopy),
   ];
   function sync(progress) {
     for (const update of phases) update(progress);

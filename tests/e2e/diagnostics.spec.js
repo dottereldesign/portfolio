@@ -41,6 +41,8 @@ test("the footer opens the current recording with motion, sanitised logs and a m
   await expect(centre.locator("#animations")).toContainText("Designer");
   await expect(centre.locator("#animations")).toContainText("Developer");
   await expect(centre.locator("#animations")).toContainText("Ampersand");
+  await expect(centre.locator("#animations")).toContainText("Name and location");
+  await expect(centre.locator("#animations")).toContainText("Intro paragraph");
   await expect(centre.locator("#animations")).toContainText("JW assembly");
   await expect(centre.locator("#events")).toContainText("Slowdown marked");
   await expect(centre.locator("#events")).toContainText("Diagnostic check example.test");

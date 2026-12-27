@@ -112,7 +112,7 @@
   }
   const phases = {
     assembly: "JW assembly", designer: "Designer", developer: "Developer", ampersand: "Ampersand",
-    github: "GitHub", codex: "Codex",
+    byline: "Name and location", bio: "Intro paragraph", github: "GitHub", codex: "Codex",
   };
   watch("mark", entry => {
     const [, id, action] = /^jw:(\w+):(start|end)$/.exec(entry.name) || [];

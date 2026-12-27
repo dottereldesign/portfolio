@@ -42,6 +42,8 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.locator(".hero__title + p.hero__intro .hero__name")).toHaveText("Jamie Wilson");
   await expect(page.locator(".hero__location")).toHaveText("Christchurch, NZ");
   await expect(page.locator(".hero__bio")).toHaveText(heroBio);
+  await expect(page.locator(".hero__intro strong")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".hero__bio")).toHaveCSS("opacity", "1");
   await expect(page.locator(".hero__role, .lettering-picker, .intro-picker, #hero-intro, .hero__content .cta")).toHaveCount(0);
   await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
   await expect(page.locator(".site-footer nav a")).toHaveText([/Email/, /Phone/, /LinkedIn/, /GitHub/]);
@@ -514,6 +516,8 @@ test("the title animation reveals Designer, the ampersand and Developer in sync 
           designerLetters: letters(designer),
           developerLetters: letters(developer),
           ampersand: opacity(title.querySelector(".hero__ampersand")),
+          nameAndLocation: opacity(document.querySelector(".hero__intro strong")),
+          bio: opacity(document.querySelector(".hero__bio")),
           animations: title.getAnimations({ subtree: true }).length,
         };
       });
@@ -536,11 +540,18 @@ test("the title animation reveals Designer, the ampersand and Developer in sync 
     expect(desk).toMatchObject({ designer: 1, ampersand: 1, developer: 1 });
     expect(desk.developerLetters).toHaveLength(heroRoles[1].length);
     expect(desk.developerLetters[0]).toBeGreaterThan(desk.developerLetters.at(-1));
+    expect(await advanceTo(2300)).toMatchObject({ nameAndLocation: 0, bio: 0 });
     const seating = await advanceTo(2500);
     expect(seating.chair).toBeGreaterThan(0);
+    expect(seating.nameAndLocation).toBeGreaterThan(0);
+    expect(seating.bio).toBe(0);
     const settled = { designer: 1, developer: 1, ampersand: 1, designerLetters: [], developerLetters: [], animations: 0 };
     expect(seating).toMatchObject(settled);
-    expect(await advanceTo(3260)).toMatchObject(settled);
+    const intro = await advanceTo(2750);
+    expect(intro.nameAndLocation).toBeGreaterThan(seating.nameAndLocation);
+    expect(intro.bio).toBeGreaterThan(0);
+    expect(intro.bio).toBeLessThan(1);
+    expect(await advanceTo(3260)).toMatchObject({ ...settled, nameAndLocation: 1, bio: 1 });
     await expect(stage).not.toHaveClass(/is-playing/);
     await expect(roles).toHaveText(heroRoles);
     expect(await roles.evaluateAll(items => items.map(item => item.scrollWidth))).toEqual(widths);
@@ -1291,6 +1302,8 @@ test("legacy motion links use Cascade and work links skip the assembly", async (
 
   await page.goto("/?intro=2#work");
   await expect(stage).toHaveClass(/is-ready/);
+  await expect(page.locator(".hero__intro strong")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".hero__bio")).toHaveCSS("opacity", "1");
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
   await expect(stage.locator("svg.hero__art")).toBeVisible();
   await expect(stage.getByRole("button", { name: "Turn on the PC" })).toBeEnabled();

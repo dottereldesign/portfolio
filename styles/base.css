@@ -253,14 +253,10 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 .hero__location::before { content: "·"; margin-inline: 0.2em 0.45em; }
 .hero__bio { display: block; text-wrap: balance; }
 @media (prefers-reduced-motion: no-preference) {
-  /* Keep the real heading readable if the motion module never loads. */
-  .js .hero__title:not(.is-ready) { animation: title-fallback 1ms 1.8s backwards; }
+  /* Show the heading and copy together if the motion module never loads. */
+  .js .hero__title:not(.is-ready),
+  .js .hero__title:not(.is-ready) + .hero__intro { animation: title-fallback 1ms 1.8s backwards; }
   @keyframes title-fallback { from { opacity: 0; } }
-  .hero__intro { animation: hero-role-in 540ms var(--hero-ease) 760ms backwards; }
-  @keyframes hero-role-in {
-    from { opacity: 0; transform: translateY(0.24em); }
-    to { opacity: 1; transform: translateY(0); }
-  }
 }
 .hero__stage {
   container-type: inline-size;
