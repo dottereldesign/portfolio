@@ -97,7 +97,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=work-spacing" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=work-intro" />
     <script type="module" src="src/js/frame-motion.js?v=trace-1"></script>
     <link rel="modulepreload" href="src/js/text-scramble.js?v=role-scramble" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=moogle-theme" />
@@ -275,8 +275,13 @@
 
     <section id="work" class="work-placeholder" aria-label="Selected work">
       <div class="work-heading">
+        <div class="draft-picker" role="group" aria-label="Work intro wording" hidden>
+          <button type="button" aria-label="Previous work intro" data-step="-1">←</button>
+          <select aria-label="Work intro version"></select>
+          <button type="button" aria-label="Next work intro" data-step="1">→</button>
+        </div>
         <h2><span>Made by</span> <em>me.</em></h2>
-        <p class="work-heading__note">A mix of client work, personal projects and ideas I could not leave alone.</p>
+        <p class="work-heading__note">The work behind the job titles.</p>
       </div>
       <div class="project-grid">
         <article class="featured-product" id="first-draft" aria-label="First Draft">
@@ -615,11 +620,11 @@
 
     <script type="module" src="script.js?v=role-scramble"></script>
     <script type="module">
-      // Keep the copy picker off the public page unless a preview link was shared.
+      // Show wording controls locally and on shared preview links.
       const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-      if (local || new URLSearchParams(location.search).has("draft")) {
-        import("./src/js/first-draft-preview.js");
-      }
+      const preview = new URLSearchParams(location.search);
+      if (local || preview.has("work")) import("./src/js/work-intro-preview.js");
+      if (local || preview.has("draft")) import("./src/js/first-draft-preview.js?v=shared-picker");
     </script>
   </body>
 </html>

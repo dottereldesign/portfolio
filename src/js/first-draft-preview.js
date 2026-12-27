@@ -1,6 +1,6 @@
+import { setupCopyPicker } from "./copy-picker.js";
+
 const feature = document.querySelector("#first-draft");
-const picker = feature.querySelector(".draft-picker");
-const select = picker.querySelector("select");
 const title = feature.querySelector("h3");
 const intro = feature.querySelector("[data-draft-intro]");
 const detail = feature.querySelector("[data-draft-detail]");
@@ -64,33 +64,15 @@ const versions = [
   ],
 ];
 
-versions.forEach(([label], index) => {
-  const number = index + 1;
-  select.add(new Option(`${String(number).padStart(2, "0")} ${label}`, String(number)));
+setupCopyPicker({
+  picker: feature.querySelector(".draft-picker"),
+  param: "draft",
+  hash: "first-draft",
+  versions,
+  render([, headline, first, second]) {
+    title.textContent = headline;
+    intro.innerHTML = first;
+    detail.innerHTML = second;
+  },
 });
-
-function show(index) {
-  select.selectedIndex = index;
-  const [, headline, first, second] = versions[index];
-  title.textContent = headline;
-  intro.innerHTML = first;
-  detail.innerHTML = second;
-}
-
-function choose(index) {
-  show((index + versions.length) % versions.length);
-  const url = new URL(location.href);
-  url.searchParams.set("draft", select.value);
-  url.hash = "first-draft";
-  history.replaceState(history.state, "", url);
-}
-
-const requested = new URLSearchParams(location.search).get("draft");
-select.value = requested;
-show(Math.max(0, select.selectedIndex));
 title.setAttribute("aria-live", "polite");
-select.addEventListener("change", () => choose(select.selectedIndex));
-for (const button of picker.querySelectorAll("[data-step]")) {
-  button.addEventListener("click", () => choose(select.selectedIndex + Number(button.dataset.step)));
-}
-picker.hidden = false;

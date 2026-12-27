@@ -40,6 +40,37 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
 });
 
+test("all ten work intros fit on one line on mobile and desktop", async ({ page }) => {
+  await page.goto("/?work=1#work");
+  const select = page.getByLabel("Work intro version");
+  const note = page.locator(".work-heading__note");
+  await expect(select.locator("option")).toHaveCount(10);
+  await page.getByRole("button", { name: "Previous work intro" }).click();
+  await expect(select).toHaveValue("10");
+  await page.getByRole("button", { name: "Next work intro" }).click();
+  await expect(select).toHaveValue("1");
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const width of [320, 1440]) {
+    await resizeHero(page, width, 900);
+    const versions = new Set();
+    for (let i = 1; i <= 10; i++) {
+      await select.selectOption(String(i));
+      const { text, fits } = await note.evaluate(el => {
+        const heading = el.closest(".work-heading").getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        const fits = el.scrollHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1
+          && el.scrollWidth <= el.clientWidth + 1 && box.left >= heading.left - 1 && box.right <= heading.right + 1;
+        return { text: el.textContent.trim(), fits };
+      });
+      expect(fits, `Work intro ${i} at ${width}px`).toBe(true);
+      expect(text).not.toBe("");
+      versions.add(text);
+    }
+    expect(versions.size).toBe(10);
+  }
+});
+
 test("six project cards show only screenshots and titles in two or three columns", async ({ page }) => {
   await page.goto("/#work");
   const cards = page.locator("a.project-card");

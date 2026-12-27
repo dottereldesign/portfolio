@@ -711,7 +711,8 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .work-heading { position: relative; z-index: 3; display: flex; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: var(--work-gap); text-align: center; }
 .work-placeholder h2 { max-width: none; margin: 0; letter-spacing: -0.055em; line-height: 0.98; white-space: nowrap; }
 .work-placeholder h2 em { font-style: italic; font-weight: 500; letter-spacing: -0.05em; }
-.work-heading__note { max-width: 34rem; margin: 0; color: var(--supporting-copy); font-size: 17px; line-height: 1.65; text-align: center; text-wrap: balance; }
+.work-heading__note { margin: 0; color: var(--supporting-copy); font-size: clamp(0.875rem, 4.375vw, 1.0625rem); line-height: 1.65; }
+.work-heading .draft-picker { position: absolute; bottom: calc(100% + var(--section-gap) / 2); translate: 0 50%; }
 .project-grid { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--work-gap) 1rem; margin-top: var(--work-gap); }
 .featured-product {
   grid-column: 1 / -1;
