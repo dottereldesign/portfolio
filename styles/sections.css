@@ -814,7 +814,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .project-card__visual--line { border: 1px solid rgba(232, 231, 225, 0.2); color: var(--accent); background: repeating-linear-gradient(135deg, rgba(232, 231, 225, 0.025) 0 2rem, rgba(232, 231, 225, 0.1) 2rem 2.05rem); }
 .project-card__visual--dark { background: var(--charcoal); color: var(--accent); }
 .visual-mark { font-size: 4rem; line-height: 0.7; }
-.project-card h3 { transition: color 180ms ease; margin: 0; font-size: 1.7rem; line-height: 1.2; letter-spacing: -0.06em; text-wrap: balance; overflow-wrap: anywhere; }
+.project-card h3 { transition: color 180ms ease; margin: 0; font-size: clamp(0.875rem, 0.7rem + 0.7vw, 1.25rem); line-height: 1.2; letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: anywhere; }
 
 @media (hover: hover) and (pointer: fine) {
   a.project-card:hover,

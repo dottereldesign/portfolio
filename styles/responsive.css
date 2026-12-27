@@ -38,7 +38,6 @@
   .capability-card { min-height: 0; }
   .capability-card__description { min-height: 0; }
   .work-heading { padding-top: 0; }
-  .project-card h3 { font-size: clamp(0.9375rem, 0.5rem + 2.2vw, 1.7rem); letter-spacing: -0.035em; }
 }
 
 @media (max-width: 600px) {
