@@ -1,54 +1,47 @@
-const section = document.querySelector("#connect");
-const picker = section.querySelector(".contact-cards__picker");
-const select = picker.querySelector("select");
-const grid = section.querySelector("nav");
-const initial = new URLSearchParams(location.search).get("cards");
+const ribbon = document.querySelector("#connect nav");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-if ([...select.options].some(option => option.value === initial)) {
-  select.value = initial;
-}
-section.dataset.cards = select.value;
-picker.hidden = false;
+function thread(grid) {
+  const ease = "cubic-bezier(.2,.78,.22,1)";
+  const line = "inset(calc(50% - 1px) 0 calc(50% - 1px) 0)";
+  const duration = 640;
+  const draw = 0.25;
 
-function showStyle() {
-  section.dataset.cards = select.value;
-  const url = new URL(location.href);
-  url.searchParams.set("cards", select.value);
-  history.replaceState(history.state, "", url);
-}
-
-function step(direction) {
-  const count = select.options.length;
-  select.selectedIndex = (select.selectedIndex + direction + count) % count;
-  showStyle();
-}
-
-select.addEventListener("change", showStyle);
-for (const button of picker.querySelectorAll("button")) {
-  button.addEventListener("click", () => step(Number(button.dataset.step)));
+  // Each tile starts drawing as the previous tile's line reaches its right edge.
+  [...grid.children].forEach((card, index) => {
+    const delay = index * duration * draw;
+    card.animate([
+      { clipPath: "inset(calc(50% - 1px) 100% calc(50% - 1px) 0)" },
+      { clipPath: line, offset: draw },
+      { clipPath: line, offset: 0.4, easing: ease },
+      { clipPath: "inset(0)" },
+    ], { duration, delay, fill: "backwards" });
+    card.querySelector("span").animate({
+      opacity: [0, 1], transform: ["translateY(12px)", "none"],
+    }, { duration: 350, delay: delay + 315, easing: ease, fill: "backwards" });
+    card.querySelector(".contact-card__arrow").animate({
+      opacity: [0, 1], transform: ["scale(.3)", "none"],
+    }, { duration: 360, delay: delay + 415, easing: "cubic-bezier(.22,1.35,.36,1)", fill: "backwards" });
+  });
 }
 
-// A deliberate horizontal swipe changes the preview. Taps still follow the links.
-let start;
-function horizontalDistance(touch) {
-  const dx = touch.clientX - start.clientX;
-  const dy = touch.clientY - start.clientY;
-  return Math.abs(dx) > Math.abs(dy) * 2 ? dx : 0;
-}
-grid.addEventListener("touchstart", event => {
-  start = event.touches.length === 1 ? event.touches[0] : null;
-}, { passive: true });
-grid.addEventListener("touchmove", event => {
-  // A browser fling can consume the next tap, even after the card style changes.
-  if (start && event.cancelable && Math.abs(horizontalDistance(event.touches[0])) > 8) {
-    event.preventDefault();
+if (ribbon?.animate && "IntersectionObserver" in window && !reduced.matches && !ribbon.matches(":focus-within")) {
+  const observer = new IntersectionObserver(entries => {
+    if (!ribbon.classList.contains("is-pending") || !entries.some(entry => entry.intersectionRatio >= 0.25)) return;
+    observer.disconnect();
+    ribbon.classList.remove("is-pending");
+    thread(ribbon);
+  }, { threshold: 0.25 });
+
+  // Keep links immediately accessible when tabbing or switching to reduced motion.
+  function showLinks() {
+    observer.disconnect();
+    ribbon.classList.remove("is-pending");
+    for (const animation of ribbon.getAnimations({ subtree: true })) animation.cancel();
   }
-}, { passive: false });
-grid.addEventListener("touchend", event => {
-  if (!start) return;
-  const dx = horizontalDistance(event.changedTouches[0]);
-  start = null;
-  if (Math.abs(dx) < 48) return;
-  if (event.cancelable) event.preventDefault();
-  step(dx < 0 ? 1 : -1);
-}, { passive: false });
+
+  ribbon.classList.add("is-pending");
+  ribbon.addEventListener("focusin", showLinks, { once: true });
+  reduced.addEventListener("change", showLinks, { once: true });
+  observer.observe(ribbon);
+}

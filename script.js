@@ -3,7 +3,7 @@ import "./src/js/navigation.js";
 import "./src/js/text-scramble.js?v=study-1";
 import "./src/js/jw-motion.js?v=moogle-theme";
 import "./src/js/section-reveals.js?v=drop-pins-3";
-import "./src/js/contact-cards.js";
+import "./src/js/contact-cards.js?v=thread-1";
 import "./src/js/story.js";
 import "./src/js/story-motion.js";
 import "./src/js/footer-palette.js";
