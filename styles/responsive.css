@@ -2,8 +2,7 @@
 @keyframes hero-kicker-in { from { opacity: 0; transform: translateY(0.65rem) scaleX(1.09); } to { opacity: 1; transform: translateY(0) scaleX(1); } }
 @keyframes hero-side-in { from { opacity: 0; transform: translateX(0.65rem) scale(0.92); } to { opacity: 1; transform: translateX(0) scale(1); } }
 @keyframes hero-line-in { from { opacity: 0; transform: scale(var(--hero-line-start-x, 0), var(--hero-line-start-y, 1)); } to { opacity: 1; transform: scale(1, 1); } }
-@keyframes hero-frame-in { from { opacity: 0; clip-path: inset(0 100% 100% 0); } to { opacity: 1; clip-path: inset(0); } }
-@keyframes hero-rail-in { from { opacity: 0; transform: translateX(-0.6rem); } to { opacity: 1; transform: translateX(0); } }
+@keyframes hero-rail-in { from { opacity: 0; translate: -0.6rem 0; } }
 @keyframes quick-links-menu-in { from { opacity: 0; transform: translateY(0.65rem) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes pulse { 50% { opacity: 0.35; transform: scale(0.7); } }
 @media (min-width: 801px) and (max-width: 1100px) {

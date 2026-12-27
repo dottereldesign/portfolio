@@ -97,7 +97,8 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=project-grid-1" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=frame-1" />
+    <script type="module" src="src/js/frame-motion.js?v=1"></script>
     <link rel="modulepreload" href="src/js/text-scramble.js?v=study-1" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=moogle-theme" />
   </head>
@@ -105,6 +106,32 @@
     <div class="page-frame" aria-hidden="true"></div>
     <header class="site-header">
       <a class="logo" href="https://dottereldesign.github.io/portfolio/" aria-label="Jamie Wilson home"><img src="assets/jamie-wilson-mark.svg" width="574" height="370" alt="" /></a>
+      <div class="frame-picker" role="group" aria-label="Frame previews" hidden>
+        <button type="button" aria-label="Previous frame animation" data-step="-1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
+        <label>
+          <span>Frame</span>
+          <select aria-label="Frame animation">
+            <option value="1">01 Trace</option>
+            <option value="2">02 Split</option>
+            <option value="3">03 Rise</option>
+            <option value="4">04 Corners</option>
+            <option value="5">05 Relay</option>
+            <option value="6">06 Snap</option>
+            <option value="7">07 Stitch</option>
+            <option value="8">08 Draft</option>
+            <option value="9">09 Echo</option>
+            <option value="10">10 Glint</option>
+          </select>
+        </label>
+        <button type="button" aria-label="Next frame animation" data-step="1">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </button>
+        <button type="button" aria-label="Replay frame animation" title="Replay frame animation" data-replay>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.25 10a8 8 0 1 1 .5 5.5"/></svg>
+        </button>
+      </div>
       <div class="site-header__actions">
         <button
           class="theme-switcher-grid theme-switcher-grid--compact"

@@ -5,7 +5,8 @@ html[data-theme="light"] {
   --accent-secondary: #176f87;
   --background: #f8f5ee;
   --line: rgba(25, 26, 23, 0.2);
-  --hero-frame-line: rgba(25, 26, 23, 0.16);
+  --frame-opacity: 0.16;
+  --hero-frame-line: rgb(25 26 23 / var(--frame-opacity));
   --supporting-copy: #42463f;
   --surface: #f7f3ea;
   --surface-alt: #efebe2;
