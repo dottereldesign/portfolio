@@ -33,8 +33,11 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   const roles = title.locator(":scope > span");
   await expect(roles).toHaveText(heroRoles);
   expect(await roles.first().evaluate(el => Number(getComputedStyle(el).fontWeight))).toBeLessThanOrEqual(300);
-  await expect(page.locator(".hero .scramble-character, .hero__title canvas, .role-picker")).toHaveCount(0);
-  expect(await title.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+  await expect(title.locator(":scope > span > *")).toHaveCount(0);
+  expect(await title.evaluate(el => ({
+    opacity: Array.from(el.children, child => getComputedStyle(child).opacity),
+    animations: el.getAnimations({ subtree: true }).length,
+  }))).toEqual({ opacity: ["1", "1", "1"], animations: 0 });
   await expect(page.locator(".hero__content .eyebrow--availability")).toHaveText("Available for work");
   await expect(page.locator(".hero__title + p.hero__intro .hero__name")).toHaveText("Jamie Wilson");
   await expect(page.locator(".hero__location")).toHaveText("Christchurch, NZ");
@@ -471,7 +474,7 @@ test("theme state is announced and persists across a reload", async ({ page }) =
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("Orbit plays Designer and Developer in sync with the JW assembly without shifting the hero", async ({ page }) => {
+test("the title animation reveals Designer, the ampersand and Developer in sync with the JW assembly", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const now = Date.now();
   await page.clock.install({ time: now });
@@ -495,66 +498,54 @@ test("Orbit plays Designer and Developer in sync with the JW assembly without sh
     async function advanceTo(ms) {
       await page.clock.fastForward(ms - elapsed);
       elapsed = ms;
-      // Read the artwork and the two type treatments on the same frame.
+      // Sample the words, ampersand and workstation on the same frame.
       return page.evaluate(() => {
-        const [designer, developer] = document.querySelectorAll(".hero__title > span");
+        const title = document.querySelector(".hero__title");
+        const [designer, developer] = title.querySelectorAll(":scope > span");
+        const opacity = el => Number(getComputedStyle(el).opacity);
+        const letters = word => Array.from(word.querySelectorAll("span"), opacity);
         const art = document.querySelector(".hero__art");
         return {
           stroke: art.querySelector('[data-face="0"]')?.parentNode.getAttribute("transform"),
           tower: Number(art.querySelector('[data-part="tower"]').getAttribute("opacity")),
           chair: Number(art.querySelector('[data-part="chair"]').getAttribute("opacity")),
-          designer: getComputedStyle(designer).visibility,
-          developer: getComputedStyle(developer).visibility,
-          animating: designer.getAnimations({ subtree: true }).length > 0,
-          glyphs: developer.querySelectorAll(".scramble-character[data-random]").length,
+          designer: opacity(designer),
+          developer: opacity(developer),
+          designerLetters: letters(designer),
+          developerLetters: letters(developer),
+          ampersand: opacity(title.querySelector(".hero__ampersand")),
+          animations: title.getAnimations({ subtree: true }).length,
         };
       });
     }
 
     const widths = await roles.evaluateAll(items => items.map(item => item.clientWidth));
     const flat = await stage.locator('[data-face="0"]').locator("..").getAttribute("transform");
-    expect(await advanceTo(300)).toMatchObject({
-      stroke: flat, designer: "hidden", developer: "hidden", animating: false, glyphs: 0,
-    });
-    const turn = await advanceTo(360);
+    expect(await advanceTo(300)).toMatchObject({ stroke: flat, designer: 0, developer: 0, ampersand: 0 });
+    const turn = await advanceTo(440);
     expect(turn.stroke).not.toBe(flat);
-    expect(turn).toMatchObject({ designer: "visible", animating: true });
-    expect(await advanceTo(1570)).toMatchObject({ tower: 0, developer: "hidden", glyphs: 0 });
-    const desk = await advanceTo(1640);
+    expect(turn).toMatchObject({ designer: 1, developer: 0, ampersand: 0 });
+    expect(turn.designerLetters).toHaveLength(heroRoles[0].length);
+    expect(turn.designerLetters[0]).toBeGreaterThan(turn.designerLetters.at(-1));
+    const middle = await advanceTo(1300);
+    expect(middle).toMatchObject({ designer: 1, designerLetters: [], developer: 0, tower: 0 });
+    expect(middle.ampersand).toBeGreaterThan(0);
+    expect(middle.ampersand).toBeLessThan(1);
+    const desk = await advanceTo(1720);
     expect(desk.tower).toBeGreaterThan(0);
-    expect(desk).toMatchObject({ animating: false, developer: "visible", glyphs: 9 });
-    const seating = await advanceTo(2600);
+    expect(desk).toMatchObject({ designer: 1, ampersand: 1, developer: 1 });
+    expect(desk.developerLetters).toHaveLength(heroRoles[1].length);
+    expect(desk.developerLetters[0]).toBeGreaterThan(desk.developerLetters.at(-1));
+    const seating = await advanceTo(2500);
     expect(seating.chair).toBeGreaterThan(0);
-    expect(seating.glyphs).toBeGreaterThan(0);
-    await advanceTo(3260);
+    const settled = { designer: 1, developer: 1, ampersand: 1, designerLetters: [], developerLetters: [], animations: 0 };
+    expect(seating).toMatchObject(settled);
+    expect(await advanceTo(3260)).toMatchObject(settled);
     await expect(stage).not.toHaveClass(/is-playing/);
-    await expect(roles.locator(".scramble-character")).toHaveCount(0);
     await expect(roles).toHaveText(heroRoles);
     expect(await roles.evaluateAll(items => items.map(item => item.scrollWidth))).toEqual(widths);
-  }
-});
-
-test("ampersand styles wrap and survive a reload on mobile and desktop", async ({ page }) => {
-  const picker = page.locator(".site-header .amp-picker");
-  const select = picker.getByRole("combobox", { name: "Ampersand style" });
-  const choices = Array.from({ length: 10 }, (_, i) => String(i + 1));
-  for (const width of [320, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/?amp=1");
-    await expect(select).toHaveValue("1");
-    expect(await select.locator("option").evaluateAll(items => items.map(item => item.value))).toEqual(choices);
-    await picker.getByRole("button", { name: "Previous ampersand" }).click();
-    await expect(select).toHaveValue("10");
-    await expect(page).toHaveURL(url => url.searchParams.get("amp") === "10");
-    await picker.getByRole("button", { name: "Next ampersand" }).click();
-    await expect(select).toHaveValue("1");
-    await select.selectOption("4");
-    await expect(page).toHaveURL(url => url.searchParams.get("amp") === "4");
-    await page.reload();
-    await expect(select).toHaveValue("4");
-    await expect(page.locator(".hero__title > svg.hero__ampersand")).toBeVisible();
-    await expect(page.locator(".hero__title > span")).toHaveText(heroRoles);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await roles.evaluateAll(items => items.every(word =>
+      word.childNodes.length === 1 && word.firstChild.nodeType === Node.TEXT_NODE))).toBe(true);
   }
 });
 
@@ -1026,7 +1017,6 @@ async function expectHeroCopy(page, { left, right, top, bottom }) {
   const rows = await page.locator(".hero__title > span").evaluateAll(items => items.map(item => {
     const range = document.createRange();
     range.selectNodeContents(item);
-    // A scrambling role can have several inline glyphs on the same line.
     const lines = new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top))).size;
     return { display: getComputedStyle(item).display, lines, y: item.getBoundingClientRect().top };
   }));

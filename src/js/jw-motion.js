@@ -1,4 +1,4 @@
-import { setupTitles } from "./text-scramble.js?v=jw-sync";
+import { setupTitles } from "./title-motion.js?v=flow";
 
 const intro = { duration: 3200, turn: 0.1, desk: 0.5 };
 const range = (t, start, end) => Math.max(0, Math.min(1, (t - start) / (end - start)));

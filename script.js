@@ -1,6 +1,6 @@
 import "./src/js/theme.js?v=charcoal";
 import "./src/js/navigation.js";
-import "./src/js/jw-motion.js?v=jw-sync";
+import "./src/js/jw-motion.js?v=editorial";
 import "./src/js/section-reveals.js?v=drop-pins-3";
 import "./src/js/contact-cards.js?v=thread-1";
 import "./src/js/story.js";

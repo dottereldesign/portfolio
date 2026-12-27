@@ -22,12 +22,12 @@ test("the footer opens the current recording with motion, sanitised logs and a m
   const link = page.getByRole("link", { name: "Command Centre" });
   await expect(link).toHaveAttribute("href", /command-centre\/#.+/);
   await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
-  await page.waitForFunction(() => performance.getEntriesByName("jw:scramble:end").length > 0);
+  await page.waitForFunction(() => performance.getEntriesByName("jw:assembly:end").length > 0);
   const phases = await page.evaluate(() => performance.getEntriesByType("mark")
-    .map(entry => entry.name).filter(name => /^jw:(assembly|designer|scramble):/.test(name)));
+    .map(entry => entry.name).filter(name => /^jw:(assembly|designer|developer|ampersand):/.test(name)));
   expect(phases).toEqual([
-    "jw:assembly:start", "jw:designer:start", "jw:designer:end", "jw:scramble:start",
-    "jw:assembly:end", "jw:scramble:end",
+    "jw:assembly:start", "jw:designer:start", "jw:designer:end", "jw:ampersand:start",
+    "jw:ampersand:end", "jw:developer:start", "jw:developer:end", "jw:assembly:end",
   ]);
   expect(projects).toHaveLength(0);
   await page.evaluate(() => console.warn("Diagnostic check https://example.test/?private=hiddenValue"));
@@ -38,8 +38,9 @@ test("the footer opens the current recording with motion, sanitised logs and a m
   await page.locator(".project-card").last().scrollIntoViewIfNeeded();
   await expect.poll(() => projects.length).toBe(7);
   const [centre] = await Promise.all([page.waitForEvent("popup"), link.click()]);
-  await expect(centre.locator("#animations")).toContainText("Designer lettering");
-  await expect(centre.locator("#animations")).toContainText("Developer scramble");
+  await expect(centre.locator("#animations")).toContainText("Designer");
+  await expect(centre.locator("#animations")).toContainText("Developer");
+  await expect(centre.locator("#animations")).toContainText("Ampersand");
   await expect(centre.locator("#animations")).toContainText("JW assembly");
   await expect(centre.locator("#events")).toContainText("Slowdown marked");
   await expect(centre.locator("#events")).toContainText("Diagnostic check example.test");

@@ -111,7 +111,7 @@
     report.supported.push(type);
   }
   const phases = {
-    assembly: "JW assembly", designer: "Designer lettering", scramble: "Developer scramble",
+    assembly: "JW assembly", designer: "Designer", developer: "Developer", ampersand: "Ampersand",
     github: "GitHub", codex: "Codex",
   };
   watch("mark", entry => {
