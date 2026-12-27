@@ -36,8 +36,38 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
   await expect(page.locator(".site-footer nav a")).toHaveText([/Email/, /Phone/, /LinkedIn/, /GitHub/]);
 
-  await expect(page.locator(".project-card")).toHaveCount(6);
   await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
+});
+
+test("six project cards show only screenshots and titles in two or three columns", async ({ page }) => {
+  await page.goto("/#work");
+  const cards = page.locator("a.project-card");
+  await expect(cards).toHaveCount(6);
+  await expect(cards.locator("p")).toHaveCount(0);
+  await cards.last().scrollIntoViewIfNeeded();
+  const images = cards.locator("img[src]");
+  await expect(images).toHaveCount(6);
+  await images.evaluateAll(items => Promise.all(items.map(img => img.decode())));
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const [width, columns] of [[1440, 3], [600, 2], [390, 2], [320, 2]]) {
+    await resizeHero(page, width, 900);
+    const fits = await cards.evaluateAll((items, columns) => {
+      const boxes = items.map(card => card.getBoundingClientRect());
+      return items.every((card, i) => {
+        const title = card.querySelector("h3");
+        const column = i % columns;
+        return card.childElementCount === 2 && card.querySelector("img")?.clientWidth > 0
+          && title?.textContent.trim() && title.clientHeight > 0 && title.clientWidth <= card.clientWidth
+          && title.scrollWidth <= title.clientWidth + 1 && title.scrollHeight <= title.clientHeight + 1
+          && boxes[i].left >= 0 && boxes[i].right <= innerWidth
+          && boxes[i].top === boxes[i - column].top
+          && (column === 0 || boxes[i - 1].right <= boxes[i].left)
+          && (i < columns || boxes[i - columns].bottom <= boxes[i].top);
+      });
+    }, columns);
+    expect(fits, `${width}px with ${columns} columns`).toBe(true);
+  }
 });
 
 test("First Draft aligns its dark logo panel and two text columns with the work grid", async ({ page }) => {
@@ -701,7 +731,7 @@ test("the portfolio uses variable Inter for text, italics and Māori macrons", a
   const copy = page.locator([
     ".hero__content .eyebrow", ".hero__title > span", ".hero__intro", ".hero__name",
     ".hero__study-item :is(time, p, h2)", ".hero__side-rail", ".work-heading em",
-    ".featured-product__label", ".project-card__index", ".project-card__description",
+    ".featured-product__label", ".project-card h3",
     ".story h2 em", ".story__chapter", ".story__preview select", ".story__replay",
     ".activity-panel__key", ".site-footer__copyright",
   ].join(", "));

@@ -98,10 +98,6 @@ html[data-theme="light"] .project-card__visual--dark {
   background: #ded8cc;
 }
 
-html[data-theme="light"] .project-card__index {
-  color: rgba(25, 26, 23, 0.62);
-}
-
 html[data-theme="light"] .project-card__visual--lime {
   color: var(--on-accent);
 }
