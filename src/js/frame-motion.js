@@ -2,6 +2,7 @@ const frame = document.querySelector(".page-frame");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 function traceFrame() {
+  performance.mark("jw:frame:start");
   // Trace only the visible edges, then hand back to the full-page borders.
   const header = document.querySelector(".site-header").getBoundingClientRect();
   const x = Math.round(header.left);
@@ -16,8 +17,8 @@ function traceFrame() {
 
   const layer = document.createElement("div");
   layer.className = "frame-drawing";
-  frame.append(layer);
-  frame.classList.add("is-drawing");
+  // Keep the initial border state intact until all geometry reads are done.
+  frame.classList.add("is-ready", "is-drawing");
   const strokes = [];
 
   function stroke(left, top, width, height, delay, duration) {
@@ -45,6 +46,7 @@ function traceFrame() {
     stroke(x + 1, end, inner - x - 1, 1, 905, 240);
   }
   if (bottom <= innerHeight) stroke(x + 1, bottom - 1, width - 2, 1, 940, 570);
+  frame.append(layer);
 
   function finish() {
     if (!layer.isConnected) return;
@@ -54,6 +56,7 @@ function traceFrame() {
     for (const stroke of strokes) stroke.cancel();
     layer.remove();
     frame.classList.remove("is-drawing");
+    performance.mark("jw:frame:end");
   }
 
   window.addEventListener("scroll", finish, { passive: true });
@@ -62,5 +65,5 @@ function traceFrame() {
   Promise.allSettled(strokes.map(stroke => stroke.finished)).then(finish);
 }
 
-frame.classList.add("is-ready");
 if (frame.animate && !reduced.matches) traceFrame();
+else frame.classList.add("is-ready");

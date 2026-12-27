@@ -28,7 +28,7 @@ script.js                       Module entry point
 src/js/
 ├── theme.js                    Theme state and persistence
 ├── navigation.js               Header and quick-link navigation
-├── title-motion.js             Hero title animations
+├── frame-motion.js             Page frame trace
 ├── jw-motion.js                SVG desk assembly
 ├── section-reveals.js          Section motion, on-demand calendars and project previews
 ├── github-activity.js          GitHub contributions and cache

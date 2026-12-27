@@ -252,12 +252,6 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 .hero__location { font-weight: 450; font-size: 0.9em; color: var(--supporting-copy); white-space: nowrap; }
 .hero__location::before { content: "·"; margin-inline: 0.2em 0.45em; }
 .hero__bio { display: block; text-wrap: balance; }
-@media (prefers-reduced-motion: no-preference) {
-  /* Show the heading and copy together if the motion module never loads. */
-  .js .hero__title:not(.is-ready),
-  .js .hero__title:not(.is-ready) + .hero__intro { animation: title-fallback 1ms 1.8s backwards; }
-  @keyframes title-fallback { from { opacity: 0; } }
-}
 .hero__stage {
   container-type: inline-size;
   grid-area: 1 / 2 / -1;
@@ -282,17 +276,21 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 }
 .hero__waves { width: 74%; overflow: hidden; }
 .hero__stage::after { content: ""; width: 80%; border: 1px solid var(--line); }
-.hero__mark { display: block; width: 100%; height: auto; }
-.hero__stage > svg.hero__art {
-  position: absolute;
-  inset: 0;
+.hero__mark, .hero__art, html.js:not(.static-desk) .hero__stage:not(.is-ready) .hero__initial {
+  display: block;
   width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
+  height: auto;
 }
-.hero__stage.has-art .hero__mark { opacity: 0; }
+.hero__art { overflow: visible; pointer-events: none; }
+/* The lazy fallback image only needs a download if the interactive SVG fails. */
+.hero__initial,
+html.js:not(.static-desk) .hero__stage:not(.is-ready) .hero__mark,
+.hero__stage.has-art .hero__mark { display: none; }
 html[data-theme="dark"] .hero__art [data-part="glow"] { opacity: 1; }
+/* Centres and bounds of the tower and plush in 03-pc.svg, relative to
+   the viewBox width. Avoid a synchronous SVG layout on every visit. */
+.hero__power { left: 50.287%; top: calc(50% + 14.893cqi); width: 11.81%; height: 16.45cqi; }
+.hero__moogle { left: 10.01%; top: calc(50% + 3.541cqi); width: 6.327%; height: 9.307cqi; }
 .hero__power, .hero__moogle {
   position: absolute;
   translate: -50% -50%;
@@ -316,11 +314,6 @@ html[data-theme="dark"] .hero__art [data-part="glow"] { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .hero__art [data-hint] { transition: opacity 160ms ease-out; }
   .hero__art [data-part="glow"] { transition: opacity 260ms ease-out; }
-  html.js .hero__stage:not(.is-ready) .hero__mark {
-    opacity: 0;
-    animation: hero-mark-fallback 1ms 2.4s forwards;
-  }
-  @keyframes hero-mark-fallback { to { opacity: 1; } }
 }
 .eyebrow { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1.7rem; color: var(--accent-secondary); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .eyebrow--status { color: var(--accent); }

@@ -1,18 +1,12 @@
 const siteHeader = document.querySelector(".site-header");
 
 if (siteHeader) {
-  let headerScrollFrame;
-
   const updateHeaderDock = () => {
     siteHeader.classList.toggle("site-header--docked", window.scrollY > 8);
-    headerScrollFrame = undefined;
   };
 
-  window.addEventListener("scroll", () => {
-    if (!headerScrollFrame) headerScrollFrame = window.requestAnimationFrame(updateHeaderDock);
-  }, { passive: true });
-
-  updateHeaderDock();
+  window.addEventListener("scroll", updateHeaderDock, { passive: true });
+  window.addEventListener("pageshow", updateHeaderDock);
 }
 
 const quickLinks = document.querySelector("[data-quick-links]");

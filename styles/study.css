@@ -19,6 +19,7 @@ html[data-theme="dark"] .hero__study {
 @media (prefers-reduced-motion: reduce) {
   .hero__study *, .hero__study *::before, .hero__study *::after { transition-property: none; }
 }
+.scroll-reveals .hero__study-grid:not(.is-ready) { opacity: 0; pointer-events: none; }
 .hero__study-grid {
   position: relative;
   display: grid;

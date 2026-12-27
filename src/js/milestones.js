@@ -6,36 +6,15 @@ const arrive = from => [
   { opacity: 1, transform: "none" },
 ];
 
-export function setupMilestones(study) {
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const grid = study.querySelector(".hero__study-grid");
-  if (motion.matches || !grid.animate || !("IntersectionObserver" in window)) return;
-
-  const onLoad = window.scrollY < 10 && grid.getBoundingClientRect().top < innerHeight;
-  grid.style.visibility = "hidden";
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    grid.style.visibility = "";
-    trace(grid, onLoad && window.scrollY < 10 ? 520 : 0);
-  }, { threshold: 0.15 });
-  observer.observe(grid);
-
-  motion.addEventListener("change", () => {
-    observer.disconnect();
-    grid.style.visibility = "";
-    for (const animation of grid.getAnimations({ subtree: true })) animation.cancel();
-  }, { once: true });
-}
-
-function trace(grid, wait) {
+export function animateGrid(grid) {
   const items = grid.querySelectorAll(".hero__study-item");
   const vertical = items[0].offsetTop !== items[1].offsetTop;
   const axis = vertical ? "Y" : "X";
   const across = vertical ? "X" : "Y";
+  const effects = [];
 
   function animate(target, frames, duration, delay, easing = ease) {
-    target.animate(frames, { duration, delay: wait + delay, easing, fill: "backwards" });
+    effects.push(target.animate(frames, { duration, delay, easing, fill: "backwards" }));
   }
 
   items.forEach((item, i) => {
@@ -62,4 +41,5 @@ function trace(grid, wait) {
     ], 620, arrival + 195);
     animate(item.querySelector(".study-copy"), arrive(`translate${across}(15px)`), 520, arrival + 240);
   });
+  return effects;
 }

@@ -18,7 +18,7 @@
 }
 
 /* Ribbon */
-.contact-cards__grid.is-pending { opacity: 0; pointer-events: none; }
+.scroll-reveals .contact-cards__grid:not(.is-ready):not(:focus-within) { opacity: 0; pointer-events: none; }
 .contact-card {
   --tint: #f7b526;
   position: relative;

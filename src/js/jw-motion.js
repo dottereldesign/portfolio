@@ -1,11 +1,11 @@
-import { setupTitles } from "./title-motion.js?v=byline";
-
 const intro = { duration: 3200, turn: 0.1, desk: 0.5 };
 const range = (t, start, end) => Math.max(0, Math.min(1, (t - start) / (end - start)));
 const ease = (p) => p * p * (3 - 2 * p);
 // A short, damped rebound as rigid parts meet.
 const seat = (p) => (p === 1 ? 1 : 1 - (1 + 10 * p) * Math.exp(-10 * p) * Math.cos(6 * p));
-const move = (el, x, y) => el.setAttribute("transform", `translate(${x} ${y})`);
+// These groups only translate. Reuse one native transform per group instead
+// of allocating and parsing a new SVG transform string on every frame.
+const translation = el => el.transform.baseVal.initialize(el.ownerSVGElement.createSVGTransform());
 const fade = (el, value) => el.setAttribute("opacity", value);
 function add(parent, tag, attrs = {}) {
   const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -99,18 +99,23 @@ function track(start, end, paint) {
 }
 
 function arrive(el, start, end, x, y) {
+  const offset = translation(el);
   return track(start, end, (p, last) => {
     const remaining = 1 - seat(p);
-    move(el, x * remaining, y * remaining);
+    offset.setTranslate(x * remaining, y * remaining);
     if (last === undefined || last < 0.24) fade(el, ease(range(p, 0, 0.24)));
   });
 }
 
 // The tower starts its own clock, independent of the page-load assembly.
 function boot({ acer, spinner, wallpaper, veil, login }) {
-  return [
-    track(0, 1290, p => {
-      fade(acer, ease(range(p, 0, .15)) * (1 - ease(range(p, .86, 1))));
+  const offset = translation(login);
+  const tracks = [
+    track(0, 1290, (p, last) => {
+      // Only the spinner changes while the Acer logo is fully visible.
+      if (last === undefined || last < .15 || p < .15 || p > .86) {
+        fade(acer, ease(range(p, 0, .15)) * (1 - ease(range(p, .86, 1))));
+      }
       spinner.setAttribute("transform", `rotate(${p * 685 - 90})`);
       spinner.setAttribute("stroke-dasharray", `${8 + 44 * Math.sin(p * Math.PI * 2) ** 2} 100`);
     }),
@@ -118,9 +123,12 @@ function boot({ acer, spinner, wallpaper, veil, login }) {
     track(1650, 2060, p => fade(veil, ease(p))),
     track(1720, 2120, p => {
       fade(login, ease(p));
-      move(login, 0, 3.5 * (1 - p) ** 3);
+      offset.setTranslate(0, 3.5 * (1 - p) ** 3);
     }),
   ];
+  return elapsed => {
+    for (const paint of tracks) paint(elapsed);
+  };
 }
 
 function assembly(parts) {
@@ -171,32 +179,15 @@ function play(duration, reduce, draw, complete) {
   return cancel;
 }
 
-// Align each native button with its part even when the stage has extra
-// space above and below the artwork. CSS provides the minimum touch size.
-function positionButton(button, part) {
-  const box = part.getBBox();
-  const view = part.ownerSVGElement.viewBox.baseVal;
-  const scale = 100 / view.width;
-  const centreY = box.y + box.height / 2 - view.y - view.height / 2;
-  button.style.left = `${(box.x + box.width / 2 - view.x) * scale}%`;
-  button.style.top = `calc(50% + ${centreY * scale}cqi)`;
-  button.style.width = `${box.width * scale}%`;
-  button.style.height = `${box.height * scale}cqi`;
-}
-
 function setupPower(button, parts, reduce) {
-  positionButton(button, parts.tower);
-  const tracks = boot(parts);
-  const draw = elapsed => {
-    for (const paint of tracks) paint(elapsed);
-  };
   let powered = false;
-  let cancelBoot;
+  let draw, cancelBoot;
   button.addEventListener("click", () => {
     powered = !powered;
     button.setAttribute("aria-label", powered ? "Turn off the PC" : "Turn on the PC");
     fade(parts["power-light"], powered ? 1 : 0);
     if (powered) {
+      draw ??= boot(parts);
       cancelBoot = play(2120, reduce, draw);
     } else {
       // Reset every screen layer, even when powered off during startup.
@@ -207,69 +198,61 @@ function setupPower(button, parts, reduce) {
 }
 
 async function initWorkstation(stage) {
-  const titles = setupTitles(intro);
   const image = stage.querySelector(".hero__mark");
   const power = stage.querySelector(".hero__power");
   const moogle = stage.querySelector(".hero__moogle");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  // On slow connections, show the static, powered-off desk while we wait.
-  function showStatic() {
-    stage.classList.add("is-ready");
-    titles.skip();
-  }
-  const fallback = setTimeout(showStatic, 2200);
   let svg;
   try {
     const response = await fetch(image.src);
     if (!response.ok) throw new Error("Could not load JW illustration");
-    const [source] = await Promise.all([response.text(), titles.fontReady]);
+    const source = await response.text();
     const root = new DOMParser().parseFromString(source, "image/svg+xml").documentElement;
     if (root.localName !== "svg" || !root.querySelector('[data-part="power-light"]'))
       throw new Error("Invalid JW illustration");
     root.querySelector("style")?.remove();
     svg = document.adoptNode(root);
     svg.setAttribute("class", "hero__art");
-    svg.setAttribute("aria-hidden", "true");
-    image.after(svg);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", image.alt);
     const parts = prepare(svg);
-    setupPower(power, parts, reduce);
-    positionButton(moogle, parts.plush);
-    const skipIntro = reduce.matches || stage.classList.contains("is-ready") ||
-      (location.hash && location.hash !== "#top");
+    const skipIntro = reduce.matches || (location.hash && location.hash !== "#top");
+    const plate = parts.lower.firstElementChild;
+    // Swap the inline mark for a matching first pose in one paint.
+    const tracks = skipIntro ? [] : assembly(parts);
+    if (!skipIntro) {
+      for (const paint of tracks) paint(0);
+      svg.classList.add("hero__motion");
+      stage.classList.add("is-playing");
+    }
+    image.after(svg);
     stage.classList.add("has-art", "is-ready");
+
+    setupPower(power, parts, reduce);
     if (skipIntro) {
-      titles.skip();
       power.hidden = false;
       moogle.hidden = false;
       return;
     }
 
-    const plate = parts.lower.firstElementChild;
-    const tracks = assembly(parts);
-    svg.classList.add("hero__motion");
-    stage.classList.add("is-playing");
     performance.mark("jw:assembly:start");
     play(intro.duration, reduce, elapsed => {
       const progress = elapsed / intro.duration;
       for (const paint of tracks) paint(progress);
-      if (progress < 1) titles.sync(progress);
-      if (power.hidden && progress >= .69) power.hidden = false;
-      if (moogle.hidden && progress >= .94) moogle.hidden = false;
+      if (progress >= .69 && power.hidden) power.hidden = false;
+      if (progress >= .94 && moogle.hidden) moogle.hidden = false;
     }, () => {
       parts.lower.replaceChildren(plate);
       svg.classList.remove("hero__motion");
       stage.classList.remove("is-playing");
       performance.mark("jw:assembly:end");
-      titles.sync(1);
     });
   } catch (error) {
     svg?.remove();
     power.hidden = moogle.hidden = true;
     stage.classList.remove("has-art", "is-playing");
-    showStatic();
+    stage.classList.add("is-ready");
     console.warn("Using the static JW illustration.", error);
-  } finally {
-    clearTimeout(fallback);
   }
 }
 

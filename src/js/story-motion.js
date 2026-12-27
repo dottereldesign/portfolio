@@ -196,7 +196,7 @@ function setupTimeline() {
       row.append(marker);
       sizes.observe(row);
     }
-    measure();
+    // The initial ResizeObserver callback measures all rows after layout.
     for (const { row } of later) {
       row.classList.add("is-pending");
       observer.observe(row);

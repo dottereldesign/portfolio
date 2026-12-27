@@ -43,6 +43,40 @@ test("old card links keep the static ribbon on desktop and mobile with reduced m
   }
 });
 
+test("tall screens wait for scroll before loading either entrance", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1650 });
+  const requests = [];
+  page.on("request", req => {
+    const name = new URL(req.url()).pathname.split("/").pop();
+    if (["contact-cards.js", "milestones.js"].includes(name)) requests.push(name);
+  });
+  await page.goto("/");
+  const groups = [page.locator(".hero__study-grid"), page.locator("#connect nav")];
+  for (const group of groups) {
+    await expect(group).toBeInViewport({ ratio: 1 });
+    await expect(group).toHaveCSS("opacity", "0");
+  }
+  expect(requests).toEqual([]);
+  await page.mouse.wheel(0, 40);
+  for (const group of groups) await expect(group).toHaveCSS("opacity", "1");
+  expect(requests.sort()).toEqual(["contact-cards.js", "milestones.js"]);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  for (const group of groups) await expect(group).toHaveCSS("opacity", "1");
+});
+
+test("keyboard focus reveals the contact links without a scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1650 });
+  await page.goto("/");
+  const nav = page.locator("#connect nav");
+  await expect(nav).toHaveCSS("opacity", "0");
+  await nav.locator("a").first().focus();
+  await expect(nav).toHaveCSS("opacity", "1");
+  // The focus indicator moves the arrow. The Thread reveal must stay off.
+  expect(await nav.evaluate(el => el.getAnimations({ subtree: true })
+    .every(animation => animation.transitionProperty === "translate"))).toBe(true);
+  expect(await page.evaluate(() => performance.getEntriesByName("jw:contacts:start").length)).toBe(0);
+});
+
 for (const [width, columns] of [[1366, 4], [390, 2]]) {
   test("Thread draws the contact ribbon once on scroll at " + width + "px", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });

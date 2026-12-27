@@ -1,15 +1,18 @@
-// node scripts/profile.mjs [static site directory] [runs] > tmp/profile.json
+// node scripts/profile.mjs [static site directory] [runs] [--mobile-hero] > tmp/profile.json
 // A repeatable lab comparison, not a real network or field measurement.
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-const root = resolve(process.argv[2] || fileURLToPath(new URL("../", import.meta.url)));
-const count = Number(process.argv[3] || 3);
+const [directory, runs] = process.argv.slice(2).filter(arg => arg !== "--mobile-hero");
+const root = resolve(directory || fileURLToPath(new URL("../", import.meta.url)));
+const count = Number(runs || 3);
 if (!Number.isInteger(count) || count < 1) throw new Error("Supply a positive sample count");
 const origin = "https://portfolio.test";
-const viewport = { width: 1366, height: 768 };
+const mobile = process.argv.includes("--mobile-hero");
+const viewport = mobile ? { width: 390, height: 844 } : { width: 1366, height: 768 };
+const cpuSlowdown = mobile ? 4 : 1;
 const mime = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
   ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2",
@@ -27,9 +30,6 @@ const median = (numbers, precision) => {
 };
 
 function observe() {
-  // Fix the random scramble order across builds.
-  let seed = 17;
-  Math.random = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
   const stats = window.profileStats = { frames: [], animations: [], tasks: [], lcp: 0, cls: 0 };
   let previous = 0, sampleAt = 0;
   function tick(now) {
@@ -51,11 +51,14 @@ function observe() {
 }
 
 async function run(browser) {
-  const context = await browser.newContext({ viewport, reducedMotion: "no-preference", serviceWorkers: "block" });
+  const context = await browser.newContext({
+    viewport, reducedMotion: "no-preference", serviceWorkers: "block",
+    isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1,
+  });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  let requests = 0, bytes = 0, external = 0;
+  let requests = 0, bytes = 0, external = 0, deskRequests = 0, revealModules = 0;
   // Serve a production-like hostname without binding a port or loading local diagnostics.
   await context.route("**/*", async route => {
     const url = new URL(route.request().url());
@@ -73,10 +76,13 @@ async function run(browser) {
       return route.fulfill({ status: 404 });
     }
     requests++;
+    if (url.pathname.endsWith("/03-pc.svg")) deskRequests++;
+    if (/\/(milestones|contact-cards)\.js$/.test(url.pathname)) revealModules++;
     bytes += body.length;
     return route.fulfill({ body, contentType: mime[extname(path)] });
   });
   const cdp = await context.newCDPSession(page);
+  if (mobile) await cdp.send("Emulation.setCPUThrottlingRate", { rate: cpuSlowdown });
   await cdp.send("Performance.enable");
   await page.addInitScript(observe);
   let before = {};
@@ -106,13 +112,30 @@ async function run(browser) {
   }
   const scroll = selector => page.locator(selector).evaluate(el =>
     el.scrollIntoView({ behavior: "smooth", block: "start" }));
-  await phase("hero", () => page.goto(origin), 2600);
+  await phase("hero", async () => {
+    await page.goto(origin);
+    if (!await page.locator(".hero__stage").count()) return page.waitForTimeout(3500);
+    await page.waitForFunction(() => performance.getEntriesByName("jw:assembly:end").length, null, { polling: 100 });
+  }, 120);
   const load = await page.evaluate(() => ({
     loadMs: performance.getEntriesByType("navigation")[0].loadEventEnd,
     fcpMs: performance.getEntriesByName("first-contentful-paint")[0]?.startTime,
     earlyLcpMs: window.profileStats.lcp, initialCls: window.profileStats.cls,
   }));
-  phases.load = { ...load, requests, bytes, externalBlocked: external };
+  phases.load = { ...load, requests, bytes, deskRequests, revealModules, externalBlocked: external };
+  await phase("educationAndLinks", async () => {
+    if (!await page.locator("#connect").count()) return;
+    await page.locator("#connect").evaluate(el => el.scrollIntoView({ behavior: "smooth", block: "center" }));
+    // Older checkouts predate the timing marks for these two rows.
+    if (!await page.locator("html.scroll-reveals").count()) return page.waitForTimeout(2500);
+    await page.waitForFunction(() => ["study", "contacts"].every(id =>
+      performance.getEntriesByName("jw:" + id + ":end").length), null, { polling: 100 });
+  }, 120);
+  if (mobile) {
+    if (errors.length) throw new Error(errors.join(", "));
+    await context.close();
+    return phases;
+  }
   await phase("work", () => scroll("#work"), 1800);
   await phase("hover", () => page.locator(".project-card").first().hover(), 750);
   await page.locator("[data-theme-toggle]").hover();
@@ -138,7 +161,7 @@ try {
     medians[phase] = Object.fromEntries(Object.keys(data).map(key =>
       [key, median(samples.map(sample => sample[phase][key]), key === "initialCls" ? 5 : 2)]));
   }
-  console.log(JSON.stringify({ chromium: browser.version(), viewport, medians, samples }, null, 2));
+  console.log(JSON.stringify({ chromium: browser.version(), viewport, cpuSlowdown, medians, samples }, null, 2));
 } finally {
   await browser.close();
 }

@@ -476,8 +476,12 @@ test("theme state is announced and persists across a reload", async ({ page }) =
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("the title animation reveals Designer, the ampersand and Developer in sync with the JW assembly", async ({ page }) => {
+test("the hero copy stays visible and still throughout the JW assembly", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  let deskRequests = 0;
+  page.on("request", request => {
+    if (request.url().includes("/jw-desks/03-pc.svg")) deskRequests++;
+  });
   const now = Date.now();
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 60_000);
@@ -487,76 +491,93 @@ test("the title animation reveals Designer, the ampersand and Developer in sync 
     { width: 768, height: 1024 },
     { width: 1440, height: 900 },
   ]) {
+    deskRequests = 0;
     await page.setViewportSize(viewport);
     await page.goto("/");
     const stage = page.locator(".hero__stage");
-    const roles = page.locator(".hero__title > span");
-    await expect(roles).toHaveText(heroRoles);
+    await expect(page.locator(".hero__title > span")).toHaveText(heroRoles);
     await expect(page.locator(".hero__name")).toHaveText("Jamie Wilson");
+    await expect(page.locator(".hero__location")).toHaveText("Christchurch, NZ");
+    await expect(page.locator(".hero__bio")).toHaveText(heroBio);
     await page.evaluate(() => document.fonts.ready);
     await expect(stage).toHaveClass(/is-playing/);
-    await page.clock.fastForward(20); // Establish the assembly's first frame.
+
+    const copy = page.locator(".hero__title, .hero__title *, .hero__intro, .hero__intro *");
+    const capture = () => copy.evaluateAll(elements => elements.map(el => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return { x, y, width, height, opacity: style.opacity, visibility: style.visibility,
+        transform: style.transform, animations: el.getAnimations().length };
+    }));
+    const initial = await capture();
+    for (const part of initial) {
+      expect(part).toMatchObject({ opacity: "1", visibility: "visible", animations: 0 });
+      expect(part.height).toBeGreaterThan(0);
+    }
+    await page.clock.fastForward(20);
     let elapsed = 0;
-    async function advanceTo(ms) {
+    for (const ms of [440, 1300, 1720, 2500, 2750, 3260]) {
       await page.clock.fastForward(ms - elapsed);
       elapsed = ms;
-      // Sample the words, ampersand and workstation on the same frame.
-      return page.evaluate(() => {
-        const title = document.querySelector(".hero__title");
-        const [designer, developer] = title.querySelectorAll(":scope > span");
-        const opacity = el => Number(getComputedStyle(el).opacity);
-        const letters = word => Array.from(word.querySelectorAll("span"), opacity);
-        const art = document.querySelector(".hero__art");
-        return {
-          stroke: art.querySelector('[data-face="0"]')?.parentNode.getAttribute("transform"),
-          tower: Number(art.querySelector('[data-part="tower"]').getAttribute("opacity")),
-          chair: Number(art.querySelector('[data-part="chair"]').getAttribute("opacity")),
-          designer: opacity(designer),
-          developer: opacity(developer),
-          designerLetters: letters(designer),
-          developerLetters: letters(developer),
-          ampersand: opacity(title.querySelector(".hero__ampersand")),
-          nameAndLocation: opacity(document.querySelector(".hero__intro strong")),
-          bio: opacity(document.querySelector(".hero__bio")),
-          animations: title.getAnimations({ subtree: true }).length,
-        };
-      });
+      expect(await capture()).toEqual(initial);
     }
-
-    const widths = await roles.evaluateAll(items => items.map(item => item.clientWidth));
-    const flat = await stage.locator('[data-face="0"]').locator("..").getAttribute("transform");
-    expect(await advanceTo(300)).toMatchObject({ stroke: flat, designer: 0, developer: 0, ampersand: 0 });
-    const turn = await advanceTo(440);
-    expect(turn.stroke).not.toBe(flat);
-    expect(turn).toMatchObject({ designer: 1, developer: 0, ampersand: 0 });
-    expect(turn.designerLetters).toHaveLength(heroRoles[0].length);
-    expect(turn.designerLetters[0]).toBeGreaterThan(turn.designerLetters.at(-1));
-    const middle = await advanceTo(1300);
-    expect(middle).toMatchObject({ designer: 1, designerLetters: [], developer: 0, tower: 0 });
-    expect(middle.ampersand).toBeGreaterThan(0);
-    expect(middle.ampersand).toBeLessThan(1);
-    const desk = await advanceTo(1720);
-    expect(desk.tower).toBeGreaterThan(0);
-    expect(desk).toMatchObject({ designer: 1, ampersand: 1, developer: 1 });
-    expect(desk.developerLetters).toHaveLength(heroRoles[1].length);
-    expect(desk.developerLetters[0]).toBeGreaterThan(desk.developerLetters.at(-1));
-    expect(await advanceTo(2300)).toMatchObject({ nameAndLocation: 0, bio: 0 });
-    const seating = await advanceTo(2500);
-    expect(seating.chair).toBeGreaterThan(0);
-    expect(seating.nameAndLocation).toBeGreaterThan(0);
-    expect(seating.bio).toBe(0);
-    const settled = { designer: 1, developer: 1, ampersand: 1, designerLetters: [], developerLetters: [], animations: 0 };
-    expect(seating).toMatchObject(settled);
-    const intro = await advanceTo(2750);
-    expect(intro.nameAndLocation).toBeGreaterThan(seating.nameAndLocation);
-    expect(intro.bio).toBeGreaterThan(0);
-    expect(intro.bio).toBeLessThan(1);
-    expect(await advanceTo(3260)).toMatchObject({ ...settled, nameAndLocation: 1, bio: 1 });
     await expect(stage).not.toHaveClass(/is-playing/);
-    await expect(roles).toHaveText(heroRoles);
-    expect(await roles.evaluateAll(items => items.map(item => item.scrollWidth))).toEqual(widths);
-    expect(await roles.evaluateAll(items => items.every(word =>
-      word.childNodes.length === 1 && word.firstChild.nodeType === Node.TEXT_NODE))).toBe(true);
+    expect(deskRequests).toBe(1);
+  }
+});
+
+test("the inline JW matches the first frame even when the desk loads slowly", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 60_000);
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route("**/jw-desks/03-pc.svg*", async route => {
+    await pending;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const flat = page.locator(".hero__initial");
+  await expect(flat).toBeVisible();
+  await expect(page.locator("svg.hero__art")).toHaveCount(0);
+  await page.clock.fastForward(3000);
+  // Compare the filled shapes, excluding their outlines on both sides.
+  const first = await flat.locator("g").evaluate(group => group.getBoundingClientRect().toJSON());
+  release();
+  await expect(page.locator(".hero__stage")).toHaveClass(/is-playing/);
+  await expect(flat).toBeHidden();
+  // A rotated SVG group's bounding box includes the corners of empty space
+  // around each face. Project the actual polygon vertices to screen pixels.
+  const next = await page.locator("[data-face]").evaluateAll(faces => {
+    const points = faces.flatMap(face => {
+      const transform = face.getScreenCTM();
+      return Array.from(face.points, point => point.matrixTransform(transform));
+    });
+    const xs = points.map(p => p.x);
+    const ys = points.map(p => p.y);
+    const x = Math.min(...xs), y = Math.min(...ys);
+    return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+  });
+  for (const key of ["x", "y", "width", "height"]) {
+    expect(Math.abs(first[key] - next[key])).toBeLessThan(0.1);
+  }
+});
+
+test("the static desk is available if the motion module or the SVG fetch fails", async ({ page }) => {
+  for (const failed of ["script", "fetch"]) {
+    await page.route("**/*", route => {
+      const req = route.request();
+      if (failed === "script" && req.url().includes("jw-motion.js")) return route.abort();
+      if (failed === "fetch" && req.url().includes("03-pc.svg") && req.resourceType() !== "image") return route.abort();
+      return route.fallback();
+    });
+    await page.goto("/");
+    const desk = page.locator(".hero__mark");
+    await expect(desk).toBeVisible();
+    await desk.evaluate(img => img.decode());
+    await expect(page.locator(".hero__power, .hero__moogle").filter({ visible: true })).toHaveCount(0);
+    await page.unroute("**/*");
   }
 });
 
@@ -1050,8 +1071,8 @@ async function expectHeroCopy(page, { left, right, top, bottom }) {
 test("the hero fits and matches the solid header in both themes", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const artwork = page.locator(".hero__mark");
-  await artwork.evaluate(image => image.decode());
+  const artwork = page.locator("svg.hero__art");
+  await expect(artwork).toBeVisible();
   await expect(page.locator(".hero__name")).toBeVisible();
   await expect(page.locator(".site-header")).toHaveCSS("background-image", "none");
   for (const theme of ["light", "dark"]) {
@@ -1074,6 +1095,12 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
     for (const [width, height] of [[1920, 1080], [1920, 844], [1440, 844], [1366, 768], [1024, 844], [801, 660]]) {
       await resizeHero(page, width, height);
       const mark = await artwork.boundingBox();
+      for (const [button, part] of [["power", "tower"], ["moogle", "plush"]]) {
+        const hit = await page.locator(".hero__" + button).boundingBox();
+        const target = await artwork.locator(`[data-part="${part}"]`).boundingBox();
+        expect(hit.x + hit.width / 2).toBeCloseTo(target.x + target.width / 2, 0);
+        expect(hit.y + hit.height / 2).toBeCloseTo(target.y + target.height / 2, 0);
+      }
       const content = await page.locator(".hero__content").boundingBox();
       expect(mark.x).toBeCloseTo(content.x + content.width / 2, 0);
       await expect(page.locator(".hero__controls")).toHaveCount(0);
@@ -1191,14 +1218,14 @@ test("reduced motion and old screen links keep the single Form workstation off",
     const image = page.locator(".hero__stage > img.hero__mark");
     await expect(image).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
     await expect(image).toHaveAttribute("alt", /office chair.*curved ultrawide monitor.*on the J of a single JW logo/i);
-    await image.evaluate(img => img.decode());
     await expect(page.locator(".hero__controls, .hero__motion, .lamp-rig, .light-picker, [data-lamp-pull]")).toHaveCount(0);
     await expect(page.locator(".desk-picker, .screen-picker, #screen-viewer, .screen-expand")).toHaveCount(0);
     await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
     const art = page.locator("svg.hero__art");
-    await expect(art).toHaveAttribute("aria-hidden", "true");
+    await expect(art).toHaveAttribute("role", "img");
+    await expect(art).toHaveAccessibleName(await image.getAttribute("alt"));
     await expect(art).toBeVisible();
-    await expect(image).toHaveCSS("opacity", "0");
+    await expect(image).toBeHidden();
     await expectPcOff(art);
   }
 });
@@ -1221,7 +1248,7 @@ test("the theme toggle has a flat light blue sky, yellow sun and ivory moon", as
 
 test("the standalone Sound artwork also starts with the monitor and tower off", async ({ page }) => {
   await page.goto("/");
-  await page.goto(await page.locator(".hero__mark").evaluate(image => image.currentSrc));
+  await page.goto(await page.locator(".hero__mark").evaluate(image => image.src));
   const art = page.locator("svg").first();
   await expect(page.locator("svg > title")).toHaveText("JW · Form · Sound");
   await expectPcOff(art);
@@ -1234,7 +1261,7 @@ test("old chair links keep the default chair grounded without a mat or chair con
   await expect(page.getByRole("button", { name: /previous chair|next chair/i })).toHaveCount(0);
 
   // Inspect the final image in its own coordinate system, independent of Assembly timing.
-  await page.goto(await page.locator(".hero__mark").evaluate(image => image.currentSrc));
+  await page.goto(await page.locator(".hero__mark").evaluate(image => image.src));
   const chair = page.locator('[data-part="chair"]');
   await expect(chair).toBeVisible();
   await expect(page.locator('[data-part="mat"]')).toHaveCount(0);
@@ -1297,7 +1324,7 @@ test("legacy motion links use Cascade and work links skip the assembly", async (
   await expect(stage.locator("svg.hero__art")).toBeVisible();
   await page.clock.fastForward(5500); // Waiting past the old automatic boot must leave the PC off.
   await expectPcOff(stage);
-  await expect(stage.locator("img.hero__mark")).toHaveCSS("opacity", "0");
+  await expect(stage.locator("img.hero__mark")).toBeHidden();
   await expect(stage.locator("img.hero__mark")).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?[^#]*)?$/);
 
   await page.goto("/?intro=2#work");
@@ -1389,13 +1416,14 @@ test("the tower boots from Acer to Jamie and can shut down or restart at any poi
 test("the hero stacks the JW, availability, roles and introduction on phones and tablets", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".hero__name")).toBeVisible();
+  await expect(page.locator("svg.hero__art")).toBeVisible();
   for (const [width, height] of [[320, 568], [390, 844], [393, 852], [430, 932], [600, 1024], [768, 1024], [1024, 1200], [844, 390], [800, 600]]) {
     await resizeHero(page, width, height);
     if (width <= 600 && height > width) {
       const gaps = await page.locator(".page-frame").evaluate(frame => {
         const bounds = frame.getBoundingClientRect();
         const style = getComputedStyle(frame);
-        const mark = document.querySelector(".hero__mark").getBoundingClientRect();
+        const mark = document.querySelector("svg.hero__art").getBoundingClientRect();
         return {
           left: mark.left - bounds.left - parseFloat(style.borderLeftWidth),
           right: bounds.right - mark.right - parseFloat(style.borderRightWidth),
@@ -1406,7 +1434,7 @@ test("the hero stacks the JW, availability, roles and introduction on phones and
     }
     const header = await page.locator(".site-header").boundingBox();
     const study = await page.locator(".hero__study").boundingBox();
-    const mark = await page.locator(".hero__mark").boundingBox();
+    const mark = await page.locator("svg.hero__art").boundingBox();
     expect(mark.x).toBeGreaterThanOrEqual(0);
     expect(mark.x + mark.width).toBeLessThanOrEqual(width);
     expect(mark.y).toBeGreaterThanOrEqual(header.y + header.height);
@@ -1429,9 +1457,9 @@ test("the JW keeps its static 74% disc and 80% ring across themes and screen siz
     if (theme === "dark") await page.locator("[data-theme-toggle]").click();
     for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
       await resizeHero(page, width, height);
-      await expect(stage.locator("img.hero__mark")).toBeVisible();
+      await expect(stage.locator("svg.hero__art")).toBeVisible();
       const circles = await stage.evaluate(element => {
-        const markWidth = element.querySelector(".hero__mark").getBoundingClientRect().width;
+        const markWidth = element.querySelector("svg.hero__art").getBoundingClientRect().width;
         const disc = getComputedStyle(element.querySelector(".hero__waves"));
         const ring = getComputedStyle(element, "::after");
         return [disc, ring].map(style => {

@@ -80,8 +80,3 @@
     margin-inline: calc(1px + 8px - var(--gutter));
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  /* Avoid transitioning the stack between desktop and phone dimensions. */
-  .hero__content, .hero__content * { transition-property: none; }
-}

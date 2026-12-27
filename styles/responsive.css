@@ -156,7 +156,7 @@
   .toolkit-carousel--enhanced .toolkit-carousel__track { animation: none; transform: none; will-change: auto; }
   .toolkit-carousel--reveal-ready .toolkit-carousel__item,
   .toolkit-carousel--reveal-ready.toolkit-carousel--revealed .toolkit-carousel__item { animation: none; opacity: 1; filter: none; transform: none; will-change: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition: none !important; }
   a.project-card:hover,
   a.project-card:focus-visible,
   a.project-card:active,

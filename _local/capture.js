@@ -111,15 +111,15 @@
     report.supported.push(type);
   }
   const phases = {
-    assembly: "JW assembly", designer: "Designer", developer: "Developer", ampersand: "Ampersand",
-    byline: "Name and location", bio: "Intro paragraph", github: "GitHub", codex: "Codex",
+    frame: "Hero frame", assembly: "JW assembly", study: "Education pins",
+    contacts: "Contact links", github: "GitHub", codex: "Codex",
   };
   watch("mark", entry => {
     const [, id, action] = /^jw:(\w+):(start|end)$/.exec(entry.name) || [];
     if (Object.hasOwn(phases, id)) (action === "start" ? begin : end)(phases[id], entry.startTime);
   });
   const intro = { "hero-header-in": "Header intro", "hero-kicker-in": "Availability",
-    "hero-frame-in": "Hero frame", "hero-rail-in": "Side rail", "hero-side-in": "Social links" };
+    "hero-rail-in": "Side rail", "hero-side-in": "Social links" };
   // Several elements can participate in the same effect.
   const playing = new Map();
   function track(name, starts) {
@@ -138,8 +138,7 @@
   function transition(event) {
     if (event.propertyName !== "transform") return;
     const el = event.target;
-    const name = el.closest(".hero__study") ? "Study" :
-      el.matches(".project-card") ? "Project hover" : el.matches(".site-header") ? "Header dock" :
+    const name = el.matches(".project-card") ? "Project hover" : el.matches(".site-header") ? "Header dock" :
       el.matches(".theme-switcher-grid .ball, [data-theme-toggle] .cloud-ball") ? "Theme switch" :
       el.matches(".social-rail") ? "Quick links" : null;
     track(name, event.type === "transitionstart");
