@@ -25,6 +25,8 @@ test("the adaptive favicon uses the header JW paths and browser colour scheme", 
   const icon = await read("assets/favicons/jw.svg");
   const paths = svg => Array.from(svg.matchAll(/<path\b[^>]*\bd="([^"]+)"/g), match => match[1]);
   assert.ok(paths(mark).length > 0);
+  assert.match(mark, /<svg\b[^>]*color="#191a17"/);
+  assert.doesNotMatch(mark, /(?:fill|stroke)="#/);
   assert.deepEqual(paths(icon), paths(mark));
   assert.match(icon, /prefers-color-scheme:\s*dark/);
 });
@@ -102,10 +104,10 @@ test("logo options page presents three generated 3x3 navbar concept sheets", asy
   assert.match(html, /width="1254" height="1254"/);
   assert.doesNotMatch(html, /<svg\b/);
 
-  assert.match(homepage, /src="assets\/jamie-wilson-mark\.svg"/);
-  assert.match(actionPlan, /src="\.\.\/assets\/jamie-wilson-mark\.svg"/);
-  assert.match(caseStudy, /src="\.\.\/\.\.\/assets\/jamie-wilson-mark\.svg"/);
-  assert.match(html, /src="\.\.\/assets\/jamie-wilson-mark\.svg"/);
+  assert.match(homepage, /src="assets\/jamie-wilson-mark\.svg(?:\?v=[^"]+)?"/);
+  assert.match(actionPlan, /src="\.\.\/assets\/jamie-wilson-mark\.svg(?:\?v=[^"]+)?"/);
+  assert.match(caseStudy, /src="\.\.\/\.\.\/assets\/jamie-wilson-mark\.svg(?:\?v=[^"]+)?"/);
+  assert.match(html, /src="\.\.\/assets\/jamie-wilson-mark\.svg(?:\?v=[^"]+)?"/);
 });
 
 test("the former career journey is removed and the action plan reflects current priorities", async () => {

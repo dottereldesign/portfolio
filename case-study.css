@@ -2,9 +2,7 @@
   --ink: #e8e7e1;
   --muted: #9ea096;
   --accent: #ff5a24;
-  --background: #090a09;
-  --surface: #10110f;
-  --surface-raised: #151714;
+  --background: #191a17;
   --line: rgba(232, 231, 225, 0.18);
   --content: 78rem;
 }
@@ -36,7 +34,7 @@ a:focus-visible {
   top: 1rem;
   left: 1rem;
   padding: 0.75rem 1rem;
-  color: #10110f;
+  color: var(--background);
   background: var(--accent);
   font-weight: 700;
   transform: translateY(-180%);
@@ -70,7 +68,7 @@ a:focus-visible {
   justify-content: center;
 }
 
-.case-logo img { display: block; width: 100%; height: auto; }
+.case-logo img { filter: brightness(0) invert(1); display: block; width: 100%; height: auto; }
 
 .case-back,
 .eyebrow,
@@ -146,7 +144,7 @@ a:focus-visible {
 
 .button--primary {
   border-color: var(--accent);
-  color: #10110f;
+  color: var(--background);
   background: var(--accent);
 }
 
@@ -178,7 +176,7 @@ a:focus-visible {
   width: 100%;
   height: auto;
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--background);
 }
 
 .case-visual figcaption {
@@ -230,7 +228,7 @@ a:focus-visible {
   gap: 0.55rem;
   min-height: 12rem;
   padding: 1.5rem;
-  background: var(--surface);
+  background: var(--background);
 }
 
 .feature-list strong { font-size: 1.1rem; }
@@ -240,7 +238,7 @@ a:focus-visible {
   margin-top: clamp(3rem, 7vw, 6rem);
   padding: clamp(3rem, 7vw, 6rem);
   border: 1px solid var(--line);
-  background: var(--surface-raised);
+  background: var(--background);
 }
 
 .case-next h2 { max-width: 56rem; }

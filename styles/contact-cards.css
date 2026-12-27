@@ -1,5 +1,4 @@
 .contact-cards {
-  --charcoal: #191a17;
   --paper: #fffef9;
   grid-area: 4 / 2;
   container: contacts / inline-size;

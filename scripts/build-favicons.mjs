@@ -11,7 +11,7 @@ function icon(touch = false) {
   const inset = touch ? 30 : 16;
   const logo = mark.trim()
     .replace(/width="[^"]+" height="[^"]+"/, `x="${inset}" width="${256 - 2 * inset}" height="256"`)
-    .replaceAll("#FFFFFF", "currentColor");
+    .replace(` color="${dark}"`, "");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" color="${dark}" fill="${light}">
 <style>@media (prefers-color-scheme: dark) { :root { color: ${light}; fill: ${dark}; } }</style>
 <rect width="256" height="256" rx="${touch ? 0 : 54}"/>

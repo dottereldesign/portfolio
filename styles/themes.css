@@ -1,5 +1,5 @@
 html[data-theme="light"] {
-  --ink: #191a17;
+  --ink: var(--charcoal);
   --muted: #5d6158;
   --accent: #d94a1d;
   --accent-secondary: #176f87;

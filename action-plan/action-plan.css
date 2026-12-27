@@ -2,12 +2,12 @@
   color-scheme: light;
   --paper: #f4f4f2;
   --surface: #ffffff;
-  --ink: #111111;
+  --ink: #191a17;
   --muted: #606060;
   --line: #d3d3cf;
   --line-strong: #9a9a96;
   --soft: #e9e9e6;
-  --done: #171717;
+  --done: var(--ink);
   --action: #737373;
   --page: min(1180px, calc(100% - 48px));
 }
@@ -140,7 +140,7 @@ main {
   text-decoration: none;
 }
 
-.wordmark img { display: block; width: 100%; height: auto; filter: invert(1) brightness(0.98); mix-blend-mode: darken; }
+.wordmark img { display: block; width: 100%; height: auto; }
 
 .page-intro {
   padding: clamp(72px, 10vw, 144px) 0 72px;
@@ -719,7 +719,7 @@ main {
 
   .plan-section--priority {
     background: #ffffff;
-    color: #111111;
+    color: var(--ink);
     box-shadow: none;
   }
 

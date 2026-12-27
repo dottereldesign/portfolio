@@ -3,21 +3,22 @@
   --muted: #999b91;
   --accent: #ff5a24;
   --accent-secondary: #8ccfe3;
-  --background: #090a09;
+  --charcoal: #191a17;
+  --background: var(--charcoal);
   --line: rgba(232, 231, 225, 0.18);
   --frame-opacity: 0.13;
   --hero-frame-line: rgb(232 231 225 / var(--frame-opacity));
   --supporting-copy: #cfd0ca;
-  --surface: #0a0a0a;
-  --surface-alt: #10110f;
-  --surface-raised: #111412;
-  --on-accent: #10110f;
+  --surface: var(--charcoal);
+  --surface-alt: var(--charcoal);
+  --surface-raised: #2c2f2f;
+  --on-accent: var(--charcoal);
   --hero-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --night-bg-color: #100a09;
+  --night-bg-color: var(--charcoal);
   --moon-color: #fffdf2;
   --star-color: #fffdf2;
   --cloud-color: #fffdf2;
-  --toggle-border-day: #1c2135;
+  --toggle-border-day: var(--charcoal);
   --toggle-border-night: #f0f0e8;
   --page-frame-inset: clamp(0.75rem, 1.15vw, 1.25rem);
   --page-rail-width: clamp(3.4rem, 4.8vw, 4.75rem);
@@ -70,7 +71,7 @@ a { color: inherit; text-decoration: none; }
 .site-header__actions { display: flex; align-items: center; height: 100%; gap: 12px; }
 .logo { display: block; height: 100%; animation: hero-header-in 720ms var(--hero-ease) 100ms backwards; }
 .logo img { display: block; width: auto; height: 100%; }
-html[data-theme="light"] .logo img { filter: invert(1) brightness(0.98); mix-blend-mode: darken; }
+html[data-theme="dark"] .logo img { filter: brightness(0) invert(1); }
 
 .theme-switcher-grid {
   --unit: 1px;

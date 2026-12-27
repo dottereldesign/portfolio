@@ -111,7 +111,7 @@
   cursor: pointer;
 }
 .story figcaption button:hover { border-color: currentColor; }
-.story figcaption button:active { color: #191a17; background: #ffbf32; }
+.story figcaption button:active { color: var(--charcoal); background: #ffbf32; }
 .story figcaption button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .story figcaption svg {
   width: 1.2rem;

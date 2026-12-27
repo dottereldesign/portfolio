@@ -1,4 +1,4 @@
-import { getNextTheme, getThemeColour, normaliseTheme } from "./lib/theme-state.js";
+import { getNextTheme, getThemeColour, normaliseTheme } from "./lib/theme-state.js?v=charcoal";
 
 const root = document.documentElement;
 const themeToggle = document.querySelector("[data-theme-toggle]");

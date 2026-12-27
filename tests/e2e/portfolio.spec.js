@@ -163,7 +163,7 @@ test("the study and footer align with the page frame and show the current year",
   await page.goto("/");
   const footer = page.locator(".site-footer");
   await expect(footer.locator(".logo")).toHaveAttribute("href", "#top");
-  await expect(footer.locator(".logo img")).toHaveAttribute("src", "assets/jamie-wilson-mark.svg");
+  await expect(footer.locator(".logo img")).toHaveAttribute("src", /^assets\/jamie-wilson-mark\.svg(?:\?v=.+)?$/);
   await expect(page.locator(".hero__side-year")).toHaveText(`Portfolio / ${date.getFullYear()}`);
   await expect(footer.locator(".site-footer__copyright")).toHaveText(`© ${date.getFullYear()} Jamie Wilson`);
   await expect(footer.getByRole("link", { name: "Command Centre" })).toBeVisible();
@@ -912,7 +912,11 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
   for (const theme of ["light", "dark"]) {
     if (theme === "dark") await page.locator("[data-theme-toggle]").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    const background = theme === "light" ? "rgb(248, 245, 238)" : "rgb(9, 10, 9)";
+    const background = theme === "light" ? "rgb(248, 245, 238)" : "rgb(25, 26, 23)";
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", theme === "light" ? "#f8f5ee" : "#191a17");
+    for (const logo of await page.locator(".logo img").all()) {
+      await expect(logo).toHaveCSS("filter", theme === "light" ? "none" : "brightness(0) invert(1)");
+    }
     for (const selector of ["body", ".hero", ".site-header"]) {
       await expect(page.locator(selector)).toHaveCSS("background-color", background);
       await expect(page.locator(selector)).toHaveCSS("background-image", "none");
@@ -1414,7 +1418,7 @@ test("action plan remains readable without mobile overflow", async ({ page }) =>
 
 test("Jamie Wilson mark is active and logo options shows three responsive 3x3 studies", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".site-header .logo img")).toHaveAttribute("src", "assets/jamie-wilson-mark.svg");
+  await expect(page.locator(".site-header .logo img")).toHaveAttribute("src", /^assets\/jamie-wilson-mark\.svg(?:\?v=.+)?$/);
   await expect(page.locator('link[rel="icon"][type="image/svg+xml"][sizes="any"]')).toHaveAttribute("href", "assets/favicons/jw.svg");
   await page.goto("/logo-options/");
 

@@ -4,7 +4,7 @@
 .design-fan i {
   position: absolute;
   inset: 0;
-  border: 1px solid #161819;
+  border: 1px solid var(--charcoal);
   border-radius: 1cqw;
   background: radial-gradient(circle at 50% 88%, #484743 0 3%, transparent 4%),
     linear-gradient(to bottom, var(--swatch) 52%, color-mix(in srgb, var(--swatch) 60%, white) 52% 74%, #eee8db 74%);

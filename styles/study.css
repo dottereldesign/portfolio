@@ -1,6 +1,5 @@
 .hero__study {
   --paper: #fffef9;
-  --charcoal: #191a17;
   --text: var(--charcoal);
   --secondary: #424548;
   container: study / inline-size;

@@ -1,4 +1,4 @@
-import "./src/js/theme.js?v=moogle-theme";
+import "./src/js/theme.js?v=charcoal";
 import "./src/js/navigation.js";
 import "./src/js/text-scramble.js?v=study-1";
 import "./src/js/jw-motion.js?v=moogle-theme";

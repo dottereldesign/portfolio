@@ -20,7 +20,7 @@ header, footer, .row, .heading, .actions, nav { display: flex; align-items: cent
 header, footer { padding: 24px 0; }
 header { border-bottom: 1px solid var(--line); gap: 20px; }
 img { display: block; }
-@media (prefers-color-scheme: light) { img { filter: invert(1); } }
+@media (prefers-color-scheme: dark) { header img { filter: brightness(0) invert(1); } }
 a { color: inherit; text-underline-offset: .22em; }
 a:hover { color: var(--teal); }
 .return { margin-left: auto; font-size: .9rem; }
