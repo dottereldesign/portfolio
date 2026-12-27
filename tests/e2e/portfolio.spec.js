@@ -292,15 +292,15 @@ test("the work intro is static and the story leads into activity above the foote
       const note = box(".work-heading__note");
       const feature = Math.min(box(".featured-product__logo").top, box(".featured-product__copy").top);
       return {
-        section: contacts.top - box("#education").bottom,
-        aboveDivider: divider - contacts.bottom,
+        aboveContacts: contacts.top - box("#education").bottom,
+        belowContacts: divider - contacts.bottom,
         belowDivider: el.getBoundingClientRect().top - divider,
         aboveNote: note.top - box(".work-heading h2").bottom,
         belowNote: feature - note.bottom,
       };
     });
-    expect(Math.abs(gaps.aboveDivider - gaps.section)).toBeLessThanOrEqual(1);
-    expect(Math.abs(gaps.belowDivider - gaps.section)).toBeLessThanOrEqual(1);
+    expect(Math.abs(gaps.aboveContacts - gaps.belowContacts)).toBeLessThanOrEqual(1);
+    expect(Math.abs(gaps.belowContacts - 2 * gaps.belowDivider)).toBeLessThanOrEqual(1);
     expect(Math.abs(gaps.belowNote - gaps.aboveNote)).toBeLessThanOrEqual(1);
     const last = await page.locator(".project-card").last().boundingBox();
     const footer = await page.locator(".site-footer").boundingBox();
@@ -930,7 +930,7 @@ test("the Inter case study heading fits its column on tablets and phones", async
   }
 });
 
-test("education pins fit with equal spacing and stay visible with reduced motion", async ({ page }) => {
+test("education pins fit with double spacing before the contact links and stay visible with reduced motion", async ({ page }) => {
   await page.goto("/");
   const study = page.locator(".hero__study");
   await expect(study.locator("button, select")).toHaveCount(0);
@@ -962,7 +962,7 @@ test("education pins fit with equal spacing and stay visible with reduced motion
     });
     const context = `${width}px in ${theme} mode`;
     expect(layout.above, context).toBeGreaterThan(0);
-    expect(Math.abs(layout.above - layout.below), context).toBeLessThanOrEqual(1);
+    expect(Math.abs(2 * layout.above - layout.below), context).toBeLessThanOrEqual(1);
     expect(layout.overflow, context).toBeLessThanOrEqual(0);
     expect(layout.labelsFit, context).toBe(true);
   }

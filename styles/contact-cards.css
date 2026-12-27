@@ -2,7 +2,8 @@
   --paper: #fffef9;
   grid-area: 4 / 2;
   container: contacts / inline-size;
-  margin: var(--section-gap) clamp(0.625rem, 3.5vw, 4rem) 0;
+  /* The work divider already contributes one section gap below the links. */
+  margin: calc(2 * var(--section-gap)) clamp(0.625rem, 3.5vw, 4rem) var(--section-gap);
   scroll-margin-top: calc(var(--site-header-height) + 2rem);
 }
 @media (max-width: 1024px) {
