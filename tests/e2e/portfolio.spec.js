@@ -75,18 +75,16 @@ test("First Draft aligns its dark logo panel and two text columns with the work 
   await page.goto("/#work");
   const feature = page.getByRole("article", { name: "First Draft" });
   const logo = feature.getByRole("img", { name: "First Draft" });
-  const repo = feature.getByRole("link", { name: "View on GitHub" });
-  await expect(repo).toHaveAttribute("href", "https://github.com/dottereldesign/first-draft");
-  await expect(feature.getByRole("link", { name: "Download First Draft" })).toHaveAttribute(
-    "href", "https://github.com/dottereldesign/first-draft/releases/latest",
-  );
+  await expect(feature.locator("a")).toHaveCount(1);
+  await expect(feature.getByRole("link")).toHaveAttribute("href", "https://github.com/dottereldesign/first-draft");
   const panel = feature.locator(".featured-product__logo");
-  const windows = feature.getByText("I designed and built", { exact: false });
-  const android = feature.getByText("the Android companion", { exact: false });
+  const intro = feature.locator("[data-draft-intro]");
+  const detail = feature.locator("[data-draft-detail]");
   await expect(feature.locator(".featured-product__label")).toHaveText("Featured");
   await expect(panel).toHaveCSS("background-color", "rgb(25, 26, 23)");
   await expect(panel).toHaveCSS("color-scheme", "dark");
-  await expect(android).toContainText("Pocket Studio");
+  await expect(feature).toContainText("Android");
+  await expect(feature).toContainText("Windows");
   await expect(logo).toHaveAttribute("src", "assets/projects/first-draft.svg");
   await logo.evaluate(img => img.decode());
   await page.evaluate(() => document.fonts.ready);
@@ -96,8 +94,8 @@ test("First Draft aligns its dark logo panel and two text columns with the work 
     const row = await feature.boundingBox();
     const mark = await logo.boundingBox();
     const backdrop = await panel.boundingBox();
-    const desktopText = await windows.boundingBox();
-    const phoneText = await android.boundingBox();
+    const phoneText = await intro.boundingBox();
+    const desktopText = await detail.boundingBox();
     const copy = await feature.locator(".featured-product__copy").boundingBox();
     const grid = await page.locator(".project-grid").boundingBox();
     const cards = page.locator(".project-card");
@@ -118,16 +116,43 @@ test("First Draft aligns its dark logo panel and two text columns with the work 
       expect(backdrop.width).toBeCloseTo(row.width, 1);
       expect(copy.width).toBeCloseTo(row.width, 1);
     }
-    expect(desktopText.x).toBeCloseTo(copy.x, 1);
+    expect(phoneText.x).toBeCloseTo(copy.x, 1);
     if (width > 600) {
       const last = await cards.nth(width > 1100 ? 2 : 1).boundingBox();
-      expect(phoneText.x).toBeCloseTo(last.x, 1);
+      expect(desktopText.x).toBeCloseTo(last.x, 1);
       expect(desktopText.y).toBeCloseTo(phoneText.y, 1);
     } else {
       expect(phoneText.x).toBeCloseTo(desktopText.x, 1);
-      expect(phoneText.y).toBeGreaterThan(desktopText.y + desktopText.height);
+      expect(desktopText.y).toBeGreaterThan(phoneText.y + phoneText.height);
     }
   }
+});
+
+test("First Draft previews ten distinct versions with one repository link", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?draft=1#first-draft");
+  const feature = page.getByRole("article", { name: "First Draft" });
+  const picker = feature.locator(".draft-picker");
+  const select = picker.locator("select");
+  const copy = feature.locator("h3, [data-draft-intro], [data-draft-detail]");
+  await expect(select.locator("option")).toHaveCount(10);
+  await picker.getByRole("button", { name: "Previous version" }).click();
+  await expect(select).toHaveValue("10");
+  await picker.getByRole("button", { name: "Next version" }).click();
+  await expect(select).toHaveValue("1");
+
+  const versions = [];
+  for (let i = 1; i <= 10; i++) {
+    await select.selectOption(String(i));
+    await expect(page).toHaveURL(url => url.searchParams.get("draft") === String(i) && url.hash === "#first-draft");
+    await expect(copy).toHaveText([/\S/, /\S/, /\S/]);
+    versions.push(await copy.allTextContents());
+    await expect(feature.locator("a")).toHaveAttribute("href", "https://github.com/dottereldesign/first-draft");
+  }
+  for (const column of [0, 1, 2]) expect(new Set(versions.map(text => text[column])).size).toBe(10);
+  await page.reload();
+  await expect(select).toHaveValue("10");
+  await expect(copy).toHaveText(versions[9]);
 });
 
 test("footer swatches copy the displayed hex and keep it available when copying is blocked", async ({ page }) => {

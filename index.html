@@ -97,7 +97,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=role-scramble" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=first-draft-copy" />
     <script type="module" src="src/js/frame-motion.js?v=trace-1"></script>
     <link rel="modulepreload" href="src/js/text-scramble.js?v=role-scramble" />
     <link rel="modulepreload" href="src/js/jw-motion.js?v=moogle-theme" />
@@ -279,30 +279,31 @@
         <p class="work-heading__note">A mix of client work, personal projects and ideas I could not leave alone.</p>
       </div>
       <div class="project-grid">
-        <article class="featured-product" aria-label="First Draft">
+        <article class="featured-product" id="first-draft" aria-label="First Draft">
           <div class="featured-product__logo">
             <img hidden data-src="assets/projects/first-draft.svg" alt="First Draft" width="3339" height="800" decoding="async" />
             <noscript><img src="assets/projects/first-draft.svg" alt="First Draft" width="3339" height="800" /></noscript>
           </div>
           <div class="featured-product__copy">
-            <p class="featured-product__label">
-              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f7b526" stroke="#191a17" stroke-width="1.5" stroke-linejoin="round" d="m12 1.5 3.25 6.74 7.45 1.04-5.4 5.21 1.32 7.39L12 18.35l-6.62 3.53 1.32-7.39-5.4-5.21 7.45-1.04Z"/></svg>
-              Featured
-            </p>
-            <h3>A songwriting notebook you can record into.</h3>
-            <p>I designed and built <strong>First Draft</strong> for Windows to keep lyrics, beats and vocal takes together. Hold Space to record a line, let go to save it, then compare takes before exporting a demo.</p>
-            <p>With <strong>Pocket Studio</strong>, the Android companion, you can record offline. When you reconnect to your PC, each take syncs back to the right spot in the song.</p>
-            <div class="featured-product__links">
-              <a href="https://github.com/dottereldesign/first-draft/releases/latest" target="_blank" rel="noreferrer">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-                <span>Download First Draft</span>
-              </a>
-              <a href="https://github.com/dottereldesign/first-draft" target="_blank" rel="noreferrer">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#github-mark" /></svg>
-                <span>View on GitHub</span>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
-              </a>
+            <div class="featured-product__heading">
+              <p class="featured-product__label">
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f7b526" stroke="#191a17" stroke-width="1.5" stroke-linejoin="round" d="m12 1.5 3.25 6.74 7.45 1.04-5.4 5.21 1.32 7.39L12 18.35l-6.62 3.53 1.32-7.39-5.4-5.21 7.45-1.04Z"/></svg>
+                Featured
+              </p>
+              <div class="draft-picker" role="group" aria-label="First Draft wording" hidden>
+                <button type="button" aria-label="Previous version" data-step="-1">←</button>
+                <select aria-label="First Draft version"></select>
+                <button type="button" aria-label="Next version" data-step="1">→</button>
+              </div>
             </div>
+            <h3>Record an idea on your phone. Finish it on your PC.</h3>
+            <p data-draft-intro>I built <strong>First Draft</strong> for musicians, poets and spoken word artists who write out loud. With <strong>First Draft Pocket</strong> on Android, you can sing a hook, try a verse or rehearse a poem wherever you are.</p>
+            <p data-draft-detail>Save a beat to your phone and record over it offline. When you reconnect to the Windows app, your takes sync to your PC in time with the beat. Compare recordings, revise the words and export a demo.</p>
+            <a class="featured-product__repo" href="https://github.com/dottereldesign/first-draft" target="_blank" rel="noreferrer">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#github-mark" /></svg>
+              <span>View on GitHub</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+            </a>
           </div>
         </article>
         <a class="project-card" href="https://www.waikatodiocesan.school.nz/" target="_blank" rel="noreferrer">
@@ -613,5 +614,12 @@
     </section>
 
     <script type="module" src="script.js?v=role-scramble"></script>
+    <script type="module">
+      // Keep the copy picker off the public page unless a preview link was shared.
+      const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+      if (local || new URLSearchParams(location.search).has("draft")) {
+        import("./src/js/first-draft-preview.js");
+      }
+    </script>
   </body>
 </html>

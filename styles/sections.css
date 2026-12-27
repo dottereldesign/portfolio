@@ -707,6 +707,7 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 .project-grid { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1rem; margin-top: clamp(2rem, 3vw, 3rem); }
 .featured-product {
   grid-column: 1 / -1;
+  scroll-margin-top: calc(var(--site-header-height) + 1rem);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: inherit;
@@ -736,12 +737,20 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
 }
 .featured-product__copy p { max-width: 72ch; margin: 0.8rem 0 0; text-wrap: pretty; }
 .featured-product__copy strong { color: var(--ink); font-weight: 650; }
-.featured-product__copy .featured-product__label {
+.featured-product__heading {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin: 0 0 1rem;
+}
+.featured-product__copy .featured-product__label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
   font: 0.72rem var(--font-sans);
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -755,15 +764,10 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   line-height: 1.08;
   text-wrap: balance;
 }
-.featured-product__links {
+.featured-product__repo {
   grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: inherit;
-  column-gap: inherit;
-  justify-items: start;
+  justify-self: start;
   margin-top: 1.1rem;
-}
-.featured-product__links a {
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
@@ -772,9 +776,27 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   font-size: 0.9375rem;
   font-weight: 600;
 }
-.featured-product__links span { text-decoration: underline; text-underline-offset: 0.3em; }
-.featured-product__links a:is(:hover, :focus-visible) span { text-decoration-thickness: 2px; }
-.featured-product__links a:focus-visible { outline: 2px solid currentColor; outline-offset: 0.25rem; }
+.featured-product__repo span { text-decoration: underline; text-underline-offset: 0.3em; }
+.featured-product__repo:is(:hover, :focus-visible) span { text-decoration-thickness: 2px; }
+.featured-product__repo:focus-visible { outline: 2px solid currentColor; outline-offset: 0.25rem; }
+.draft-picker:not([hidden]) { display: flex; align-items: center; gap: 0.25rem; color: var(--ink); }
+.draft-picker :is(button, select) {
+  border: 0;
+  background: var(--background);
+  color: inherit;
+  cursor: pointer;
+  height: 2.5rem;
+  font: 600 0.8125rem var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+}
+.draft-picker button { width: 2.5rem; border: 1px solid var(--line); border-radius: 50%; font-size: 1.125rem; }
+.draft-picker button:hover { border-color: currentColor; }
+.draft-picker :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 360px) {
+  .draft-picker button { width: 2rem; height: 2rem; }
+  .draft-picker select { font-size: 0.75rem; }
+}
 .project-card { display: block; min-width: 0; color: inherit; text-decoration: none; transform-origin: 50% 72%; transition: color 180ms ease, transform 650ms cubic-bezier(0.16, 1, 0.3, 1); }
 .project-card:hover h3 { color: var(--accent); }
 .project-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 0.5rem; }
