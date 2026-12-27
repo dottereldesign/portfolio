@@ -108,6 +108,10 @@ html[data-theme="dark"] .hero__study {
   background: var(--tint);
   outline: 5px solid var(--background);
 }
+@container study (width >= 45rem) {
+  .hero__study-item:first-of-type .study-line { width: 50%; justify-self: end; }
+  .hero__study-item:last-of-type .study-line { width: 50%; justify-self: start; }
+}
 @container study (width < 45rem) {
   .hero__study-grid { grid-template-columns: 1fr; }
   .hero__study-item {

@@ -18,10 +18,10 @@ export function animateGrid(grid) {
   }
 
   items.forEach((item, i) => {
-    // The continuous trace spans the full row, or the first to last pin when stacked.
-    const arrival = (vertical ? i : i + 0.5) * lineStep;
+    // Both layouts trace from the first pin to the last, with half-length end segments.
+    const arrival = i * lineStep;
     const start = Math.max(0, arrival - lineStep / 2);
-    const end = vertical && i === items.length - 1 ? arrival : arrival + lineStep / 2;
+    const end = i === items.length - 1 ? arrival : arrival + lineStep / 2;
     animate(item.querySelector(".study-line"), {
       transform: [`scale${axis}(0)`, "none"],
     }, end - start, start, "linear");

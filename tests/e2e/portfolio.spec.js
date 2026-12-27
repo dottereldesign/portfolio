@@ -526,6 +526,16 @@ test("the hero copy stays visible and still throughout the JW assembly", async (
   }
 });
 
+// The browser's animation timeline runs independently from Playwright's JS clock.
+async function seekTurn(page, elapsed) {
+  await page.locator('[data-part="lower"]').evaluate((lower, time) => {
+    for (const animation of lower.getAnimations({ subtree: true })) {
+      animation.pause();
+      animation.currentTime = time;
+    }
+  }, elapsed);
+}
+
 test("the inline JW matches the first frame even when the desk loads slowly", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const now = Date.now();
@@ -547,6 +557,7 @@ test("the inline JW matches the first frame even when the desk loads slowly", as
   release();
   await expect(page.locator(".hero__stage")).toHaveClass(/is-playing/);
   await expect(flat).toBeHidden();
+  await seekTurn(page, 0);
   // A rotated SVG group's bounding box includes the corners of empty space
   // around each face. Project the actual polygon vertices to screen pixels.
   const next = await page.locator("[data-face]").evaluateAll(faces => {
@@ -994,6 +1005,7 @@ for (const [width, direction] of [[1366, "left to right"], [390, "top to bottom"
         const marker = part(".study-node").getBoundingClientRect();
         return {
           delay, duration, easing, delays,
+          lineStart: full[start], lineEnd: full[start] + full[size],
           tipAtDrop: tip[start] + tip[size], markerCentre: marker[start] + marker[size] / 2,
           dropDuration: year.getTiming().duration, drop: year.getKeyframes().map(frame => frame.transform),
           drift: half[start] - full[start], progress: half[size] / full[size],
@@ -1001,11 +1013,16 @@ for (const [width, direction] of [[1366, "left to right"], [390, "top to bottom"
       });
     }, width === 390);
     expect(segments).toHaveLength(3);
+    expect(segments[0].lineStart).toBeCloseTo(segments[0].markerCentre, 1);
+    expect(segments.at(-1).lineEnd).toBeCloseTo(segments.at(-1).markerCentre, 1);
     for (const [i, segment] of segments.entries()) {
       expect(segment.easing).toBe("linear");
       expect(segment.drift).toBeCloseTo(0);
       expect(segment.progress).toBeCloseTo(0.5);
-      if (i) expect(segment.delay).toBeCloseTo(segments[i - 1].delay + segments[i - 1].duration);
+      if (i) {
+        expect(segment.lineStart).toBeCloseTo(segments[i - 1].lineEnd, 1);
+        expect(segment.delay).toBeCloseTo(segments[i - 1].delay + segments[i - 1].duration);
+      }
       expect(segment.tipAtDrop).toBeCloseTo(segment.markerCentre, 1);
       expect(segment.delays).toEqual([0, 140, 195, 240].map(offset => segment.delays[0] + offset));
       expect(segment.dropDuration).toBe(630);
@@ -1298,11 +1315,13 @@ test("legacy motion links use Cascade and work links skip the assembly", async (
   expect(equipment).toEqual(["keys", "monitor", "tower"]);
   const monitor = stage.locator('[data-part="monitor"]');
   await page.clock.fastForward(20); // Establish the animation's first frame.
-  const poses = () => faces.evaluateAll(strokes => strokes.map(stroke => stroke.parentNode.getAttribute("transform")));
+  const poses = () => faces.evaluateAll(strokes => strokes.map(stroke => getComputedStyle(stroke.parentNode).transform));
+  await seekTurn(page, 0);
   const initial = await poses();
   // Cascade rotates the right stroke, then the middle, then the J.
   for (let count = 1; count <= 3; count++) {
     await page.clock.fastForward(count === 1 ? 420 : 210);
+    await seekTurn(page, 420 + (count - 1) * 210);
     const current = await poses();
     expect(current.map((pose, i) => pose !== initial[i])).toEqual([true, count >= 2, count === 3]);
   }
@@ -1355,7 +1374,10 @@ test("the tower boots from Acer to Jamie and can shut down or restart at any poi
   await expectPcOff(art);
   const power = page.locator(".hero__power");
   await expect(power).toHaveAccessibleName("Turn on the PC");
+  await expect(layer("wallpaper").locator("image")).not.toHaveAttribute("href");
+  const wallpaper = page.waitForResponse(response => response.url().endsWith("/jw-desks/sound.webp"));
   await power.press("Enter");
+  expect((await wallpaper).ok()).toBe(true);
   await expect(power).toHaveAccessibleName("Turn off the PC");
   await expect(art.locator('[data-part="power-light"]')).toHaveCSS("opacity", "1");
   await page.clock.fastForward(20);

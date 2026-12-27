@@ -287,6 +287,8 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 html.js:not(.static-desk) .hero__stage:not(.is-ready) .hero__mark,
 .hero__stage.has-art .hero__mark { display: none; }
 html[data-theme="dark"] .hero__art [data-part="glow"] { opacity: 1; }
+/* Keep login text and its system font out of the initial desk layout. */
+.hero__art:not(.is-powered) [data-part="login"] { display: none; }
 /* Centres and bounds of the tower and plush in 03-pc.svg, relative to
    the viewBox width. Avoid a synchronous SVG layout on every visit. */
 .hero__power { left: 50.287%; top: calc(50% + 14.893cqi); width: 11.81%; height: 16.45cqi; }

@@ -7,7 +7,7 @@ export async function renderSound() {
   try {
     const page = await browser.newPage();
     await page.addScriptTag({ content: drawSound.toString() });
-    return await page.evaluate(() => {
+    const data = await page.evaluate(() => {
       const canvas = document.createElement("canvas");
       canvas.width = 900;
       canvas.height = 450;
@@ -18,6 +18,7 @@ export async function renderSound() {
       ctx.drawImage(canvas, -32, -16, 964, 482);
       return result.toDataURL("image/webp", .91);
     });
+    return Buffer.from(data.split(",")[1], "base64");
   } finally {
     await browser.close();
   }

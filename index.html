@@ -97,11 +97,11 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=first-paint" />
-    <link rel="preload" as="fetch" href="assets/jw-desks/03-pc.svg?v=desk-hover" crossorigin media="(scripting: enabled)" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=turn" />
+    <link rel="preload" as="fetch" href="assets/jw-desks/03-pc.svg?v=motion" crossorigin media="(scripting: enabled)" />
     <script type="module" src="src/js/frame-motion.js?v=trace-2"></script>
-    <script type="module" src="src/js/jw-motion.js?v=single-desk" onerror="document.documentElement.classList.add('static-desk')"></script>
-    <script type="module" src="script.js?v=scroll-reveals" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
+    <script type="module" src="src/js/jw-motion.js?v=turn" onerror="document.documentElement.classList.add('static-desk')"></script>
+    <script type="module" src="script.js?v=stagger" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
   </head>
   <body id="top">
     <div class="page-frame" aria-hidden="true"></div>
@@ -216,7 +216,7 @@
               <use href="#jw-stroke" x="170"/>
             </g>
           </svg>
-          <img class="hero__mark" loading="lazy" src="assets/jw-desks/03-pc.svg?v=desk-hover" width="593" height="449" alt="An office chair facing a curved ultrawide monitor, with a keyboard, mouse, PC tower and a crocheted Moogle perched on the J of a single JW logo" draggable="false" />
+          <img class="hero__mark" loading="lazy" src="assets/jw-desks/03-pc.svg?v=motion" width="593" height="449" alt="An office chair facing a curved ultrawide monitor, with a keyboard, mouse, PC tower and a crocheted Moogle perched on the J of a single JW logo" draggable="false" />
           <button type="button" class="hero__moogle" aria-label="Moogle glow and dark mode" aria-pressed="false" hidden></button>
           <button type="button" class="hero__power" aria-label="Turn on the PC" hidden></button>
         </div>
@@ -630,12 +630,5 @@
       </footer>
     </section>
 
-    <script type="module">
-      // Show wording controls locally and on shared preview links.
-      const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-      const preview = new URLSearchParams(location.search);
-      if (local || preview.has("work")) import("./src/js/work-intro-preview.js");
-      if (local || preview.has("draft")) import("./src/js/first-draft-preview.js?v=shared-picker");
-    </script>
   </body>
 </html>

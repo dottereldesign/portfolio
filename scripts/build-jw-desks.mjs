@@ -49,15 +49,17 @@ function artwork(p, wallpaper) {
   </g>`;
 }
 
+const wallpaper = "sound.webp";
 const illustration = source
   .replaceAll('stop-color="#d6d6d6"', `stop-color="${ivory.shell}"`)
   .replaceAll('stop-color="#a8a8a8"', `stop-color="${ivory.trim}"`)
   .replace(/viewBox="[^"]+"/, `viewBox="${viewBox}"`)
   .replace("<title>JW</title>", "<title>JW · Form · Sound</title>")
   .replace(/<use href="#plate" y="[^"]+"\/>/, '<g data-part="lower">$&</g>')
-  .replace(roof, artwork(ivory, await renderSound()))
+  .replace(roof, artwork(ivory, wallpaper))
   .replace(/[ \t]+$/gm, "");
 if (illustration.match(/<polygon fill="#fffef9"/g)?.length !== 3) throw new Error("Expected three JW top faces");
 const ids = Array.from(illustration.matchAll(/ id="([^"]+)"/g), match => match[1]);
 if (new Set(ids).size !== ids.length) throw new Error("Duplicate SVG id in workstation");
+await writeFile(new URL(wallpaper, out), await renderSound());
 await writeFile(new URL("03-pc.svg", out), illustration);

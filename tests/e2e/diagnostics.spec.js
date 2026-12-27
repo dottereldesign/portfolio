@@ -36,6 +36,7 @@ test("the footer opens the current recording with motion, sanitised logs and a m
   await expect.poll(() => projects.length).toBe(7);
   const [centre] = await Promise.all([page.waitForEvent("popup"), link.click()]);
   await expect(centre.locator("#animations")).toContainText("Hero frame");
+  await expect(centre.locator("#animations")).toContainText("JW turn");
   await expect(centre.locator("#animations")).toContainText("Education pins");
   await expect(centre.locator("#animations")).toContainText("Contact links");
   await expect(centre.locator("#animations")).toContainText("JW assembly");

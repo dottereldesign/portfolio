@@ -111,7 +111,7 @@
     report.supported.push(type);
   }
   const phases = {
-    frame: "Hero frame", assembly: "JW assembly", study: "Education pins",
+    frame: "Hero frame", assembly: "JW assembly", turn: "JW turn", study: "Education pins",
     contacts: "Contact links", github: "GitHub", codex: "Codex",
   };
   watch("mark", entry => {

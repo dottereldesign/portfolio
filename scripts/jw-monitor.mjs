@@ -44,7 +44,7 @@ export function monitorScreen(wallpaper, tangent) {
       </radialGradient>
     </defs>
     <g data-part="wallpaper" opacity="0" transform="translate(-5 0) scale(1.05 1.12)">
-      <image id="jw-backdrop" width="100" height="50" href="${wallpaper}"/>
+      <image id="jw-backdrop" width="100" height="50" data-src="${wallpaper}"/>
       <path id="jw-shade" data-part="veil" opacity="0" d="M0 0H100V50H0Z" fill="url(#jw-dim)"/>
     </g>
     <g data-part="login" opacity="0">
