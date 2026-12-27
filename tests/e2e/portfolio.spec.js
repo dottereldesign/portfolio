@@ -173,6 +173,7 @@ test("First Draft aligns its dark logo panel and two text columns with the work 
 test("First Draft previews ten distinct versions with one repository link", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?draft=1#first-draft");
+  await expect(page.locator("#work")).toHaveCSS("opacity", "1");
   const feature = page.getByRole("article", { name: "First Draft" });
   const picker = feature.locator(".draft-picker");
   const select = picker.locator("select");
@@ -421,6 +422,7 @@ test("selected work lands below the header and the desktop rail stays connected"
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/#work");
     await expect(page).toHaveURL(/#work$/);
+    await expect(page.locator("#work")).toHaveCSS("opacity", "1");
     const header = page.locator(".site-header");
     await expect(header).toHaveClass(/site-header--docked/);
     const headerBottom = () => header.evaluate((el) => el.getBoundingClientRect().bottom);

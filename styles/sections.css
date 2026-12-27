@@ -701,6 +701,11 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   background: transparent;
   color: var(--ink);
 }
+/* Keep the divider, wording picker and projects together without shifting the page. */
+.scroll-reveals .work-placeholder:not(.is-ready):not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
 .work-placeholder::before {
   content: "";
   position: absolute;

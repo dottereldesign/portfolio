@@ -46,11 +46,18 @@ test("old card links keep the static ribbon on desktop and mobile with reduced m
 test("tall screens require more scrolling for links than for education", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1650 });
   const requests = [];
+  const projects = [];
   page.on("request", req => {
+    if (req.url().includes("/assets/projects/")) projects.push(req.url());
     const name = new URL(req.url()).pathname.split("/").pop();
     if (["contact-cards.js", "milestones.js"].includes(name)) requests.push(name);
   });
   await page.goto("/");
+  const work = page.locator("#work");
+  await expect(work).toBeInViewport();
+  await expect(work).toHaveCSS("opacity", "0");
+  const top = () => work.evaluate(el => el.getBoundingClientRect().top + scrollY);
+  const before = await top();
   const groups = [page.locator(".hero__study-grid"), page.locator("#connect nav")];
   for (const group of groups) {
     await expect(group).toBeInViewport({ ratio: 1 });
@@ -61,12 +68,21 @@ test("tall screens require more scrolling for links than for education", async (
   await expect(groups[0]).toHaveCSS("opacity", "1");
   await page.waitForFunction(() => performance.getEntriesByName("jw:study:end").length > 0);
   await expect(groups[1]).toHaveCSS("opacity", "0");
+  await expect(work).toHaveCSS("opacity", "0");
   expect(requests).toEqual(["milestones.js"]);
   await page.mouse.wheel(0, 240);
   for (const group of groups) await expect(group).toHaveCSS("opacity", "1");
   expect(requests.sort()).toEqual(["contact-cards.js", "milestones.js"]);
+  await expect(work).toHaveCSS("opacity", "0");
+  expect(projects).toEqual([]);
+  await page.mouse.wheel(0, 140);
+  await expect(work).toHaveCSS("opacity", "1");
+  await expect(work.getByLabel("Work intro version")).toBeVisible();
+  await expect.poll(() => projects.length).toBeGreaterThan(0);
+  expect(await top()).toBeCloseTo(before, 0);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   for (const group of groups) await expect(group).toHaveCSS("opacity", "1");
+  await expect(work).toHaveCSS("opacity", "1");
 });
 
 test("one large scroll past the threshold still separates both visible entrances", async ({ page }) => {
@@ -90,6 +106,11 @@ test("keyboard focus reveals the contact links without a scroll", async ({ page 
   expect(await nav.evaluate(el => el.getAnimations({ subtree: true })
     .every(animation => animation.transitionProperty === "translate"))).toBe(true);
   expect(await page.evaluate(() => performance.getEntriesByName("jw:contacts:start").length)).toBe(0);
+  const work = page.locator("#work");
+  await expect(work).toHaveCSS("opacity", "0");
+  await work.locator("a").first().evaluate(el => el.focus({ preventScroll: true }));
+  await expect(work).toHaveCSS("opacity", "1");
+  await expect(work).toHaveClass(/is-ready/);
 });
 
 for (const [width, columns] of [[1366, 4], [390, 2]]) {

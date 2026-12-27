@@ -41,39 +41,54 @@ async function revealGrid(grid, id, load) {
   }
 }
 
-// On tall screens both rows can be in view before the first scroll. Give the
-// links a separate scroll target and avoid running both animations at once.
+// A tall viewport may already include the pins, links and work heading.
+// Give each its own scroll point without adding empty space to the hero.
+function afterScroll(fraction, limit, hashes, reveal) {
+  const events = ["scroll", "resize", "hashchange"];
+  let distance;
+  function check(event) {
+    if (!event || event.type === "resize") {
+      distance = Math.min(limit, innerHeight * fraction, document.documentElement.scrollHeight - innerHeight);
+    }
+    if (window.scrollY < distance && !hashes.includes(location.hash)) return;
+    for (const type of events) window.removeEventListener(type, check);
+    reveal();
+  }
+  for (const type of events) window.addEventListener(type, check, { passive: true });
+  check();
+}
+
+const work = document.querySelector("#work");
+const workHashes = ["#work", "#first-draft"];
+work?.addEventListener("focusin", showWork, { once: true });
+
 function watchHeroRows() {
   const study = document.querySelector(".hero__study-grid");
   let studyFinished;
-  whenVisible(study, () => {
-    studyFinished = revealGrid(study, "study", () => import("./milestones.js?v=pin-endpoints"));
-  }, "0px", .15);
+  function revealStudy() {
+    // Both observers can fire in the same frame, in either order.
+    studyFinished ??= revealGrid(study, "study", () => import("./milestones.js?v=pin-endpoints"));
+    return studyFinished;
+  }
+  whenVisible(study, revealStudy, "0px", .15);
 
-  let distance;
-  function watchLinks(event) {
-    if (!event || event.type === "resize") {
-      distance = Math.min(260, innerHeight * .25, document.documentElement.scrollHeight - innerHeight);
-    }
-    if (location.hash !== "#connect" && window.scrollY < distance) return;
-    for (const type of ["scroll", "resize", "hashchange"]) window.removeEventListener(type, watchLinks);
+  afterScroll(.25, 260, ["#connect"], () => {
     whenVisible(contacts, async () => {
       // A jump straight to the links shouldn't wait for an offscreen row.
-      if (studyFinished && location.hash !== "#connect" && study.getBoundingClientRect().bottom > 0) {
-        await studyFinished;
+      if (location.hash !== "#connect" && study?.getBoundingClientRect().bottom > 0) {
+        await revealStudy();
       }
       revealGrid(contacts, "contacts", () => import("./contact-cards.js?v=scroll"));
     }, "0px", .25);
-  }
-  for (const type of ["scroll", "resize", "hashchange"]) window.addEventListener(type, watchLinks, { passive: true });
-  watchLinks();
+  });
+  afterScroll(.4, 400, workHashes, showWork);
 }
 
 // Even if a tall viewport includes both rows, keep them quiet until scrolling.
 // Restored positions, section links and pages with no scroll range also work.
 const triggers = ["scroll", "pageshow", "resize", "hashchange"];
 function watchSections() {
-  if (window.scrollY <= 0 && !["#education", "#connect"].includes(location.hash)
+  if (window.scrollY <= 0 && !["#education", "#connect", ...workHashes].includes(location.hash)
       && document.documentElement.scrollHeight > window.innerHeight) return;
   triggers.forEach(type => window.removeEventListener(type, watchSections));
   watchHeroRows();
@@ -84,21 +99,6 @@ triggers.forEach(type => window.addEventListener(type, watchSections, { passive:
 // pageshow handles scroll restoration. Avoid forcing layout during module setup.
 if (document.readyState === "complete") watchSections();
 
-// A shared preview needs its chosen wording immediately. On the local site,
-// don't build offscreen wording controls during the JW turn.
-const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-const preview = new URLSearchParams(location.search);
-function wordingPicker(param, selector, load) {
-  if (preview.has(param)) load();
-  else if (local) whenVisible(document.querySelector(selector), load, "0px 0px 80px");
-}
-wordingPicker("work", ".work-heading", () => import("./work-intro-preview.js"));
-wordingPicker("draft", "#first-draft", () => import("./first-draft-preview.js?v=shared-picker"));
-
-// The work grid follows the hero. Keep the forward lookahead short enough
-// that offscreen images don't compete with the initial artwork.
-const projectImages = document.querySelectorAll(".project-grid img[data-src]");
-
 function loadProjectImage(image) {
   image.onload = image.onerror = () => {
     image.hidden = false;
@@ -108,7 +108,22 @@ function loadProjectImage(image) {
   image.removeAttribute("data-src");
 }
 
-if ("IntersectionObserver" in window) {
+function showWork() {
+  if (!work || work.classList.contains("is-ready")) return;
+  work.classList.add("is-ready");
+
+  // Even on a tall screen, leave work previews out of the initial JW assembly.
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  const preview = new URLSearchParams(location.search);
+  function wordingPicker(param, selector, load) {
+    if (preview.has(param)) load();
+    else if (local) whenVisible(work.querySelector(selector), load, "0px 0px 80px");
+  }
+  wordingPicker("work", ".work-heading", () => import("./work-intro-preview.js"));
+  wordingPicker("draft", "#first-draft", () => import("./first-draft-preview.js?v=shared-picker"));
+
+  const projectImages = work.querySelectorAll(".project-grid img[data-src]");
+  if (!("IntersectionObserver" in window)) return projectImages.forEach(loadProjectImage);
   const previews = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
@@ -118,6 +133,4 @@ if ("IntersectionObserver" in window) {
   }, { rootMargin: "450px 0px 120px" });
 
   projectImages.forEach(image => previews.observe(image.parentElement));
-} else {
-  projectImages.forEach(loadProjectImage);
 }
