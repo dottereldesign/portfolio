@@ -31,7 +31,7 @@ test("the footer opens the current recording with motion, sanitised logs and a m
   await page.locator(".project-card").last().scrollIntoViewIfNeeded();
   await expect.poll(() => projects.length).toBe(7);
   const [centre] = await Promise.all([page.waitForEvent("popup"), link.click()]);
-  await expect(centre.locator("#animations")).toContainText("Name scramble");
+  await expect(centre.locator("#animations")).toContainText("AI Engineer scramble");
   await expect(centre.locator("#animations")).toContainText("JW assembly");
   await expect(centre.locator("#events")).toContainText("Slowdown marked");
   await expect(centre.locator("#events")).toContainText("Diagnostic check example.test");

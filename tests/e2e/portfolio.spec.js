@@ -27,6 +27,7 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   const title = page.getByRole("heading", { level: 1, name: "Designer, Developer, AI Engineer", exact: true });
   await expect(title).toBeVisible();
   await expect(title.locator(":scope > span")).toHaveText(["Designer", "Developer", "AI Engineer"]);
+  await expect(page.locator(".hero .scramble-character")).toHaveCount(0);
   expect(await title.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   await expect(page.locator(".hero__content .eyebrow--availability")).toHaveText("Available for work");
   await expect(page.locator(".hero__title + p.hero__intro .hero__name")).toHaveText("Jamie Wilson");
@@ -390,8 +391,11 @@ test("theme state is announced and persists across a reload", async ({ page }) =
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("the name scrambles and the roles enter in order on mobile, tablet and desktop", async ({ page }) => {
+test("only AI Engineer scrambles as the roles enter in order on mobile, tablet and desktop", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 60_000);
 
   for (const viewport of [
     { width: 390, height: 844 },
@@ -400,10 +404,17 @@ test("the name scrambles and the roles enter in order on mobile, tablet and desk
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    const name = page.locator(".hero__intro .hero__name");
-    await expect(name.locator(".scramble-character")).toHaveCount(12);
-    await expect(name.locator(".scramble-space")).toHaveCount(1);
     const roles = page.locator(".hero__title > span");
+    const engineer = roles.nth(2);
+    await expect(roles).toHaveText(["Designer", "Developer", "AI Engineer"]);
+    await expect(page.locator(".hero .scramble-character")).toHaveCount(11);
+    await expect(engineer.locator(".scramble-character")).toHaveCount(11);
+    await expect(engineer.locator(".scramble-space")).toHaveCount(1);
+    await expect(engineer.locator("[data-random]")).toHaveCount(10);
+    await expect(page.locator(".hero__name")).toHaveText("Jamie Wilson");
+    await page.evaluate(() => document.fonts.ready);
+    const roleWidth = await engineer.evaluate(el => el.clientWidth);
+    expect(await engineer.evaluate(el => el.scrollWidth)).toBe(roleWidth);
     const delays = await roles.evaluateAll(items => items.map(item => {
       const style = getComputedStyle(item);
       return style.animationName === "hero-role-in" ? parseFloat(style.animationDelay) : 0;
@@ -412,6 +423,10 @@ test("the name scrambles and the roles enter in order on mobile, tablet and desk
     expect(delays[0]).toBeGreaterThan(0);
     expect(delays[1]).toBeGreaterThan(delays[0]);
     expect(delays[2]).toBeGreaterThan(delays[1]);
+    await page.clock.runFor(2500);
+    await expect(engineer.locator(".scramble-character")).toHaveCount(0);
+    await expect(engineer).toHaveText("AI Engineer");
+    expect(await engineer.evaluate(el => el.clientWidth)).toBe(roleWidth);
   }
 });
 
@@ -883,7 +898,9 @@ async function expectHeroCopy(page, { left, right, top, bottom }) {
   const rows = await page.locator(".hero__title > span").evaluateAll(items => items.map(item => {
     const range = document.createRange();
     range.selectNodeContents(item);
-    return { display: getComputedStyle(item).display, lines: range.getClientRects().length, y: item.getBoundingClientRect().top };
+    // A scrambling role can have several inline glyphs on the same line.
+    const lines = new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top))).size;
+    return { display: getComputedStyle(item).display, lines, y: item.getBoundingClientRect().top };
   }));
   expect(rows).toHaveLength(3);
   for (const row of rows) expect(row).toMatchObject({ display: "block", lines: 1 });

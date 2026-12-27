@@ -218,7 +218,7 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   letter-spacing: -0.055em;
   word-spacing: 0.035em;
 }
-.hero__title span { display: block; white-space: nowrap; }
+.hero__title > span { display: block; white-space: nowrap; }
 .hero__intro {
   grid-area: 4 / 1;
   width: min(46cqi, 28em);
@@ -234,9 +234,9 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
 .hero__location::before { content: "·"; margin-inline: 0.2em 0.45em; }
 .hero__bio { display: block; text-wrap: balance; }
 @media (prefers-reduced-motion: no-preference) {
-  .hero__title span { animation: hero-role-in 640ms var(--hero-ease) 360ms backwards; }
-  .hero__title span:nth-child(2) { animation-delay: 490ms; }
-  .hero__title span:nth-child(3) { animation-delay: 620ms; }
+  .hero__title > span { animation: hero-role-in 640ms var(--hero-ease) 360ms backwards; }
+  .hero__title > span:nth-child(2) { animation-delay: 490ms; }
+  .hero__title > span:nth-child(3) { animation-delay: 620ms; }
   .hero__intro { animation: hero-role-in 540ms var(--hero-ease) 760ms backwards; }
   @keyframes hero-role-in {
     from { opacity: 0; transform: translateY(0.24em); }
@@ -315,16 +315,19 @@ html[data-theme="dark"] .hero__art [data-part="glow"] { opacity: 1; }
 .hero__content .eyebrow--availability { color: #a8f07a; font-weight: 600; margin-bottom: clamp(1rem, 1.3vw, 1.5rem); }
 .hero__content .eyebrow--availability .status-dot { background: #a8f07a; }
 .hero__name { white-space: pre; }
-.hero__name .scramble-character { position: relative; }
-.hero__name [data-random] .scramble-glyph { opacity: 0; }
-.hero__name [data-random]::after {
+.scramble-character[data-random] { position: relative; color: transparent; }
+.scramble-character[data-random]::after {
   content: attr(data-random) / "";
+  color: var(--ink);
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  grid-template-columns: 100%;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  transform: scaleX(0.78);
+  letter-spacing: 0;
   font-size: 0.8em;
   line-height: 1;
 }
-.hero__name .scramble-narrow::after { transform: scaleX(0.5); }
+.scramble-character.scramble-narrow::after { transform: scaleX(0.34); }
+.scramble-character.scramble-short::after { transform: scaleX(0.52); }
+.scramble-character:is([data-random="W"], [data-random="M"])::after { scale: 0.76 1; }

@@ -109,7 +109,7 @@
     new PerformanceObserver(list => list.getEntries().forEach(read)).observe({ type, buffered: true, ...options });
     report.supported.push(type);
   }
-  const phases = { assembly: "JW assembly", scramble: "Name scramble", github: "GitHub", codex: "Codex" };
+  const phases = { assembly: "JW assembly", scramble: "AI Engineer scramble", github: "GitHub", codex: "Codex" };
   watch("mark", entry => {
     const [, id, action] = /^jw:(assembly|scramble|github|codex):(start|end)$/.exec(entry.name) || [];
     if (id) (action === "start" ? begin : end)(phases[id], entry.startTime);

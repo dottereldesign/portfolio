@@ -1,4 +1,4 @@
-const name = document.querySelector(".hero__name");
+const role = document.querySelector(".hero__title [data-scramble]");
 const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const randomBetween = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
@@ -11,16 +11,14 @@ function scrambleText(element) {
     letter.dataset.random = characters[randomBetween(0, characters.length - 1)];
   }
 
-  // The temporary digits sit over each real glyph so the name keeps its width.
+  // Overlay the temporary characters so the role keeps its natural width.
   const letters = [...text].map((character) => {
     const letter = document.createElement("span");
     letter.className = "scramble-character";
     if (character === " ") letter.classList.add("scramble-space");
-    if (character === "i" || character === "l") letter.classList.add("scramble-narrow");
-    const glyph = document.createElement("span");
-    glyph.className = "scramble-glyph";
-    glyph.textContent = character;
-    letter.appendChild(glyph);
+    if ("Ii".includes(character)) letter.classList.add("scramble-narrow");
+    if (character === "r") letter.classList.add("scramble-short");
+    letter.textContent = character;
     if (character !== " ") {
       setRandomGlyph(letter);
       pending.push({ letter, resolveAt: randomBetween(10, 42) });
@@ -46,6 +44,7 @@ function scrambleText(element) {
         }
       }
       if (!pending.length) {
+        element.textContent = text;
         performance.mark("jw:scramble:end");
         return;
       }
@@ -57,4 +56,4 @@ function scrambleText(element) {
   requestAnimationFrame(animate);
 }
 
-if (name) scrambleText(name);
+if (role) scrambleText(role);
