@@ -63,7 +63,7 @@ test("a direct contact link skips the assembly and shows the ribbon immediately"
     .filter(mark => /^jw:(assembly|contacts):start$/.test(mark.name)))).toHaveLength(0);
 });
 
-test("tall screens show contacts when the chair settles while education and work wait for scroll", async ({ page }) => {
+test("contacts start about a second before the chair settles while education and work wait for scroll", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 1650 });
   const requests = [];
@@ -84,12 +84,12 @@ test("tall screens show contacts when the chair settles while education and work
   await page.waitForFunction(() => performance.getEntriesByName("jw:contacts:end").length > 0);
   const timing = await page.evaluate(() => ({
     scrolled: scrollY,
-    gap: performance.getEntriesByName("jw:contacts:start")[0].startTime
-      - performance.getEntriesByName("jw:chair:end")[0].startTime,
+    lead: performance.getEntriesByName("jw:chair:end")[0].startTime
+      - performance.getEntriesByName("jw:contacts:start")[0].startTime,
   }));
   expect(timing.scrolled).toBe(0);
-  expect(timing.gap).toBeGreaterThanOrEqual(0);
-  expect(timing.gap).toBeLessThan(50);
+  expect(timing.lead).toBeGreaterThan(850);
+  expect(timing.lead).toBeLessThan(1150);
   await expect(nav).toBeInViewport({ ratio: 1 });
   await expect(nav).toHaveCSS("opacity", "1");
   await expect(study).toBeInViewport({ ratio: 1 });
@@ -132,14 +132,14 @@ test("one large scroll during the JW assembly cannot start the contacts early", 
     const { e, f } = el.transform.baseVal.getItem(0).matrix;
     return Math.hypot(e, f);
   });
-  await page.clock.fastForward(2850);
-  expect(await chairOffset()).toBeGreaterThan(0);
+  await page.clock.fastForward(1850);
   await expect(page.locator("#connect nav")).toHaveCSS("opacity", "0");
   await page.clock.fastForward(100);
-  expect(await chairOffset()).toBe(0);
+  expect(await chairOffset()).toBeGreaterThan(0);
   await expect(page.locator(".hero__stage")).toHaveClass(/is-playing/);
   await expect(page.locator("#connect nav")).toHaveCSS("opacity", "1");
-  await page.clock.fastForward(300);
+  await page.clock.fastForward(1300);
+  expect(await chairOffset()).toBe(0);
   await expect(page.locator(".hero__stage")).not.toHaveClass(/is-playing/);
 });
 
@@ -163,7 +163,7 @@ test("keyboard focus reveals the contact links without a scroll", async ({ page 
 });
 
 for (const [width, columns] of [[1366, 4], [390, 2]]) {
-  test("Thread draws the offscreen contact ribbon once when the chair settles at " + width + "px", async ({ page }) => {
+  test("Thread draws the offscreen contact ribbon once during assembly at " + width + "px", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width, height: 420 });
     await page.goto("/?ribbon=7");

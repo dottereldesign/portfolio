@@ -39,14 +39,13 @@ async function revealGrid(grid, id, load) {
   }
 }
 
-function revealContactsAfterDesk() {
+function revealContactsDuringAssembly() {
   const stage = document.querySelector(".hero__stage");
   const show = () => contacts.classList.add("is-ready");
   if (!stage || reduced.matches || !contacts.animate || (location.hash && location.hash !== "#top")
       || document.documentElement.classList.contains("static-desk")) return show();
 
-  // Load Thread during assembly so its first stroke can start in the same
-  // frame as the chair settles. Keyboard focus always bypasses the wait.
+  // Prepare Thread before its cue in the assembly. Keyboard focus skips the wait.
   contacts.addEventListener("focusin", show, { once: true });
   const thread = import("./contact-cards.js?v=scroll").catch(error => {
     console.warn("Showing static contacts", error);
@@ -56,7 +55,7 @@ function revealContactsAfterDesk() {
   const observer = new MutationObserver(check);
   function check() {
     if (!stage.classList.contains("is-ready")) return;
-    if (stage.classList.contains("is-playing") && !stage.classList.contains("chair-settled")) return;
+    if (stage.classList.contains("is-playing") && !stage.classList.contains("contacts-ready")) return;
     observer.disconnect();
     if (!stage.classList.contains("has-art")) return show();
     revealGrid(contacts, "contacts", () => thread);
@@ -64,7 +63,7 @@ function revealContactsAfterDesk() {
   observer.observe(stage, { attributes: true, attributeFilter: ["class"] });
   check();
 }
-if (contacts) revealContactsAfterDesk();
+if (contacts) revealContactsDuringAssembly();
 
 // Keep the work heading behind its own scroll point, even on tall screens.
 function afterScroll(fraction, limit, hashes, reveal) {
