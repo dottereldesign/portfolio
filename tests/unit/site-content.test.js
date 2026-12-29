@@ -6,6 +6,16 @@ import { fileURLToPath } from "node:url";
 
 const read = (file) => readFile(new URL(`../../${file}`, import.meta.url), "utf8");
 
+test("the Lewis Pass illustration uses the JW neutral and accent swatches", async () => {
+  const html = await read("index.html");
+  const colours = new Set([...html.matchAll(/data-colours="([^"]+)"/g)]
+    .flatMap(match => match[1].toLowerCase().split(" ")));
+  const scene = await read("assets/story/pass-3.svg");
+  for (const hex of new Set(scene.match(/#[a-f\d]{6}\b/gi))) {
+    assert.ok(colours.has(hex.toLowerCase()), `${hex} is missing from the footer palette`);
+  }
+});
+
 test("homepage retains its recruiter-focused SEO and project content", async () => {
   const html = await read("index.html");
   const projectCards = html.match(/<a class="project-card(?:\s[^\"]*)?"/g) || [];

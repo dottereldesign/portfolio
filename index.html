@@ -97,11 +97,11 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=road-entry" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=rollers" />
     <link rel="preload" as="fetch" href="assets/jw-desks/03-pc.svg?v=motion" crossorigin media="(scripting: enabled)" />
     <script type="module" src="src/js/frame-motion.js?v=trace-2"></script>
     <script type="module" src="src/js/jw-motion.js?v=chair-slide" onerror="document.documentElement.classList.add('static-desk')"></script>
-    <script type="module" src="script.js?v=road-kerb" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
+    <script type="module" src="script.js?v=rollers" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
   </head>
   <body id="top">
     <div class="page-frame" aria-hidden="true"></div>
@@ -376,8 +376,10 @@
           <p>I’d make flashcards at night, then quiz myself on the answers while I worked the next day.</p>
         </div>
         <figure data-scene="pass" data-illustration="3">
-          <button type="button" class="story__road-replay" aria-label="Replay road roller animation" hidden></button>
-          <noscript><img src="assets/story/pass-3.svg?v=kerb#road" loading="lazy" alt="A roller compacting the road beside a concrete kerb" /></noscript>
+          <div class="story__road">
+            <button type="button" class="story__road-replay" aria-label="Replay road roller animation" hidden></button>
+            <noscript><img src="assets/story/pass-3.svg?v=rollers-road#road" loading="lazy" alt="A roller compacting the road beside a concrete kerb" /></noscript>
+          </div>
         </figure>
       </div>
     </section>
