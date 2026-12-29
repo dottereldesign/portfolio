@@ -259,10 +259,9 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   letter-spacing: -0.022em;
   text-wrap: pretty;
 }
-.hero__intro strong { display: block; color: var(--ink); font-weight: 620; margin-bottom: 0.2em; }
+.hero__intro strong { display: block; color: var(--ink); font-weight: 620; }
 .hero__location { font-weight: 450; font-size: 0.9em; color: var(--supporting-copy); white-space: nowrap; }
 .hero__location::before { content: "·"; margin-inline: 0.2em 0.45em; }
-.hero__bio { display: block; text-wrap: balance; }
 .hero__stage {
   container-type: inline-size;
   grid-area: 1 / 2 / -1;

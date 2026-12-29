@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const heroBio = "I’m looking for a full-time role where I can take a project from the first conversation through to launch.";
+const heroIntro = "Jamie Wilson Christchurch, NZ";
 const heroRoles = ["DESIGNER", "Developer"];
 
 const makeContributionFixture = () => {
@@ -41,9 +41,8 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.locator(".hero__content .eyebrow--availability")).toHaveText("Available for work");
   await expect(page.locator(".hero__title + p.hero__intro .hero__name")).toHaveText("Jamie Wilson");
   await expect(page.locator(".hero__location")).toHaveText("Christchurch, NZ");
-  await expect(page.locator(".hero__bio")).toHaveText(heroBio);
+  await expect(page.locator(".hero__intro")).toHaveText(heroIntro);
   await expect(page.locator(".hero__intro strong")).toHaveCSS("opacity", "1");
-  await expect(page.locator(".hero__bio")).toHaveCSS("opacity", "1");
   await expect(page.locator(".hero__role, .lettering-picker, .intro-picker, #hero-intro, .hero__content .cta")).toHaveCount(0);
   await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
   await expect(page.locator(".site-footer nav a")).toHaveText([/Email/, /Phone/, /LinkedIn/, /GitHub/]);
@@ -548,7 +547,7 @@ test("the hero copy stays visible and still throughout the JW assembly", async (
     await expect(page.locator(".hero__title > span")).toHaveText(heroRoles);
     await expect(page.locator(".hero__name")).toHaveText("Jamie Wilson");
     await expect(page.locator(".hero__location")).toHaveText("Christchurch, NZ");
-    await expect(page.locator(".hero__bio")).toHaveText(heroBio);
+    await expect(page.locator(".hero__intro")).toHaveText(heroIntro);
     await page.evaluate(() => document.fonts.ready);
     await expect(stage).toHaveClass(/is-playing/);
 
@@ -1091,7 +1090,7 @@ for (const [width, direction] of [[1366, "left to right"], [390, "top to bottom"
 
 test("old preview links keep the final intro and education pins", async ({ page }) => {
   await page.goto("/?preview=intro&intro=1&study=2");
-  await expect(page.locator(".hero__bio")).toHaveText(heroBio);
+  await expect(page.locator(".hero__intro")).toHaveText(heroIntro);
   await expect(page.locator("#hero-intro, .intro-picker, .study-picker")).toHaveCount(0);
   await expect(page.locator(".hero__study time").first()).toHaveCSS("background-color", "rgb(247, 181, 38)");
 });
@@ -1354,7 +1353,7 @@ test("legacy motion links use Cascade and work links skip the assembly", async (
   const stage = page.locator(".hero__stage");
   await expect(stage.locator("svg.hero__art.hero__motion")).toBeVisible();
   await expect(page.locator(".eclipse-motion, .eclipse-picker, .motion-picker, .hero [data-replay]")).toHaveCount(0);
-  await expect(page.locator(".hero__bio")).toHaveText(heroBio);
+  await expect(page.locator(".hero__intro")).toHaveText(heroIntro);
   await expect(page.getByRole("combobox", { name: "Introduction" })).toHaveCount(0);
   await expect(stage.locator('[data-part="mat"]')).toHaveCount(0);
   await expect(stage.locator('[data-part="chair"]')).toHaveCount(1);
@@ -1401,7 +1400,6 @@ test("legacy motion links use Cascade and work links skip the assembly", async (
   await page.goto("/?intro=2#work");
   await expect(stage).toHaveClass(/is-ready/);
   await expect(page.locator(".hero__intro strong")).toHaveCSS("opacity", "1");
-  await expect(page.locator(".hero__bio")).toHaveCSS("opacity", "1");
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
   await expect(stage.locator("svg.hero__art")).toBeVisible();
   await expect(stage.getByRole("button", { name: "Turn on the PC" })).toBeEnabled();
