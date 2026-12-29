@@ -28,6 +28,7 @@
   gap: clamp(0.4rem, 1cqi, 0.9rem);
   min-height: clamp(3.25rem, 5cqi, 4.25rem);
   padding: 0.5rem clamp(0.625rem, 1.55cqi, 1.5rem);
+  border-radius: 3px;
   background: color-mix(in srgb, var(--tint) 53%, var(--paper));
   color: var(--charcoal);
   font-size: clamp(1.05rem, 1.9cqi, 1.55rem);
