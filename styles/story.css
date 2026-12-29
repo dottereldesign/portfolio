@@ -48,30 +48,17 @@
 }
 .story__feature .story__copy { justify-self: center; }
 .story__feature figure {
+  position: relative;
   justify-self: end;
   width: min(100%, 42rem);
-}
-/* Keep a row for the 44px controls and their gap before the illustration loads. */
-.js .story__feature figure {
-  display: grid;
-  grid-template-rows: auto minmax(3rem, auto);
+  aspect-ratio: 342 / 250;
 }
 /* Reserve the resting scene's height. The extra sky lets the cab enter intact. */
-.story__road { position: relative; aspect-ratio: 342 / 250; }
 .story__feature figure img {
   position: absolute;
   bottom: 0;
   left: 0;
   aspect-ratio: 342 / 308;
-}
-.story__feature figcaption button {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-.story__feature figcaption span {
-  width: 8rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
 }
 .story__road-replay {
   position: absolute;
@@ -193,8 +180,7 @@
   }
   .story__feature { padding: 0; }
   .story__feature .story__copy { margin-right: var(--road-offset); }
-  .story__feature figure { width: min(100%, 32rem); }
-  .story__road { aspect-ratio: 342 / 308; }
+  .story__feature figure { width: min(100%, 32rem); aspect-ratio: 342 / 308; }
   .story__timeline li { padding: 0 0 3rem clamp(1.4rem, 6vw, 2.25rem); }
   .story__timeline figure { width: min(100%, 20rem); }
   .story__copy .story__chapter { font-size: 0.66rem; }

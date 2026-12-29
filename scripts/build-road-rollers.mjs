@@ -11,7 +11,7 @@ const light = [silver, shell, paper], dark = [ink, graphite, slate], paint = [ye
 const n = v => +v.toFixed(3);
 const join = (...parts) => parts.filter(Boolean).join("\n");
 const repeat = (count, draw) => Array.from({ length:count }, (_,i) => draw(i)).join("");
-const g = (transform, art, attrs = "") => `<g transform="${transform}"${attrs}>${art}</g>`;
+const g = (transform, art) => `<g transform="${transform}">${art}</g>`;
 const path = (d, fill, colour = ink, w = .65) => `<path d="${d}" fill="${fill}" stroke="${colour}" stroke-width="${w}"/>`;
 const line = (d, colour = ink, w = .65) => path(d, "none", colour, w);
 const disc = (x, y, r, fill, colour = "none", w = .55) =>
@@ -55,15 +55,14 @@ function wheel(x,y,width,r,tyre=false) {
   const barrel = `M0 -${r}H${length}A${r} ${r} 0 0 1 ${length} ${r}H0Z`;
   const bands = tyre ? [[-.82,slate,.7],[.79,ink,1]] :
     [[-.53,shell,1.3],[-.42,paper,.65],[.6,trim,.55]];
-  const metal = `url(#drum-${r})`;
-  const shellArt = g("rotate(-45)",path(barrel,tyre?graphite:metal)+
+  const shellArt = g("rotate(-45)",path(barrel,tyre?graphite:"url(#drum)")+
     bands.map(([v,c,w])=>line(`M0 ${n(v*r)}H${n(length+r*Math.sqrt(1-v*v)-.65)}`,c,w)).join(""));
   const centre = tyre ? yellow : shell;
   const rim = tyre ? r*.58 : r*.77;
   const face = disc(0,0,r,tyre?ink:silver,ink,.7)+
     disc(0,0,r-1.45,tyre?graphite:shell,tyre?slate:alloy,.55)+
     disc(0,0,rim,tyre?yellow:alloy,ink)+disc(0,0,rim-1.7,tyre?yellow:steel,tyre?graphite:silver,.44);
-  // Bolts turn inside the projection. The yoke and fixed bearing cap stay on the axle.
+  // Bolts turn inside the projection. The bearing cap stays on the axle.
   const bolts = repeat(tyre?6:8,i=>{
     const a=i*2*Math.PI/(tyre?6:8);
     return disc(Math.cos(a)*(rim-3.2),Math.sin(a)*(rim-3.2),.75,tyre?graphite:paper,ink,.32);
@@ -78,7 +77,7 @@ function wheel(x,y,width,r,tyre=false) {
 
 // Steel only uses neutral swatches. Its specular band follows the axis instead of spinning.
 function drumFinish(r) {
-  return `<linearGradient gradientUnits="userSpaceOnUse" id="drum-${r}" x1="0" x2="0" y1="-${r}" y2="${r}">`+
+  return `<linearGradient gradientUnits="userSpaceOnUse" id="drum" x1="0" x2="0" y1="-${r}" y2="${r}">`+
     [silver,shell,paper,shell,silver,trim,trim,alloy,steel].map((colour,i)=>
       `<stop offset="${[0,.12,.31,.38,.55,.65,.82,.94,1][i]}" stop-color="${colour}"/>`
     ).join("")+"</linearGradient>";
@@ -92,17 +91,6 @@ const vents = (length,count,pitch) => repeat(count,i=>rect(0,n(i*pitch),length,.
 // The tiny cut-out JW is drawn in a counter-mirrored plane.
 const badge = (x,y,z) => side(x,y,z,g("scale(-.155 -.155)",
   path("M0 0H23V26L13 37H0V26H8L11 23V11H0ZM28 0H40V26L29 37H23V28L28 23ZM45 0H57V26L46 37H40V28L45 23Z",ink,"none")));
-
-function yoke(x,y,r,reverse) {
-  // A side plate runs from the frame to the fixed centre of the drum.
-  const face = "M-26 6H-9Q-7 6-5 7A8.4 8.4 0 1 0 0-8.4L-26-5Z";
-  const arm = path("M-26 6L-23 9H-7Q1 13 8 7L10 4 6 6 0 7H-26Z",shell)+
-    path(face,yellow)+
-    line("M-21 3H-12",graphite,.83)+
-    disc(-22,-1.9,1,steel,ink,.38)+disc(-17,-1.9,1,steel,ink,.38)+
-    disc(0,0,5.7,graphite,ink)+disc(0,0,3.6,silver,ink,.4)+disc(0,0,1.75,steel,ink,.38);
-  return side(x,y,r,reverse?g("scale(-1 1)",arm):arm);
-}
 
 function scraper() {
   // The crossbar sits in front of the 18-unit drum and links both ends of the fork.
@@ -143,47 +131,6 @@ function hood() {
   );
 }
 
-function driverSeat(x,y,z) {
-  return join(
-    housing(x+2,y+2,z,11,12,4,2,dark),
-    housing(x,y,z+4,16,16,3.1,4,[graphite,slate,alloy]),
-    housing(x,y,z+6,3,16,12,1.5,[graphite,slate,steel]),
-    front(x+3,y+2,z+7,rect(0,0,12,10,1.6,graphite,ink,.4)+line("M2 2H10M2 4H10",steel,.55)),
-    tube([[x+3,y,z+5],[x+3,y,z+10],[x+12,y,z+10]],2.1,slate)
-  );
-}
-
-function controls(x,y,z) {
-  return join(
-    housing(x-2,y-5,z,5,10,8,1,dark),
-    tube([[x,y,z+6],[x-4,y,z+15]],1.75,slate),
-    top(x-4,y,z+15,line("M-4 0H4M0 0V5",graphite,1.1)+
-      disc(0,0,5.1,"none",ink,1.5)+disc(0,0,1.65,alloy,ink)),
-    tube([[x-5,y-10,z],[x-5,y-10,z+9],[x-3,y-10,z+13]],.95,silver),
-    at(x-3,y-10,z+13,disc(0,0,1.9,graphite,ink))
-  );
-}
-
-function canopy() {
-  return join(
-    // Rear roll cage with an unobstructed view of the steering column.
-    housing(-54,38,28,4,3.5,36,1,dark),
-    tube([[-53,39,61],[-30,39,61],[-25,39,57],[-25,39,30]],1.65,graphite),
-    tube([[-50,41,31],[-50,41,39],[-23,41,39],[-23,41,29]],1.3,yellow),
-    driverSeat(-49,16,29),
-    controls(-25,24,29),
-    housing(-55,6,28,4.5,4,36,1,dark),
-    tube([[-53,8,58],[-46,8,64]],2.6,graphite),
-    tube([[-49,5,29],[-49,5,40],[-47,5,42],[-40,5,42],[-40,5,29]],1.3,yellow),
-    tube([[-24,5,29],[-24,5,39],[-22,5,41],[-19,5,41],[-19,5,28]],1.35,yellow),
-    // Recessed underside and yellow canopy with a small amber beacon.
-    housing(-58,4,62,40,40,1.8,4,dark),
-    housing(-59,3,63.7,42,42,3.3,4.6,paint),
-    top(-54,8,67,rect(0,0,32,32,4,"none",paper,.64)),
-    beacon(-52,13,67)
-  );
-}
-
 function glassCab() {
   return join(
     housing(-57,6,28,38,36,5,3,paint),
@@ -210,7 +157,8 @@ function glassCab() {
   );
 }
 
-function singleDrum() {
+const drumRadius = 18;
+function roller() {
   return join(
     wheel(-72,34,12,17,true),
     housing(-95,7,13,72,34,10,4,dark),
@@ -222,64 +170,24 @@ function singleDrum() {
     housing(-29,11,13,12,26,10,1.5,dark),
     housing(-23,-1,13,5,50,11,1,paint),
     housing(-23,48,15,26,2,10,1,paint),
-    wheel(0,0,48,18),
-    '<g class="single">', yoke(0,-1,18,false), '</g>',
-    '<g class="cab">', scraper(), '</g>',
+    wheel(0,0,48,drumRadius),
+    scraper(),
     steps(-47,-1,22),
     hood(),
-    '<g class="single">', canopy(), '</g>',
-    '<g class="cab">', glassCab(), '</g>'
+    glassCab()
   );
 }
 
-function tandem() {
-  return join(
-    wheel(-60,0,40,15),
-    yoke(-60,-1,15,true),
-    housing(-46,3,11,32,34,11,2,dark),
-    housing(-48,2,21,36,36,5,2,paint),
-    housing(-76,0,29,31,40,2.2,3,dark),
-    housing(-75,1,31,30,38,10,5,paint),
-    side(-70,1,33,vents(10,3,2)),
-    top(-69,21,41,disc(0,0,4,graphite,ink)+disc(0,0,2.4,steel)),
-    wheel(0,0,40,15),
-    yoke(0,-1,15,false),
-    housing(-16,0,29.8,32,40,2,3,dark),
-    housing(-16,1,31.8,32,38,7.4,4.5,paint),
-    front(16,6,33,rect(0,0,28,4.2,1.7,graphite)+
-      rect(1,1,5,2.2,.7,paper)+rect(22,1,5,2.2,.7,paper)+line("M9 2H19",alloy,.6)),
-    top(-9,8,39.2,rect(0,0,19,24,3,yellow,alloy,.5)+disc(14,18,2.5,slate,ink)),
-    badge(6,1,38.4),
-    // Low entry and an open rollover bar distinguish the tandem silhouette.
-    steps(-38,-1,19),
-    tube([[-44,32,26],[-44,32,63],[-44,30,65],[-44,8,65],[-44,6,63],[-44,6,26]],3.25,graphite),
-    housing(-47,4,25,6,5,16,1,dark),
-    housing(-47,30,25,6,5,16,1,dark),
-    housing(-46,5,62.5,4,28,4,1,dark),
-    beacon(-44,10,66.5),
-    tube([[-41,37,26],[-41,37,37],[-38,37,39],[-23,37,39],[-21,37,37],[-21,37,26]],1.5,yellow),
-    driverSeat(-43,12,26),
-    controls(-17,20,26),
-    tube([[-42,3,26],[-42,3,36],[-40,3,38],[-35,3,38],[-33,3,36],[-33,3,26]],1.4,yellow),
-    tube([[-19,3,26],[-19,3,36],[-17,3,38],[-14,3,38],[-14,3,32]],1.4,yellow)
-  );
-}
-
-function model(name,width,art) {
-  // Centre both widths on the same track. All contact points keep their lateral
-  // offset from the edge of the asphalt throughout the 30-degree translation.
-  const x = 178, inset = (48-width)/2;
-  return g(`translate(${x+inset} ${n((x-inset)*k+88)})`, "\n"+art+"\n",` class="${name}"`);
-}
+// Keep the fixed placement on the 30° road separate from the animated translation.
+const x = 178;
 const art = join(
-  "<defs>"+drumFinish(18)+drumFinish(15)+"</defs>",
-  '<g class="roller" stroke="#2c2f2f" stroke-width=".68">',
-  model("tractor",48,singleDrum()),
-  model("tandem",40,tandem()),
+  "<defs>"+drumFinish(drumRadius)+"</defs>",
+  `<g class="roller" stroke="${ink}" stroke-width=".68">`,
+  g(`translate(${x} ${n(x*k+88)})`, "\n"+roller()+"\n"),
   "</g>"
 );
-const start = "<!-- Rollers: generated by scripts/build-road-rollers.mjs -->";
-const end = "<!-- End rollers -->";
+const start = "<!-- Roller: generated by scripts/build-road-rollers.mjs -->";
+const end = "<!-- End roller -->";
 if (!svg.includes(start) || !svg.includes(end)) throw new Error("Missing roller illustration markers");
 if (/NaN|undefined|Infinity/.test(art)) throw new Error("Invalid projection");
 await writeFile(source, svg.slice(0,svg.indexOf(start)+start.length)+"\n"+art+"\n"+svg.slice(svg.indexOf(end)));

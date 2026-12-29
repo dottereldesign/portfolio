@@ -351,7 +351,9 @@ test("the short About section keeps both paragraphs and aligns the road with the
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road$/);
   await expect(replay).toBeEnabled();
-  await expect(section.locator("select, ol")).toHaveCount(0);
+  await expect(section.locator("select, figcaption, ol")).toHaveCount(0);
+  await expect(section.getByRole("button")).toHaveCount(1);
+  await expect(image).toHaveAttribute("alt", /yellow enclosed-cab roller/);
   await image.evaluate(async img => {
     await img.decode();
     img.addEventListener("load", () => img.dataset.replays = String(Number(img.dataset.replays || 0) + 1));
@@ -363,7 +365,7 @@ test("the short About section keeps both paragraphs and aligns the road with the
   for (const width of [1920, 1440, 1025, 1024, 801, 800, 600, 390, 320]) {
     await resizeHero(page, width, 844);
     const text = await section.locator(".story__copy").boundingBox();
-    const art = await section.locator(".story__road").boundingBox();
+    const art = await section.locator("figure").boundingBox();
     const frameRight = await page.locator(".page-frame").evaluate(frame =>
       frame.getBoundingClientRect().right - parseFloat(getComputedStyle(frame).borderRightWidth));
     expect(frameRight - (art.x + art.width), "Road inset at " + width + "px").toBeCloseTo(8, 1);
@@ -377,72 +379,32 @@ test("the short About section keeps both paragraphs and aligns the road with the
   }
 });
 
-test("the short About picker compares rollers at rest and replays the selected roller", async ({ page }) => {
-  const figure = page.locator("#about-flashcards figure");
-  const image = figure.locator("img");
-  const previous = figure.getByRole("button", { name: "Previous roller" });
-  const next = figure.getByRole("button", { name: "Next roller" });
-  const replay = figure.getByRole("button", { name: "Replay road roller animation" });
-  const check = async (name, view) => {
-    await expect(figure.locator("[aria-live]")).toHaveText(name);
-    await expect(image).toHaveAttribute("src", `assets/story/pass-3.svg?v=rollers-${view}#${view}`);
-    await image.evaluate(img => img.decode());
-  };
-  for (const width of [1440, 320]) {
-    await page.setViewportSize({ width, height: 844 });
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/");
-    const height = await figure.evaluate(el => el.offsetHeight);
-    await figure.scrollIntoViewIfNeeded();
-    await check("01 / Single drum", "road");
-    await next.click();
-    await check("02 / Enclosed cab", "road-cab-still");
-    await image.click();
-    await check("02 / Enclosed cab", "road-cab");
-    await next.press("Enter");
-    await check("03 / Tandem", "road-tandem-still");
-    await replay.press("Space");
-    await check("03 / Tandem", "road-tandem");
-    await next.click();
-    await check("01 / Single drum", "road-still");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect(replay).toBeDisabled();
-    await previous.press("Space");
-    await check("03 / Tandem", "road-tandem-still");
-    await expect(replay).toBeDisabled();
-    expect(await figure.evaluate(el => el.offsetHeight)).toBe(height);
-  }
-});
-
 test("the short About road carries the landscape in before the sign, cones and roller", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/assets/story/pass-3.svg#road");
   const scene = page.locator(".scene");
-  for (const view of ["road", "road-cab", "road-tandem"]) {
-    const url = `/assets/story/pass-3.svg?v=rollers#${view}`;
-    await page.goto(url);
-    const timing = await scene.evaluate(el => el.getAnimations({ subtree: true }).map(({ animationName, effect }) => {
-      const { delay, duration } = effect.getTiming();
-      return { name: animationName, start: delay, end: delay + duration };
-    }));
-    const road = timing.find(track => track.name === "extend");
-    const drops = timing.filter(track => track.name === "land");
-    const roller = timing.find(track => track.name === "drive");
-    const wheels = timing.filter(track => track.name === "roll");
-    expect(wheels).toHaveLength(view === "road-tandem" ? 2 : 3);
-    for (const wheel of wheels) {
-      expect(wheel.start).toBe(roller.start);
-      expect(wheel.end).toBe(roller.end);
-    }
-    expect(drops).toHaveLength(4);
-    expect(Math.min(...drops.map(track => track.start))).toBeGreaterThanOrEqual(road.end);
-    expect(roller.start).toBeGreaterThanOrEqual(Math.max(...drops.map(track => track.end)));
-    const platform = scene.locator(".roadbed");
-    await expect(platform).toHaveCSS("animation-name", "extend");
-    expect(await platform.locator(".scenery").evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
-
-    await page.goto(url + "-still");
-    expect(await scene.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+  const timing = await scene.evaluate(el => el.getAnimations({ subtree: true }).map(({ animationName, effect }) => {
+    const { delay, duration } = effect.getTiming();
+    return { name: animationName, start: delay, end: delay + duration };
+  }));
+  const road = timing.find(track => track.name === "extend");
+  const drops = timing.filter(track => track.name === "land");
+  const roller = timing.find(track => track.name === "drive");
+  const wheels = timing.filter(track => track.name === "roll");
+  expect(wheels).toHaveLength(3);
+  for (const wheel of wheels) {
+    expect(wheel.start).toBe(roller.start);
+    expect(wheel.end).toBe(roller.end);
   }
+  expect(drops).toHaveLength(4);
+  expect(Math.min(...drops.map(track => track.start))).toBeGreaterThanOrEqual(road.end);
+  expect(roller.start).toBeGreaterThanOrEqual(Math.max(...drops.map(track => track.end)));
+  const platform = scene.locator(".roadbed");
+  await expect(platform).toHaveCSS("animation-name", "extend");
+  expect(await platform.locator(".scenery").evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+
+  await page.goto("/assets/story/pass-3.svg#road-still");
+  expect(await scene.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 });
 
 test("the story loads each scene on approach and cycles its illustrations independently", async ({ page }) => {
