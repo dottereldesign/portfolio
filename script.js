@@ -1,6 +1,6 @@
 import "./src/js/theme.js?v=charcoal";
 import "./src/js/navigation.js?v=dock-2";
-import "./src/js/section-reveals.js?v=flashcards";
+import "./src/js/section-reveals.js?v=early-links";
 import "./src/js/story.js?v=road-cab";
 import "./src/js/story-motion.js?v=measure-2";
 import "./src/js/footer-palette.js";
