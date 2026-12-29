@@ -111,17 +111,19 @@ function loadProjectImage(image) {
   image.removeAttribute("data-src");
 }
 
+// Wording previews are local by default. A numbered link opens one on Pages too.
+function wordingPicker(param, selector, load) {
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  if (new URLSearchParams(location.search).has(param)) load();
+  else if (local) whenVisible(document.querySelector(selector), load, "0px 0px 80px");
+}
+wordingPicker("flashcards", "#about-flashcards", () => import("./flashcards-preview.js"));
+
 function showWork() {
   if (!work || work.classList.contains("is-ready")) return;
   work.classList.add("is-ready");
 
   // Even on a tall screen, leave work previews out of the initial JW assembly.
-  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-  const preview = new URLSearchParams(location.search);
-  function wordingPicker(param, selector, load) {
-    if (preview.has(param)) load();
-    else if (local) whenVisible(work.querySelector(selector), load, "0px 0px 80px");
-  }
   wordingPicker("work", ".work-heading", () => import("./work-intro-preview.js"));
   wordingPicker("draft", "#first-draft", () => import("./first-draft-preview.js?v=shared-picker"));
 

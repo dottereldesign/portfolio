@@ -333,12 +333,12 @@ test("the work intro is static and the story leads into activity above the foote
 });
 
 test("the short About section keeps both paragraphs and aligns the road with the right frame", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?flashcards=1");
   const section = page.locator("#about-flashcards");
+  await expect(section.getByRole("combobox")).toHaveValue("1");
   await expect(section.locator("h2")).toHaveText("About me.");
-  await expect(section.locator("h3")).toHaveText("Flashcards on the job");
-  const original = page.locator("#about li:first-child .story__copy p:not(.story__chapter)");
-  await expect(section.locator("p")).toHaveText(await original.allTextContents());
+  await expect(section.getByRole("heading", { level: 3 })).toHaveText("Flashcards on the job");
+  await expect(section.locator("p:visible")).toHaveText([/70-hour weeks/, /Reefton/]);
   const image = section.locator("figure img");
   await expect(image).toHaveCount(0);
   const height = await section.evaluate(el => el.offsetHeight);
@@ -351,8 +351,8 @@ test("the short About section keeps both paragraphs and aligns the road with the
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road$/);
   await expect(replay).toBeEnabled();
-  await expect(section.locator("select, figcaption, ol")).toHaveCount(0);
-  await expect(section.getByRole("button")).toHaveCount(1);
+  await expect(section.locator("figure select, figcaption, ol")).toHaveCount(0);
+  await expect(section.locator("figure").getByRole("button")).toHaveCount(1);
   await expect(image).toHaveAttribute("alt", /yellow enclosed-cab roller/);
   await image.evaluate(async img => {
     await img.decode();
@@ -377,6 +377,49 @@ test("the short About section keeps both paragraphs and aligns the road with the
       expect(art.y).toBeGreaterThan(text.y + text.height);
     }
   }
+});
+
+test("the short About wording picker compares ten drafts without moving or restarting the roller", async ({ page }) => {
+  await page.goto("/?work=2");
+  const section = page.locator("#about-flashcards");
+  const versions = section.getByRole("combobox", { name: "Flashcards version" });
+  const next = section.getByRole("button", { name: "Next Flashcards version" });
+  const previous = section.getByRole("button", { name: "Previous Flashcards version" });
+  const illustration = section.locator("figure");
+  const original = await page.locator("#about li:first-child .story__copy").innerText();
+  await section.scrollIntoViewIfNeeded();
+  await expect(versions).toHaveValue("1");
+  await expect(versions.locator("option")).toHaveCount(10);
+  await illustration.locator("img").evaluate(async img => {
+    await img.decode();
+    img.addEventListener("load", () => img.dataset.replayed = "true");
+  });
+  for (const width of [1250, 320]) {
+    await resizeHero(page, width, 900);
+    const top = await illustration.evaluate(el => el.offsetTop);
+    const drafts = new Set();
+    for (let i = 1; i <= 10; ++i) {
+      await expect(versions).toHaveValue(String(i));
+      await expect(section.getByRole("heading", { level: 3 })).toHaveCount(1);
+      await expect(section.locator("#flashcards-title")).toBeVisible();
+      const paragraphs = section.locator("p:visible");
+      await expect(paragraphs).toHaveCount(2);
+      drafts.add((await paragraphs.allTextContents()).join(" "));
+      expect(await illustration.evaluate(el => el.offsetTop)).toBe(top);
+      await next.click();
+    }
+    expect(drafts.size).toBe(10);
+    await expect(versions).toHaveValue("1");
+  }
+  await previous.press("Enter");
+  await expect(versions).toHaveValue("10");
+  await versions.selectOption("5");
+  await expect(page).toHaveURL(/\?work=2&flashcards=5#about-flashcards$/);
+  await expect(illustration.locator("img")).not.toHaveAttribute("data-replayed", "true");
+  await expect(page.locator("#about li:first-child .story__copy")).toHaveText(original, { useInnerText: true });
+  await page.reload();
+  await expect(versions).toHaveValue("5");
+  await expect(section.locator("#flashcards-title")).toHaveText("The back of the card");
 });
 
 test("the short About road carries the landscape in before the sign, cones and roller", async ({ page }) => {

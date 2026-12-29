@@ -47,6 +47,23 @@
   margin-right: calc(-1 * var(--road-offset));
 }
 .story__feature .story__copy { justify-self: center; }
+.story__feature .draft-picker {
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+.story__feature .draft-picker :is(button, select) {
+  height: 2.75rem;
+  touch-action: manipulation;
+}
+.story__feature .draft-picker button { width: 2.75rem; }
+.story__feature .draft-picker select { min-width: 0; font-size: 0.875rem; }
+/* The tallest draft sets the height so comparing versions never moves the roller. */
+.draft-picker:not([hidden]) + .story__wording {
+  display: grid;
+  touch-action: pan-y pinch-zoom;
+}
+.story__wording > div { grid-area: 1 / 1; }
+.story__wording > [inert] { visibility: hidden; }
 .story__feature figure {
   position: relative;
   justify-self: end;
