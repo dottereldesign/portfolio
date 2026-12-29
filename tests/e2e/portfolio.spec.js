@@ -377,9 +377,9 @@ test("the short About section keeps both paragraphs and aligns the road with the
   }
 });
 
-test("the short About landscape stays in place through the road, drops and drive", async ({ page }) => {
+test("the short About road carries the landscape in before the sign, cones and roller", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/assets/story/pass-3.svg?v=entry#road");
+  await page.goto("/assets/story/pass-3.svg?v=platform#road");
   const scene = page.locator(".scene");
   const timing = await scene.evaluate(el => el.getAnimations({ subtree: true }).map(({ animationName, effect }) => {
     const { delay, duration } = effect.getTiming();
@@ -391,7 +391,9 @@ test("the short About landscape stays in place through the road, drops and drive
   expect(drops).toHaveLength(4);
   expect(Math.min(...drops.map(track => track.start))).toBeGreaterThanOrEqual(road.end);
   expect(roller.start).toBeGreaterThanOrEqual(Math.max(...drops.map(track => track.end)));
-  expect(await scene.locator(".scenery").evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+  const platform = scene.locator(".roadbed");
+  await expect(platform).toHaveCSS("animation-name", "extend");
+  expect(await platform.locator(".scenery").evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 });
 
 test("the story loads each scene on approach and cycles its illustrations independently", async ({ page }) => {

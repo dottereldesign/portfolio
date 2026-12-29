@@ -39,15 +39,15 @@ function mountRoad(figure) {
   const replay = figure.querySelector(".story__road-replay");
   const image = template.content.querySelector("img").cloneNode();
   const { scene, illustration } = figure.dataset;
-  const src = `assets/story/${scene}-${illustration}.svg?v=entry`;
+  const src = `assets/story/${scene}-${illustration}.svg?v=platform`;
   image.alt = illustrations[scene][illustration - 1];
   replay.append(image);
-  replay.hidden = false;
 
   let observer;
   // Reassigning the same SVG restarts its animation without a cache-busting request.
   function play() {
     observer?.disconnect();
+    replay.hidden = false;
     replay.disabled = motion.matches;
     image.src = src + (motion.matches ? "#road-still" : "#road");
   }
@@ -56,8 +56,7 @@ function mountRoad(figure) {
   motion.addEventListener("change", play);
   if (motion.matches || !("IntersectionObserver" in window)) return play();
 
-  // Keep the landscape in view while the rest of the illustration scrolls into frame.
-  image.src = src + "#landscape";
+  // Wait until enough of the platform is in view to see the entrance.
   const threshold = Math.min(0.4, window.innerHeight / (2 * figure.offsetHeight));
   observer = new IntersectionObserver(([entry]) => {
     if (entry.intersectionRatio >= threshold) play();

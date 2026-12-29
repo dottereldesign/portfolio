@@ -3,12 +3,9 @@
 <!-- Only the standalone story has an approach from the right edge. -->
 <view id="road" viewBox="18 -54 342 308"/>
 <view id="road-still" viewBox="18 -54 342 308"/>
-<view id="landscape" viewBox="18 -54 342 308"/>
 <style>
 .approach, .hub { display: none }
 view:target ~ .scene .approach, view:target ~ .scene .hub { display: inline }
-view:target ~ .scene .roadbed { clip-path: url(#lane) }
-#landscape:target ~ .scene > :is(.roadbed, .drop, .roller) { display: none }
 svg:target *, #road-still:target ~ .scene * { animation: none !important }
 @media (prefers-reduced-motion:no-preference) {
 .roller{animation:pave 4.5s ease-in-out both}
@@ -16,7 +13,7 @@ svg:target *, #road-still:target ~ .scene * { animation: none !important }
 @keyframes pave{0%{transform:translate(-16px,-9.24px)}58%,66%{transform:translate(12px,6.93px)}100%{transform:translate(0,0)}}
 @keyframes turn{0%{transform:rotate(-52deg)}58%,66%{transform:rotate(39deg)}100%{transform:rotate(0)}}
 
-/* Local +X runs down the 30 degree diagonal after the scene is mirrored. */
+/* The roller follows the road's 30 degree diagonal after the scene is mirrored. */
 #road:target ~ .scene { --travel: 1850ms 1580ms cubic-bezier(.32,.21,.32,1) both }
 #road:target ~ .scene .roadbed { animation: extend 740ms cubic-bezier(.29,.46,.24,1) both }
 #road:target ~ .scene .drop { animation: land 480ms var(--delay) both }
@@ -28,7 +25,8 @@ svg:target *, #road-still:target ~ .scene * { animation: none !important }
 .spin { --turn: -783.04deg }
 .hub { --turn: -829.11deg }
 @keyframes extend {
-  from { transform: translate(-344px,-198.61px) }
+  /* Bring the platform in at a shallow angle so the peaks clear the top edge. */
+  from { transform: translate(-344px,-120px) }
   to { transform: translate(0,0) }
 }
 @keyframes land {
@@ -51,7 +49,6 @@ svg:target *, #road-still:target ~ .scene * { animation: none !important }
 }
 </style>
 <defs>
-<clipPath id="lane"><path d="M-4 3.6 290.7 173.8V260H-4Z"/></clipPath>
 <g id="fir"><path fill="#a8a8a8" d="M-2 0v-12h4V0q-2 2-4 0Z"/>
 <path fill="#d6d6d6" d="M0-50 7-31l-3-1 6 13-4-2 7 12L0-4-13-9l7-12-4 2 6-13-3 1Z"/>
 <path fill="#757673" d="M0-50 7-31l-3-1 6 13-4-2 7 12L0-4v-9l-5-2 5 1v-9l-3-2 3 1Z" stroke-width=".8"/></g>
@@ -60,14 +57,7 @@ svg:target *, #road-still:target ~ .scene * { animation: none !important }
 <path fill="#ff833e" d="M-5 0-1.5-17q1.5-1 3 0L5 0q-5 4-10 0Z"/><path fill="#fffef9" stroke-width=".7" d="M-4-5q4 2.5 8 0l-1-4q-3 2-6 0Z"/></g>
 </defs>
 <g class="scene" transform="translate(360 0) scale(-1 1)">
-<!-- The mountain side of the platform stays put as the roadway slides alongside it. -->
-<g class="approach">
-  <path fill="#d6d6d6" d="M130 84.9 290 177.3 290 188.3 130 95.9Z"/>
-  <path fill="#a8a8a8" d="M340 159.4 290 188.3 290 177.3 340 148.4Z"/>
-  <path fill="#fffef9" d="M130 84.9 180 56 340 148.4 290 177.3Z"/>
-  <path stroke-width=".8" d="M290 182.3 340 153.4"/>
-  <path stroke-width=".75" d="M329 156.4l-4 2.3m-8 1.5l-1 .6M304 170.8l-4 2.3m-8 1.5l-1 .6"/>
-</g>
+<!-- The road, shoulder and scenery travel on a single platform. -->
 <g class="roadbed">
 <path fill="#d6d6d6" d="M20 159.4 180 251.8 180 240.8 20 148.4Z"/>
 <path fill="#a8a8a8" d="M340 159.4 180 251.8 180 240.8 340 148.4Z"/>
@@ -162,7 +152,6 @@ svg:target *, #road-still:target ~ .scene * { animation: none !important }
 <g transform="translate(176 199.2)">
 <path stroke-width="0.7" stroke="#d6d6d6" d="M0 0l4-3m7-2 6-4M9 4l4-2m10-9 5-3"/>
 </g>
-</g>
 <g class="scenery">
 <path fill="#d6d6d6" d="M124 96 134 61 151 47 161 41 184 16 208 50 216 54 236 89 196 103 153 102Z"/>
 <path fill="#a8a8a8" d="M184 16 208 50 216 54 236 89 201 76 190 51 182 43Z"/>
@@ -187,6 +176,7 @@ svg:target *, #road-still:target ~ .scene * { animation: none !important }
 <path fill="#d6d6d6" d="M-7 0-4-6 1-8 7-4 8 0 0 3Z"/>
 <path fill="#fffef9" stroke-width="0.9" d="M-7 0-4-6 1-8 7-4 0-3Z"/>
 <path fill="#a8a8a8" stroke-width="0.9" d="M0-3 7-4 8 0 0 3Z"/>
+</g>
 </g>
 </g>
 <g class="drop" style="--delay: 740ms">
