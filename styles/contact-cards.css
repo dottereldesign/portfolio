@@ -1,19 +1,31 @@
 .contact-cards {
   --paper: #fffef9;
+  --card-inset: clamp(0.625rem, 3.5vw, 4rem);
   grid-area: 3 / 2;
   container: contacts / inline-size;
   /* Education contributes the second gap below the links. */
-  margin: calc(2 * var(--section-gap)) clamp(0.625rem, 3.5vw, 4rem) var(--section-gap);
+  margin: calc(2 * var(--section-gap)) var(--card-inset) var(--section-gap);
   scroll-margin-top: calc(var(--site-header-height) + 2rem);
 }
 @media (max-width: 1024px) {
   .contact-cards { grid-column: 1 / -1; }
 }
 .contact-cards__grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
 }
+/* Reach the frame while keeping each divider halfway across the existing gap. */
+.contact-cards__grid::before,
+.contact-cards__grid::after {
+  content: "";
+  position: absolute;
+  inset-inline: calc(-1 * var(--card-inset));
+  border-top: 1px solid var(--hero-frame-line);
+}
+.contact-cards__grid::before { top: calc(-1 * var(--section-gap)); }
+.contact-cards__grid::after { top: calc(100% + var(--section-gap)); }
 @container contacts (width < 43rem) {
   .contact-cards__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
