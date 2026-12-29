@@ -1,4 +1,4 @@
-const intro = { duration: 3200, turn: 0.1, desk: 0.5, contacts: 0.6 };
+const intro = { duration: 3200, turn: 0.1, desk: 0.5, chair: 0.745 };
 const range = (t, start, end) => Math.max(0, Math.min(1, (t - start) / (end - start)));
 const ease = (p) => p * p * (3 - 2 * p);
 // A short, damped rebound as rigid parts meet.
@@ -190,7 +190,7 @@ function assembly(parts) {
     arrive(keyboard, 0.65, 0.84, 0, -125),
     arrive(mouse, 0.69, 0.88, 0, -125),
     arrive(moogle, 0.72, 0.94, 0, -90),
-    arrive(chair, 0.745, 0.97, -90, 90 / Math.sqrt(3), () => performance.mark("jw:chair:end")),
+    arrive(chair, intro.chair, 0.97, -90, 90 / Math.sqrt(3), () => performance.mark("jw:chair:end")),
   ];
 }
 
@@ -299,7 +299,7 @@ async function initWorkstation(stage) {
     play(intro.duration, reduce, elapsed => {
       const progress = elapsed / intro.duration;
       for (const paint of tracks) paint(progress);
-      if (!contactsReady && progress >= intro.contacts) {
+      if (!contactsReady && progress >= intro.chair) {
         contactsReady = true;
         stage.classList.add("contacts-ready");
       }
