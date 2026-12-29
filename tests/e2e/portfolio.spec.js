@@ -91,6 +91,10 @@ test("six project cards show only screenshots and titles in two or three columns
   const images = cards.locator("img[src]");
   await expect(images).toHaveCount(6);
   await images.evaluateAll(items => Promise.all(items.map(img => img.decode())));
+  // Keep the dark loading fill out of the rounded edges once the images appear.
+  const visuals = cards.locator(".project-card__visual--image");
+  await expect.poll(() => visuals.evaluateAll(items => items.map(el => getComputedStyle(el).backgroundColor)))
+    .toEqual(Array(6).fill("rgba(0, 0, 0, 0)"));
   await page.evaluate(() => document.fonts.ready);
 
   for (const [width, columns] of [[1440, 3], [600, 2], [390, 2], [320, 2]]) {
