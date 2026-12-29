@@ -4,7 +4,7 @@
   --secondary: #424548;
   container: study / inline-size;
   position: relative;
-  grid-area: 3 / 2;
+  grid-area: 4 / 2;
   margin-top: var(--section-gap);
   scroll-margin-top: calc(var(--site-header-height) + var(--section-gap) + 0.75rem);
   color: var(--text);

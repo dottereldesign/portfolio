@@ -1,8 +1,8 @@
 .contact-cards {
   --paper: #fffef9;
-  grid-area: 4 / 2;
+  grid-area: 3 / 2;
   container: contacts / inline-size;
-  /* The work divider already contributes one section gap below the links. */
+  /* Education contributes the second gap below the links. */
   margin: calc(2 * var(--section-gap)) clamp(0.625rem, 3.5vw, 4rem) var(--section-gap);
   scroll-margin-top: calc(var(--site-header-height) + 2rem);
 }

@@ -24,7 +24,7 @@ test("the footer opens the current recording with motion, sanitised logs and a m
   await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
   await page.waitForFunction(() => performance.getEntriesByName("jw:assembly:end").length > 0);
   expect(projects).toHaveLength(0);
-  await page.locator("#connect").evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+  await page.locator("#education").evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
   await page.waitForFunction(() => ["frame", "assembly", "study", "contacts"].every(id =>
     performance.getEntriesByName("jw:" + id + ":end").length > 0));
   await page.evaluate(() => console.warn("Diagnostic check https://example.test/?private=hiddenValue"));

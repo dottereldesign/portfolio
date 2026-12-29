@@ -133,12 +133,20 @@ function track(start, end, paint) {
   };
 }
 
-function arrive(el, start, end, x, y) {
+function arrive(el, start, end, x, y, onSettled) {
   const offset = translation(el);
+  const distance = Math.hypot(x, y);
+  let settled = false;
   return track(start, end, (p, last) => {
+    if (settled) return;
     const remaining = 1 - seat(p);
-    offset.setTranslate(x * remaining, y * remaining);
+    // The spring crosses zero during the initial slide. Wait for the rebound
+    // to finish, then snap the last fraction of a unit to the resting pose.
+    settled = !!onSettled && p > .5 && Math.abs(remaining) * distance < .25;
+    if (settled) offset.setTranslate(0, 0);
+    else offset.setTranslate(x * remaining, y * remaining);
     if (last === undefined || last < 0.24) fade(el, ease(range(p, 0, 0.24)));
+    if (settled) onSettled();
   });
 }
 
@@ -166,7 +174,7 @@ function boot({ acer, spinner, wallpaper, veil, login }) {
   };
 }
 
-function assembly(parts) {
+function assembly(parts, onChairSettled) {
   const { monitor, tower, keys, moogle, chair } = parts;
   // Wrap the peripherals so the arrival leaves their isometric transforms intact.
   const [board, pad, pointer] = keys.children;
@@ -182,7 +190,7 @@ function assembly(parts) {
     arrive(keyboard, 0.65, 0.84, 0, -125),
     arrive(mouse, 0.69, 0.88, 0, -125),
     arrive(moogle, 0.72, 0.94, 0, -90),
-    arrive(chair, 0.745, 0.97, -90, 90 / Math.sqrt(3)),
+    arrive(chair, 0.745, 0.97, -90, 90 / Math.sqrt(3), onChairSettled),
   ];
 }
 
@@ -270,7 +278,10 @@ async function initWorkstation(stage) {
     const parts = prepare(svg);
     const skipIntro = reduce.matches || !svg.animate || (location.hash && location.hash !== "#top");
     // Swap the inline mark for a matching first pose in one paint.
-    const tracks = skipIntro ? [] : assembly(parts);
+    const tracks = skipIntro ? [] : assembly(parts, () => {
+      performance.mark("jw:chair:end");
+      stage.classList.add("chair-settled");
+    });
     if (!skipIntro) {
       for (const paint of tracks) paint(0);
       svg.classList.add("hero__motion");

@@ -287,20 +287,17 @@ test("the work intro is static and the story leads into activity above the foote
     await checkIntro();
     const gaps = await intro.evaluate(el => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
-      const contacts = box("#connect");
       const divider = box("#work").top;
       const note = box(".work-heading__note");
       const feature = Math.min(box(".featured-product__logo").top, box(".featured-product__copy").top);
       return {
-        aboveContacts: contacts.top - box("#education").bottom,
-        belowContacts: divider - contacts.bottom,
+        aboveDivider: divider - box("#education").bottom,
         belowDivider: el.getBoundingClientRect().top - divider,
         aboveNote: note.top - box(".work-heading h2").bottom,
         belowNote: feature - note.bottom,
       };
     });
-    expect(Math.abs(gaps.aboveContacts - gaps.belowContacts)).toBeLessThanOrEqual(1);
-    expect(Math.abs(gaps.belowContacts - 2 * gaps.belowDivider)).toBeLessThanOrEqual(1);
+    expect(Math.abs(gaps.aboveDivider - gaps.belowDivider)).toBeLessThanOrEqual(1);
     expect(Math.abs(gaps.belowNote - gaps.aboveNote)).toBeLessThanOrEqual(1);
     const last = await page.locator(".project-card").last().boundingBox();
     const footer = await page.locator(".site-footer").boundingBox();
@@ -578,6 +575,7 @@ test("the inline JW matches the first frame even when the desk loads slowly", as
 });
 
 test("the static desk is available if the motion module or the SVG fetch fails", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   for (const failed of ["script", "fetch"]) {
     await page.route("**/*", route => {
       const req = route.request();
@@ -589,6 +587,7 @@ test("the static desk is available if the motion module or the SVG fetch fails",
     const desk = page.locator(".hero__mark");
     await expect(desk).toBeVisible();
     await desk.evaluate(img => img.decode());
+    await expect(page.locator("#connect nav")).toHaveCSS("opacity", "1");
     await expect(page.locator(".hero__power, .hero__moogle").filter({ visible: true })).toHaveCount(0);
     await page.unroute("**/*");
   }
@@ -930,7 +929,7 @@ test("the Inter case study heading fits its column on tablets and phones", async
   }
 });
 
-test("education pins fit with double spacing before the contact links and stay visible with reduced motion", async ({ page }) => {
+test("education pins fit with double spacing after the contact links and stay visible with reduced motion", async ({ page }) => {
   await page.goto("/");
   const study = page.locator(".hero__study");
   await expect(study.locator("button, select")).toHaveCount(0);
@@ -949,8 +948,8 @@ test("education pins fit with double spacing before the contact links and stay v
       const grid = section.querySelector(".hero__study-grid").getBoundingClientRect();
       const labels = section.querySelectorAll(".hero__study-item :is(p, h2)");
       return {
-        above: grid.top - document.querySelector(".hero__content").getBoundingClientRect().bottom,
-        below: document.querySelector("#connect").getBoundingClientRect().top - grid.bottom,
+        above: grid.top - document.querySelector("#connect").getBoundingClientRect().bottom,
+        below: document.querySelector("#work").getBoundingClientRect().top - grid.bottom,
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         labelsFit: [...labels].every(label => {
           const box = label.getBoundingClientRect();
@@ -962,7 +961,7 @@ test("education pins fit with double spacing before the contact links and stay v
     });
     const context = `${width}px in ${theme} mode`;
     expect(layout.above, context).toBeGreaterThan(0);
-    expect(Math.abs(2 * layout.above - layout.below), context).toBeLessThanOrEqual(1);
+    expect(Math.abs(layout.above - 2 * layout.below), context).toBeLessThanOrEqual(1);
     expect(layout.overflow, context).toBeLessThanOrEqual(0);
     expect(layout.labelsFit, context).toBe(true);
   }

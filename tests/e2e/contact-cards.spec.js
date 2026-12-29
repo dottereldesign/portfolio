@@ -30,10 +30,19 @@ test("old card links keep the static ribbon on desktop and mobile with reduced m
     await page.goto("/?cards=3#connect");
     await expect(nav).toBeInViewport();
     await page.evaluate(() => document.fonts.ready);
-    expect(await nav.evaluate(el =>
-      document.querySelector("#education").getBoundingClientRect().bottom <= el.getBoundingClientRect().top
-      && el.getBoundingClientRect().bottom <= document.querySelector("#work").getBoundingClientRect().top
-    )).toBe(true);
+    await expect(page.locator(".hero__content + #connect + #education")).toHaveCount(1);
+    const gaps = await nav.evaluate(el => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      const { top, bottom } = el.getBoundingClientRect();
+      return {
+        before: top - box(".hero__content").bottom,
+        after: box("#education").top - bottom,
+        section: box("#work").top - box("#education").bottom,
+      };
+    });
+    expect(gaps.section).toBeGreaterThan(0);
+    expect(Math.abs(gaps.before - 2 * gaps.section)).toBeLessThanOrEqual(1);
+    expect(Math.abs(gaps.after - 2 * gaps.section)).toBeLessThanOrEqual(1);
     await expect(page.locator('#connect [aria-label="Card style"]')).toHaveCount(0);
     await expect(page.locator("#connect select, #connect button")).toHaveCount(0);
     const [github, linkedin, cv, email] = await destinations(page.locator("#quick-links-menu a"));
@@ -43,14 +52,26 @@ test("old card links keep the static ribbon on desktop and mobile with reduced m
   }
 });
 
-test("tall screens require more scrolling for links than for education", async ({ page }) => {
+test("a direct contact link skips the assembly and shows the ribbon immediately", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#connect");
+  const nav = page.locator("#connect nav");
+  await expect(nav).toBeInViewport();
+  await expect(nav).toHaveCSS("opacity", "1");
+  await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
+  expect(await page.evaluate(() => performance.getEntriesByType("mark")
+    .filter(mark => /^jw:(assembly|contacts):start$/.test(mark.name)))).toHaveLength(0);
+});
+
+test("tall screens show contacts when the chair settles while education and work wait for scroll", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 1650 });
   const requests = [];
   const projects = [];
   page.on("request", req => {
     if (req.url().includes("/assets/projects/")) projects.push(req.url());
     const name = new URL(req.url()).pathname.split("/").pop();
-    if (["contact-cards.js", "milestones.js"].includes(name)) requests.push(name);
+    if (name === "milestones.js") requests.push(name);
   });
   await page.goto("/");
   const work = page.locator("#work");
@@ -58,21 +79,28 @@ test("tall screens require more scrolling for links than for education", async (
   await expect(work).toHaveCSS("opacity", "0");
   const top = () => work.evaluate(el => el.getBoundingClientRect().top + scrollY);
   const before = await top();
-  const groups = [page.locator(".hero__study-grid"), page.locator("#connect nav")];
-  for (const group of groups) {
-    await expect(group).toBeInViewport({ ratio: 1 });
-    await expect(group).toHaveCSS("opacity", "0");
-  }
+  const study = page.locator(".hero__study-grid");
+  const nav = page.locator("#connect nav");
+  await page.waitForFunction(() => performance.getEntriesByName("jw:contacts:end").length > 0);
+  const timing = await page.evaluate(() => ({
+    scrolled: scrollY,
+    gap: performance.getEntriesByName("jw:contacts:start")[0].startTime
+      - performance.getEntriesByName("jw:chair:end")[0].startTime,
+  }));
+  expect(timing.scrolled).toBe(0);
+  expect(timing.gap).toBeGreaterThanOrEqual(0);
+  expect(timing.gap).toBeLessThan(50);
+  await expect(nav).toBeInViewport({ ratio: 1 });
+  await expect(nav).toHaveCSS("opacity", "1");
+  await expect(study).toBeInViewport({ ratio: 1 });
+  await expect(study).toHaveCSS("opacity", "0");
   expect(requests).toEqual([]);
   await page.mouse.wheel(0, 40);
-  await expect(groups[0]).toHaveCSS("opacity", "1");
+  await expect(study).toHaveCSS("opacity", "1");
   await page.waitForFunction(() => performance.getEntriesByName("jw:study:end").length > 0);
-  await expect(groups[1]).toHaveCSS("opacity", "0");
   await expect(work).toHaveCSS("opacity", "0");
   expect(requests).toEqual(["milestones.js"]);
   await page.mouse.wheel(0, 240);
-  for (const group of groups) await expect(group).toHaveCSS("opacity", "1");
-  expect(requests.sort()).toEqual(["contact-cards.js", "milestones.js"]);
   await expect(work).toHaveCSS("opacity", "0");
   expect(projects).toEqual([]);
   await page.mouse.wheel(0, 140);
@@ -81,31 +109,52 @@ test("tall screens require more scrolling for links than for education", async (
   await expect.poll(() => projects.length).toBeGreaterThan(0);
   expect(await top()).toBeCloseTo(before, 0);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-  for (const group of groups) await expect(group).toHaveCSS("opacity", "1");
+  for (const group of [nav, study]) await expect(group).toHaveCSS("opacity", "1");
+  expect(await page.evaluate(() => performance.getEntriesByName("jw:contacts:start").length)).toBe(1);
   await expect(work).toHaveCSS("opacity", "1");
 });
 
-test("one large scroll past the threshold still separates both visible entrances", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1650 });
+async function openDuringAssembly(page) {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 60_000);
   await page.goto("/");
+  await expect(page.locator(".hero__stage")).toHaveClass(/is-playing/);
+  await page.clock.fastForward(20);
+}
+
+test("one large scroll during the JW assembly cannot start the contacts early", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1650 });
+  await openDuringAssembly(page);
   await page.evaluate(() => scrollTo({ top: 320, behavior: "instant" }));
+  const chairOffset = () => page.locator('.hero__stage [data-part="chair"]').evaluate(el => {
+    const { e, f } = el.transform.baseVal.getItem(0).matrix;
+    return Math.hypot(e, f);
+  });
+  await page.clock.fastForward(2850);
+  expect(await chairOffset()).toBeGreaterThan(0);
+  await expect(page.locator("#connect nav")).toHaveCSS("opacity", "0");
+  await page.clock.fastForward(100);
+  expect(await chairOffset()).toBe(0);
+  await expect(page.locator(".hero__stage")).toHaveClass(/is-playing/);
   await expect(page.locator("#connect nav")).toHaveCSS("opacity", "1");
-  const marks = await page.evaluate(() => performance.getEntriesByType("mark")
-    .map(entry => entry.name).filter(name => /^jw:(study|contacts):/.test(name)));
-  expect(marks.slice(0, 3)).toEqual(["jw:study:start", "jw:study:end", "jw:contacts:start"]);
+  await page.clock.fastForward(300);
+  await expect(page.locator(".hero__stage")).not.toHaveClass(/is-playing/);
 });
 
 test("keyboard focus reveals the contact links without a scroll", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1650 });
-  await page.goto("/");
+  await openDuringAssembly(page);
   const nav = page.locator("#connect nav");
   await expect(nav).toHaveCSS("opacity", "0");
   await nav.locator("a").first().focus();
   await expect(nav).toHaveCSS("opacity", "1");
+  await page.clock.fastForward(3250);
+  await expect(page.locator(".hero__stage")).not.toHaveClass(/is-playing/);
   // The focus indicator moves the arrow. The Thread reveal must stay off.
   expect(await nav.evaluate(el => el.getAnimations({ subtree: true })
     .every(animation => animation.transitionProperty === "translate"))).toBe(true);
-  expect(await page.evaluate(() => performance.getEntriesByName("jw:contacts:start").length)).toBe(0);
   const work = page.locator("#work");
   await expect(work).toHaveCSS("opacity", "0");
   await work.locator("a").first().evaluate(el => el.focus({ preventScroll: true }));
@@ -114,7 +163,7 @@ test("keyboard focus reveals the contact links without a scroll", async ({ page 
 });
 
 for (const [width, columns] of [[1366, 4], [390, 2]]) {
-  test("Thread draws the contact ribbon once on scroll at " + width + "px", async ({ page }) => {
+  test("Thread draws the offscreen contact ribbon once when the chair settles at " + width + "px", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width, height: 420 });
     await page.goto("/?ribbon=7");
@@ -122,10 +171,8 @@ for (const [width, columns] of [[1366, 4], [390, 2]]) {
     const reveal = () => nav.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
     await expect(page.locator("#connect button, #connect select")).toHaveCount(0);
     await expect(nav).not.toBeInViewport();
-    await expect(nav).toHaveCSS("opacity", "0");
-    expect(await nav.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
-    await reveal();
-    await expect(nav).toHaveCSS("opacity", "1");
+    // Read the short-lived keyframes as soon as the start mark is recorded.
+    await page.waitForFunction(() => performance.getEntriesByName("jw:contacts:start").length > 0);
     const segments = await nav.locator("a").evaluateAll(links => links.map(link => {
       const [line] = link.getAnimations();
       const [label] = link.querySelector("span").getAnimations();
@@ -140,12 +187,15 @@ for (const [width, columns] of [[1366, 4], [390, 2]]) {
       expect(segment.label).toBeGreaterThan(segment.opening);
       expect(segment.arrow).toBeGreaterThan(segment.label);
     }
-    await nav.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
+    await page.waitForFunction(() => performance.getEntriesByName("jw:contacts:end").length > 0);
+    await expect(nav).not.toBeInViewport();
+    await reveal();
     await checkRibbon(nav, columns);
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await expect(nav).not.toBeInViewport();
     await reveal();
     await expect(nav).toBeInViewport();
     expect(await nav.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+    expect(await page.evaluate(() => performance.getEntriesByName("jw:contacts:start").length)).toBe(1);
   });
 }

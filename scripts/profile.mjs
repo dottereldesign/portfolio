@@ -117,15 +117,21 @@ async function run(browser) {
     if (!await page.locator(".hero__stage").count()) return page.waitForTimeout(3500);
     await page.waitForFunction(() => performance.getEntriesByName("jw:assembly:end").length, null, { polling: 100 });
   }, 120);
-  const load = await page.evaluate(() => ({
-    loadMs: performance.getEntriesByType("navigation")[0].loadEventEnd,
-    fcpMs: performance.getEntriesByName("first-contentful-paint")[0]?.startTime,
-    earlyLcpMs: window.profileStats.lcp, initialCls: window.profileStats.cls,
-  }));
+  const load = await page.evaluate(() => {
+    const chair = performance.getEntriesByName("jw:chair:end")[0];
+    const contacts = performance.getEntriesByName("jw:contacts:start")[0];
+    return {
+      loadMs: performance.getEntriesByType("navigation")[0].loadEventEnd,
+      fcpMs: performance.getEntriesByName("first-contentful-paint")[0]?.startTime,
+      earlyLcpMs: window.profileStats.lcp, initialCls: window.profileStats.cls,
+      ...(chair && contacts ? { chairToContactsMs: contacts.startTime - chair.startTime } : {}),
+    };
+  });
   phases.load = { ...load, requests, bytes, deskRequests, revealModules, externalBlocked: external };
   await phase("educationAndLinks", async () => {
     if (!await page.locator("#connect").count()) return;
-    await page.locator("#connect").evaluate(el => el.scrollIntoView({ behavior: "smooth", block: "center" }));
+    // Centre the later row, including on older checkouts with the opposite order.
+    await page.locator("#connect, #education").last().evaluate(el => el.scrollIntoView({ behavior: "smooth", block: "center" }));
     // Older checkouts predate the timing marks for these two rows.
     if (!await page.locator("html.scroll-reveals").count()) return page.waitForTimeout(2500);
     await page.waitForFunction(() => ["study", "contacts"].every(id =>

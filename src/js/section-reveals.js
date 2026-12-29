@@ -15,8 +15,6 @@ whenVisible(codex, () => codex.classList.add("is-reveal-active"), "0px 0px -12% 
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const contacts = document.querySelector("#connect nav");
-// Tabbing to a link should never have to wait for scrolling or a module.
-contacts?.addEventListener("focusin", () => contacts.classList.add("is-ready"), { once: true });
 
 async function revealGrid(grid, id, load) {
   if (grid.classList.contains("is-ready")) return;
@@ -41,8 +39,34 @@ async function revealGrid(grid, id, load) {
   }
 }
 
-// A tall viewport may already include the pins, links and work heading.
-// Give each its own scroll point without adding empty space to the hero.
+function revealContactsAfterDesk() {
+  const stage = document.querySelector(".hero__stage");
+  const show = () => contacts.classList.add("is-ready");
+  if (!stage || reduced.matches || !contacts.animate || (location.hash && location.hash !== "#top")
+      || document.documentElement.classList.contains("static-desk")) return show();
+
+  // Load Thread during assembly so its first stroke can start in the same
+  // frame as the chair settles. Keyboard focus always bypasses the wait.
+  contacts.addEventListener("focusin", show, { once: true });
+  const thread = import("./contact-cards.js?v=scroll").catch(error => {
+    console.warn("Showing static contacts", error);
+    show();
+  });
+  // Check the initial state too, in case this script loaded late.
+  const observer = new MutationObserver(check);
+  function check() {
+    if (!stage.classList.contains("is-ready")) return;
+    if (stage.classList.contains("is-playing") && !stage.classList.contains("chair-settled")) return;
+    observer.disconnect();
+    if (!stage.classList.contains("has-art")) return show();
+    revealGrid(contacts, "contacts", () => thread);
+  }
+  observer.observe(stage, { attributes: true, attributeFilter: ["class"] });
+  check();
+}
+if (contacts) revealContactsAfterDesk();
+
+// Keep the work heading behind its own scroll point, even on tall screens.
 function afterScroll(fraction, limit, hashes, reveal) {
   const events = ["scroll", "resize", "hashchange"];
   let distance;
@@ -62,36 +86,16 @@ const work = document.querySelector("#work");
 const workHashes = ["#work", "#first-draft"];
 work?.addEventListener("focusin", showWork, { once: true });
 
-function watchHeroRows() {
-  const study = document.querySelector(".hero__study-grid");
-  let studyFinished;
-  function revealStudy() {
-    // Both observers can fire in the same frame, in either order.
-    studyFinished ??= revealGrid(study, "study", () => import("./milestones.js?v=pin-endpoints"));
-    return studyFinished;
-  }
-  whenVisible(study, revealStudy, "0px", .15);
-
-  afterScroll(.25, 260, ["#connect"], () => {
-    whenVisible(contacts, async () => {
-      // A jump straight to the links shouldn't wait for an offscreen row.
-      if (location.hash !== "#connect" && study?.getBoundingClientRect().bottom > 0) {
-        await revealStudy();
-      }
-      revealGrid(contacts, "contacts", () => import("./contact-cards.js?v=scroll"));
-    }, "0px", .25);
-  });
-  afterScroll(.4, 400, workHashes, showWork);
-}
-
-// Even if a tall viewport includes both rows, keep them quiet until scrolling.
+// Education still waits for a scroll, even if all the pins fit on screen.
 // Restored positions, section links and pages with no scroll range also work.
 const triggers = ["scroll", "pageshow", "resize", "hashchange"];
 function watchSections() {
   if (window.scrollY <= 0 && !["#education", "#connect", ...workHashes].includes(location.hash)
       && document.documentElement.scrollHeight > window.innerHeight) return;
   triggers.forEach(type => window.removeEventListener(type, watchSections));
-  watchHeroRows();
+  const study = document.querySelector(".hero__study-grid");
+  whenVisible(study, () => revealGrid(study, "study", () => import("./milestones.js?v=pin-endpoints")), "0px", .15);
+  afterScroll(.4, 400, workHashes, showWork);
   whenVisible(document.querySelector("[data-github-calendar]"), () => import("./github-activity.js?v=activity-3"));
   whenVisible(document.querySelector("[data-codex-calendar]"), () => import("./codex-activity.js?v=activity-3"));
 }
