@@ -332,7 +332,7 @@ test("the work intro is static and the story leads into activity above the foote
   }
 });
 
-test("the short About section keeps the third Flashcards illustration and both paragraphs", async ({ page }) => {
+test("the short About section keeps both paragraphs and aligns the road with the right frame", async ({ page }) => {
   await page.goto("/");
   const section = page.locator("#about-flashcards");
   await expect(section.locator("h2")).toHaveText("About me.");
@@ -343,20 +343,55 @@ test("the short About section keeps the third Flashcards illustration and both p
   await expect(image).toHaveCount(0);
   const height = await section.evaluate(el => el.offsetHeight);
   await section.scrollIntoViewIfNeeded();
-  await expect(image).toHaveAttribute("src", "assets/story/pass-3.svg#still");
+  await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road-still$/);
   await image.evaluate(img => img.decode());
   expect(await section.evaluate(el => el.offsetHeight)).toBe(height);
+  const replay = section.getByRole("button", { name: "Replay road roller animation" });
+  await expect(replay).toBeDisabled();
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(image).toHaveAttribute("src", "assets/story/pass-3.svg");
-  await expect(section.locator("button, select, figcaption, ol")).toHaveCount(0);
-  for (const width of [1440, 390, 320]) {
+  await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road$/);
+  await expect(replay).toBeEnabled();
+  await expect(section.locator("select, figcaption, ol")).toHaveCount(0);
+  await image.evaluate(async img => {
+    await img.decode();
+    img.addEventListener("load", () => img.dataset.replays = String(Number(img.dataset.replays || 0) + 1));
+  });
+  await image.click();
+  await expect(image).toHaveAttribute("data-replays", "1");
+  await replay.press("Enter");
+  await expect(image).toHaveAttribute("data-replays", "2");
+  for (const width of [1920, 1440, 1025, 1024, 801, 800, 600, 390, 320]) {
     await resizeHero(page, width, 844);
     const text = await section.locator(".story__copy").boundingBox();
-    const art = await image.boundingBox();
-    if (width > 800) expect(art.x + art.width).toBeLessThan(text.x);
-    else expect(art.y).toBeGreaterThan(text.y + text.height);
-    expect(art.x + art.width).toBeLessThan(width);
+    const art = await section.locator("figure").boundingBox();
+    const frameRight = await page.locator(".page-frame").evaluate(frame =>
+      frame.getBoundingClientRect().right - parseFloat(getComputedStyle(frame).borderRightWidth));
+    expect(frameRight - (art.x + art.width), "Road inset at " + width + "px").toBeCloseTo(8, 1);
+    if (width > 800) {
+      expect(text.x + text.width).toBeLessThan(art.x);
+      expect(art.y).toBeLessThan(text.y + text.height);
+      expect(text.y).toBeLessThan(art.y + art.height);
+    } else {
+      expect(art.y).toBeGreaterThan(text.y + text.height);
+    }
   }
+});
+
+test("the short About landscape stays in place through the road, drops and drive", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/assets/story/pass-3.svg?v=entry#road");
+  const scene = page.locator(".scene");
+  const timing = await scene.evaluate(el => el.getAnimations({ subtree: true }).map(({ animationName, effect }) => {
+    const { delay, duration } = effect.getTiming();
+    return { name: animationName, start: delay, end: delay + duration };
+  }));
+  const road = timing.find(track => track.name === "extend");
+  const drops = timing.filter(track => track.name === "land");
+  const roller = timing.find(track => track.name === "drive");
+  expect(drops).toHaveLength(4);
+  expect(Math.min(...drops.map(track => track.start))).toBeGreaterThanOrEqual(road.end);
+  expect(roller.start).toBeGreaterThanOrEqual(Math.max(...drops.map(track => track.end)));
+  expect(await scene.locator(".scenery").evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 });
 
 test("the story loads each scene on approach and cycles its illustrations independently", async ({ page }) => {

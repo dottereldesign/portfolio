@@ -39,6 +39,40 @@
 }
 .story__feature,
 .story__timeline li:last-child { padding-bottom: 0; }
+
+/* The road meets the inside of the 1px frame with the same 8px inset as the JW. */
+.story__feature {
+  --road-offset: calc(var(--page-section-inline) - var(--page-frame-inset) - 9px);
+  max-width: none;
+  margin-right: calc(-1 * var(--road-offset));
+}
+.story__feature .story__copy { justify-self: center; }
+.story__feature figure {
+  position: relative;
+  justify-self: end;
+  width: min(100%, 42rem);
+  aspect-ratio: 342 / 250;
+}
+/* Reserve the resting scene's height. The extra sky lets the cab enter intact. */
+.story__feature figure img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  aspect-ratio: 342 / 308;
+}
+.story__road-replay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.story__road-replay:enabled { cursor: pointer; }
+.story__road-replay:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .story__timeline li::before,
 .story__timeline li::after {
   position: absolute;
@@ -87,15 +121,16 @@
   text-wrap: balance;
 }
 .story__copy strong { color: var(--ink); }
-.story figure { width: min(100%, 24rem); justify-self: center; margin: 0; }
-.story figure img { display: block; width: 100%; height: auto; aspect-ratio: 360 / 260; }
-.story__timeline figure img { touch-action: pan-y pinch-zoom; }
-.js .story figure:not(:has(img))::before {
+.story figure { margin: 0; }
+.story figure img { display: block; width: 100%; height: auto; }
+.story__timeline figure { width: min(100%, 24rem); justify-self: center; }
+.story__timeline figure img { aspect-ratio: 360 / 260; touch-action: pan-y pinch-zoom; }
+.js .story__timeline figure:not(:has(img))::before {
   display: block;
   content: "";
   aspect-ratio: 360 / 260;
+  margin-bottom: 3rem;
 }
-.js .story__timeline figure:not(:has(img))::before { margin-bottom: 3rem; }
 .story figcaption {
   display: flex;
   align-items: center;
@@ -132,7 +167,6 @@
 @media (min-width: 801px) {
   /* Keep the final node centred on its content without trailing padding. */
   .story__timeline li:last-child { --node-y: calc(50% + var(--chapter-padding) / 2); }
-  .story__feature figure,
   .story__timeline li:nth-child(odd) figure { grid-area: 1 / 1; }
   .story__timeline li:nth-child(even) .story__copy { justify-self: end; }
 }
@@ -144,8 +178,10 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
-  .story__feature { max-width: 32rem; padding: 0; }
+  .story__feature { padding: 0; }
+  .story__feature .story__copy { margin-right: var(--road-offset); }
+  .story__feature figure { width: min(100%, 32rem); aspect-ratio: 342 / 308; }
   .story__timeline li { padding: 0 0 3rem clamp(1.4rem, 6vw, 2.25rem); }
-  .story figure { width: min(100%, 20rem); }
+  .story__timeline figure { width: min(100%, 20rem); }
   .story__copy .story__chapter { font-size: 0.66rem; }
 }

@@ -35,12 +35,42 @@ const template = document.querySelector("#story-illustration");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const figures = document.querySelectorAll(".story figure[data-scene]");
 
+function mountRoad(figure) {
+  const replay = figure.querySelector(".story__road-replay");
+  const image = template.content.querySelector("img").cloneNode();
+  const { scene, illustration } = figure.dataset;
+  const src = `assets/story/${scene}-${illustration}.svg?v=entry`;
+  image.alt = illustrations[scene][illustration - 1];
+  replay.append(image);
+  replay.hidden = false;
+
+  let observer;
+  // Reassigning the same SVG restarts its animation without a cache-busting request.
+  function play() {
+    observer?.disconnect();
+    replay.disabled = motion.matches;
+    image.src = src + (motion.matches ? "#road-still" : "#road");
+  }
+
+  replay.addEventListener("click", play);
+  motion.addEventListener("change", play);
+  if (motion.matches || !("IntersectionObserver" in window)) return play();
+
+  // Keep the landscape in view while the rest of the illustration scrolls into frame.
+  image.src = src + "#landscape";
+  const threshold = Math.min(0.4, window.innerHeight / (2 * figure.offsetHeight));
+  observer = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio >= threshold) play();
+  }, { threshold });
+  observer.observe(figure);
+}
+
 function mountIllustration(figure) {
+  if (figure.dataset.illustration) return mountRoad(figure);
   const scene = figure.dataset.scene;
   const options = illustrations[scene];
-  const fixed = figure.dataset.illustration;
-  let index = fixed ? Number(fixed) - 1 : 0;
-  figure.append(fixed ? template.content.querySelector("img").cloneNode() : template.content.cloneNode(true));
+  let index = 0;
+  figure.append(template.content.cloneNode(true));
   const image = figure.querySelector("img");
   const count = figure.querySelector("span");
 
@@ -54,7 +84,6 @@ function mountIllustration(figure) {
 
   show();
   motion.addEventListener("change", () => show());
-  if (fixed) return;
 
   const chapter = figure.closest("li").querySelector("h3").textContent;
   figure.setAttribute("aria-label", chapter);

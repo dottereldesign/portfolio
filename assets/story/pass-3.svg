@@ -1,10 +1,57 @@
 <svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" stroke="#191a17" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" fill="none">
 <title>A road roller compacting a stretch of alpine highway</title>
-<style>svg:target *{animation:none!important}@media (prefers-reduced-motion:no-preference){.roller{animation:pave 4.5s ease-in-out both}
+<!-- Only the standalone story has an approach from the right edge. -->
+<view id="road" viewBox="18 -54 342 308"/>
+<view id="road-still" viewBox="18 -54 342 308"/>
+<view id="landscape" viewBox="18 -54 342 308"/>
+<style>
+.approach, .hub { display: none }
+view:target ~ .scene .approach, view:target ~ .scene .hub { display: inline }
+view:target ~ .scene .roadbed { clip-path: url(#lane) }
+#landscape:target ~ .scene > :is(.roadbed, .drop, .roller) { display: none }
+svg:target *, #road-still:target ~ .scene * { animation: none !important }
+@media (prefers-reduced-motion:no-preference) {
+.roller{animation:pave 4.5s ease-in-out both}
 .spin{animation:turn 4.5s ease-in-out both}
 @keyframes pave{0%{transform:translate(-16px,-9.24px)}58%,66%{transform:translate(12px,6.93px)}100%{transform:translate(0,0)}}
-@keyframes turn{0%{transform:rotate(-52deg)}58%,66%{transform:rotate(39deg)}100%{transform:rotate(0)}}}</style>
+@keyframes turn{0%{transform:rotate(-52deg)}58%,66%{transform:rotate(39deg)}100%{transform:rotate(0)}}
+
+/* Local +X runs down the 30 degree diagonal after the scene is mirrored. */
+#road:target ~ .scene { --travel: 1850ms 1580ms cubic-bezier(.32,.21,.32,1) both }
+#road:target ~ .scene .roadbed { animation: extend 740ms cubic-bezier(.29,.46,.24,1) both }
+#road:target ~ .scene .drop { animation: land 480ms var(--delay) both }
+#road:target ~ .scene .roller { animation: drive var(--travel) }
+/* Each wheel turns through travel / radius radians, with the same easing as the chassis. */
+#road:target ~ .scene .spin, #road:target ~ .scene .hub {
+  animation: roll var(--travel);
+}
+.spin { --turn: -783.04deg }
+.hub { --turn: -829.11deg }
+@keyframes extend {
+  from { transform: translate(-344px,-198.61px) }
+  to { transform: translate(0,0) }
+}
+@keyframes land {
+  0% { opacity: 0; transform: translateY(-110px); animation-timing-function: ease-in }
+  25% { opacity: 1 }
+  60% { transform: translateY(0); animation-timing-function: ease-out }
+  76% { transform: translateY(-7px); animation-timing-function: ease-in }
+  91% { transform: translateY(0); animation-timing-function: ease-out }
+  96% { transform: translateY(-1px) }
+  100% { transform: translateY(0) }
+}
+@keyframes drive {
+  from { transform: translate(-246px,-142.03px) }
+  to { transform: translate(0,0) }
+}
+@keyframes roll {
+  from { transform: rotate(var(--turn)) }
+  to { transform: rotate(0) }
+}
+}
+</style>
 <defs>
+<clipPath id="lane"><path d="M-4 3.6 290.7 173.8V260H-4Z"/></clipPath>
 <g id="fir"><path fill="#a8a8a8" d="M-2 0v-12h4V0q-2 2-4 0Z"/>
 <path fill="#d6d6d6" d="M0-50 7-31l-3-1 6 13-4-2 7 12L0-4-13-9l7-12-4 2 6-13-3 1Z"/>
 <path fill="#757673" d="M0-50 7-31l-3-1 6 13-4-2 7 12L0-4v-9l-5-2 5 1v-9l-3-2 3 1Z" stroke-width=".8"/></g>
@@ -12,11 +59,36 @@
 <path fill="#3a3b38" d="m-9 0 9-5 9 5v2L0 7l-9-5Z"/><path fill="#fffef9" stroke-width=".8" d="m-9 0 9-5 9 5-9 5Z"/>
 <path fill="#ff833e" d="M-5 0-1.5-17q1.5-1 3 0L5 0q-5 4-10 0Z"/><path fill="#fffef9" stroke-width=".7" d="M-4-5q4 2.5 8 0l-1-4q-3 2-6 0Z"/></g>
 </defs>
-<g transform="translate(360 0) scale(-1 1)">
+<g class="scene" transform="translate(360 0) scale(-1 1)">
+<!-- The mountain side of the platform stays put as the roadway slides alongside it. -->
+<g class="approach">
+  <path fill="#d6d6d6" d="M130 84.9 290 177.3 290 188.3 130 95.9Z"/>
+  <path fill="#a8a8a8" d="M340 159.4 290 188.3 290 177.3 340 148.4Z"/>
+  <path fill="#fffef9" d="M130 84.9 180 56 340 148.4 290 177.3Z"/>
+  <path stroke-width=".8" d="M290 182.3 340 153.4"/>
+  <path stroke-width=".75" d="M329 156.4l-4 2.3m-8 1.5l-1 .6M304 170.8l-4 2.3m-8 1.5l-1 .6"/>
+</g>
+<g class="roadbed">
 <path fill="#d6d6d6" d="M20 159.4 180 251.8 180 240.8 20 148.4Z"/>
 <path fill="#a8a8a8" d="M340 159.4 180 251.8 180 240.8 340 148.4Z"/>
 <path fill="#fffef9" d="M180 56 340 148.4 180 240.8 20 148.4Z"/>
 <path fill="#757673" d="M124 88.3 284 180.7 200 229.2 40 136.8Z"/>
+<!-- Carry the lanes, concrete and kerbs through to the frame for the drive-in. -->
+<g class="approach">
+  <path fill="#d6d6d6" d="M0 136.85 20 148.4V159.4L0 147.85Z"/>
+  <path stroke-width=".8" d="M0 141.85 20 153.4"/>
+  <path fill="#fffef9" d="M0 9.85 130 84.9 20 148.4 0 136.85Z"/>
+  <path fill="#757673" stroke="none" d="M0 16.7 126 89.45 42 137.95 0 113.7Z"/>
+  <path fill="#fffef9" stroke-width=".6" d="M12 65.2 26 73.3 23 75 9 66.9ZM39 80.8 53 88.9 50 90.6 36 82.5ZM66 96.4 80 104.5 77 106.2 63 98.1Z"/>
+  <path fill="#fffef9" stroke-width=".5" d="M0 23.65 118 91.8 116 93 0 26Z"/>
+  <path fill="#d6d6d6" d="M0 13.7 124 85.3V88.3L0 16.7Z"/>
+  <path fill="#fffef9" d="M0 6.8 130 81.9 124 85.3 0 13.7Z"/>
+  <path d="M4 19V16L10 12.6M44 42.1V39.1L50 35.7M84 65.2V62.2L90 58.8"/>
+  <path fill="#d6d6d6" d="M0 128.85 20 140.4V148.4L0 136.85Z"/>
+  <path fill="#fffef9" d="M0 117.3 30 134.6 20 140.4 0 128.85Z"/>
+  <path fill="#fffef9" d="M0 111.7 40 134.8 32 139.45V135.8L0 117.3Z"/>
+  <path stroke-width="1.25" d="M0 6.8V147.85"/>
+</g>
 <path stroke-width="0.8" d="M20 153.4 180 245.8 340 153.4"/>
 <path stroke-width="0.75" d="M31 156.4l4 2.3m-8 1.5l1 .6M329 156.4l-4 2.3m8 1.5l-1 .6"/>
 <path stroke-width="0.75" d="M56 170.8l4 2.3m-8 1.5l1 .6M304 170.8l-4 2.3m8 1.5l-1 .6"/>
@@ -90,6 +162,8 @@
 <g transform="translate(176 199.2)">
 <path stroke-width="0.7" stroke="#d6d6d6" d="M0 0l4-3m7-2 6-4M9 4l4-2m10-9 5-3"/>
 </g>
+</g>
+<g class="scenery">
 <path fill="#d6d6d6" d="M124 96 134 61 151 47 161 41 184 16 208 50 216 54 236 89 196 103 153 102Z"/>
 <path fill="#a8a8a8" d="M184 16 208 50 216 54 236 89 201 76 190 51 182 43Z"/>
 <path fill="#fffef9" d="M151 47 161 41 184 16 208 50 216 54 220 61 197 45 192 48 183 36 172 52 170 45 164 52 161 47 149 53Z"/>
@@ -114,6 +188,8 @@
 <path fill="#fffef9" stroke-width="0.9" d="M-7 0-4-6 1-8 7-4 0-3Z"/>
 <path fill="#a8a8a8" stroke-width="0.9" d="M0-3 7-4 8 0 0 3Z"/>
 </g>
+</g>
+<g class="drop" style="--delay: 740ms">
 <path fill="#3a3b38" d="M272 166.9 284 173.8 284 171.8 272 164.9Z"/>
 <path fill="#757673" d="M296 166.9 284 173.8 284 171.8 296 164.9Z"/>
 <path fill="#757673" d="M284 157.9 296 164.9 284 171.8 272 164.9Z"/>
@@ -126,6 +202,7 @@
 <circle cx="2" cy="-7" r="1.5" fill="#191a17" stroke-width="0.6"/>
 <path stroke-width="1.65" d="M0-5-4-2-3 2-5 5m1-7 3 3 1 5m0-11 4 4-3 1"/>
 <path fill="#191a17" stroke-width="0.9" d="M-6-2 6 4m-4 2 3-3 3 3Z"/>
+</g>
 </g>
 <g class="roller">
 <g transform="translate(140 115.7)">
@@ -149,6 +226,10 @@
 <circle cx="0" cy="0" r="10.9" fill="#d6d6d6"/>
 <circle cx="0" cy="0" r="6.5" fill="#757673"/>
 <circle cx="0" cy="0" r="3.4" fill="#fffef9" stroke-width="0.7"/>
+<g class="hub" fill="#d6d6d6" stroke-width=".7">
+  <circle cx="0" cy="-8.6" r="1"/><circle cx="8.6" cy="0" r="1"/>
+  <circle cx="0" cy="8.6" r="1"/><circle cx="-8.6" cy="0" r="1"/>
+</g>
 </g>
 </g>
 <g transform="matrix(1 .57735 0 1.155 181 171.7)">
@@ -249,8 +330,8 @@
 <path fill="#757673" d="M151 140.3 144 144.3 144 140.3 151 136.3Z"/>
 <path fill="#fffef9" d="M136 127.6 151 136.3 144 140.3 129 131.7Z"/>
 </g>
-<use href="#cone" transform="translate(62 139.1) scale(1)"/>
-<use href="#cone" transform="translate(123 175.5) scale(1)"/>
-<use href="#cone" transform="translate(199 218.2) scale(1)"/>
+<g class="drop" style="--delay: 1070ms"><use href="#cone" x="62" y="139.1"/></g>
+<g class="drop" style="--delay: 960ms"><use href="#cone" x="123" y="175.5"/></g>
+<g class="drop" style="--delay: 850ms"><use href="#cone" x="199" y="218.2"/></g>
 </g>
 </svg>
