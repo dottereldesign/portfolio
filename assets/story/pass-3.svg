@@ -153,12 +153,12 @@ svg:target *, #road-still:target ~ .scene * { animation: none !important }
 <path stroke-width="0.7" stroke="#d6d6d6" d="M0 0l4-3m7-2 6-4M9 4l4-2m10-9 5-3"/>
 </g>
 <g class="scenery">
-<path fill="#d6d6d6" d="M124 96 134 61 151 47 161 41 184 16 208 50 216 54 236 89 196 103 153 102Z"/>
-<path fill="#a8a8a8" d="M184 16 208 50 216 54 236 89 201 76 190 51 182 43Z"/>
+<path fill="#d6d6d6" d="M146 79 141 62 151 47 161 41 184 16 208 50 216 54 236 94 202 108 183 101 161 87Z"/>
+<path fill="#a8a8a8" d="M184 16 208 50 216 54 236 94 201 76 190 51 182 43Z"/>
 <path fill="#fffef9" d="M151 47 161 41 184 16 208 50 216 54 220 61 197 45 192 48 183 36 172 52 170 45 164 52 161 47 149 53Z"/>
 <path fill="#d6d6d6" stroke-width="0.9" d="M184 16 208 50 216 54 220 61 197 45 192 48 183 36Z"/>
-<path fill="#d6d6d6" d="M203 96 219 73 227 70 238 53 248 63 254 65 276 95 251 110Z"/>
-<path fill="#a8a8a8" d="M238 53 248 63 254 65 276 95 256 90Z"/>
+<path fill="#d6d6d6" d="M203 96 219 73 227 70 238 53 248 63 254 65 271 114 251 120Z"/>
+<path fill="#a8a8a8" d="M238 53 248 63 254 65 271 114 256 92Z"/>
 <path fill="#fffef9" d="M224 71 227 70 238 53 248 63 254 65 258 71 244 66 238 70 236 64Z"/>
 <use href="#fir" transform="translate(149 84.3) scale(1.37)"/>
 <use href="#fir" transform="translate(185 83.1) scale(1.05)"/>
@@ -172,7 +172,7 @@ svg:target *, #road-still:target ~ .scene * { animation: none !important }
 <path fill="#fffef9" stroke-width="0.9" d="M-7 0-4-6 1-8 7-4 0-3Z"/>
 <path fill="#a8a8a8" stroke-width="0.9" d="M0-3 7-4 8 0 0 3Z"/>
 </g>
-<g transform="translate(291 152.4) scale(0.7)">
+<g transform="translate(285 150) scale(0.7)">
 <path fill="#d6d6d6" d="M-7 0-4-6 1-8 7-4 8 0 0 3Z"/>
 <path fill="#fffef9" stroke-width="0.9" d="M-7 0-4-6 1-8 7-4 0-3Z"/>
 <path fill="#a8a8a8" stroke-width="0.9" d="M0-3 7-4 8 0 0 3Z"/>
@@ -180,18 +180,21 @@ svg:target *, #road-still:target ~ .scene * { animation: none !important }
 </g>
 </g>
 <g class="drop" style="--delay: 740ms">
-<path fill="#3a3b38" d="M272 166.9 284 173.8 284 171.8 272 164.9Z"/>
-<path fill="#757673" d="M296 166.9 284 173.8 284 171.8 296 164.9Z"/>
-<path fill="#757673" d="M284 157.9 296 164.9 284 171.8 272 164.9Z"/>
-<path fill="#d6d6d6" d="M280 164.9 284 167.2 284 125.2 280 122.9Z"/>
-<path fill="#a8a8a8" d="M287 165.4 284 167.2 284 125.2 287 123.4Z"/>
-<path fill="#fffef9" d="M283 121.1 287 123.4 284 125.2 280 122.9Z"/>
-<g transform="matrix(1 -.57735 0 1.135 282 126)">
-<path fill="#fabc1c" d="M-18-1-1-18Q0-19 1-18L18-1Q19 0 18 1L1 18Q0 19-1 18L-18 1Q-19 0-18-1Z"/>
-<path stroke-width="0.7" d="M-15 0 0-15 15 0 0 15Z"/>
-<circle cx="2" cy="-7" r="1.5" fill="#191a17" stroke-width="0.6"/>
-<path stroke-width="1.65" d="M0-5-4-2-3 2-5 5m1-7 3 3 1 5m0-11 4 4-3 1"/>
-<path fill="#191a17" stroke-width="0.9" d="M-6-2 6 4m-4 2 3-3 3 3Z"/>
+<g transform="translate(315 148)">
+  <!-- Keep the weighted foot, post and face on one centreline. -->
+  <path fill="#3a3b38" d="M-12-3V0L0 6.93V3.93Z"/>
+  <path fill="#575b5e" d="M12-3V0L0 6.93V3.93Z"/>
+  <path fill="#757673" d="M0-9.93 12-3 0 3.93-12-3Z"/>
+  <path fill="#d6d6d6" d="M-2.8-3 0-1.38V-45H-2.8Z"/>
+  <path fill="#a8a8a8" d="M2.8-3 0-1.38V-45H2.8Z"/>
+  <!-- NZTA T1A / W1-1. Counter the scene mirror so the S29 worker digs left. -->
+  <g transform="matrix(-.042 .011 0 .039 0 -45)" fill="#191a17" stroke="none">
+    <rect transform="rotate(45)" x="-375" y="-375" width="750" height="750" rx="50"/>
+    <rect transform="rotate(45)" x="-350" y="-350" width="700" height="700" rx="25" fill="#ff833e"/>
+    <circle cx="50" cy="-298" r="58"/>
+    <path fill-rule="evenodd" d="M30-233Q64-222 96-244L218-112 166-67 179-45 187 244H143V203L124 55 91 110V244H49V80L73 21-68 140-13 244H-163L-300 107-172 65C-137 54-108 78-114 110L-121 163 0 57Z
+      M54-80 37 28 68-4Z M136-151 154-102 164-114Z"/>
+  </g>
 </g>
 </g>
 <g class="roller">

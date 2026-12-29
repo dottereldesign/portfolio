@@ -379,7 +379,7 @@ test("the short About section keeps both paragraphs and aligns the road with the
 
 test("the short About road carries the landscape in before the sign, cones and roller", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/assets/story/pass-3.svg?v=platform#road");
+  await page.goto("/assets/story/pass-3.svg#road");
   const scene = page.locator(".scene");
   const timing = await scene.evaluate(el => el.getAnimations({ subtree: true }).map(({ animationName, effect }) => {
     const { delay, duration } = effect.getTiming();

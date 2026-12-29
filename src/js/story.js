@@ -39,7 +39,7 @@ function mountRoad(figure) {
   const replay = figure.querySelector(".story__road-replay");
   const image = template.content.querySelector("img").cloneNode();
   const { scene, illustration } = figure.dataset;
-  const src = `assets/story/${scene}-${illustration}.svg?v=platform`;
+  const src = `assets/story/${scene}-${illustration}.svg?v=kerb`;
   image.alt = illustrations[scene][illustration - 1];
   replay.append(image);
 
