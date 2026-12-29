@@ -230,7 +230,7 @@ test("footer swatches copy the displayed hex and keep it available when copying 
   await expect(status).not.toContainText("Copied");
 });
 
-test("the study and footer align with the page frame and show the current year", async ({ page }) => {
+test("section dividers match the social card spacing and the footer aligns with the frame", async ({ page }) => {
   const date = new Date("2031-06-15T12:00:00Z");
   await page.clock.setFixedTime(date);
   await page.goto("/");
@@ -247,7 +247,22 @@ test("the study and footer align with the page frame and show the current year",
       const bounds = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
       const copyright = document.createRange();
       copyright.selectNodeContents(element.querySelector(".site-footer__copyright"));
+      const gap = (bounds("#connect").top - bounds(".hero__content").bottom) / 2;
+      const activity = bounds(".contribution-activity-grid");
+      const lastChapter = Math.max(bounds("#about li:last-child .story__copy").bottom,
+        bounds("#about li:last-child figure").bottom);
       return {
+        gap,
+        dividerGaps: [
+          bounds("#work").top - bounds("#education").bottom,
+          bounds(".work-heading").top - bounds("#work").top,
+          bounds("#about").top - bounds(".project-grid").bottom,
+          bounds("#about-title").top - bounds("#about").top,
+          bounds(".capabilities").top - lastChapter,
+          activity.top - bounds(".capabilities").top,
+          bounds(".site-footer").top - activity.bottom,
+          bounds(".site-footer .logo").top - bounds(".site-footer").top - element.clientTop,
+        ],
         header: bounds(".site-header"), rail: bounds(".hero__side-rail"),
         frame: bounds(".page-frame"),
         study: bounds(".hero__study-grid"), footer: bounds(".site-footer"),
@@ -257,6 +272,9 @@ test("the study and footer align with the page frame and show the current year",
       };
     });
     const left = width > 1024 ? layout.rail.right : layout.header.left;
+    for (const gap of layout.dividerGaps) {
+      expect(Math.abs(gap - layout.gap), `Divider spacing at ${width}px`).toBeLessThanOrEqual(1);
+    }
     expect(Math.abs(layout.frame.bottom - layout.footer.bottom)).toBeLessThanOrEqual(1);
     expect(Math.abs(layout.frame.right - layout.header.right)).toBeLessThanOrEqual(1);
     for (const box of [layout.study, layout.footer]) {

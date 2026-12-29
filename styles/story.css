@@ -25,13 +25,15 @@
   list-style: none;
 }
 .story__timeline li {
+  --chapter-padding: clamp(1.25rem, 2.5vw, 2.5rem);
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
   column-gap: clamp(5rem, 10vw, 9rem);
-  padding-block: clamp(1.25rem, 2.5vw, 2.5rem);
+  padding-block: var(--chapter-padding);
 }
+.story__timeline li:last-child { padding-bottom: 0; }
 .story__timeline li::before,
 .story__timeline li::after {
   position: absolute;
@@ -122,6 +124,8 @@
   stroke-linejoin: round;
 }
 @media (min-width: 801px) {
+  /* Keep the final node centred on its content without trailing padding. */
+  .story__timeline li:last-child { --node-y: calc(50% + var(--chapter-padding) / 2); }
   .story__timeline li:nth-child(odd) figure { grid-area: 1 / 1; }
   .story__timeline li:nth-child(even) .story__copy { justify-self: end; }
 }
@@ -133,7 +137,6 @@
     gap: 1rem;
     padding: 0 0 3rem clamp(1.4rem, 6vw, 2.25rem);
   }
-  .story__timeline li:last-child { padding-bottom: 0; }
   .story figure { width: min(100%, 20rem); }
   .story__copy .story__chapter { font-size: 0.66rem; }
 }
