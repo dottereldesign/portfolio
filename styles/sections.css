@@ -707,15 +707,6 @@ html[data-theme="dark"] .toolkit-carousel__icon img[src*="wordpress-icon.svg"] {
   opacity: 0;
   pointer-events: none;
 }
-/* Each divider sits between one section gap of margin and one of padding. */
-.story, .capabilities { margin-top: var(--section-gap); }
-:is(.work-placeholder, .story, .capabilities)::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  inset-inline: calc(var(--page-frame-inset) + var(--page-rail-width)) var(--page-frame-inset);
-  border-top: 1px solid var(--hero-frame-line);
-}
 .work-heading { position: relative; z-index: 3; display: flex; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: var(--work-gap); text-align: center; }
 .work-placeholder h2 { max-width: none; margin: 0; letter-spacing: -0.055em; line-height: 0.98; white-space: nowrap; }
 .work-placeholder h2 em { font-style: italic; font-weight: 500; letter-spacing: -0.05em; }

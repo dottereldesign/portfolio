@@ -38,28 +38,32 @@ const figures = document.querySelectorAll(".story figure[data-scene]");
 function mountIllustration(figure) {
   const scene = figure.dataset.scene;
   const options = illustrations[scene];
-  const chapter = figure.closest("li").querySelector("h3").textContent;
-  figure.setAttribute("aria-label", chapter);
-  figure.append(template.content.cloneNode(true));
+  const fixed = figure.dataset.illustration;
+  let index = fixed ? Number(fixed) - 1 : 0;
+  figure.append(fixed ? template.content.querySelector("img").cloneNode() : template.content.cloneNode(true));
   const image = figure.querySelector("img");
   const count = figure.querySelector("span");
-  const [previous, next] = figure.querySelectorAll("button");
-  for (const button of [previous, next]) {
-    button.setAttribute("aria-label", button.getAttribute("aria-label") + " for " + chapter);
-  }
-  let index = 0;
 
   function show(step = 0) {
     index = (index + step + options.length) % options.length;
     image.alt = options[index];
     // Some browsers don't pass the page's motion preference to SVG images.
     image.src = `assets/story/${scene}-${index + 1}.svg${motion.matches ? "#still" : ""}`;
-    count.textContent = `0${index + 1} / 0${options.length}`;
+    if (count) count.textContent = `0${index + 1} / 0${options.length}`;
   }
 
+  show();
+  motion.addEventListener("change", () => show());
+  if (fixed) return;
+
+  const chapter = figure.closest("li").querySelector("h3").textContent;
+  figure.setAttribute("aria-label", chapter);
+  const [previous, next] = figure.querySelectorAll("button");
+  for (const button of [previous, next]) {
+    button.setAttribute("aria-label", button.getAttribute("aria-label") + " for " + chapter);
+  }
   previous.addEventListener("click", () => show(-1));
   next.addEventListener("click", () => show(1));
-  motion.addEventListener("change", () => show());
 
   let start;
   image.addEventListener("pointerdown", event => {
@@ -75,7 +79,6 @@ function mountIllustration(figure) {
     if (Math.abs(distance) > 40) show(distance < 0 ? 1 : -1);
     start = undefined;
   });
-  show();
 }
 
 // Start each short animation when the reader reaches it. Other versions

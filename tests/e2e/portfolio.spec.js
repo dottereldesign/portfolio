@@ -256,7 +256,9 @@ test("section dividers match the social card spacing and the footer aligns with 
         dividerGaps: [
           bounds("#work").top - bounds("#education").bottom,
           bounds(".work-heading").top - bounds("#work").top,
-          bounds("#about").top - bounds(".project-grid").bottom,
+          bounds("#about-flashcards").top - bounds(".project-grid").bottom,
+          bounds("#flashcards-about-title").top - bounds("#about-flashcards").top,
+          bounds("#about").top - bounds(".story__feature").bottom,
           bounds("#about-title").top - bounds("#about").top,
           bounds(".capabilities").top - lastChapter,
           activity.top - bounds(".capabilities").top,
@@ -302,7 +304,7 @@ test("the work intro is static and the story leads into activity above the foote
     expect(still).toBe(true);
   };
   await checkIntro();
-  await expect(page.locator("#work + #about + .capabilities + .site-footer-section")).toHaveCount(1);
+  await expect(page.locator("#work + #about-flashcards + #about + .capabilities + .site-footer-section")).toHaveCount(1);
   for (const width of [1366, 390]) {
     await page.setViewportSize({ width, height: 768 });
     await intro.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
@@ -331,13 +333,40 @@ test("the work intro is static and the story leads into activity above the foote
   }
 });
 
+test("the short About section keeps the third Flashcards illustration and both paragraphs", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#about-flashcards");
+  await expect(section.locator("h2")).toHaveText("About me.");
+  await expect(section.locator("h3")).toHaveText("Flashcards on the job");
+  const original = page.locator("#about li:first-child .story__copy p:not(.story__chapter)");
+  await expect(section.locator("p")).toHaveText(await original.allTextContents());
+  const image = section.locator("figure img");
+  await expect(image).toHaveCount(0);
+  const height = await section.evaluate(el => el.offsetHeight);
+  await section.scrollIntoViewIfNeeded();
+  await expect(image).toHaveAttribute("src", "assets/story/pass-3.svg#still");
+  await image.evaluate(img => img.decode());
+  expect(await section.evaluate(el => el.offsetHeight)).toBe(height);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(image).toHaveAttribute("src", "assets/story/pass-3.svg");
+  await expect(section.locator("button, select, figcaption, ol")).toHaveCount(0);
+  for (const width of [1440, 390, 320]) {
+    await resizeHero(page, width, 844);
+    const text = await section.locator(".story__copy").boundingBox();
+    const art = await image.boundingBox();
+    if (width > 800) expect(art.x + art.width).toBeLessThan(text.x);
+    else expect(art.y).toBeGreaterThan(text.y + text.height);
+    expect(art.x + art.width).toBeLessThan(width);
+  }
+});
+
 test("the story loads each scene on approach and cycles its illustrations independently", async ({ page }) => {
   const requests = [];
   page.on("request", request => {
     if (request.url().includes("/assets/story/")) requests.push(request.url());
   });
   await page.goto("/");
-  const story = page.getByRole("region", { name: "About me." });
+  const story = page.getByRole("region", { name: "About me.", exact: true });
   const figures = story.locator("figure");
   await expect(figures).toHaveCount(6);
   await expect(story.getByRole("combobox")).toHaveCount(0);

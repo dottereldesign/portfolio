@@ -56,6 +56,16 @@ a { color: inherit; text-decoration: none; }
   pointer-events: none;
 }
 
+/* Each divider sits between one section gap of margin and one of padding. */
+.story, .capabilities { margin-top: var(--section-gap); }
+:is(.work-placeholder, .story, .capabilities)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: calc(var(--page-frame-inset) + var(--page-rail-width)) var(--page-frame-inset);
+  border-top: 1px solid var(--hero-frame-line);
+}
+
 .hero {
   position: relative;
   display: grid;
