@@ -130,9 +130,17 @@ test("source files stay divided by responsibility", async () => {
   }
 });
 
-test("README describes the live work instead of promising future projects", async () => {
+test("README lists each portfolio, contact and project link once", async () => {
   const readme = await read("README.md");
-  assert.doesNotMatch(readme, /Projects and case studies will be added/i);
-  assert.match(readme, /First Draft/);
-  assert.match(readme, /npm run test/i);
+  const links = text => [...text.matchAll(/<a\b[^>]*\bhref="([^"]+)"|(?<!!)\[[^\]]+\]\(([^)]+)\)/gi)]
+    .map(match => match[1] || match[2])
+    .filter(href => !href.startsWith("#"))
+    .map(href => {
+      const url = new URL(href, site);
+      url.searchParams.delete("v");
+      return url.href;
+    });
+
+  const expected = new Set(links(html));
+  assert.deepEqual(links(readme).sort(), [...expected].sort());
 });

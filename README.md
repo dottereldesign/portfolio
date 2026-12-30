@@ -1,45 +1,78 @@
-# Jamie Wilson
+<p align="center">
+  <img src="assets/jw-desks/03-pc.svg" width="300" alt="An illustrated workstation built into the letters JW" />
+</p>
 
-I’m a designer and developer based in Christchurch, New Zealand. I design the pages visitors see and build the templates clients use to keep them up to date.
+<h1 align="center">Jamie Wilson</h1>
 
-**[View my portfolio](https://dottereldesign.github.io/portfolio/)** · [Selected work](https://dottereldesign.github.io/portfolio/#work) · [CV (PDF)](https://dottereldesign.github.io/portfolio/assets/Jamie-Wilson-CV.pdf) · [LinkedIn](https://www.linkedin.com/in/jamie-wilson-b1b8351b0) · [Email me](mailto:howemanning@gmail.com)
+<p align="center">
+  <strong>Designer &amp; Developer</strong><br>
+  Christchurch, New Zealand · Available for work
+</p>
 
-[![Jamie Wilson’s portfolio. The letters JW form a desk with a curved monitor, a chair and a tiny crocheted toy.](assets/og/jamie-wilson-portfolio.jpg)](https://dottereldesign.github.io/portfolio/)
+<p align="center">
+  <a href="https://dottereldesign.github.io/portfolio/"><strong>View portfolio</strong></a> ·
+  <a href="https://dottereldesign.github.io/portfolio/assets/Jamie-Wilson-CV.pdf">CV (PDF)</a><br>
+  <a href="https://github.com/dottereldesign">GitHub</a> ·
+  <a href="https://www.linkedin.com/in/jamie-wilson-b1b8351b0">LinkedIn</a> ·
+  <a href="mailto:howemanning@gmail.com">Email</a> ·
+  <a href="tel:+642108465072">Phone</a>
+</p>
 
-## Behind the illustrations
+## About *me.*
 
-I turned my initials into a desk based on my own setup, right down to the little crocheted Moogle on the left. On the [live site](https://dottereldesign.github.io/portfolio/), click the tower to boot up the PC or tap the Moogle to switch between light and dark mode.
+### Before tech
 
-The [road roller](https://dottereldesign.github.io/portfolio/#about-flashcards) is a nod to my first career. I was building roads on Lewis Pass when I started studying IT. I’d make flashcards at the motel each night and quiz myself on site the next day.
+In 2021, I was working in civil construction, building roads, kerbs and channels at the top of Lewis Pass. That’s where I started studying for my Certificate in Information Technology Essentials.
 
-## Selected work
+Fitting a course around a 70-hour week took a bit of working out. I ended up making flashcards at the motel and going over them on site.
 
-- **[First Draft](https://github.com/dottereldesign/first-draft)** is a recording app I built for musicians, poets and spoken word artists. Record a verse offline on Android. When you reconnect to your Windows PC, the take lands in time with the beat.
-- **[Schooled’s Election Pilot](https://www.electionpilot.nz/)** helps families find their school board election and compare candidates.
-- **[Waikato Diocesan School for Girls](https://www.waikatodiocesan.school.nz/)** puts enrolment, the school calendar and the parent portal one click from the homepage.
+### A full timetable
 
-<details>
-<summary><strong>How I built the portfolio</strong></summary>
+In 2022, I left civil construction to study for a Diploma in Web Development and Design at Ara. I also took on full-time support work and planned my shifts around classes.
 
-The site uses HTML, CSS and JavaScript modules. The [JW animation](src/js/jw-motion.js) starts with the flat logo and assembles the desk from SVG parts. Visitors who prefer reduced motion see the finished scene straight away.
+That year I won the Top Student Award and the Top Project Award.
 
-With Node.js 22 installed, run these commands from the repository root.
+### Class of 2025
 
-```sh
-npm ci
-npm run preview
-```
+At Ara, I specialised in software development as part of my Bachelor of ICT. For my final-year capstone, I built a mobile app prototype at Hail.
 
-Open the [local preview](http://127.0.0.1:4174/). Its footer links to the [Command Centre](_local/PERFORMANCE.md), where you can inspect page loads and animation timings.
+The team later offered me a job.
 
-After editing [the styles](src/styles/), run `npm run build:css` to update the stylesheet served by GitHub Pages.
+## Made by *me.*
 
-Stop the preview with `Ctrl+C` before running the tests. Playwright starts its own server on the same port.
+### [First Draft](https://github.com/dottereldesign/first-draft)
 
-```sh
-npm run check
-npx playwright install chromium
-npm run test:e2e
-```
+**Record an idea on your phone. Finish it on your PC.**
 
-</details>
+I built this for musicians, poets and spoken word artists who write out loud. With First Draft Pocket on Android, you can sing a hook, try a verse or rehearse a poem wherever you are.
+
+Save a beat to your phone and record over it offline. When you reconnect to the Windows app, your takes sync to your PC in time with the beat. Compare recordings, revise the words and export a demo.
+
+### Websites
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://www.waikatodiocesan.school.nz/"><img src="assets/projects/waikato-diocesan.webp" alt="" /><br>Waikato Diocesan School for Girls</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://www.electionpilot.nz/"><img src="assets/projects/election-pilot.webp" alt="" /><br>Schooled’s Election Pilot</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://www.cobham.school.nz/"><img src="assets/projects/wairarapa-cobham.webp" alt="" /><br>Wairarapa Cobham Intermediate</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://www.darfield.school.nz/"><img src="assets/projects/darfield-high.webp" alt="" /><br>Darfield High School</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://www.southernhealth.school.nz/"><img src="assets/projects/southern-health-school.webp" alt="" /><br>Southern Health School</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://www.cghs.school.nz/past-present-future/"><img src="assets/projects/cghs-past-present-future.webp" alt="" /><br>CGHS - Past, Present, Future</a>
+    </td>
+  </tr>
+</table>
