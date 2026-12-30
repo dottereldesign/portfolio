@@ -137,7 +137,7 @@ test("source files stay divided by responsibility", async () => {
   }
 });
 
-test("README lists each portfolio, contact and project link once", async () => {
+test("README lists each portfolio link once and leaves out the phone link", async () => {
   const readme = await read("README.md");
   const links = text => [...text.matchAll(/<a\b[^>]*\bhref="([^"]+)"|(?<!!)\[[^\]]+\]\(([^)]+)\)/gi)]
     .map(match => match[1] || match[2])
@@ -148,6 +148,6 @@ test("README lists each portfolio, contact and project link once", async () => {
       return url.href;
     });
 
-  const expected = new Set(links(html));
+  const expected = new Set(links(html).filter(href => !href.startsWith("tel:")));
   assert.deepEqual(links(readme).sort(), [...expected].sort());
 });

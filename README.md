@@ -14,8 +14,7 @@
   <a href="https://dottereldesign.github.io/portfolio/assets/Jamie-Wilson-CV.pdf">CV (PDF)</a><br>
   <a href="https://github.com/dottereldesign">GitHub</a> ·
   <a href="https://www.linkedin.com/in/jamie-wilson-b1b8351b0">LinkedIn</a> ·
-  <a href="mailto:howemanning@gmail.com">Email</a> ·
-  <a href="tel:+642108465072">Phone</a>
+  <a href="mailto:howemanning@gmail.com">Email</a>
 </p>
 
 ## About *me.*
