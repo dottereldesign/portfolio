@@ -1,9 +1,10 @@
-import { setupCopyPicker } from "./copy-picker.js?v=initial";
+import { setupCopyPicker } from "./copy-picker.js?rev=initial";
 
 const story = document.querySelector(".story");
 const styles = document.createElement("link");
 styles.rel = "stylesheet";
-styles.href = new URL("../styles/about-preview.css?v=20", import.meta.url);
+// Vite treats ?v= URLs as immutable, even while the preview styles are being edited.
+styles.href = new URL("../styles/about-preview.css?rev=20", import.meta.url);
 styles.onload = () => {
   // Share the real chapter rows, including when the illustrations stack on mobile.
   const feature = story.querySelector(".story__feature");

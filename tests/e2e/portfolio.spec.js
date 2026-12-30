@@ -698,14 +698,24 @@ test("the About picker previews twenty backgrounds and restores the selection on
   await expect(select).toHaveValue("1");
 
   const backgrounds = [];
+  const designs = new Set();
   for (let i = 1; i <= 20; i++) {
     await select.selectOption(String(i));
     await expect(page).toHaveURL(url => url.searchParams.get("about") === String(i) && url.hash === "#about");
     await expect(story).toHaveAttribute("data-backdrop", /\S/);
     backgrounds.push(await story.getAttribute("data-backdrop"));
+    // A cached stylesheet can leave the picker working but the illustrations bare.
+    designs.add(await story.evaluate(section => {
+      const layers = [section, ...section.querySelectorAll(".story__field, .story__band, figure")];
+      return JSON.stringify(layers.flatMap(layer => [null, "::before", "::after"].map(pseudo => {
+        const css = getComputedStyle(layer, pseudo);
+        return [css.background, css.maskImage, css.clipPath, css.borderTop, css.content];
+      })));
+    }));
   }
   expect(backgrounds.slice(0, 2)).toEqual(["fields", "split"]);
   expect(new Set(backgrounds).size).toBe(20);
+  expect(designs.size).toBe(20);
   await page.reload();
   await expect(select).toHaveValue("20");
   await expect(story).toHaveAttribute("data-backdrop", backgrounds.at(-1));
