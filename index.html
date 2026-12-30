@@ -97,7 +97,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=6e9f3d65" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=bc1640cb" />
     <link rel="preload" as="fetch" href="assets/jw-desks/03-pc.svg?v=motion" crossorigin media="(scripting: enabled)" />
     <script type="module" src="src/js/frame-motion.js?v=trace-2"></script>
     <script type="module" src="src/js/jw-motion.js?v=chair-slide" onerror="document.documentElement.classList.add('static-desk')"></script>
@@ -516,6 +516,45 @@
         </section>
       </div>
 
+      <section class="chat-recap" id="chat-stats" aria-labelledby="recap-title">
+        <h2 id="recap-title"><span>My year with <em>ChatGPT</em></span> <time datetime="2025">2025</time></h2>
+        <div class="chat-recap__badges">
+          <svg class="chat-recap__ribbon" viewBox="0 0 1000 240" preserveAspectRatio="none" fill="none" stroke-width="13" aria-hidden="true">
+            <defs>
+              <path id="recap-wave" d="M0 129C83 129 107 67 192 67S363 146 497 146 685 62 819 62 913 118 1000 118"/>
+              <path id="seal-top" d="M25 100a75 75 0 0 1 150 0"/>
+              <path id="seal-bottom" d="M16 100a84 84 0 0 0 168 0"/>
+            </defs>
+            <use href="#recap-wave" stroke="#f7b526"/>
+            <use href="#recap-wave" y="13" stroke="#ff8348"/>
+            <use href="#recap-wave" y="26" stroke="#2975f4"/>
+            <use href="#recap-wave" y="39" stroke="#0fbceb"/>
+          </svg>
+          <ul role="list">
+            <li>
+              <strong>21.23K</strong> <span>messages sent</span>
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <text><textPath href="#seal-top" startOffset="50%">MESSAGES</textPath></text>
+                <text><textPath href="#seal-bottom" startOffset="50%">SENT</textPath></text>
+              </svg>
+            </li>
+            <li>
+              <span>First</span> <strong>0.1%</strong> <span>of users</span>
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <text><textPath href="#seal-top" startOffset="50%">FIRST</textPath></text>
+                <text><textPath href="#seal-bottom" startOffset="50%">OF USERS</textPath></text>
+              </svg>
+            </li>
+            <li>
+              <span>Top</span> <strong>1%</strong> <span>by messages sent</span>
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <text><textPath href="#seal-top" startOffset="50%">TOP</textPath></text>
+                <text><textPath href="#seal-bottom" startOffset="50%">BY MESSAGES SENT</textPath></text>
+              </svg>
+            </li>
+          </ul>
+        </div>
+      </section>
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-title">

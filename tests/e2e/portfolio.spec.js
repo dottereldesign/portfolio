@@ -199,6 +199,33 @@ test("First Draft previews ten distinct versions with one repository link", asyn
   await expect(copy).toHaveText(versions[9]);
 });
 
+test("the 2025 ChatGPT badges show the three recap stats above contact", async ({ page }) => {
+  await page.goto("/#chat-stats");
+  const stats = page.locator(".capabilities .contribution-activity-grid + #chat-stats");
+  await expect(stats.getByRole("heading")).toHaveText("My year with ChatGPT 2025");
+  await expect(stats.getByRole("button")).toHaveCount(0);
+  const badges = stats.getByRole("listitem");
+  await expect(badges).toHaveCount(3);
+  await expect(badges.locator("strong")).toHaveText(["21.23K", "0.1%", "1%"]);
+  await expect(badges.locator("textPath")).toHaveText([
+    "MESSAGES", "SENT", "FIRST", "OF USERS", "TOP", "BY MESSAGES SENT",
+  ]);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 1440]) {
+    await resizeHero(page, width, 844);
+    const layout = await badges.evaluateAll(items => {
+      const boxes = items.map(item => item.getBoundingClientRect());
+      const section = items[0].closest("#chat-stats");
+      return {
+        fits: section.scrollWidth <= section.clientWidth + 1,
+        rows: new Set(items.map(item => item.offsetTop)).size,
+        round: boxes.every(box => Math.abs(box.width - box.height) < 1),
+      };
+    });
+    expect(layout).toEqual({ fits: true, rows: width === 320 ? 2 : 1, round: true });
+  }
+});
+
 test("footer swatches copy the displayed hex and keep it available when copying is blocked", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/");
@@ -247,6 +274,7 @@ test("section dividers match the social card spacing and the footer aligns with 
       copyright.selectNodeContents(element.querySelector(".site-footer__copyright"));
       const gap = (bounds("#connect").top - bounds(".hero__content").bottom) / 2;
       const activity = bounds(".contribution-activity-grid");
+      const stats = bounds("#chat-stats");
       return {
         gap,
         dividerGaps: [
@@ -256,7 +284,8 @@ test("section dividers match the social card spacing and the footer aligns with 
           bounds(".work-heading").top - bounds("#work").top,
           bounds(".capabilities").top - bounds(".project-grid").bottom,
           activity.top - bounds(".capabilities").top,
-          bounds("#contact").top - activity.bottom,
+          stats.top - activity.bottom,
+          bounds("#contact").top - stats.bottom,
           bounds("#contact form").top - bounds("#contact").top,
           bounds(".site-footer").top - bounds("#contact form").bottom,
           bounds(".site-footer .logo").top - bounds(".site-footer").top - element.clientTop,

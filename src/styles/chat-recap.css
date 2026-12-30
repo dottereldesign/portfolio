@@ -1,0 +1,106 @@
+.chat-recap {
+  container: recap / inline-size;
+  margin-top: var(--section-gap);
+  scroll-margin-top: calc(var(--site-header-height) + 1.5rem);
+  text-align: center;
+}
+
+.chat-recap h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  margin: 0 0 clamp(1rem, 3cqi, 3rem);
+  font-size: clamp(1.27rem, 4.3cqi, 3.5rem);
+  font-weight: 680;
+  letter-spacing: -.06em;
+  line-height: 1.07;
+}
+
+.chat-recap em { font-weight: 475; }
+.chat-recap time {
+  padding: .35em .62em;
+  border: 1px solid currentColor;
+  border-radius: 2em;
+  font-size: clamp(.75rem, 1.4cqi, 1.25rem);
+  font-weight: 570;
+  letter-spacing: -.025em;
+}
+
+.chat-recap__badges { position: relative; }
+.chat-recap__ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.chat-recap ul {
+  --diameter: min(25cqi, 16rem);
+  display: grid;
+  grid-template-columns: repeat(3, var(--diameter));
+  justify-content: center;
+  gap: min(6cqi, 6rem);
+  margin: 0;
+  padding: 1rem 0;
+  list-style: none;
+}
+
+.chat-recap li {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--charcoal);
+  outline: 1px solid #c5c5c3;
+  outline-offset: calc(var(--diameter) * -.028);
+  background: #fffef9;
+  color: var(--charcoal);
+  rotate: -7deg;
+}
+
+.chat-recap li:nth-child(2) { rotate: 6deg; translate: 0 5%; }
+.chat-recap li:last-child { rotate: -3deg; }
+.chat-recap strong {
+  font-size: calc(var(--diameter) * .25);
+  line-height: 1.05;
+  letter-spacing: -.07em;
+  font-weight: 690;
+}
+
+.chat-recap li svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  font: 660 13px var(--font-sans);
+  letter-spacing: .15em;
+  text-anchor: middle;
+  fill: currentColor;
+}
+
+/* The curved SVG lettering is decorative. Keep each stat in reading order. */
+.chat-recap li span {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@container recap (width < 40rem) {
+  .chat-recap ul {
+    --diameter: 45cqi;
+    grid-template-columns: repeat(2, var(--diameter));
+    gap: 0 3cqi;
+    padding-block: .4rem;
+  }
+  .chat-recap li:last-child {
+    grid-column: span 2;
+    width: var(--diameter);
+    justify-self: center;
+    margin-top: -5cqi;
+  }
+  .chat-recap li svg { font-size: 16px; letter-spacing: .08em; }
+  .chat-recap__ribbon { top: 2%; height: 72%; }
+}
