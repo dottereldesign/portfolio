@@ -442,6 +442,9 @@ test("the short About degree preview cycles ten drafts and restores the selected
       const text = (await degree.locator("h3:visible, p:visible").allTextContents()).join(" ");
       expect(text).toContain("Hail");
       expect(text).toMatch(/Bachelor/i);
+      expect(text).toMatch(/\bcapstone\b/i);
+      expect(text).toMatch(/\bfinal[- ]year\b/i);
+      expect(text).not.toMatch(/\b(Reefton|Lewis Pass|flashcards?|intern(ship)?)\b/i);
       drafts.add(text);
       expect(await degree.evaluate(el => el.offsetHeight)).toBe(height);
       await degree.getByRole("button", { name: "Next degree version" }).click();

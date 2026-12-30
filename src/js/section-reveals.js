@@ -119,7 +119,7 @@ function wordingPicker(param, selector, load) {
   }
 }
 
-wordingPicker("degree", "#about-flashcards", () => import("./degree-preview.js"));
+wordingPicker("degree", "#about-flashcards", () => import("./degree-preview.js?v=hail-capstone"));
 
 function showWork() {
   if (!work || work.classList.contains("is-ready")) return;
