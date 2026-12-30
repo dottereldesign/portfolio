@@ -388,8 +388,11 @@ test("the short About section alternates the certificate, diploma and degree aro
     const art = await section.locator("figure").boundingBox();
     const awards = await diploma.boundingBox();
     const bachelor = await degree.boundingBox();
-    expect(awards.y).toBeGreaterThan(Math.max(art.y + art.height, text.y + text.height));
-    expect(bachelor.y).toBeGreaterThan(awards.y + awards.height);
+    const education = await page.locator("#education").boundingBox();
+    const sectionGap = title.y - (education.y + education.height);
+    const firstBottom = Math.max(art.y + art.height, text.y + text.height);
+    expect(awards.y - firstBottom, "Gap before diploma at " + width + "px").toBeCloseTo(sectionGap, 1);
+    expect(bachelor.y - (awards.y + awards.height), "Gap before degree at " + width + "px").toBeCloseTo(sectionGap, 1);
     expect(bachelor.x).toBeCloseTo(text.x, 1);
     expect(bachelor.x + bachelor.width).toBeLessThanOrEqual(width > 800 ? width / 2 : width);
     const gap = Math.min(text.y, art.y) - (title.y + title.height);
@@ -404,7 +407,7 @@ test("the short About section alternates the certificate, diploma and degree aro
       expect(text.y).toBeLessThan(art.y + art.height);
     } else {
       expect(awards.x).toBeCloseTo(text.x, 1);
-      expect(art.y).toBeGreaterThan(text.y + text.height);
+      expect(art.y - (text.y + text.height), "Gap before roller at " + width + "px").toBeCloseTo(16, 1);
     }
   }
 });

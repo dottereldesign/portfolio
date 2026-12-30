@@ -41,8 +41,9 @@
 /* The road meets the inside of the 1px frame with the same 8px inset as the JW. */
 .story__feature {
   --road-offset: calc(var(--page-section-inline) - var(--page-frame-inset) - 9px);
+  --story-gap: calc(2 * var(--section-gap));
   margin: 1.25rem calc(-1 * var(--road-offset)) 0 0;
-  row-gap: clamp(2.25rem, 4vw, 4rem);
+  row-gap: var(--story-gap);
 }
 .story__feature .story__copy {
   justify-self: center;
@@ -180,12 +181,13 @@
   .story__feature,
   .story__timeline li {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
   }
+  /* Keep the roller close to the first story when it stacks below the text. */
+  .story__feature { row-gap: 0; }
   .story__feature .story__copy { margin-right: var(--road-offset); }
-  .story__copy--diploma, .story__copy--degree { margin-top: 1.25rem; }
-  .story__feature figure { width: min(100%, 32rem); aspect-ratio: 342 / 308; }
-  .story__timeline li { padding: 0 0 3rem clamp(1.4rem, 6vw, 2.25rem); }
+  .story__copy--diploma, .story__copy--degree { margin-top: var(--story-gap); }
+  .story__feature figure { margin-top: 1rem; width: min(100%, 32rem); aspect-ratio: 342 / 308; }
+  .story__timeline li { gap: 1rem; padding: 0 0 3rem clamp(1.4rem, 6vw, 2.25rem); }
   .story__timeline figure { width: min(100%, 20rem); }
   .story__copy .story__chapter { font-size: 0.66rem; }
 }
