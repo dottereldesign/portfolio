@@ -1,5 +1,3 @@
-import { calendarReveal } from "./lib/activity.js";
-
 const githubActivity = document.querySelector("[data-github-activity]");
 
 if (githubActivity) {
@@ -19,7 +17,6 @@ if (githubActivity) {
     year: "numeric",
     timeZone: "UTC",
   });
-  const reveal = calendarReveal(githubActivity, calendar, "github", 2400);
 
   const parseCalendarDate = (value) => {
     const [year, month, day] = value.split("-").map(Number);
@@ -58,7 +55,6 @@ if (githubActivity) {
         const cell = document.createElement("i");
         cell.className = "github-calendar__cell is-loading";
         cell.setAttribute("aria-hidden", "true");
-        cell.style.setProperty("--loading-delay", `${((week + day) % 11) * -90}ms`);
         positionCalendarItem(cell, week, day);
         fragment.appendChild(cell);
       }
@@ -120,8 +116,7 @@ if (githubActivity) {
       throw new Error("The six-month contribution response was incomplete.");
     }
 
-    // A live response normally covers exactly the same dates as the saved
-    // snapshot. Patch changed counts in place without restarting the reveal.
+    // Patch changed counts in place when the saved and live dates match.
     const sameDays = renderedEntries?.length === entries.length
       && entries.every((entry, index) => renderedEntries[index].date === entry.date);
     const updateCell = (cell, entry) => {
@@ -180,7 +175,6 @@ if (githubActivity) {
       });
 
       calendar.appendChild(fragment);
-      reveal(firstDayOffset);
     }
     renderedEntries = entries;
 
@@ -214,7 +208,7 @@ if (githubActivity) {
   const renderUnavailableCalendar = () => {
     if (!calendar.querySelector(".github-calendar__cell")) renderSkeleton();
     calendar.querySelectorAll(".github-calendar__cell").forEach((cell) => {
-      cell.classList.remove("is-loading", "is-reveal-ready");
+      cell.classList.remove("is-loading");
       cell.dataset.level = "0";
     });
     calendar.setAttribute("aria-label", "GitHub contribution calendar awaiting a live update");
@@ -282,8 +276,7 @@ if (githubActivity) {
       }
     }
 
-    // The fixed grid already reserves its height. Avoid creating and animating
-    // 182 placeholders when the response arrives within a few frames.
+    // The grid reserves its height. Only build placeholders for slow responses.
     const skeleton = !hasCachedCalendar
       ? window.setTimeout(renderSkeleton, 180)
       : null;

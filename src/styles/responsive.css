@@ -137,12 +137,4 @@
   a.project-card:hover,
   a.project-card:focus-visible,
   a.project-card:active { transform: none; }
-  .codex-activity .activity-panel__identity,
-  .codex-activity .activity-panel__brand,
-  .codex-activity .activity-panel__stats > div {
-    opacity: 1 !important;
-    clip-path: none !important;
-    filter: none !important;
-    transform: none !important;
-  }
 }

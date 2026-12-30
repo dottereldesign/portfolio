@@ -111,7 +111,7 @@
   }
   const phases = {
     frame: "Hero frame", assembly: "JW assembly", turn: "JW turn", study: "Education pins",
-    contacts: "Contact links", github: "GitHub", codex: "Codex",
+    contacts: "Contact links",
   };
   watch("mark", entry => {
     const [, id, action] = /^jw:(\w+):(start|end)$/.exec(entry.name) || [];

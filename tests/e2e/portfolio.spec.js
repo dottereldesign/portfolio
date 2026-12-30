@@ -832,35 +832,40 @@ test("GitHub activity keeps the calendar shell when no saved or live data is ava
   await expect(activity.locator(".github-calendar__cell.is-loading")).toHaveCount(0);
 });
 
-test("GitHub contribution greens scatter in from newest to oldest", async ({ page }) => {
+async function checkStaticActivity(card) {
+  await expect(card).toHaveClass(/is-ready/);
+  expect(await card.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+  const content = card.locator(".activity-panel__identity, .activity-panel__brand, .activity-panel__stats > div");
+  await expect(content).toHaveCount(7);
+  expect(await content.evaluateAll(items => items.every(el =>
+    el.checkVisibility({ opacityProperty: true, visibilityProperty: true })))).toBe(true);
+}
+
+test("GitHub shows the final contribution colours and stats without animation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const contributions = makeContributionFixture();
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
   await page.route(
     /github-contributions-api\.jogruber\.de\/v4\/dottereldesign\?y=last$/,
-    (route) => route.fulfill({
-      body: JSON.stringify({ contributions, total: { lastYear: 730 } }),
-      contentType: "application/json",
-      status: 200,
-    }),
+    async route => {
+      await pending;
+      await route.fulfill({ json: { contributions, total: { lastYear: 730 } } });
+    },
   );
 
   await page.goto("/");
   const activity = page.locator("[data-github-activity]");
   await activity.scrollIntoViewIfNeeded();
-  await expect(activity).toHaveClass(/is-ready/);
-  await expect(activity).toHaveClass(/is-reveal-active/);
+  await expect(activity.locator(".github-calendar__cell")).toHaveCount(182);
+  expect(await activity.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+  release();
+  await checkStaticActivity(activity);
 
   const activeCells = activity.locator('.github-calendar__cell:not([data-level="0"])');
   await expect(activeCells).toHaveCount(143);
-  const delays = await activeCells.evaluateAll((cells) => cells.map((cell) => (
-    Number.parseFloat(cell.style.getPropertyValue("--reveal-delay"))
-  )));
-  expect(new Set(delays).size).toBe(delays.length);
-  expect(delays.at(-1)).toBe(0);
-  expect(delays[0]).toBeGreaterThan(delays.at(-1));
 
   const oldestActiveCell = activeCells.first();
-  await expect(oldestActiveCell).not.toHaveClass(/is-reveal-ready/);
   const oldestActiveLevel = await oldestActiveCell.getAttribute("data-level");
   const finalColour = await activity.locator(`.github-activity__legend i[data-level="${oldestActiveLevel}"]`).evaluate(
     (cell) => getComputedStyle(cell).backgroundColor,
@@ -868,7 +873,7 @@ test("GitHub contribution greens scatter in from newest to oldest", async ({ pag
   await expect(oldestActiveCell).toHaveCSS("background-color", finalColour);
 });
 
-test("Codex animates the final six months of the supplied snapshot and retains its stats", async ({ page }) => {
+test("Codex shows the final six months and stats without animation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.route(
     /github-contributions-api\.jogruber\.de\/v4\/dottereldesign\?y=last$/,
@@ -882,8 +887,7 @@ test("Codex animates the final six months of the supplied snapshot and retains i
   await page.goto("/");
   const codex = page.locator("[data-codex-activity]");
   await codex.scrollIntoViewIfNeeded();
-  await expect(codex).toHaveClass(/is-ready/);
-  await expect(codex).toHaveClass(/is-reveal-active/);
+  await checkStaticActivity(codex);
   const cells = codex.locator(".codex-calendar__cell");
   await expect(cells).toHaveCount(182);
   const levels = await cells.evaluateAll(items => items.map(cell => cell.dataset.level).join(""));
@@ -906,14 +910,6 @@ test("Codex animates the final six months of the supplied snapshot and retains i
   await expect(codex.getByText("82 days", { exact: true })).toBeVisible();
   await expect(codex.locator("img")).toHaveCount(0);
   await expect(codex.locator(".codex-activity__scroll")).toHaveCSS("overflow-y", "hidden");
-
-  const activeCells = codex.locator('.codex-calendar__cell:not([data-level="0"])');
-  const revealDelays = await activeCells.evaluateAll((cells) => cells.map((cell) => (
-    Number.parseFloat(cell.style.getPropertyValue("--reveal-delay"))
-  )));
-  expect(new Set(revealDelays).size).toBe(revealDelays.length);
-  expect(revealDelays.at(-1)).toBe(0);
-  expect(revealDelays[0]).toBeGreaterThan(revealDelays.at(-1));
 
   await expect(page.locator("[data-github-activity]")).toHaveClass(/is-ready/);
   await expect(codex.locator("[data-codex-calendar]")).toHaveCSS("--week-count", "26");

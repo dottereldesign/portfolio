@@ -1,10 +1,7 @@
-import { calendarReveal } from "./lib/activity.js";
-
 const codexActivity = document.querySelector("[data-codex-activity]");
 
 if (codexActivity) {
   const calendar = codexActivity.querySelector("[data-codex-calendar]");
-  const reveal = calendarReveal(codexActivity, calendar, "codex", 2200);
   // Final 26 weeks of the supplied profile snapshot, July through December.
   const activityRows = [
     "31134043413130001312323344",
@@ -58,6 +55,4 @@ if (codexActivity) {
 
   calendar.appendChild(fragment);
   codexActivity.classList.add("is-ready");
-
-  reveal();
 }

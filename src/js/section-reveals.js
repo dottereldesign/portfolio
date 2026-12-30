@@ -9,10 +9,6 @@ function whenVisible(element, reveal, rootMargin = "0px", threshold = 0) {
   observer.observe(element);
 }
 
-// The Codex heading and totals can appear before the calendar scrolls into view.
-const codex = document.querySelector("[data-codex-activity]");
-whenVisible(codex, () => codex.classList.add("is-reveal-active"), "0px 0px -12% 0px");
-
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const contacts = document.querySelector("#connect nav");
 
@@ -119,8 +115,8 @@ function watchSections() {
   const study = document.querySelector(".hero__study-grid");
   whenVisible(study, () => revealGrid(study, "study", () => import("./milestones.js?v=pin-endpoints")), "0px", .15);
   afterScroll(.4, 400, workHashes, showWork);
-  whenVisible(document.querySelector("[data-github-calendar]"), () => import("./github-activity.js?v=activity-3"));
-  whenVisible(document.querySelector("[data-codex-calendar]"), () => import("./codex-activity.js?v=activity-3"));
+  whenVisible(document.querySelector("[data-github-calendar]"), () => import("./github-activity.js?v=static-grid"));
+  whenVisible(document.querySelector("[data-codex-calendar]"), () => import("./codex-activity.js?v=static-grid"));
 }
 triggers.forEach(type => window.addEventListener(type, watchSections, { passive: true }));
 // pageshow handles scroll restoration. Avoid forcing layout during module setup.
