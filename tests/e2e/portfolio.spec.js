@@ -332,15 +332,22 @@ test("the work intro is static and the story leads into activity above the foote
   }
 });
 
-test("the short About section keeps both paragraphs and aligns the road with the right frame", async ({ page }) => {
+test("the short About section pairs the certificate with the roller and places the diploma below", async ({ page }) => {
   await page.goto("/");
   const section = page.locator("#about-flashcards");
+  const certificate = section.locator(".story__copy").first();
+  const diploma = section.locator(".story__copy--diploma");
   await expect(section.locator("h2")).toHaveText("About me.");
-  await expect(section.locator("h3")).toHaveText("Before I built websites");
-  await expect(section.locator("p")).toHaveText([
-    /I used to build roads, kerbs and channels.*Lewis Pass/,
+  await expect(certificate.locator("h3")).toHaveText("Before I built websites");
+  await expect(certificate.locator("p")).toHaveText([
+    /I used to build roads, kerbs and channels.*Lewis Pass.*Certificate in Information Technology Essentials/,
     /Fitting a course around a 70-hour week.*flashcards at the motel/,
   ]);
+  await expect(certificate.locator("strong")).toHaveText("Information Technology Essentials");
+  await expect(certificate.locator("strong")).toHaveCSS("font-weight", "600");
+  await expect(diploma).toContainText("Diploma in Web Development and Design");
+  await expect(diploma.locator("strong")).toHaveText(["Web Development and Design", "Top Student Award", "Top Project Award"]);
+  await expect(section.locator("figure")).toHaveCount(1);
   const image = section.locator("figure img");
   await expect(image).toHaveCount(0);
   const height = await section.evaluate(el => el.offsetHeight);
@@ -367,18 +374,22 @@ test("the short About section keeps both paragraphs and aligns the road with the
   for (const width of [1920, 1440, 1025, 1024, 801, 800, 600, 390, 320]) {
     await resizeHero(page, width, 844);
     const title = await section.locator("h2").boundingBox();
-    const text = await section.locator(".story__copy").boundingBox();
+    const text = await certificate.boundingBox();
     const art = await section.locator("figure").boundingBox();
+    const awards = await diploma.boundingBox();
+    expect(awards.y).toBeGreaterThan(Math.max(art.y + art.height, text.y + text.height));
     const gap = Math.min(text.y, art.y) - (title.y + title.height);
     expect(gap, "Gap below About me at " + width + "px").toBeCloseTo(20, 1);
     const frameRight = await page.locator(".page-frame").evaluate(frame =>
       frame.getBoundingClientRect().right - parseFloat(getComputedStyle(frame).borderRightWidth));
     expect(frameRight - (art.x + art.width), "Road inset at " + width + "px").toBeCloseTo(8, 1);
     if (width > 800) {
+      expect(awards.x).toBeGreaterThanOrEqual(width / 2);
       expect(text.x + text.width).toBeLessThan(art.x);
       expect(art.y).toBeLessThan(text.y + text.height);
       expect(text.y).toBeLessThan(art.y + art.height);
     } else {
+      expect(awards.x).toBeCloseTo(text.x, 1);
       expect(art.y).toBeGreaterThan(text.y + text.height);
     }
   }
