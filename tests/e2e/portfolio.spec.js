@@ -248,18 +248,14 @@ test("section dividers match the social card spacing and the footer aligns with 
       copyright.selectNodeContents(element.querySelector(".site-footer__copyright"));
       const gap = (bounds("#connect").top - bounds(".hero__content").bottom) / 2;
       const activity = bounds(".contribution-activity-grid");
-      const lastChapter = Math.max(bounds("#about li:last-child .story__copy").bottom,
-        bounds("#about li:last-child figure").bottom);
       return {
         gap,
         dividerGaps: [
           bounds("#about-flashcards").top - bounds("#education").bottom,
-          bounds("#flashcards-about-title").top - bounds("#about-flashcards").top,
+          bounds("#about").top - bounds("#about-flashcards").top,
           bounds("#work").top - bounds(".story__feature").bottom,
           bounds(".work-heading").top - bounds("#work").top,
-          bounds("#about").top - bounds(".project-grid").bottom,
-          bounds("#about-title").top - bounds("#about").top,
-          bounds(".capabilities").top - lastChapter,
+          bounds(".capabilities").top - bounds(".project-grid").bottom,
           activity.top - bounds(".capabilities").top,
           bounds(".site-footer").top - activity.bottom,
           bounds(".site-footer .logo").top - bounds(".site-footer").top - element.clientTop,
@@ -290,7 +286,7 @@ test("section dividers match the social card spacing and the footer aligns with 
   }
 });
 
-test("the work intro is static and the story leads into activity above the footer", async ({ page }) => {
+test("the work intro is static and the projects lead into activity above the footer", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const intro = page.locator(".work-heading");
@@ -304,7 +300,7 @@ test("the work intro is static and the story leads into activity above the foote
   };
   await checkIntro();
   await expect(page.locator("main.hero > #education:last-child")).toHaveCount(1);
-  await expect(page.locator("main.hero + #about-flashcards + #work + #about + .capabilities + .site-footer-section")).toHaveCount(1);
+  await expect(page.locator("main.hero + #about-flashcards + #work + .capabilities + .site-footer-section")).toHaveCount(1);
   for (const width of [1366, 390]) {
     await page.setViewportSize({ width, height: 768 });
     await intro.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
@@ -334,6 +330,11 @@ test("the work intro is static and the story leads into activity above the foote
 });
 
 test("the short About section alternates the certificate, diploma and degree around one roller", async ({ page }) => {
+  const scenes = new Set();
+  page.on("request", request => {
+    const { pathname } = new URL(request.url());
+    if (pathname.startsWith("/assets/story/")) scenes.add(pathname);
+  });
   await page.goto("/");
   const section = page.locator("#about-flashcards");
   const certificate = section.locator(".story__copy").first();
@@ -358,6 +359,7 @@ test("the short About section alternates the certificate, diploma and degree aro
   await expect(section.locator("figure")).toHaveCount(1);
   const image = section.locator("figure img");
   await expect(image).toHaveCount(0);
+  expect(scenes.size).toBe(0);
   await page.evaluate(() => document.fonts.ready);
   const height = await section.evaluate(el => el.offsetHeight);
   await section.locator("figure").scrollIntoViewIfNeeded();
@@ -381,6 +383,7 @@ test("the short About section alternates the certificate, diploma and degree aro
   await expect(image).toHaveAttribute("data-replays", "1");
   await replay.press("Enter");
   await expect(image).toHaveAttribute("data-replays", "2");
+  expect([...scenes]).toEqual(["/assets/story/pass-3.svg"]);
   for (const width of [1920, 1440, 1025, 1024, 801, 800, 600, 390, 320]) {
     await resizeHero(page, width, 844);
     const title = await section.locator("h2").boundingBox();
@@ -461,108 +464,21 @@ test("the short About road carries the landscape in before the sign, cones and r
   expect(await scene.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 });
 
-test("the story loads each scene on approach and cycles its illustrations independently", async ({ page }) => {
-  const requests = [];
-  page.on("request", request => {
-    if (request.url().includes("/assets/story/")) requests.push(request.url());
-  });
-  await page.goto("/");
-  const story = page.getByRole("region", { name: "About me.", exact: true });
-  const figures = story.locator("figure");
-  await expect(figures).toHaveCount(6);
-  await expect(story.getByRole("combobox")).toHaveCount(0);
-  await expect(story.getByRole("button", { name: "Replay" })).toHaveCount(0);
-  expect(requests).toHaveLength(0);
-  const height = await story.evaluate(el => el.offsetHeight);
-  for (const figure of await figures.all()) {
-    await figure.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
-    const img = figure.locator("img");
-    const scene = await figure.getAttribute("data-scene");
-    const check = async number => {
-      await expect(img).toHaveAttribute("src", `assets/story/${scene}-${number}.svg#still`);
-      await img.evaluate(el => el.decode());
-      await expect(img).not.toHaveAttribute("alt", "");
-      await expect(figure.locator("[aria-live]")).toHaveText(`0${number} / 03`);
-    };
-    await check(1);
-    await figure.getByRole("button", { name: /Previous illustration/ }).click();
-    await check(3);
-    await figure.getByRole("button", { name: /Previous illustration/ }).press("Enter");
-    await check(2);
-  }
-  await expect(story.locator('img[src$="-2.svg#still"]')).toHaveCount(6);
-  await figures.last().getByRole("button", { name: /Next illustration/ }).click();
-  await expect(story.locator('img[src$="-2.svg#still"]')).toHaveCount(5);
-  expect(await story.evaluate(el => el.offsetHeight)).toBe(height);
-  expect(await story.locator(".story__timeline").evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(story.locator('img[src$=".svg"]')).toHaveCount(6);
-});
-
-test("story previews mix chapter and line motion and replay without animating the first chapter", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  // Record starts so the test also catches effects that finish before the next assertion.
-  await page.addInitScript(() => {
-    const animate = Element.prototype.animate;
-    window.playedChapters = [];
-    Element.prototype.animate = function (...args) {
-      const row = this.closest(".story__timeline > li");
-      if (row) window.playedChapters.push(row);
-      return animate.apply(this, args);
-    };
-  });
-  const story = page.locator("#about");
-  const chapters = story.getByRole("combobox", { name: "Chapters" });
-  const line = story.getByRole("combobox", { name: "Line + nodes" });
-  const plays = () => page.evaluate(() => window.playedChapters.length);
-  for (const width of [390, 1440]) {
+test("the About link opens the sole three-part story below the header without timeline controls", async ({ page }) => {
+  for (const [width, url] of [[390, "/#about"], [1440, "/?chapters=3&line=5#about"]]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/");
-    await story.evaluate(el => el.scrollIntoView({ behavior: "instant" }));
-    for (const control of [chapters, line]) {
-      await expect(control).toBeVisible();
-      await expect(control).toHaveValue("1");
-      await expect(control.locator("option")).toHaveCount(5);
-    }
-    for (const change of [
-      () => chapters.selectOption("3"),
-      () => line.selectOption("5"),
-      () => story.getByRole("button", { name: "Replay" }).click(),
-    ]) {
-      const before = await plays();
-      await change();
-      await expect.poll(plays).toBeGreaterThan(before);
-    }
-    await expect(chapters).toHaveValue("3");
-    await expect(line).toHaveValue("5");
-    const rows = story.locator(".story__timeline > li");
-    await expect(rows.nth(1)).toBeInViewport();
-    expect(await rows.first().evaluate(row => window.playedChapters.includes(row))).toBe(false);
-  }
-});
-
-test("the mobile story stacks each scene without overflow and supports swiping", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/#about");
-  const image = page.locator("#about figure").first().locator("img");
-  await expect(image).toBeVisible();
-  await expect.poll(async () => (await page.locator("#about-title").boundingBox()).y)
-    .toBeGreaterThan((await page.locator(".site-header").boundingBox()).height);
-  const box = await image.boundingBox();
-  await page.mouse.move(box.x + 150, box.y + 50);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 50, box.y + 50);
-  await page.mouse.up();
-  await expect(image).toHaveAttribute("src", /pass-2\.svg/);
-  for (const width of [320, 390, 768]) {
-    await page.setViewportSize({ width, height: 844 });
-    for (const row of await page.locator("#about li").all()) {
-      const copy = await row.locator(".story__copy").boundingBox();
-      const art = await row.locator("figure").boundingBox();
-      expect(art.y).toBeGreaterThanOrEqual(copy.y + copy.height);
-      expect(art.x + art.width).toBeLessThan(width);
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.goto(url);
+    const heading = page.getByRole("heading", { name: "About me.", exact: true });
+    await expect(heading).toHaveCount(1);
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    const header = page.locator(".site-header");
+    await expect(header).toHaveClass(/site-header--docked/);
+    await expect.poll(async () => (await heading.boundingBox()).y -
+      await header.evaluate(el => el.getBoundingClientRect().bottom)).toBeGreaterThan(0);
+    await expect(page.locator("#about-flashcards .story__copy")).toHaveCount(3);
+    await expect(page.locator(".story__timeline, .story__preview, #story-illustration")).toHaveCount(0);
+    await expect(page.locator("#about-flashcards button, #about-flashcards select")).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Replay road roller animation" })).toBeVisible();
   }
 });
 
@@ -1062,7 +978,7 @@ test("the portfolio uses variable Inter for text, italics and Māori macrons", a
     ".hero__content .eyebrow", ".hero__title > span", ".hero__intro", ".hero__name",
     ".hero__study-item :is(time, p, h2)", ".hero__side-rail", ".work-heading em",
     ".featured-product__label", ".project-card h3",
-    ".story h2 em", ".story__chapter", ".story__preview select", ".story__replay",
+    ".story h2 em", ".story__copy h3", ".story__copy p",
     ".activity-panel__key", ".site-footer__copyright",
   ].join(", "));
   expect(await copy.evaluateAll(items => [...new Set(items.map(item => getComputedStyle(item).fontFamily))]))
