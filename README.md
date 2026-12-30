@@ -1,66 +1,45 @@
-# Jamie Wilson — Portfolio
+# Jamie Wilson
 
-[![Quality](https://github.com/dottereldesign/portfolio/actions/workflows/quality.yml/badge.svg)](https://github.com/dottereldesign/portfolio/actions/workflows/quality.yml)
+I’m a designer and developer based in Christchurch, New Zealand. I design the pages visitors see and build the templates clients use to keep them up to date.
 
-[View the portfolio](https://dottereldesign.github.io/portfolio/)
+**[View my portfolio](https://dottereldesign.github.io/portfolio/)** · [Selected work](https://dottereldesign.github.io/portfolio/#work) · [CV (PDF)](https://dottereldesign.github.io/portfolio/assets/Jamie-Wilson-CV.pdf) · [LinkedIn](https://www.linkedin.com/in/jamie-wilson-b1b8351b0) · [Email me](mailto:howemanning@gmail.com)
 
-I’m a Christchurch-based web developer. My portfolio features First Draft, six web projects and an animated SVG workstation built around my initials.
+[![Jamie Wilson’s portfolio. The letters JW form a desk with a curved monitor, a chair and a tiny crocheted toy.](assets/og/jamie-wilson-portfolio.jpg)](https://dottereldesign.github.io/portfolio/)
 
-## Where to make changes
+## Behind the illustrations
 
-| Area | Files |
-| --- | --- |
-| Homepage content and metadata | [index.html](index.html) |
-| Browser behaviour | [src/js/](src/js/) with [main.js](src/js/main.js) as the entry point. The frame and JW animations load separately. |
-| Homepage styles | [src/styles/](src/styles/) imported in order by [src/portfolio.css](src/portfolio.css) |
-| Illustrations, project images, fonts and CVs | [assets/](assets/) |
-| Standalone pages | [action-plan/](action-plan/) and [logo-options/](logo-options/). Each page owns its stylesheet. |
-| Local preview, Command Centre and profiling | [\_local/](./_local/) and the [performance guide](./_local/PERFORMANCE.md) |
-| Artwork and document generators | [\_local/generators/](./_local/generators/) |
-| Quality checks | [tests/](tests/) and the [GitHub Actions workflow](.github/workflows/quality.yml) |
+I turned my initials into a desk based on my own setup, right down to the little crocheted Moogle on the left. On the [live site](https://dottereldesign.github.io/portfolio/), click the tower to boot up the PC or tap the Moogle to switch between light and dark mode.
 
-GitHub Pages serves the root of `main` under `/portfolio/`. Keep links relative so the same pages work locally. The page folders, `favicon.ico`, `robots.txt` and `sitemap.xml` stay at the root to preserve their public URLs.
+The [road roller](https://dottereldesign.github.io/portfolio/#about-flashcards) is a nod to my first career. I was building roads on Lewis Pass when I started studying IT. I’d make flashcards at the motel each night and quiz myself on site the next day.
 
-## Development
+## Selected work
 
-Use Node.js 22 to match CI. Install dependencies and start the preview server.
+- **[First Draft](https://github.com/dottereldesign/first-draft)** is a recording app I built for musicians, poets and spoken word artists. Record a verse offline on Android. When you reconnect to your Windows PC, the take lands in time with the beat.
+- **[Schooled’s Election Pilot](https://www.electionpilot.nz/)** helps families find their school board election and compare candidates.
+- **[Waikato Diocesan School for Girls](https://www.waikatodiocesan.school.nz/)** puts enrolment, the school calendar and the parent portal one click from the homepage.
+
+<details>
+<summary><strong>How I built the portfolio</strong></summary>
+
+The site uses HTML, CSS and JavaScript modules. The [JW animation](src/js/jw-motion.js) starts with the flat logo and assembles the desk from SVG parts. Visitors who prefer reduced motion see the finished scene straight away.
+
+With Node.js 22 installed, run these commands from the repository root.
 
 ```sh
 npm ci
 npm run preview
 ```
 
-Open [the preview](http://127.0.0.1:4174/) and use the **Command Centre** link in the footer. Jamie’s desktop shortcut uses [Vite on port 5197](http://127.0.0.1:5197/) with CSS hot reload and local history. Press **Alt + Shift + M** to flag a slowdown. Run `npm run diagnostics` for the latest visit and marker.
+Open the [local preview](http://127.0.0.1:4174/). Its footer links to the [Command Centre](_local/PERFORMANCE.md), where you can inspect page loads and animation timings.
 
-After editing the homepage styles, rebuild and commit `assets/portfolio.min.css` alongside the source changes.
+After editing [the styles](src/styles/), run `npm run build:css` to update the stylesheet served by GitHub Pages.
 
-```sh
-npm run build:css
-```
-
-The homepage uses native ES modules and SVG. Run `npm run build:laptop-runtime` only when updating the archived Three.js bundle or its dependencies.
-
-## Testing
-
-Install Chromium once with `npx playwright install chromium`.
+Stop the preview with `Ctrl+C` before running the tests. Playwright starts its own server on the same port.
 
 ```sh
-npm run check               # Syntax checks and Node unit tests
-npm run profile             # Three repeatable desktop performance samples
-npm run test:unit           # Theme, motion, content and architecture tests
-npm run test:e2e            # Chromium interaction and route tests
-npm run test:accessibility  # Axe WCAG regression checks
-npm test                    # Unit, browser and accessibility suite
+npm run check
+npx playwright install chromium
+npm run test:e2e
 ```
 
-Playwright checks the JW assembly, text, activity loading and caching, theme, responsive layout, navigation and Command Centre. Axe checks the portfolio pages and diagnostics view.
-
-GitHub Actions runs the full quality suite on every push to `main` and on pull requests. It also checks that both committed bundles match their sources.
-
-## Search and sharing
-
-The repository includes canonical URLs, Open Graph and social-card metadata, `ProfilePage` and `Person` structured data, a sitemap, a robots file and a dedicated portfolio preview image.
-
-## Contact
-
-For full-time web development opportunities in Christchurch or remote roles across New Zealand, use the contact links on the [live portfolio](https://dottereldesign.github.io/portfolio/).
+</details>
