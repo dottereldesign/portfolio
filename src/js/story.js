@@ -1,7 +1,7 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const scenes = {
   road: { file: "pass-3.svg?v=drum", alt: "A yellow enclosed-cab roller compacting the road beside a concrete kerb" },
-  timetable: { file: "timetable.svg?v=on-call", alt: "A weekly planner filled with classes and support shifts" },
+  timetable: { file: "timetable.svg?v=full-week", alt: "A weekly planner filled with classes and support shifts" },
 };
 
 function mountScene(figure) {

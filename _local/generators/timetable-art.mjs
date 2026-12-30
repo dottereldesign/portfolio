@@ -8,9 +8,13 @@ const days = "MTWTFSS";
 const pageX = day => day < 4 ? 9 + 21 * day : 114 + 21 * (day - 4);
 const schedule = [
   // Day, starting row, duration in rows, fill
-  [0, 0, 2, yellow], [0, 3, 2, graphite], [1, 1, 3, graphite], [1, 5, 1, orange],
-  [2, 0, 1, orange], [2, 2, 3, yellow], [3, 0, 3, graphite], [3, 4, 2, yellow],
-  [4, 2, 2, graphite], [4, 5, 1, orange], [5, 0, 2, yellow], [6, 1, 3, graphite],
+  [0, 0, 3, yellow],   [0, 3, 3, graphite],
+  [1, 1, 3, graphite], [1, 4, 2, orange],
+  [2, 0, 2, orange],   [2, 2, 4, yellow],
+  [3, 0, 3, graphite], [3, 4, 2, yellow],
+  [4, 0, 4, graphite], [4, 4, 2, orange],
+  [5, 0, 5, yellow],
+  [6, 1, 5, graphite],
 ];
 
 function page(start, count) {
