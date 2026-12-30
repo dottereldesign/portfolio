@@ -19,31 +19,42 @@
 }
 
 .story__feature {
-  /* Extend the artwork outside its column without moving the text-facing edge. */
-  --art-overhang: 8px;
-  --road-offset: calc(var(--section-gutter) - 1px - var(--art-overhang));
-  --art-limit: 42rem;
-  position: relative;
+  --copy-inset: clamp(1.5rem, 2.75vw, 3rem);
+  --art-inset: clamp(3rem, 6.75vw - 4px, 6.25rem);
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  column-gap: clamp(5rem, 10vw, 9rem);
-  margin: 1.25rem calc(-1 * var(--road-offset)) 0 0;
+  /* Extend the chapters to the frame while keeping the title on the page grid. */
+  margin: 1.25rem calc(1px - var(--section-gutter)) 0 calc(-1 * var(--section-gutter));
   /* Taller illustrations already leave more room beside the centred copy. */
   --chapter-gap: clamp(0.75rem, 10rem - 10vw, 3rem);
   row-gap: var(--chapter-gap);
 }
-.story__feature .story__copy {
+@media (max-width: 1024px) {
+  .story__feature { margin-left: calc(1px - var(--section-gutter)); }
+}
+.story__copy {
   justify-self: center;
-  max-width: 31rem;
+  width: min(38rem, 100% - 2 * var(--copy-inset));
   scroll-margin-top: calc(var(--site-header-height) + 1.5rem);
 }
-.story__copy--diploma { margin-right: var(--road-offset); }
-.story__feature figure {
+/* Let the coloured halves meet at each row boundary without moving the artwork. */
+.story__field {
+  display: grid;
+  align-self: stretch;
+  align-items: center;
+  margin-block: calc(var(--chapter-gap) / -2);
+  padding-block: calc(var(--chapter-gap) / 2);
+  background: color-mix(in srgb, var(--tone) 13%, var(--background));
+}
+.story__field--road { --tone: #f7b526; }
+.story__field--timetable { --tone: #d360c5; }
+.story__field--capstone { --tone: #2975f4; }
+.story__field figure {
   position: relative;
   justify-self: end;
-  margin: 0 calc(-1 * var(--art-overhang)) 0 0;
-  width: calc(min(100%, var(--art-limit)) + var(--art-overhang));
+  margin: 0;
+  width: min(42.5rem, 100% - var(--art-inset));
 }
 /* Size rows to the visible artwork, excluding transparent SVG margins. */
 .story [data-scene] { aspect-ratio: 342 / var(--art-height, 250); }
@@ -52,16 +63,10 @@
   --bottom-inset: 6;
 }
 #capstone-art, #timetable-art { scroll-margin-top: calc(var(--site-header-height) + 1.5rem); }
-/* The desktop rail already includes its border. On smaller screens meet the inner frame. */
 #timetable-art {
   --art-height: 218;
   --bottom-inset: 16;
   justify-self: start;
-  margin-right: 0;
-  margin-left: calc(-1 * var(--section-gutter));
-}
-@media (max-width: 1024px) {
-  #timetable-art { margin-left: calc(1px - var(--section-gutter)); }
 }
 /* Leave room above the resting height for the entrance. */
 .story [data-scene] img {
@@ -105,18 +110,27 @@
 }
 
 @media (min-width: 801px) {
-  .story__road { grid-area: 1 / 2; }
-  #timetable-art { grid-area: 2 / 1; }
-  .story__copy--diploma { grid-area: 2 / 2; }
-  #capstone-art { grid-area: 3 / 2; }
-  .story__copy--degree { grid-area: 3 / 1; }
+  /* Only the inner edges need to span half the gap between rows. */
+  .story__field--road { grid-area: 1 / 2; margin-top: -.5rem; padding-top: .5rem; }
+  .story__field--timetable { grid-area: 2 / 1; }
+  .story__field--capstone { grid-area: 3 / 2; margin-bottom: -.5rem; padding-bottom: .5rem; }
 }
 @media (max-width: 800px) {
   .story h2 { font-size: clamp(2.65rem, 11vw, 5.4rem); }
-  .story__feature { --art-limit: 32rem; --chapter-gap: 0px; grid-template-columns: minmax(0, 1fr); }
-  .story__feature .story__copy { margin-right: var(--road-offset); }
-  #capstone-art, #timetable-art { margin-top: clamp(2.5rem, 10vw, 3.5rem); }
+  .story__feature {
+    --copy-inset: max(.5rem, 2.5vw);
+    --chapter-gap: 0px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .story__field {
+    padding-bottom: .25rem;
+    margin-bottom: .5rem;
+  }
+  .story__copy + .story__field {
+    margin-top: clamp(1.25rem, 5vw, 1.75rem);
+    padding-top: clamp(1.25rem, 5vw, 1.75rem);
+  }
+  .story__field figure { width: min(32.5rem, 100% - var(--section-gutter) + 1px); }
   /* Leave clearance for the cab as it enters beside the centred heading. */
-  .story__feature figure { margin-bottom: 1rem; }
   .story .story__road { aspect-ratio: 342 / 266; }
 }

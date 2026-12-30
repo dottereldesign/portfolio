@@ -440,6 +440,9 @@ test("About alternates the three illustrations and places them above the text on
     expect(lineSpacing).toBeGreaterThanOrEqual(1.5);
   }
   await expect(section.locator("figure")).toHaveCount(3);
+  await expect(section.locator(".draft-picker")).toHaveCount(0);
+  const fields = section.locator(".story__field");
+  await expect(fields).toHaveCount(3);
   const road = section.locator(".story__road");
   const image = road.locator("img");
   await expect(image).toHaveCount(0);
@@ -498,6 +501,22 @@ test("About alternates the three illustrations and places them above the text on
       : await page.locator(".page-frame").evaluate(frame =>
         frame.getBoundingClientRect().left + parseFloat(getComputedStyle(frame).borderLeftWidth));
     expect(timetable.x, "Timetable edge at " + width + "px").toBeCloseTo(innerLeft, 1);
+    const middle = (innerLeft + frameRight) / 2;
+    const panels = await fields.evaluateAll(elements => elements.map(el => el.getBoundingClientRect().toJSON()));
+    expect(panels[0].top - title.y - title.height).toBeGreaterThanOrEqual(12);
+    for (const [i, panel] of panels.entries()) {
+      const figure = [art, timetable, capstone][i];
+      expect(panel.left).toBeCloseTo(width > 800 && i !== 1 ? middle : innerLeft, 0);
+      expect(panel.right).toBeCloseTo(width > 800 && i === 1 ? middle : frameRight, 0);
+      expect(panel.y).toBeLessThanOrEqual(figure.y);
+      expect(panel.bottom).toBeGreaterThanOrEqual(figure.y + figure.height);
+      if (width <= 800) {
+        expect(panel.bottom - (figure.y + figure.height)).toBeCloseTo(4, 1);
+        expect([text, awards, bachelor][i].y - (figure.y + figure.height)).toBeCloseTo(12, 1);
+      } else if (i > 0) {
+        expect(panel.y).toBeCloseTo(panels[i - 1].bottom, 0);
+      }
+    }
     if (width > 800) {
       expect(awards.x).toBeGreaterThanOrEqual(width / 2);
       expect(timetable.x + timetable.width).toBeLessThan(awards.x);
@@ -507,9 +526,6 @@ test("About alternates the three illustrations and places them above the text on
       expect(text.y).toBeLessThan(art.y + art.height);
     } else {
       expect(awards.x).toBeCloseTo(text.x, 1);
-      expect(text.y - (art.y + art.height), "Gap below roller at " + width + "px").toBeCloseTo(16, 1);
-      expect(awards.y - (timetable.y + timetable.height)).toBeCloseTo(16, 1);
-      expect(bachelor.y - (capstone.y + capstone.height)).toBeCloseTo(16, 1);
     }
   }
 });
@@ -665,41 +681,8 @@ test("the About link opens the three-part story below the header", async ({ page
     await expect.poll(async () => (await heading.boundingBox()).y -
       await header.evaluate(el => el.getBoundingClientRect().bottom)).toBeGreaterThan(0);
     await expect(page.locator("#about-flashcards .story__copy")).toHaveCount(3);
-    await expect(page.getByRole("combobox", { name: "About background" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Replay road roller animation" })).toBeVisible();
   }
-});
-
-test("the About picker previews ten backgrounds and restores the selected one on reload", async ({ page }) => {
-  await page.goto("/?about=1#about");
-  const story = page.locator("#about-flashcards");
-  const picker = story.locator(".draft-picker");
-  const select = picker.getByRole("combobox", { name: "About background" });
-  await expect(select.locator("option")).toHaveCount(10);
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    const fields = await story.locator(".story__field").evaluateAll(elements =>
-      elements.map(element => element.getBoundingClientRect().toJSON()));
-    expect(fields).toHaveLength(3);
-    expect(fields[0].bottom).toBeCloseTo(fields[1].top, 0);
-    expect(fields[1].bottom).toBeCloseTo(fields[2].top, 0);
-  }
-  await picker.getByRole("button", { name: "Previous About background" }).click();
-  await expect(select).toHaveValue("10");
-  await picker.getByRole("button", { name: "Next About background" }).click();
-  await expect(select).toHaveValue("1");
-
-  const backgrounds = [];
-  for (let i = 1; i <= 10; i++) {
-    await select.selectOption(String(i));
-    await expect(page).toHaveURL(url => url.searchParams.get("about") === String(i) && url.hash === "#about");
-    await expect(story).toHaveAttribute("data-backdrop", /\S/);
-    backgrounds.push(await story.getAttribute("data-backdrop"));
-  }
-  expect(new Set(backgrounds).size).toBe(10);
-  await page.reload();
-  await expect(select).toHaveValue("10");
-  await expect(story).toHaveAttribute("data-backdrop", backgrounds[9]);
 });
 
 test("selected work lands below the header and the desktop rail stays connected", async ({ page }) => {
