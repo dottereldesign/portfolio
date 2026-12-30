@@ -680,45 +680,54 @@ test("the About link opens the three-part story below the header", async ({ page
     await expect.poll(async () => (await heading.boundingBox()).y -
       await header.evaluate(el => el.getBoundingClientRect().bottom)).toBeGreaterThan(0);
     await expect(page.locator("#about-flashcards .story__copy")).toHaveCount(3);
-    await expect(page.getByRole("combobox", { name: "About background" })).toHaveValue("11");
-    await expect(page.locator("#about-flashcards")).toHaveAttribute("data-backdrop", "gallery");
+    await expect(page.getByRole("combobox", { name: "About background" })).toHaveValue("1");
+    await expect(page.locator("#about-flashcards")).toHaveAttribute("data-patterns", "a");
+    await expect(page.locator("#about-flashcards")).toHaveAttribute("data-colour", "faded");
     await expect(page.getByRole("button", { name: "Replay road roller animation" })).toBeVisible();
   }
 });
 
-test("the About picker previews twenty backgrounds and restores the selection on reload", async ({ page }) => {
+test("the About picker shows both Orbit sets in faded and full colour and restores the selection", async ({ page }) => {
   await page.goto("/?about=1#about");
   const story = page.locator("#about-flashcards");
   const picker = story.locator(".draft-picker");
   const select = picker.getByRole("combobox", { name: "About background" });
-  await expect(select.locator("option")).toHaveCount(20);
+  const orbits = story.locator("figure svg.story__orbit[aria-hidden=true]");
+  await expect(orbits).toHaveCount(3);
+  await expect(select.locator("option")).toHaveCount(4);
   await picker.getByRole("button", { name: "Previous About background" }).click();
-  await expect(select).toHaveValue("20");
+  await expect(select).toHaveValue("4");
   await picker.getByRole("button", { name: "Next About background" }).click();
   await expect(select).toHaveValue("1");
 
-  const backgrounds = [];
-  const designs = new Set();
-  for (let i = 1; i <= 20; i++) {
-    await select.selectOption(String(i));
-    await expect(page).toHaveURL(url => url.searchParams.get("about") === String(i) && url.hash === "#about");
-    await expect(story).toHaveAttribute("data-backdrop", /\S/);
-    backgrounds.push(await story.getAttribute("data-backdrop"));
-    // A cached stylesheet can leave the picker working but the illustrations bare.
-    designs.add(await story.evaluate(section => {
-      const layers = [section, ...section.querySelectorAll(".story__field, .story__band, figure")];
-      return JSON.stringify(layers.flatMap(layer => [null, "::before", "::after"].map(pseudo => {
-        const css = getComputedStyle(layer, pseudo);
-        return [css.background, css.maskImage, css.clipPath, css.borderTop, css.content];
+  async function expectOrbit(patterns, colour) {
+    await expect(story).toHaveAttribute("data-patterns", patterns);
+    await expect(story).toHaveAttribute("data-colour", colour);
+    // Check the painted layers as well as the picker, in case preview styles are stale.
+    const layers = await orbits.evaluateAll(elements => elements.map(svg =>
+      [...svg.querySelectorAll(":scope > g")].map(group => {
+        const style = getComputedStyle(group);
+        return style.display === "none" ? null : Number(style.opacity);
       })));
-    }));
+    for (const pair of layers) {
+      expect(pair).toHaveLength(2);
+      const [visible, hidden] = patterns === "a" ? pair : pair.toReversed();
+      expect(hidden).toBeNull();
+      expect(visible).toBeGreaterThan(0);
+      if (colour === "faded") expect(visible).toBeLessThan(.2);
+      else expect(visible).toBe(1);
+    }
   }
-  expect(backgrounds.slice(0, 2)).toEqual(["fields", "split"]);
-  expect(new Set(backgrounds).size).toBe(20);
-  expect(designs.size).toBe(20);
+  for (const [value, patterns, colour] of [
+    ["1", "a", "faded"], ["2", "a", "full"], ["3", "b", "faded"], ["4", "b", "full"],
+  ]) {
+    await select.selectOption(value);
+    await expect(page).toHaveURL(url => url.searchParams.get("about") === value && url.hash === "#about");
+    await expectOrbit(patterns, colour);
+  }
   await page.reload();
-  await expect(select).toHaveValue("20");
-  await expect(story).toHaveAttribute("data-backdrop", backgrounds.at(-1));
+  await expect(select).toHaveValue("4");
+  await expectOrbit("b", "full");
 });
 
 test("selected work lands below the header and the desktop rail stays connected", async ({ page }) => {

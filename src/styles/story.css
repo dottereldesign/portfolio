@@ -48,10 +48,29 @@
 }
 .story__field figure {
   position: relative;
+  isolation: isolate;
   justify-self: end;
   margin: 0;
   width: min(42.5rem, 100% - var(--art-inset));
 }
+/* Fade the pattern as a unit so the bands stay flat and the outer ring stays crisp. */
+.story__orbit {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: -1;
+  height: 94%;
+  width: auto;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  outline: 1px solid var(--hero-frame-line);
+  outline-offset: .65rem;
+  pointer-events: none;
+}
+[data-patterns="a"] .story__orbit > g:last-child,
+[data-patterns="b"] .story__orbit > g:first-child { display: none; }
+[data-colour="faded"] .story__orbit > g { opacity: .09; }
 /* Size rows to the visible artwork, excluding transparent SVG margins. */
 .story [data-scene] { aspect-ratio: 342 / var(--art-height, 250); }
 #capstone-art {
@@ -129,4 +148,35 @@
   .story__field figure { width: min(32.5rem, 100% - var(--section-gutter) + 1px); }
   /* Leave clearance for the cab as it enters beside the centred heading. */
   .story .story__road { aspect-ratio: 342 / 266; }
+}
+
+/* The picker uses the existing top gap, then docks between the header controls. */
+.story .draft-picker:not([hidden]) {
+  position: sticky;
+  z-index: 1001;
+  top: calc(var(--site-header-height) / 2 - 23px);
+  width: fit-content;
+  height: 46px;
+  margin: calc(-.5 * var(--section-gap) - 23px) auto calc(.5 * var(--section-gap) - 23px);
+  padding: 0 3px;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+}
+.story .draft-picker button { border: none; }
+.story .draft-picker button:hover { background: var(--line); }
+.story .draft-picker select { width: 8rem; text-align: center; }
+@media (max-width: 480px) {
+  /* Leave room for both the theme switch and quick-links button on the right. */
+  .story .draft-picker:not([hidden]) {
+    translate: -26px;
+    max-width: calc(100vw - 181px);
+    gap: 0;
+  }
+  .story .draft-picker button { flex: none; width: 2.1rem; }
+  .story .draft-picker select { min-width: 0; font-size: .75rem; }
+}
+@media (max-width: 380px) {
+  .story .draft-picker button { width: clamp(25px, 100vw - 295px, 32px); }
+  .story .draft-picker select { font-size: clamp(.65rem, 3.2vw, .75rem); letter-spacing: -.025em; appearance: none; }
 }
