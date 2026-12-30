@@ -340,7 +340,7 @@ test("the short About section pairs the certificate with the roller and places t
   await expect(section.locator("h2")).toHaveText("About me.");
   await expect(certificate.locator("h3")).toHaveText("Before I built websites");
   await expect(certificate.locator("p")).toHaveText([
-    /I used to build roads, kerbs and channels.*Lewis Pass.*Certificate in Information Technology Essentials/,
+    /I used to work in civil construction, building roads, kerbs and channels.*Lewis Pass.*Certificate in Information Technology Essentials/,
     /Fitting a course around a 70-hour week.*flashcards at the motel/,
   ]);
   await expect(certificate.locator("strong")).toHaveText("Information Technology Essentials");
