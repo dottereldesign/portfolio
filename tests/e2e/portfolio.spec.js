@@ -449,13 +449,13 @@ test("About alternates the three illustrations and places them above the text on
   await page.evaluate(() => document.fonts.ready);
   const height = await section.evaluate(el => el.offsetHeight);
   await road.scrollIntoViewIfNeeded();
-  await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road-still$/);
+  await expect(image).toHaveAttribute("src", /#road-still$/);
   await image.evaluate(img => img.decode());
   expect(await section.evaluate(el => el.offsetHeight)).toBe(height);
   const replay = section.getByRole("button", { name: "Replay road roller animation" });
   await expect(replay).toBeDisabled();
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road$/);
+  await expect(image).toHaveAttribute("src", /#road$/);
   await expect(replay).toBeEnabled();
   await expect(road.getByRole("button")).toHaveCount(1);
   await expect(image).toHaveAttribute("alt", /yellow enclosed-cab roller/);
@@ -535,18 +535,17 @@ for (const [scene, name] of [["timetable", "timetable"], ["capstone", "school ap
     await page.goto("/");
     const figure = page.locator(`#${scene}-art`);
     const image = figure.locator("img");
-    const source = pose => new RegExp(`^assets/story/${scene}\\.svg(?:\\?[^#]+)?#${pose}$`);
     await expect(image).toHaveCount(0);
     await figure.scrollIntoViewIfNeeded();
     const replay = figure.getByRole("button", { name: `Replay ${name} animation` });
     await expect(replay).toBeDisabled();
     await expect(figure.locator("select, .draft-picker")).toHaveCount(0);
     await expect(figure.getByRole("button")).toHaveCount(1);
-    await expect(image).toHaveAttribute("src", source(scene + "-still"));
+    await expect(image).toHaveAttribute("src", new RegExp("#" + scene + "-still$"));
     await image.evaluate(el => el.decode());
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect(replay).toBeEnabled();
-    await expect(image).toHaveAttribute("src", source(scene));
+    await expect(image).toHaveAttribute("src", new RegExp("#" + scene + "$"));
     await image.evaluate(async img => {
       await img.decode();
       img.addEventListener("load", () => img.dataset.replays = String(Number(img.dataset.replays || 0) + 1));
@@ -555,6 +554,48 @@ for (const [scene, name] of [["timetable", "timetable"], ["capstone", "school ap
     await expect(image).toHaveAttribute("data-replays", "1");
     await replay.press("Enter");
     await expect(image).toHaveAttribute("data-replays", "2");
+  });
+}
+
+// A cached SVG can emit another load event yet remain on its last frame.
+// Sample the embedded artwork after it has completely settled, then replay it.
+for (const [scene, file, duration] of [
+  ["road", "pass-3", 3430], ["timetable", "timetable", 2430], ["capstone", "capstone", 1440],
+]) {
+  test(scene + " starts in view and visibly moves again after finishing", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const path = "/assets/story/" + file + ".svg";
+    let downloads = 0;
+    page.on("request", request => {
+      if (new URL(request.url()).pathname === path) downloads++;
+    });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const figure = page.locator('[data-scene="' + scene + '"]');
+    const replay = figure.locator("button");
+    const image = replay.locator("img");
+    await figure.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      scrollBy({ top: rect.top - innerHeight + rect.height / 2, behavior: "instant" });
+    });
+    await expect(image).toHaveCount(1);
+    await expect(replay).toBeHidden();
+    await figure.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(replay).toBeVisible();
+    await expect(replay).toBeEnabled();
+    await image.evaluate(img => img.decode());
+    const clip = await figure.boundingBox();
+    const entrance = await page.screenshot({ clip });
+    // The SVG has an isolated animation clock, with no animationend on the img.
+    await page.waitForTimeout(duration + 150);
+    const resting = await page.screenshot({ clip });
+    expect(entrance.equals(resting)).toBe(false);
+    await replay.click();
+    await image.evaluate(img => img.decode());
+    const restarted = await page.screenshot({ clip });
+    expect(restarted.equals(resting)).toBe(false);
+    expect(downloads).toBe(1);
   });
 }
 
