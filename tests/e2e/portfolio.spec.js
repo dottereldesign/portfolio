@@ -253,11 +253,11 @@ test("section dividers match the social card spacing and the footer aligns with 
       return {
         gap,
         dividerGaps: [
-          bounds("#work").top - bounds("#education").bottom,
-          bounds(".work-heading").top - bounds("#work").top,
-          bounds("#about-flashcards").top - bounds(".project-grid").bottom,
+          bounds("#about-flashcards").top - bounds("#education").bottom,
           bounds("#flashcards-about-title").top - bounds("#about-flashcards").top,
-          bounds("#about").top - bounds(".story__feature").bottom,
+          bounds("#work").top - bounds(".story__feature").bottom,
+          bounds(".work-heading").top - bounds("#work").top,
+          bounds("#about").top - bounds(".project-grid").bottom,
           bounds("#about-title").top - bounds("#about").top,
           bounds(".capabilities").top - lastChapter,
           activity.top - bounds(".capabilities").top,
@@ -303,7 +303,8 @@ test("the work intro is static and the story leads into activity above the foote
     expect(still).toBe(true);
   };
   await checkIntro();
-  await expect(page.locator("#work + #about-flashcards + #about + .capabilities + .site-footer-section")).toHaveCount(1);
+  await expect(page.locator("main.hero > #education:last-child")).toHaveCount(1);
+  await expect(page.locator("main.hero + #about-flashcards + #work + #about + .capabilities + .site-footer-section")).toHaveCount(1);
   for (const width of [1366, 390]) {
     await page.setViewportSize({ width, height: 768 });
     await intro.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
@@ -314,7 +315,7 @@ test("the work intro is static and the story leads into activity above the foote
       const note = box(".work-heading__note");
       const feature = Math.min(box(".featured-product__logo").top, box(".featured-product__copy").top);
       return {
-        aboveDivider: divider - box("#education").bottom,
+        aboveDivider: divider - box(".story__feature").bottom,
         belowDivider: el.getBoundingClientRect().top - divider,
         aboveNote: note.top - box(".work-heading h2").bottom,
         belowNote: feature - note.bottom,
@@ -1098,7 +1099,7 @@ test("education pins fit with double spacing after the contact links and stay vi
       const labels = section.querySelectorAll(".hero__study-item :is(p, h2)");
       return {
         above: grid.top - document.querySelector("#connect").getBoundingClientRect().bottom,
-        below: document.querySelector("#work").getBoundingClientRect().top - grid.bottom,
+        below: document.querySelector("#about-flashcards").getBoundingClientRect().top - grid.bottom,
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         labelsFit: [...labels].every(label => {
           const box = label.getBoundingClientRect();
