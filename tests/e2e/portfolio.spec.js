@@ -388,8 +388,7 @@ test("the short About section alternates the certificate, diploma and degree aro
     const art = await section.locator("figure").boundingBox();
     const awards = await diploma.boundingBox();
     const bachelor = await degree.boundingBox();
-    const education = await page.locator("#education").boundingBox();
-    const sectionGap = title.y - (education.y + education.height);
+    const sectionGap = title.y - (await section.boundingBox()).y;
     const firstBottom = Math.max(art.y + art.height, text.y + text.height);
     expect(awards.y - firstBottom, "Gap before diploma at " + width + "px").toBeCloseTo(sectionGap, 1);
     expect(bachelor.y - (awards.y + awards.height), "Gap before degree at " + width + "px").toBeCloseTo(sectionGap, 1);
