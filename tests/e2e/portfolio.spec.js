@@ -199,10 +199,10 @@ test("First Draft previews ten distinct versions with one repository link", asyn
   await expect(copy).toHaveText(versions[9]);
 });
 
-test("the 2025 ChatGPT badges show the three recap stats above contact", async ({ page }) => {
+test("the 2025 AI badges show the three recap stats above contact", async ({ page }) => {
   await page.goto("/#chat-stats");
   const stats = page.locator(".capabilities .contribution-activity-grid + #chat-stats");
-  await expect(stats.getByRole("heading")).toHaveText("My year with ChatGPT 2025");
+  await expect(stats.getByRole("heading")).toHaveText("My year with AI 2025");
   await expect(stats.getByRole("button")).toHaveCount(0);
   const badges = stats.getByRole("listitem");
   await expect(badges).toHaveCount(3);
