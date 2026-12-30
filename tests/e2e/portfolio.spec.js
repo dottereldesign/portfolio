@@ -233,6 +233,7 @@ test("section dividers match the social card spacing and the footer aligns with 
   await page.goto("/");
   const footer = page.locator(".site-footer");
   await expect(footer.locator(".logo")).toHaveAttribute("href", "#top");
+  await expect(page.locator("#contact form")).toBeVisible();
   await expect(footer.locator(".logo img")).toHaveAttribute("src", /^assets\/jamie-wilson-mark\.svg(?:\?v=.+)?$/);
   await expect(page.locator(".hero__side-year")).toHaveText(`Portfolio / ${date.getFullYear()}`);
   await expect(footer.locator(".site-footer__copyright")).toHaveText(`© ${date.getFullYear()} Jamie Wilson`);
@@ -255,7 +256,9 @@ test("section dividers match the social card spacing and the footer aligns with 
           bounds(".work-heading").top - bounds("#work").top,
           bounds(".capabilities").top - bounds(".project-grid").bottom,
           activity.top - bounds(".capabilities").top,
-          bounds(".site-footer").top - activity.bottom,
+          bounds("#contact").top - activity.bottom,
+          bounds("#contact form").top - bounds("#contact").top,
+          bounds(".site-footer").top - bounds("#contact form").bottom,
           bounds(".site-footer .logo").top - bounds(".site-footer").top - element.clientTop,
         ],
         header: bounds(".site-header"), rail: bounds(".hero__side-rail"),
@@ -284,6 +287,22 @@ test("section dividers match the social card spacing and the footer aligns with 
   }
 });
 
+test("the contact brief allows topic selection but leaves sending disabled", async ({ page }) => {
+  await page.goto("/#contact");
+  const contact = page.locator("#contact");
+  await expect(contact.getByRole("heading")).toHaveText("What’s on your mind?");
+  await expect(contact.locator("select, .draft-picker")).toHaveCount(0);
+  await expect(contact.getByRole("radio", { name: "A role" })).toBeChecked();
+  await contact.getByRole("radio", { name: "A project" }).check();
+  await expect(contact.getByRole("radio", { name: "A role" })).not.toBeChecked();
+  await contact.getByRole("radio", { name: "Something else" }).check();
+  await contact.getByLabel("Your name").fill("Sam Example");
+  await contact.getByLabel("Your email").fill("sam@example.org");
+  await contact.getByLabel("Message", { exact: true }).fill("Hello Jamie");
+  await expect(contact.getByRole("button", { name: "Send message" })).toBeDisabled();
+  await expect(contact.getByRole("link", { name: "Email me directly" })).toHaveAttribute("href", "mailto:howemanning@gmail.com");
+});
+
 test("the work intro is static and the projects lead into activity above the footer", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
@@ -298,7 +317,7 @@ test("the work intro is static and the projects lead into activity above the foo
   };
   await checkIntro();
   await expect(page.locator("main.hero > #education:last-child")).toHaveCount(1);
-  await expect(page.locator("main.hero + #about-flashcards + #work + .capabilities + .site-footer-section")).toHaveCount(1);
+  await expect(page.locator("main.hero + #about-flashcards + #work + .capabilities + #contact + .site-footer-section")).toHaveCount(1);
   for (const width of [1366, 390]) {
     await page.setViewportSize({ width, height: 768 });
     await intro.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));

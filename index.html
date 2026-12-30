@@ -97,7 +97,7 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=62ddfc84" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=762c3e4c" />
     <link rel="preload" as="fetch" href="assets/jw-desks/03-pc.svg?v=motion" crossorigin media="(scripting: enabled)" />
     <script type="module" src="src/js/frame-motion.js?v=trace-2"></script>
     <script type="module" src="src/js/jw-motion.js?v=chair-slide" onerror="document.documentElement.classList.add('static-desk')"></script>
@@ -530,6 +530,32 @@
         </section>
       </div>
 
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <form class="contact-form" aria-describedby="contact-notice" autocomplete="off" method="dialog">
+        <h2 id="contact-title">What’s on <em>your mind?</em></h2>
+        <p id="contact-notice">Preview only. <a href="mailto:howemanning@gmail.com">Email me directly<span aria-hidden="true"> ↗</span></a></p>
+        <fieldset class="contact-form__topics">
+          <legend>What would you like to talk about?</legend>
+          <label><input type="radio" name="topic" value="role" checked />A role</label>
+          <label><input type="radio" name="topic" value="project" />A project</label>
+          <label><input type="radio" name="topic" value="other" />Something else</label>
+        </fieldset>
+        <label>Your name
+          <input type="text" placeholder="Alex Smith" />
+        </label>
+        <label>Your email
+          <input type="email" placeholder="alex@example.com" />
+        </label>
+        <label class="contact-form__message">Message
+          <textarea rows="4" placeholder="Tell me a little about it…"></textarea>
+        </label>
+        <button type="submit" disabled>
+          Send message
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </button>
+      </form>
     </section>
 
     <section class="site-footer-section" aria-label="Contact">

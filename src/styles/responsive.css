@@ -46,7 +46,7 @@
 
 @media (max-width: 1024px) {
   /* The side rail becomes a menu, leaving the full frame for section dividers. */
-  :is(.work-placeholder, .story, .capabilities)::before { inset-inline-start: var(--page-frame-inset); }
+  :is(.work-placeholder, .story, .capabilities, .contact)::before { inset-inline-start: var(--page-frame-inset); }
   .site-footer-section { padding-left: var(--page-frame-inset); }
   .hero__side-rail {
     position: fixed;

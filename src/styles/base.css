@@ -55,10 +55,10 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* Each divider sits between one section gap of margin and one of padding. */
-.work-placeholder, .story, .capabilities { margin-top: var(--section-gap); }
+.work-placeholder, .story, .capabilities, .contact { margin-top: var(--section-gap); }
 /* The hero's bottom padding already supplies part of the first gap. */
 .hero + section { margin-top: calc(var(--section-gap) - var(--page-frame-inset)); }
-:is(.work-placeholder, .story, .capabilities)::before {
+:is(.work-placeholder, .story, .capabilities, .contact)::before {
   content: "";
   position: absolute;
   top: 0;
