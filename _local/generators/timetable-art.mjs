@@ -1,7 +1,7 @@
 // On call. Dimensions are in page space, with the week split across the spine.
 import {
-  g, part, at, side, front, top, box, line, rect, disc, repeat,
-  paper, silver, trim, alloy, steel, slate, ink, yellow, orange, pink, blue, ivory, dark
+  g, part, at, side, front, top, box, path, line, rect, disc, repeat,
+  paper, silver, trim, alloy, steel, ink, yellow, orange, pink, blue, ivory, dark
 } from "./story-iso.mjs";
 
 const days = "MTWTFSS";
@@ -25,16 +25,24 @@ function page(start, count) {
   return top(pageX(start), 76, 12, grid + labels);
 }
 
+// Attach each tab to its own page seam, with only the two outer corners rounded.
+function pageTab(index, fill) {
+  const y = 17 + index * 26;
+  const z = 6.25 + index * 2.25;
+  const tab = "M0 0H14Q16 0 16 2V13Q16 15 14 15H0Z";
+  return front(188, 0, z, line("M2 0H97", steel, .45)) +
+    top(188, y, z - .6, path(tab, ink)) + top(188, y, z, path(tab, fill));
+}
+
 function diary() {
   const cover = box(-3, -3, 0, 194, 105, 5, dark, 5) +
     box(0, 0, 5, 102, 99, 7, ivory, 2) + box(104, 0, 5, 84, 99, 7, ivory, 2) +
-    side(0, 0, 6, line("M3 2H99M4 4H96M107 2H185M108 4H182", trim, .5)) +
-    front(188, 2, 5, line("M0 2H91M5 4H80", steel, .5));
+    side(0, 0, 6, line("M3 2H99M4 4H96M107 2H185M108 4H182", trim, .5));
   const hole = g("scale(1 .64)", disc(0, 0, 2.8, ink, ink, .9));
   const ring = "M0 0C0-14 12-6 12 7";
   const bindings = repeat(6, i => at(97, 8 + i * 16, 12, hole + g("translate(12 6.93)", hole) +
     line(ring, ink, 3.35) + line(ring, silver, 2)));
-  const tabs = repeat(3, i => box(185, 31 + i * 20, 11, 13, 15, 1, [orange, yellow, slate][i], 2));
+  const tabs = [orange, yellow, pink].map((fill, i) => pageTab(i, fill)).join("");
   return part("diary", cover) + part("week", page(0, 4) + page(4, 3)) +
     part("rings", bindings) + part("tabs", tabs);
 }
