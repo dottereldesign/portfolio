@@ -127,10 +127,6 @@ view:target ~ .scene .spin { animation: roll var(--travel) }
 <path fill="#c5c5c3" d="M148 220.3 180 238.8 180 232.8 148 214.3Z"/>
 <path fill="#e2e1de" d="M190 233 180 238.8 180 232.8 190 227Z"/>
 <path fill="#fffef9" d="M158 208.5 190 227 180 232.8 148 214.3Z"/>
-<g transform="matrix(1 .57735 -1 .57735 145 195.5)">
-<path fill="#aaa9aa" d="M0 0H18V10H0Z"/>
-<path stroke-width="1" d="M2 2v6m3-6v6m3-6v6m3-6v6m3-6v6"/>
-</g>
 <path fill="#c5c5c3" d="M124 88.3 164 111.4 164 108.4 124 85.3Z"/>
 <path fill="#e2e1de" d="M170 108 164 111.4 164 108.4 170 105Z"/>
 <path fill="#fffef9" d="M130 81.9 170 105 164 108.4 124 85.3Z"/>
@@ -143,10 +139,6 @@ view:target ~ .scene .spin { animation: roll var(--travel) }
 <path fill="#c5c5c3" d="M244 157.6 284 180.7 284 177.7 244 154.6Z"/>
 <path fill="#e2e1de" d="M290 177.2 284 180.7 284 177.7 290 174.2Z"/>
 <path fill="#fffef9" d="M250 151.1 290 174.2 284 177.7 244 154.6Z"/>
-<g transform="matrix(1 .57735 -1 .57735 80 157.9)">
-<path fill="#aaa9aa" d="M0 0H21V10H0Z"/>
-<path stroke-width="1" d="M2 2v6m3-6v6m3-6v6m3-6v6m3-6v6m3-6v6"/>
-</g>
 </g>
 <g class="scenery" stroke="#2c2f2f" stroke-width=".76">
 <path fill="#c5c5c3" d="M146 79 141 62 151 47 161 41 184 16 208 50 216 54 236 94 202 108 183 101 161 87Z"/>
