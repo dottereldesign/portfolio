@@ -45,7 +45,6 @@
   row-gap: clamp(2.25rem, 4vw, 4rem);
 }
 .story__feature .story__copy { justify-self: center; }
-.story__feature strong { display: inline-block; font-weight: 600; }
 .story__copy--diploma { margin-right: var(--road-offset); }
 .story__feature figure {
   position: relative;

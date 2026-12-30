@@ -343,10 +343,14 @@ test("the short About section pairs the certificate with the roller and places t
     /I used to work in civil construction, building roads, kerbs and channels.*Lewis Pass.*Certificate in Information Technology Essentials/,
     /Fitting a course around a 70-hour week.*flashcards at the motel/,
   ]);
-  await expect(certificate.locator("strong")).toHaveText("Information Technology Essentials");
-  await expect(certificate.locator("strong")).toHaveCSS("font-weight", "600");
-  await expect(diploma).toContainText("Diploma in Web Development and Design");
-  await expect(diploma.locator("strong")).toHaveText(["Web Development and Design", "Top Student Award", "Top Project Award"]);
+  await expect(diploma.locator("p")).toHaveText([
+    /Diploma in Web Development and Design/,
+    /Top Student Award and the Top Project Award/,
+  ]);
+  await expect(section.locator("p strong, p b")).toHaveCount(0);
+  for (const paragraph of await section.locator("p").all()) {
+    await expect(paragraph).toHaveCSS("font-weight", "400");
+  }
   await expect(section.locator("figure")).toHaveCount(1);
   const image = section.locator("figure img");
   await expect(image).toHaveCount(0);
