@@ -29,9 +29,9 @@
 
 .chat-recap__badges { position: relative; }
 .chat-recap__ribbon {
-  /* Leave 8px inside the frame. The desktop rail already includes its 1px border. */
-  --right-edge: calc(9px - var(--section-gutter));
-  --left-edge: calc(8px - var(--section-gutter));
+  /* Meet the inside of the frame. The desktop rail already includes its 1px border. */
+  --right-edge: calc(1px - var(--section-gutter));
+  --left-edge: calc(-1 * var(--section-gutter));
   position: absolute;
   top: 0;
   left: var(--left-edge);

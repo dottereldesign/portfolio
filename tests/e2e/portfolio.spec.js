@@ -228,8 +228,8 @@ test("the 2025 AI badges show the three recap stats above contact", async ({ pag
     const left = width > 1024
       ? await page.locator(".hero__side-rail").evaluate(rail => rail.getBoundingClientRect().right)
       : frame.x + 1;
-    expect(ribbon.x - left, `Left wave inset at ${width}px`).toBeCloseTo(8, 1);
-    expect(frame.x + frame.width - 1 - ribbon.x - ribbon.width, `Right wave inset at ${width}px`).toBeCloseTo(8, 1);
+    expect(ribbon.x, `Left wave edge at ${width}px`).toBeCloseTo(left, 1);
+    expect(ribbon.x + ribbon.width, `Right wave edge at ${width}px`).toBeCloseTo(frame.x + frame.width - 1, 1);
   }
 });
 
