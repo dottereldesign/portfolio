@@ -21,9 +21,10 @@ async function checkRibbon(nav, columns) {
   expect(fits).toBe(true);
 }
 
-test("contact links form a static ribbon on desktop and mobile with reduced motion", async ({ page }) => {
+test("reduced motion shows a static contact ribbon over four colour fields on desktop and mobile", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  const nav = page.locator("#connect nav");
+  const connect = page.locator("#connect");
+  const nav = connect.locator("nav");
   const destinations = links => links.evaluateAll(items => items.map(a => [a.href, a.target]));
   for (const [width, columns] of [[1366, 4], [320, 2]]) {
     await page.setViewportSize({ width, height: 900 });
@@ -43,39 +44,21 @@ test("contact links form a static ribbon on desktop and mobile with reduced moti
     expect(gaps.section).toBeGreaterThan(0);
     expect(Math.abs(gaps.before - 2 * gaps.section)).toBeLessThanOrEqual(1);
     expect(Math.abs(gaps.after - 2 * gaps.section)).toBeLessThanOrEqual(1);
-    await expect(nav.locator("select, button")).toHaveCount(0);
+    await expect(connect.locator("select, button, .draft-picker")).toHaveCount(0);
+    const fields = await connect.evaluate(el => {
+      const style = getComputedStyle(el, "::before");
+      return { image: style.backgroundImage, opacity: style.opacity, visibility: style.visibility };
+    });
+    expect(fields).toMatchObject({ opacity: "0.09", visibility: "visible" });
+    expect(fields.image.match(/linear-gradient/g)).toHaveLength(4 / columns);
+    for (const tint of ["rgb(247, 181, 38)", "rgb(15, 188, 235)", "rgb(211, 96, 197)", "rgb(255, 131, 72)"]) {
+      expect(fields.image).toContain(tint);
+    }
     const [github, linkedin, cv, email] = await destinations(page.locator("#quick-links-menu a"));
     expect(await destinations(nav.getByRole("link"))).toEqual([github, linkedin, email, cv]);
     await checkRibbon(nav, columns);
     expect(await nav.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   }
-});
-
-test("the social picker previews ten backgrounds and restores the selected one on reload", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/?social=1#connect");
-  const connect = page.locator("#connect");
-  const picker = connect.locator(".draft-picker");
-  const select = picker.getByRole("combobox", { name: "Social background" });
-  await expect(select).toBeVisible();
-  await expect(select.locator("option")).toHaveCount(10);
-  await picker.getByRole("button", { name: "Previous social background" }).click();
-  await expect(select).toHaveValue("10");
-  await picker.getByRole("button", { name: "Next social background" }).click();
-  await expect(select).toHaveValue("1");
-
-  const backgrounds = [];
-  for (let i = 1; i <= 10; i++) {
-    await select.selectOption(String(i));
-    await expect(page).toHaveURL(url => url.searchParams.get("social") === String(i) && url.hash === "#connect");
-    await expect(connect).toHaveAttribute("data-backdrop", /\S/);
-    backgrounds.push(await connect.getAttribute("data-backdrop"));
-    await expect(connect.locator("nav").getByRole("link")).toHaveText(["GitHub", "LinkedIn", "Email", "CV"]);
-  }
-  expect(new Set(backgrounds).size).toBe(10);
-  await page.reload();
-  await expect(select).toHaveValue("10");
-  await expect(connect).toHaveAttribute("data-backdrop", backgrounds[9]);
 });
 
 test("a direct contact link skips the assembly and shows the ribbon immediately", async ({ page }) => {

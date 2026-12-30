@@ -139,7 +139,7 @@ function loadPreview(param, selector, load) {
   }
 }
 
-loadPreview("social", "#connect", () => import("./social-preview.js"));
+loadPreview("about", ".story", () => import("./about-preview.js"));
 
 function showWork() {
   if (!work || work.classList.contains("is-ready")) return;

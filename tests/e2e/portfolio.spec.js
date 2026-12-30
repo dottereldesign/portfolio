@@ -665,8 +665,41 @@ test("the About link opens the three-part story below the header", async ({ page
     await expect.poll(async () => (await heading.boundingBox()).y -
       await header.evaluate(el => el.getBoundingClientRect().bottom)).toBeGreaterThan(0);
     await expect(page.locator("#about-flashcards .story__copy")).toHaveCount(3);
+    await expect(page.getByRole("combobox", { name: "About background" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Replay road roller animation" })).toBeVisible();
   }
+});
+
+test("the About picker previews ten backgrounds and restores the selected one on reload", async ({ page }) => {
+  await page.goto("/?about=1#about");
+  const story = page.locator("#about-flashcards");
+  const picker = story.locator(".draft-picker");
+  const select = picker.getByRole("combobox", { name: "About background" });
+  await expect(select.locator("option")).toHaveCount(10);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const fields = await story.locator(".story__field").evaluateAll(elements =>
+      elements.map(element => element.getBoundingClientRect().toJSON()));
+    expect(fields).toHaveLength(3);
+    expect(fields[0].bottom).toBeCloseTo(fields[1].top, 0);
+    expect(fields[1].bottom).toBeCloseTo(fields[2].top, 0);
+  }
+  await picker.getByRole("button", { name: "Previous About background" }).click();
+  await expect(select).toHaveValue("10");
+  await picker.getByRole("button", { name: "Next About background" }).click();
+  await expect(select).toHaveValue("1");
+
+  const backgrounds = [];
+  for (let i = 1; i <= 10; i++) {
+    await select.selectOption(String(i));
+    await expect(page).toHaveURL(url => url.searchParams.get("about") === String(i) && url.hash === "#about");
+    await expect(story).toHaveAttribute("data-backdrop", /\S/);
+    backgrounds.push(await story.getAttribute("data-backdrop"));
+  }
+  expect(new Set(backgrounds).size).toBe(10);
+  await page.reload();
+  await expect(select).toHaveValue("10");
+  await expect(story).toHaveAttribute("data-backdrop", backgrounds[9]);
 });
 
 test("selected work lands below the header and the desktop rail stays connected", async ({ page }) => {

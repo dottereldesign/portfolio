@@ -6,7 +6,7 @@
 }
 .story h2 {
   margin: 0;
-  scroll-margin-top: calc(var(--site-header-height) + 1.5rem);
+  scroll-margin-top: calc(var(--site-header-height) + var(--section-gap));
   font-size: clamp(3.2rem, 5.5vw, 6.2rem);
   letter-spacing: -0.055em;
   line-height: 0.98;
@@ -30,7 +30,8 @@
   column-gap: clamp(5rem, 10vw, 9rem);
   margin: 1.25rem calc(-1 * var(--road-offset)) 0 0;
   /* Taller illustrations already leave more room beside the centred copy. */
-  row-gap: clamp(0.75rem, 10rem - 10vw, 3rem);
+  --chapter-gap: clamp(0.75rem, 10rem - 10vw, 3rem);
+  row-gap: var(--chapter-gap);
 }
 .story__feature .story__copy {
   justify-self: center;
@@ -112,7 +113,7 @@
 }
 @media (max-width: 800px) {
   .story h2 { font-size: clamp(2.65rem, 11vw, 5.4rem); }
-  .story__feature { --art-limit: 32rem; grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .story__feature { --art-limit: 32rem; --chapter-gap: 0px; grid-template-columns: minmax(0, 1fr); }
   .story__feature .story__copy { margin-right: var(--road-offset); }
   #capstone-art, #timetable-art { margin-top: clamp(2.5rem, 10vw, 3.5rem); }
   /* Leave clearance for the cab as it enters beside the centred heading. */

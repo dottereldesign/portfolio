@@ -1,5 +1,11 @@
 .contact-cards {
   --paper: #fffef9;
+  --github: #f7b526;
+  --linkedin: #0fbceb;
+  --email: #d360c5;
+  --cv: #ff8348;
+  position: relative;
+  isolation: isolate;
   grid-area: 3 / 2;
   container: contacts / inline-size;
   /* Education contributes the second gap below the links. */
@@ -9,6 +15,25 @@
 }
 @media (max-width: 1024px) {
   .contact-cards { grid-column: 1 / -1; }
+}
+/* Extend each colour to the frame without enlarging the observed ribbon. */
+.contact-cards::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  --edge: calc(1px - var(--section-gutter));
+  --split: calc(25% + var(--section-gutter) / 2);
+  inset: calc(1px - var(--section-gap)) var(--edge) calc(-1 * var(--section-gap)) calc(-1 * var(--section-gutter));
+  background: linear-gradient(90deg, var(--github) var(--split), var(--linkedin) var(--split) 50%,
+    var(--email) 50% calc(100% - var(--split)), var(--cv) calc(100% - var(--split)));
+  opacity: .09;
+}
+@media (max-width: 1024px) {
+  .contact-cards::before { left: var(--edge); }
+}
+.scroll-reveals .contact-cards:has(.contact-cards__grid:not(.is-ready):not(:focus-within))::before {
+  visibility: hidden;
 }
 .contact-cards__grid {
   position: relative;
@@ -28,12 +53,17 @@
 .contact-cards__grid::after { top: calc(100% + var(--section-gap)); }
 @container contacts (width < 43rem) {
   .contact-cards__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contact-cards::before {
+    background:
+      linear-gradient(90deg, var(--github) 50%, var(--linkedin) 50%) top / 100% 50% no-repeat,
+      linear-gradient(90deg, var(--email) 50%, var(--cv) 50%) bottom / 100% 50% no-repeat;
+  }
 }
 
 /* Ribbon */
 .scroll-reveals .contact-cards__grid:not(.is-ready):not(:focus-within) { opacity: 0; pointer-events: none; }
 .contact-card {
-  --tint: #f7b526;
+  --tint: var(--github);
   position: relative;
   display: flex;
   align-items: center;
@@ -48,9 +78,9 @@
   line-height: 1.2;
   letter-spacing: -0.055em;
 }
-.contact-card:nth-child(2) { --tint: #0fbceb; }
-.contact-card:nth-child(3) { --tint: #d360c5; }
-.contact-card:nth-child(4) { --tint: #ff8348; }
+.contact-card:nth-child(2) { --tint: var(--linkedin); }
+.contact-card:nth-child(3) { --tint: var(--email); }
+.contact-card:nth-child(4) { --tint: var(--cv); }
 .contact-card__arrow {
   flex: none;
   aspect-ratio: 1;
