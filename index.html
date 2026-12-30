@@ -97,11 +97,11 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=b10522a8" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=da41db58" />
     <link rel="preload" as="fetch" href="assets/jw-desks/03-pc.svg?v=flush" crossorigin media="(scripting: enabled)" />
     <script type="module" src="src/js/frame-motion.js?v=trace-2"></script>
     <script type="module" src="src/js/jw-motion.js?v=chair-slide" onerror="document.documentElement.classList.add('static-desk')"></script>
-    <script type="module" src="src/js/main.js?rev=orbit" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
+    <script type="module" src="src/js/main.js?rev=full-orbit" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
   </head>
   <body id="top">
     <div class="page-frame" aria-hidden="true"></div>
@@ -202,12 +202,10 @@
         </p>
         <div class="hero__stage">
           <svg class="hero__waves" viewBox="0 0 226 226" aria-hidden="true">
-            <g id="jw-waves">
-              <rect width="226" height="226" fill="#f7b526"/>
-              <path fill="#ff8348" d="M61 0C90 57 14 31 25 85C35 134 12 128 19 154C26 180 4 186 0 195V226H226V0Z"/>
-              <path fill="#2975f4" d="M135 0C123 27 90 8 86 42C82 76 114 92 74 116C44 134 62 158 43 178C24 198 37 211 12 226H226V0Z"/>
-              <path fill="#0fbceb" d="M226 122C194 128 216 158 175 186C150 203 137 156 107 182C88 198 106 205 76 226H226Z"/>
-            </g>
+            <rect width="226" height="226" fill="#f7b526"/>
+            <path fill="#ff8348" d="M61 0C90 57 14 31 25 85C35 134 12 128 19 154C26 180 4 186 0 195V226H226V0Z"/>
+            <path fill="#2975f4" d="M135 0C123 27 90 8 86 42C82 76 114 92 74 116C44 134 62 158 43 178C24 198 37 211 12 226H226V0Z"/>
+            <path fill="#0fbceb" d="M226 122C194 128 216 158 175 186C150 203 137 156 107 182C88 198 106 205 76 226H226Z"/>
           </svg>
           <!-- First pose of Cascade, centred in the desk viewBox at 58% scale. -->
           <svg class="hero__initial" viewBox="-0.05 75.23 591.5 449.02" aria-hidden="true" display="none">
@@ -286,30 +284,16 @@
       </section>
     </main>
 
-    <section class="story" id="about-flashcards" aria-labelledby="about" data-patterns="a" data-colour="faded">
-      <div class="draft-picker" role="group" aria-label="About background preview" hidden>
-        <button type="button" aria-label="Previous About background" data-step="-1">←</button>
-        <select aria-label="About background"></select>
-        <button type="button" aria-label="Next About background" data-step="1">→</button>
-      </div>
+    <section class="story" id="about-flashcards" aria-labelledby="about">
       <h2 id="about">About <em>me.</em></h2>
       <div class="story__feature">
         <div class="story__field story__field--road">
           <figure class="story__road" data-scene="road">
             <svg class="story__orbit" viewBox="0 0 226 226" aria-hidden="true">
-              <g>
-                <rect width="226" height="226" fill="#ff8348"/>
-                <path d="M85 -8C85 54 14 18 14 103V226H121V103C121 18 192 54 192 -8Z" fill="#0fbceb"/>
-                <path d="M121 -8C121 54 50 18 50 103V226H121V103C121 18 192 54 192 -8Z" fill="#2975f4"/>
-                <path d="M157 -8C157 54 86 18 86 103V226H121V103C121 18 192 54 192 -8Z" fill="#f7b526"/>
-              </g>
-              <g>
-                <rect width="226" height="226" fill="#f7b526"/>
-                <path d="M0 19H104A42 42 0 0 0 146 -23H226V226H0Z" fill="#ff8348"/>
-                <path d="M0 42H104A65 65 0 0 0 169 -23H226V226H0Z" fill="#2975f4"/>
-                <path d="M0 65H104A88 88 0 0 0 192 -23H226V226H0Z" fill="#0fbceb"/>
-                <path d="M0 88H104A111 111 0 0 0 215 -23H226V226H0Z" fill="#f7b526"/>
-              </g>
+              <rect width="226" height="226" fill="#ff8348"/>
+              <path d="M85 -8C85 54 14 18 14 103V226H121V103C121 18 192 54 192 -8Z" fill="#0fbceb"/>
+              <path d="M121 -8C121 54 50 18 50 103V226H121V103C121 18 192 54 192 -8Z" fill="#2975f4"/>
+              <path d="M157 -8C157 54 86 18 86 103V226H121V103C121 18 192 54 192 -8Z" fill="#f7b526"/>
             </svg>
             <button type="button" class="story__replay" aria-label="Replay road roller animation" hidden></button>
             <noscript><img src="assets/story/pass-3.svg?v=clean-kerb-road#road" loading="lazy" alt="A yellow enclosed-cab roller compacting the road beside a concrete kerb" /></noscript>
@@ -323,19 +307,10 @@
         <div class="story__field story__field--timetable">
           <figure id="timetable-art" data-scene="timetable">
             <svg class="story__orbit" viewBox="0 0 226 226" aria-hidden="true">
-              <g>
-                <rect width="226" height="226" fill="#f7b526"/>
-                <circle cx="145" cy="117" r="99" fill="#0fbceb"/>
-                <circle cx="145" cy="143" r="99" fill="#2975f4"/>
-                <circle cx="145" cy="169" r="99" fill="#ff8348"/>
-              </g>
-              <g>
-                <rect width="226" height="226" fill="#0fbceb"/>
-                <path d="M42 226V133A116 116 0 0 1 158 17H226V226Z" fill="#ff8348"/>
-                <path d="M66 226V133A92 92 0 0 1 158 41H226V226Z" fill="#2975f4"/>
-                <path d="M90 226V133A68 68 0 0 1 158 65H226V226Z" fill="#f7b526"/>
-                <path d="M114 226V133A44 44 0 0 1 158 89H226V226Z" fill="#0fbceb"/>
-              </g>
+              <rect width="226" height="226" fill="#f7b526"/>
+              <circle cx="145" cy="117" r="99" fill="#0fbceb"/>
+              <circle cx="145" cy="143" r="99" fill="#2975f4"/>
+              <circle cx="145" cy="169" r="99" fill="#ff8348"/>
             </svg>
             <button type="button" class="story__replay" aria-label="Replay timetable animation" hidden></button>
             <noscript><img src="assets/story/timetable.svg?v=d459f88c#timetable-still" loading="lazy" alt="A weekly planner filled with classes and support shifts" /></noscript>
@@ -349,13 +324,10 @@
         <div class="story__field story__field--capstone">
           <figure id="capstone-art" data-scene="capstone">
             <svg class="story__orbit" viewBox="0 0 226 226" aria-hidden="true">
-              <g>
-                <rect width="226" height="226" fill="#0fbceb"/>
-                <path d="M0 0H80L208 226H0Z" fill="#2975f4"/>
-                <path d="M0 0H14L208 226H0Z" fill="#ff8348"/>
-                <path d="M0 76L208 226H0Z" fill="#f7b526"/>
-              </g>
-              <g><use href="#jw-waves"/></g>
+              <rect width="226" height="226" fill="#0fbceb"/>
+              <path d="M0 0H80L208 226H0Z" fill="#2975f4"/>
+              <path d="M0 0H14L208 226H0Z" fill="#ff8348"/>
+              <path d="M0 76L208 226H0Z" fill="#f7b526"/>
             </svg>
             <button type="button" class="story__replay" aria-label="Replay school app animation" hidden></button>
             <noscript><img src="assets/story/capstone.svg?v=fa740e45#capstone-still" loading="lazy" alt="A miniature school above a phone showing Newsletters and School events" /></noscript>

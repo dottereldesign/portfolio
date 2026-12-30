@@ -139,8 +139,6 @@ function loadPreview(param, selector, load) {
   }
 }
 
-loadPreview("about", ".story", () => import("./about-preview.js?rev=orbit"));
-
 function showWork() {
   if (!work || work.classList.contains("is-ready")) return;
   work.classList.add("is-ready");
