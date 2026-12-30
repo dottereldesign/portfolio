@@ -444,6 +444,28 @@ test("the Lewis Pass animation carries the landscape in before the sign, cones a
   await expect(platform).toHaveCSS("animation-name", "extend");
   expect(await platform.locator(".scenery").evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 
+  // Follow a mark on the exposed steel, independently of the bolts behind the fork.
+  const samples = await scene.locator(".drum-mark").first().evaluate((mark, drive) => {
+    const body = mark.closest(".roller");
+    const animation = body.getAnimations()[0];
+    animation.pause();
+    return [.4, .5, .7, 1].map(progress => {
+      animation.currentTime = drive.start + progress * (drive.end - drive.start);
+      const style = getComputedStyle(mark);
+      const { e: x, f: y } = new DOMMatrix(style.transform);
+      const travel = new DOMMatrix(getComputedStyle(body).transform).e;
+      return { x, y, travel, opacity: Number(style.opacity) };
+    });
+  }, roller);
+  const rest = samples.at(-1);
+  const angle = Math.atan2(rest.y, rest.x);
+  expect(samples.some(sample => sample.opacity === 0)).toBe(true);
+  expect(samples.some(sample => sample.opacity > 0 && sample.travel < 0)).toBe(true);
+  for (const { x, y, travel } of samples) {
+    expect(x).toBeCloseTo(18 * Math.cos(angle + travel / 18), 2);
+    expect(y).toBeCloseTo(18 * Math.sin(angle + travel / 18), 2);
+  }
+
   await page.goto("/assets/story/pass-3.svg#road-still");
   expect(await scene.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 });

@@ -146,6 +146,18 @@ test("one large scroll during the JW assembly cannot start the contacts early", 
   await expect(page.locator(".hero__stage")).not.toHaveClass(/is-playing/);
 });
 
+test("scrolling to offscreen cards on mobile can start Thread before the chair", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 680 });
+  await openDuringAssembly(page);
+  const nav = page.locator("#connect nav");
+  await expect(nav).not.toBeInViewport();
+  await nav.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
+  await expect(nav).toHaveCSS("opacity", "1");
+  expect(await nav.locator("a").last().evaluate(link => link.getAnimations()
+    .some(animation => animation.effect.getKeyframes()[0].clipPath))).toBe(true);
+  await expect(page.locator(".hero__stage")).not.toHaveClass(/contacts-ready/);
+});
+
 test("keyboard focus reveals the contact links without a scroll", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1650 });
   await openDuringAssembly(page);
@@ -166,14 +178,25 @@ test("keyboard focus reveals the contact links without a scroll", async ({ page 
 });
 
 for (const [width, columns] of [[1366, 4], [390, 2]]) {
-  test("Thread draws the offscreen contact ribbon once during assembly at " + width + "px", async ({ page }) => {
+  test("Thread waits for offscreen contacts to scroll into view and plays once at " + width + "px", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width, height: 420 });
     await page.goto("/");
     const nav = page.locator("#connect nav");
     const reveal = () => nav.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
     await expect(page.locator("#connect button, #connect select")).toHaveCount(0);
+    await page.waitForFunction(() => performance.getEntriesByName("jw:assembly:end").length > 0);
     await expect(nav).not.toBeInViewport();
+    await expect(nav).toHaveCSS("opacity", "0");
+    // A small scroll exposing only the top quarter must leave the reveal pending.
+    await nav.evaluate(el => {
+      const { top, height } = el.getBoundingClientRect();
+      scrollBy({ top: top - innerHeight + height / 4, behavior: "instant" });
+    });
+    await expect(nav).toBeInViewport({ ratio: .2 });
+    await expect(nav).toHaveCSS("opacity", "0");
+    expect(await page.evaluate(() => performance.getEntriesByName("jw:contacts:start").length)).toBe(0);
+    await reveal();
     // Read the short-lived keyframes as soon as the start mark is recorded.
     await page.waitForFunction(() => performance.getEntriesByName("jw:contacts:start").length > 0);
     const segments = await nav.locator("a").evaluateAll(links => links.map(link => {
@@ -191,8 +214,7 @@ for (const [width, columns] of [[1366, 4], [390, 2]]) {
       expect(segment.arrow).toBeGreaterThan(segment.label);
     }
     await page.waitForFunction(() => performance.getEntriesByName("jw:contacts:end").length > 0);
-    await expect(nav).not.toBeInViewport();
-    await reveal();
+    await expect(nav).toBeInViewport({ ratio: 1 });
     await checkRibbon(nav, columns);
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await expect(nav).not.toBeInViewport();

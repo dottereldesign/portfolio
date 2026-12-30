@@ -39,31 +39,55 @@ async function revealGrid(grid, id, load) {
   }
 }
 
-function revealContactsDuringAssembly() {
+function revealContacts() {
   const stage = document.querySelector(".hero__stage");
   const show = () => contacts.classList.add("is-ready");
-  if (!stage || reduced.matches || !contacts.animate || (location.hash && location.hash !== "#top")
+  if (!stage || reduced.matches || !contacts.animate || !("IntersectionObserver" in window)
+      || (location.hash && location.hash !== "#top")
       || document.documentElement.classList.contains("static-desk")) return show();
 
-  // Prepare Thread before its cue in the assembly. Keyboard focus skips the wait.
-  contacts.addEventListener("focusin", show, { once: true });
+  // Only cards already in view wait for the chair. A quick scroll can beat the intro.
+  let inView = false;
+  let waitForChair = true;
+  const chair = new MutationObserver(check);
+  const visibility = new IntersectionObserver(entries => {
+    // The thread draws through the centre of each card.
+    for (const entry of entries) {
+      inView = entry.intersectionRatio >= .5;
+      if (!inView) waitForChair = false;
+    }
+    check();
+  }, { threshold: .5 });
+
+  function stopWatching() {
+    chair.disconnect();
+    visibility.disconnect();
+  }
+  function skip() {
+    stopWatching();
+    show();
+  }
+  contacts.addEventListener("focusin", skip, { once: true });
   const thread = import("./contact-cards.js?v=scroll").catch(error => {
     console.warn("Showing static contacts", error);
-    show();
+    skip();
   });
-  // Check the initial state too, in case this script loaded late.
-  const observer = new MutationObserver(check);
   function check() {
-    if (!stage.classList.contains("is-ready")) return;
-    if (stage.classList.contains("is-playing") && !stage.classList.contains("contacts-ready")) return;
-    observer.disconnect();
-    if (!stage.classList.contains("has-art")) return show();
+    const ready = stage.classList.contains("is-ready");
+    if (ready && !stage.classList.contains("has-art")) return skip();
+    if (!inView) return;
+    if (waitForChair) {
+      if (!ready) return;
+      if (stage.classList.contains("is-playing") && !stage.classList.contains("contacts-ready")) return;
+    }
+    stopWatching();
     revealGrid(contacts, "contacts", () => thread);
   }
-  observer.observe(stage, { attributes: true, attributeFilter: ["class"] });
+  chair.observe(stage, { attributes: true, attributeFilter: ["class"] });
+  visibility.observe(contacts);
   check();
 }
-if (contacts) revealContactsDuringAssembly();
+if (contacts) revealContacts();
 
 // Keep the work heading behind its own scroll point, even on tall screens.
 function afterScroll(fraction, limit, hashes, reveal) {

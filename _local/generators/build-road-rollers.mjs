@@ -48,6 +48,17 @@ function housing(x,y,z,w,d,h,r, [wall,face,lid]) {
   );
 }
 
+// Unevenly spaced scuffs run parallel to the axle, just inside the ends of the drum.
+function drumMarks(r,length) {
+  const scuffs = [[22,.48,[[.05,.46],[.55,.95]]],[118,.32,[[.2,.8]]],
+    [192,.46,[[.06,.32],[.38,.92]]],[289,.35,[[.08,.64]]]];
+  return `<g style="--radius:${r}">` + scuffs.map(([phase,opacity,segments])=>{
+    const d = segments.map(([a,b])=>`M${n(a*length)} 0H${n(b*length)}`).join("");
+    return `<g class="drum-mark" style="--phase:${phase}deg"><g opacity="${opacity}">`+
+      line(d,slate,1)+g("translate(0 .8)",line(d,paper,.65))+"</g></g>";
+  }).join("")+"</g>";
+}
+
 // Project each roller as a true cylinder. The end plates are circles in the axle
 // plane, and rotating the barrel coordinates by -45° makes its two tangents horizontal.
 function wheel(x,y,width,r,tyre=false) {
@@ -56,7 +67,8 @@ function wheel(x,y,width,r,tyre=false) {
   const bands = tyre ? [[-.82,slate,.7],[.79,ink,1]] :
     [[-.53,shell,1.3],[-.42,paper,.65],[.6,trim,.55]];
   const shellArt = g("rotate(-45)",path(barrel,tyre?graphite:"url(#drum)")+
-    bands.map(([v,c,w])=>line(`M0 ${n(v*r)}H${n(length+r*Math.sqrt(1-v*v)-.65)}`,c,w)).join(""));
+    bands.map(([v,c,w])=>line(`M0 ${n(v*r)}H${n(length+r*Math.sqrt(1-v*v)-.65)}`,c,w)).join("")+
+    (tyre ? "" : drumMarks(r,length)));
   const centre = tyre ? yellow : shell;
   const rim = tyre ? r*.58 : r*.77;
   const face = disc(0,0,r,tyre?ink:silver,ink,.7)+
@@ -69,7 +81,8 @@ function wheel(x,y,width,r,tyre=false) {
   });
   const rotating = `<g class="spin" style="--unit:${(180/(Math.PI*r)).toFixed(5)}deg">`+
     bolts+line(`M0 ${n(r-1.8)}v1.4`,tyre?alloy:ink,.98)+
-    (tyre ? repeat(20,i=>g(`rotate(${i*18})`,line(`M-1 ${n(r-.75)}l1.7 -2`,slate,.78))):"")+"</g>";
+    (tyre ? repeat(20,i=>g(`rotate(${i*18})`,line(`M-1 ${n(r-.75)}l1.7 -2`,slate,.78))) :
+      g("rotate(-23)",line(`M${n(rim+.6)} 0h${n(r-rim-1)}`,graphite,2)))+"</g>";
   // Here local y points DOWN; the ground contact is (0,r) for every wheel.
   return g(`matrix(1 .57735 0 1.1547 ${project(x,y,r)})`,shellArt+face+rotating+
     disc(0,0,4.7,centre,ink)+disc(0,0,2.25,tyre?graphite:ink,ink));
@@ -143,7 +156,8 @@ function glassCab() {
     front(-20,7,33,rect(1.6,2.2,30.8,28.3,1.25,slate,ink,.66)+
       path("M2 10L19 30H31L7 2.6H2Z",steel,"none")+
       line("M10 2.8L32 28",alloy,1.25)+
-      line("M17 2L10 16M9 10L13 23",ink,.93)+disc(17,2,1.1,ink)),
+      // Park the blade on the sill, below the glass.
+      line("M4 1.65H22",black,.9)+line("M26 .8H15L13 1.65",steel,.55)+disc(26,.8,.78,ink)),
     tube([[-52,4,26],[-52,4,39],[-52,7,41]],1.35,yellow),
     tube([[-23,5,28],[-23,5,41],[-23,7,43]],1.35,yellow),
     // Wing mirrors and fender lamps.
