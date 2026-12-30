@@ -366,8 +366,11 @@ test("the short About section keeps both paragraphs and aligns the road with the
   await expect(image).toHaveAttribute("data-replays", "2");
   for (const width of [1920, 1440, 1025, 1024, 801, 800, 600, 390, 320]) {
     await resizeHero(page, width, 844);
+    const title = await section.locator("h2").boundingBox();
     const text = await section.locator(".story__copy").boundingBox();
     const art = await section.locator("figure").boundingBox();
+    const gap = Math.min(text.y, art.y) - (title.y + title.height);
+    expect(gap, "Gap below About me at " + width + "px").toBeCloseTo(20, 1);
     const frameRight = await page.locator(".page-frame").evaluate(frame =>
       frame.getBoundingClientRect().right - parseFloat(getComputedStyle(frame).borderRightWidth));
     expect(frameRight - (art.x + art.width), "Road inset at " + width + "px").toBeCloseTo(8, 1);

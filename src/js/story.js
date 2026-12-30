@@ -50,7 +50,7 @@ function mountRoad(figure) {
     replay.disabled = motion.matches;
     // Separate cache keys keep Chromium from resuming the animation in still mode.
     const pose = motion.matches ? "road-still" : "road";
-    image.src = `${src}?v=cab-${pose}#${pose}`;
+    image.src = `${src}?v=compact-${pose}#${pose}`;
   }
 
   replay.addEventListener("click", play);

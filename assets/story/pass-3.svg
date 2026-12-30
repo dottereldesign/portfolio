@@ -33,7 +33,7 @@ view:target ~ .scene .spin { animation: roll var(--travel) }
   to { transform: translate(0,0) }
 }
 @keyframes land {
-  0% { opacity: 0; transform: translateY(-110px); animation-timing-function: ease-in }
+  0% { opacity: 0; transform: translateY(var(--drop-start, -110px)); animation-timing-function: ease-in }
   25% { opacity: 1 }
   60% { transform: translateY(0); animation-timing-function: ease-out }
   76% { transform: translateY(-7px); animation-timing-function: ease-in }
@@ -168,7 +168,8 @@ view:target ~ .scene .spin { animation: roll var(--travel) }
 </g>
 </g>
 </g>
-<g class="drop" style="--delay: 740ms">
+<!-- Keep the sign below the About heading while the cab uses the extra sky. -->
+<g class="drop" style="--delay: 740ms; --drop-start: -78px">
 <g transform="translate(315 148)" stroke="#2c2f2f" stroke-width=".66">
   <!-- Keep the weighted foot, post and face on one centreline. -->
   <path fill="#424548" d="M-12-3V0L0 6.93V3.93Z"/>

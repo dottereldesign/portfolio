@@ -16,35 +16,32 @@
   font-weight: 500;
   letter-spacing: -0.05em;
 }
-.story__feature,
-.story__timeline {
-  max-width: 72rem;
-  margin: clamp(2.25rem, 4vw, 4rem) auto 0;
-}
 .story__timeline {
   --spine: 50%;
   --node-y: 50%;
+  max-width: 72rem;
+  margin: clamp(2.25rem, 4vw, 4rem) auto 0;
   padding: 0;
   list-style: none;
 }
 .story__feature,
 .story__timeline li {
-  --chapter-padding: clamp(1.25rem, 2.5vw, 2.5rem);
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
   column-gap: clamp(5rem, 10vw, 9rem);
+}
+.story__timeline li {
+  --chapter-padding: clamp(1.25rem, 2.5vw, 2.5rem);
   padding-block: var(--chapter-padding);
 }
-.story__feature,
 .story__timeline li:last-child { padding-bottom: 0; }
 
 /* The road meets the inside of the 1px frame with the same 8px inset as the JW. */
 .story__feature {
   --road-offset: calc(var(--page-section-inline) - var(--page-frame-inset) - 9px);
-  max-width: none;
-  margin-right: calc(-1 * var(--road-offset));
+  margin: 1.25rem calc(-1 * var(--road-offset)) 0 0;
 }
 .story__feature .story__copy { justify-self: center; }
 .story__feature figure {
@@ -178,7 +175,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
-  .story__feature { padding: 0; }
   .story__feature .story__copy { margin-right: var(--road-offset); }
   .story__feature figure { width: min(100%, 32rem); aspect-ratio: 342 / 308; }
   .story__timeline li { padding: 0 0 3rem clamp(1.4rem, 6vw, 2.25rem); }
