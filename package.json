@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build:css": "esbuild src/portfolio.css --bundle --minify --outfile=assets/portfolio.min.css",
-    "build:laptop-runtime": "esbuild src/laptop-runtime.js --bundle --format=esm --target=es2020 --minify --legal-comments=eof --outfile=assets/vendor/laptop-runtime.min.js",
+    "build:desk": "node _local/generators/build-jw-desks.mjs",
     "check": "npm run check:syntax && npm run test:unit",
     "profile": "node _local/profile.mjs",
     "diagnostics": "node _local/summary.mjs",

@@ -21,7 +21,7 @@ function prepare(svg) {
 }
 
 // The three faces in the SVG were turned -45° and pitched down from the
-// header artwork in build-jw-mark.mjs. Undo those two rotations to start
+// header artwork in jw-mark.mjs. Undo those two rotations to start
 // face-on. Keep the same visible edges and wall colours for the whole turn.
 const pitch = Math.acos(1 / Math.sqrt(3));
 const depth = 76;

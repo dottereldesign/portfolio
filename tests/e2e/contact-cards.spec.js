@@ -21,13 +21,13 @@ async function checkRibbon(nav, columns) {
   expect(fits).toBe(true);
 }
 
-test("old card links keep the static ribbon on desktop and mobile with reduced motion", async ({ page }) => {
+test("contact links form a static ribbon on desktop and mobile with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const nav = page.locator("#connect nav");
   const destinations = links => links.evaluateAll(items => items.map(a => [a.href, a.target]));
   for (const [width, columns] of [[1366, 4], [320, 2]]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/?cards=3#connect");
+    await page.goto("/#connect");
     await expect(nav).toBeInViewport();
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator(".hero__content + #connect + #education")).toHaveCount(1);
@@ -43,7 +43,6 @@ test("old card links keep the static ribbon on desktop and mobile with reduced m
     expect(gaps.section).toBeGreaterThan(0);
     expect(Math.abs(gaps.before - 2 * gaps.section)).toBeLessThanOrEqual(1);
     expect(Math.abs(gaps.after - 2 * gaps.section)).toBeLessThanOrEqual(1);
-    await expect(page.locator('#connect [aria-label="Card style"]')).toHaveCount(0);
     await expect(page.locator("#connect select, #connect button")).toHaveCount(0);
     const [github, linkedin, cv, email] = await destinations(page.locator("#quick-links-menu a"));
     expect(await destinations(nav.getByRole("link"))).toEqual([github, linkedin, email, cv]);
@@ -170,7 +169,7 @@ for (const [width, columns] of [[1366, 4], [390, 2]]) {
   test("Thread draws the offscreen contact ribbon once during assembly at " + width + "px", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width, height: 420 });
-    await page.goto("/?ribbon=7");
+    await page.goto("/");
     const nav = page.locator("#connect nav");
     const reveal = () => nav.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "center" }));
     await expect(page.locator("#connect button, #connect select")).toHaveCount(0);

@@ -3,30 +3,27 @@ import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { pages } from "../pages.js";
 
 const read = (file) => readFile(new URL(`../../${file}`, import.meta.url), "utf8");
 const site = new URL("https://dottereldesign.github.io/portfolio/");
+const html = await read("index.html");
 
 test("links and assets resolve under the GitHub Pages project path", async () => {
-  for (const { route, file } of pages) {
-    const html = await read(file);
-    const base = new URL(route.slice(1), site);
-    for (const [, reference] of html.matchAll(/\b(?:href|src|data-src)="([^"]+)"/g)) {
-      const url = new URL(reference, base);
-      if (url.origin !== site.origin) continue;
-      const context = file + " links to " + reference;
-      assert.ok(url.pathname.startsWith(site.pathname), context);
-      const localPath = url.pathname.slice(site.pathname.length);
-      const target = localPath.endsWith("/") || !localPath ? localPath + "index.html" : localPath;
-      const info = await stat(new URL("../../" + target, import.meta.url));
-      assert.ok(info.isFile(), context);
+  for (const [, reference] of html.matchAll(/\b(?:href|src|data-src)="([^"]+)"/g)) {
+    const url = new URL(reference, site);
+    if (url.origin !== site.origin) continue;
+    const context = "index.html links to " + reference;
+    assert.ok(url.pathname.startsWith(site.pathname), context);
+    const target = url.pathname.slice(site.pathname.length) || "index.html";
+    const info = await stat(new URL("../../" + target, import.meta.url));
+    assert.ok(info.isFile(), context);
+    if (target === "index.html" && url.hash) {
+      assert.ok(html.includes(`id="${url.hash.slice(1)}"`), context);
     }
   }
 });
 
 test("the Lewis Pass illustration uses the JW neutral and accent swatches", async () => {
-  const html = await read("index.html");
   const colours = new Set([...html.matchAll(/data-colours="([^"]+)"/g)]
     .flatMap(match => match[1].toLowerCase().split(" ")));
   const scene = await read("assets/story/pass-3.svg");
@@ -35,16 +32,14 @@ test("the Lewis Pass illustration uses the JW neutral and accent swatches", asyn
   }
 });
 
-test("homepage retains its recruiter-focused SEO and project content", async () => {
-  const html = await read("index.html");
+test("homepage retains its recruiter-focused SEO and project content", () => {
   const projectCards = html.match(/<a class="project-card(?:\s[^\"]*)?"/g) || [];
 
   assert.match(html, /<title>Jamie Wilson \| Christchurch Web Developer<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/dottereldesign\.github\.io\/portfolio\/"/);
   assert.match(html, /"@type": "ProfilePage"/);
   assert.match(html, /"@type": "Person"/);
-  const hero = html.split('<section class="hero__content">')[1].split("</section>")[0];
-  assert.doesNotMatch(hero, /Creative Design|Part designer, part developer|Explore my work/i);
+  assert.match(html, /<h1\b[^>]*aria-label="Designer and Developer"/);
   assert.equal(projectCards.length, 6);
 });
 
@@ -59,20 +54,17 @@ test("the adaptive favicon uses the header JW paths and browser colour scheme", 
   assert.match(icon, /prefers-color-scheme:\s*dark/);
 });
 
-test("every portfolio page links to the same adaptive favicon and PNG fallbacks", async () => {
-  for (const { file } of pages) {
-    const html = await read(file);
-    const prefix = "../".repeat(file.split("/").length - 1) + "assets/favicons/";
-    const links = html.match(/<link\b[^>]*rel="(?:icon|apple-touch-icon)"[^>]*>/g) || [];
-    assert.ok(links.some(tag => tag.includes(`href="${prefix}jw.svg"`) && tag.includes('type="image/svg+xml"')), file);
-    for (const theme of ["light", "dark"]) {
-      const link = links.find(tag => tag.includes(`media="(prefers-color-scheme: ${theme})"`));
-      assert.ok(link?.includes(`href="${prefix}favicon-${theme}.png?v=`), file);
-    }
-    const touch = links.find(tag => tag.includes('rel="apple-touch-icon"'));
-    assert.ok(touch?.includes(`href="${prefix}apple-touch-icon.png?v=`), file);
-    assert.doesNotMatch(html, /data:image\/svg\+xml/);
+test("the homepage links to the JW mark, adaptive favicon and PNG fallbacks", () => {
+  assert.match(html, /src="assets\/jamie-wilson-mark\.svg(?:\?v=[^"]+)?"/);
+  const links = html.match(/<link\b[^>]*rel="(?:icon|apple-touch-icon)"[^>]*>/g) || [];
+  assert.ok(links.some(tag => tag.includes('href="assets/favicons/jw.svg"') && tag.includes('type="image/svg+xml"')));
+  for (const theme of ["light", "dark"]) {
+    const link = links.find(tag => tag.includes(`media="(prefers-color-scheme: ${theme})"`));
+    assert.ok(link?.includes(`href="assets/favicons/favicon-${theme}.png?v=`), theme);
   }
+  const touch = links.find(tag => tag.includes('rel="apple-touch-icon"'));
+  assert.ok(touch?.includes('href="assets/favicons/apple-touch-icon.png?v='));
+  assert.doesNotMatch(html, /data:image\/svg\+xml/);
 });
 
 test("the legacy favicon includes small and high-resolution JW icons", async () => {
@@ -82,37 +74,17 @@ test("the legacy favicon includes small and high-resolution JW icons", async () 
   for (const size of [16, 32, 48, 64]) assert.ok(sizes.includes(size));
 });
 
-test("the sitemap lists only indexable pages", async () => {
-  const sitemap = await read("sitemap.xml");
-  const indexable = [];
-  for (const { route, file } of pages) {
-    const html = await read(file);
-    if (!/<meta name="robots" content="[^"]*noindex/i.test(html)) {
-      indexable.push(new URL(route.slice(1), site).href);
-    }
-  }
+test("robots.txt points to the sitemap listing only the indexable homepage", async () => {
+  const [robots, sitemap] = await Promise.all([read("robots.txt"), read("sitemap.xml")]);
+  assert.ok(robots.includes(`Sitemap: ${site.href}sitemap.xml`));
+  assert.doesNotMatch(html, /<meta name="robots" content="[^"]*noindex/i);
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-  assert.deepEqual(locations.sort(), indexable.sort());
+  assert.deepEqual(locations, [site.href]);
 });
 
-test("robots.txt points to the sitemap and the action plan requests no indexing", async () => {
-  const [robots, actionPlan] = await Promise.all([
-    read("robots.txt"),
-    read("action-plan/index.html"),
-  ]);
-
-  assert.match(robots, /Sitemap: https:\/\/dottereldesign\.github\.io\/portfolio\/sitemap\.xml/);
-  assert.match(actionPlan, /<title>Portfolio Action Plan \| Jamie Wilson<\/title>/);
-  assert.match(actionPlan, /<meta name="robots" content="noindex,follow"/);
-  assert.match(actionPlan, /No boxes are interactive/);
-  assert.match(actionPlan, /Jade Software/);
-  assert.doesNotMatch(actionPlan, /type="checkbox"/);
-});
-
-test("homepage footer keeps four contact links and a separate logo linking to the top", async () => {
-  const html = await read("index.html");
+test("homepage footer keeps four contact links and a separate logo linking to the top", () => {
   const footer = html.split('<footer class="site-footer">')[1].split("</footer>")[0];
-  assert.doesNotMatch(footer, /full-time web developer|Available in Christchurch|CV|action-plan|logo-options/);
+  assert.doesNotMatch(footer, /full-time web developer|Available in Christchurch|CV/);
   const contacts = footer.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)[1];
   assert.equal(contacts.match(/<a\b[^>]*href=/g).length, 4);
   assert.doesNotMatch(contacts, /href="#top"/);
@@ -120,65 +92,19 @@ test("homepage footer keeps four contact links and a separate logo linking to th
   assert.match(footer, /class="site-footer__copyright"/);
 });
 
-test("logo options page presents three generated 3x3 navbar concept sheets", async () => {
-  const [html, homepage, actionPlan] = await Promise.all([
-    read("logo-options/index.html"),
-    read("index.html"),
-    read("action-plan/index.html"),
-  ]);
-  const sheets = html.match(/class="concept-sheet__numbers"/g) || [];
-  const labels = html.match(/<span(?: class="is-active")?>(?:0[1-9]|1[0-8]|02[A-I])<\/span>/g) || [];
-
-  assert.equal(sheets.length, 3);
-  assert.equal(labels.length, 27);
-  assert.match(html, /Twenty-seven ways to sign the work/);
-  assert.match(html, /Option 08 is active/);
-  assert.match(html, /assets\/logo-options\/jw-logo-concepts\.png/);
-  assert.match(html, /assets\/logo-options\/jw-logo-concepts-new-directions\.png/);
-  assert.match(html, /assets\/logo-options\/jw-logo-concept-02-variations\.png/);
-  assert.match(html, /width="1254" height="1254"/);
-  assert.doesNotMatch(html, /<svg\b/);
-
-  assert.match(homepage, /src="assets\/jamie-wilson-mark\.svg(?:\?v=[^"]+)?"/);
-  assert.match(actionPlan, /src="\.\.\/assets\/jamie-wilson-mark\.svg(?:\?v=[^"]+)?"/);
-  assert.match(html, /src="\.\.\/assets\/jamie-wilson-mark\.svg(?:\?v=[^"]+)?"/);
-});
-
-test("the former career journey is removed and the action plan reflects current priorities", async () => {
-  const [html, actionPlan, cv] = await Promise.all([
-    read("index.html"),
-    read("action-plan/index.html"),
-    stat(new URL("../../assets/Jamie-Wilson-CV-v2.pdf", import.meta.url)),
-  ]);
-
-  assert.doesNotMatch(html, /id="journey"/);
-  assert.doesNotMatch(html, /class="career-path"/);
-  assert.doesNotMatch(html, /The path so far/);
-  assert.doesNotMatch(html, /From study/);
-  assert.doesNotMatch(actionPlan, /Add ownership metadata/i);
-  assert.doesNotMatch(actionPlan, /Draft the Waikato/i);
-  assert.doesNotMatch(actionPlan, /Draft one more client/i);
-  assert.ok(cv.size > 5_000, "CV #2 should be a populated PDF");
-});
-
-test("the homepage omits the laptop artwork, dock and preload", async () => {
-  const html = await read("index.html");
-  assert.doesNotMatch(html, /assets\/laptop\/|data-static-laptop|data-laptop-dock/);
-});
-
-test("homepage display headings and body copy have safe vertical spacing", async () => {
-  const sectionStyles = await read("src/styles/sections.css");
-
-  assert.match(sectionStyles, /\.capabilities h2 \{[^}]*line-height: 0\.98;/);
-  assert.match(sectionStyles, /padding-block: 0\.06em 0\.13em/);
-  assert.match(sectionStyles, /\.capabilities__lede \{[^}]*line-height: 1\.7;/);
+test("both homepage CV links point to the published PDF", async () => {
+  const links = html.match(/href="assets\/Jamie-Wilson-CV\.pdf(?:\?v=[^"]+)?"/g) || [];
+  assert.equal(links.length, 2);
+  const cv = await readFile(new URL("../../assets/Jamie-Wilson-CV.pdf", import.meta.url));
+  assert.equal(cv.toString("ascii", 0, 5), "%PDF-");
+  assert.ok(cv.length > 5_000, "The CV should be a populated PDF");
 });
 
 test("source files stay divided by responsibility", async () => {
   const rootEntry = await read("src/js/main.js");
   const sourceRoot = fileURLToPath(new URL("../../src/js/", import.meta.url));
   const sourceFiles = [];
-  const stylesheetFiles = ["base.css", "sections.css", "themes.css", "responsive.css"];
+  const stylesheetFiles = await readdir(new URL("../../src/styles/", import.meta.url));
 
   const collect = async (directory) => {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -197,14 +123,11 @@ test("source files stay divided by responsibility", async () => {
     assert.ok(lineCount <= 800, `${file} has grown beyond the 800-line module limit`);
   }
 
-  for (const file of stylesheetFiles) {
+  for (const file of stylesheetFiles.filter(name => name.endsWith(".css"))) {
     const contents = await read(`src/styles/${file}`);
     const lineCount = contents.split(/\r?\n/).length;
     assert.ok(lineCount <= 900, `${file} has grown beyond the 900-line stylesheet limit`);
   }
-
-  await assert.rejects(stat(new URL("../../motion-lab.js", import.meta.url)));
-  await assert.rejects(stat(new URL("../../styles.css", import.meta.url)));
 });
 
 test("README describes the live work instead of promising future projects", async () => {

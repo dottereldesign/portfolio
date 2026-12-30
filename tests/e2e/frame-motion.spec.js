@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 for (const width of [1366, 390]) {
-  test(`Trace draws the frame on load at ${width}px, including old preview links`, async ({ page }) => {
+  test(`Trace draws the frame on load at ${width}px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width, height: 800 });
     // Hold the strokes at the start so even the shortest one is inspectable on slow CI.
@@ -13,9 +13,8 @@ for (const width of [1366, 390]) {
         return animation;
       };
     });
-    await page.goto(width === 390 ? "/?frame=10" : "/");
+    await page.goto("/");
     const frame = page.locator(".page-frame");
-    await expect(page.locator(".frame-picker")).toHaveCount(0);
     await expect(frame).toHaveClass(/is-drawing/);
     const timings = await frame.locator(".frame-drawing > i").evaluateAll(lines => lines.map(line => {
       const [stroke] = line.getAnimations();
@@ -35,7 +34,7 @@ for (const width of [1366, 390]) {
 
 test("reduced motion keeps the frame static", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/?frame=7");
-  await expect(page.locator(".frame-picker, .frame-drawing")).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.locator(".frame-drawing")).toHaveCount(0);
   await expect(page.locator(".page-frame")).not.toHaveCSS("border-color", "rgba(0, 0, 0, 0)");
 });

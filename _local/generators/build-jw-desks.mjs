@@ -1,5 +1,6 @@
-// Regenerate the Form workstation and Sound login with node _local/generators/build-jw-desks.mjs.
+// Regenerate the homepage desk and login wallpaper with npm run build:desk.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { projectMark } from "./jw-mark.mjs";
 import { renderSound } from "./jw-wallpapers.mjs";
 import { display } from "./jw-displays.mjs";
 import { peripherals } from "./jw-peripherals.mjs";
@@ -8,7 +9,7 @@ import { chair } from "./jw-chairs.mjs";
 import { moogle } from "./jw-moogle.mjs";
 
 const assets = new URL("../../assets/", import.meta.url);
-const source = await readFile(new URL("jw-isometric.svg", assets), "utf8");
+const source = await readFile(new URL("jamie-wilson-mark.svg", assets), "utf8");
 // Both the static image and the animated workstation use the Ivory finish.
 const ivory = {
   ink: "#2c2f2f", paper: "#fffef9", shell: "#e2e1de", side: "#c5c5c3",
@@ -19,13 +20,10 @@ const upholstery = {
 };
 const out = new URL("jw-desks/", assets);
 await mkdir(out, { recursive: true });
-const roof = '  <use href="#plate"/>';
-if (!source.includes(roof)) throw new Error("Upper JW plate missing");
-
-const floor = Number(source.match(/<use href="#plate" y="([^"]+)"/)[1]);
-const [left, top, width, height] = source.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
+const { floor, viewBox, plate } = await projectMark(source, {
+  top: ivory.paper, left: ivory.shell, right: ivory.trim,
+});
 const round = n => +n.toFixed(2);
-const viewBox = [left, round(top + floor), width, round(height - floor)].join(" ");
 
 // In the J plane, u goes away from the chair and v to its right.
 const project = (u, v, z = 0) => `${round(u + v)} ${round(floor + (v - u) / Math.sqrt(3) - z)}`;
@@ -50,14 +48,18 @@ function artwork(p, wallpaper) {
 }
 
 const wallpaper = "sound.webp";
-const illustration = source
-  .replaceAll('stop-color="#d6d6d6"', `stop-color="${ivory.shell}"`)
-  .replaceAll('stop-color="#a8a8a8"', `stop-color="${ivory.trim}"`)
-  .replace(/viewBox="[^"]+"/, `viewBox="${viewBox}"`)
-  .replace("<title>JW</title>", "<title>JW · Form · Sound</title>")
-  .replace(/<use href="#plate" y="[^"]+"\/>/, '<g data-part="lower">$&</g>')
-  .replace(roof, artwork(ivory, wallpaper))
-  .replace(/[ \t]+$/gm, "");
+const illustration = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" stroke="#191a17" stroke-width="1.6" stroke-linejoin="round">
+  <title>JW · Form · Sound</title>
+  <style>@media (max-width: 240px) { svg { stroke-width: 3; } }</style>
+  <defs>
+  <g id="plate">
+${plate}
+  </g>
+  </defs>
+  <g data-part="lower"><use href="#plate" y="${floor}"/></g>
+${artwork(ivory, wallpaper)}
+</svg>
+`.replace(/[ \t]+$/gm, "");
 if (illustration.match(/<polygon fill="#fffef9"/g)?.length !== 3) throw new Error("Expected three JW top faces");
 const ids = Array.from(illustration.matchAll(/ id="([^"]+)"/g), match => match[1]);
 if (new Set(ids).size !== ids.length) throw new Error("Duplicate SVG id in workstation");

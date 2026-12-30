@@ -1,15 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
-import { pages } from "../pages.js";
 
-test("diagnostics are absent from static pages and need a local request header", async ({ request }) => {
-  for (const { route, file } of pages) {
-    const html = await readFile(file, "utf8");
-    expect(html).not.toContain("command-centre");
-    const response = await request.get(route);
-    expect(await response.text()).toContain("/command-centre/capture.js");
-  }
+test("diagnostics are absent from the static homepage and need a local request header", async ({ request }) => {
+  const html = await readFile("index.html", "utf8");
+  expect(html).not.toContain("command-centre");
+  const response = await request.get("/");
+  expect(await response.text()).toContain("/command-centre/capture.js");
   expect((await request.get("/command-centre/reports")).status()).toBe(403);
 });
 

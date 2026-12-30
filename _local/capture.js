@@ -3,8 +3,7 @@
   const endpoint = "/command-centre/reports";
   const link = document.querySelector('a[href="/command-centre/"]');
   if (!link || !crypto.randomUUID) return;
-  const pages = { "/": "Portfolio", "/logo-options/": "Logo options", "/action-plan/": "Action plan" };
-  const page = pages[location.pathname.replace(/index\.html$/, "")] || "Preview";
+  const page = "Portfolio";
   const round = Math.round;
   const now = () => round(performance.now());
   const supported = window.PerformanceObserver?.supportedEntryTypes || [];
@@ -139,7 +138,7 @@
     if (event.propertyName !== "transform") return;
     const el = event.target;
     const name = el.matches(".project-card") ? "Project hover" : el.matches(".site-header") ? "Header dock" :
-      el.matches(".theme-switcher-grid .ball, [data-theme-toggle] .cloud-ball") ? "Theme switch" :
+      el.matches("[data-theme-toggle] .orb, [data-theme-toggle] .cloud-ball") ? "Theme switch" :
       el.matches(".social-rail") ? "Quick links" : null;
     track(name, event.type === "transitionstart");
   }
@@ -165,10 +164,10 @@
       const [element, height] = [...visible].sort((a, b) => b[1] - a[1])[0];
       if (!height) return;
       const name = element.matches(".hero") ? "Hero" : element.matches(".capabilities") ? "Activity" :
-        element.matches("#work") ? "Work" : "Footer";
+        element.matches(".story") ? "About" : element.matches("#work") ? "Work" : "Footer";
       if (name !== section) { section = name; log("View", name); }
     }, { threshold: [0, .15, .3, .5, .75, 1] });
-    document.querySelectorAll(".hero, .capabilities, #work, .site-footer-section").forEach(el => observer.observe(el));
+    document.querySelectorAll(".hero, .story, #work, .capabilities, .site-footer-section").forEach(el => observer.observe(el));
   }
 
   function filename(url) {

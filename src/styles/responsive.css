@@ -7,8 +7,6 @@
 @keyframes pulse { 50% { opacity: 0.35; transform: scale(0.7); } }
 @media (min-width: 801px) and (max-width: 1100px) {
   .hero__content { --hero-gutter: clamp(1.5rem, 3vw, 2.5rem); }
-  .capabilities__intro { grid-template-columns: minmax(18rem, 0.9fr) minmax(26rem, 1.1fr); gap: clamp(2rem, 4vw, 3.5rem); }
-  .capabilities h2,
   .work-placeholder h2 { font-size: clamp(3rem, 5vw, 4.25rem); }
 }
 
@@ -28,34 +26,17 @@
 }
 
 @media (max-width: 800px) {
-  .capability-showcase { padding-block: 6rem; }
-  .capabilities__intro { min-height: 0; grid-template-columns: 1fr; gap: 2.5rem; padding-block: 4rem; }
-  .capabilities__intro-copy { max-width: 38rem; }
-  .location-study { width: 100%; aspect-ratio: 3 / 2; -webkit-mask-image: none; mask-image: none; }
-  .capabilities h2,
   .work-placeholder h2 { font-size: clamp(3.2rem, 11vw, 5.4rem); }
-  .capabilities__flow { grid-template-columns: 1fr; gap: 2.75rem; }
-  .capability-card { min-height: 0; }
-  .capability-card__description { min-height: 0; }
   .work-heading { padding-top: 0; }
 }
 
 @media (max-width: 600px) {
   :root { --page-frame-inset: 0.45rem; }
-  .capability-showcase { padding-block: 5rem; }
-  .capabilities__intro { gap: 2rem; padding-block: 3.25rem; }
-  .location-study figcaption { top: 0.85rem; right: 0.85rem; }
-  .location-study__marker > span { right: 1.1rem; padding-right: 0.65rem; }
-  .capability-card { min-height: 0; padding: 0; }
   .activity-panel__brand { gap: 0.4rem; }
   .activity-panel__brand svg { width: 1.75rem; height: 1.75rem; }
   .activity-panel__brand strong { font-size: 1.1rem; }
-  .capability-card h3 { font-size: clamp(1.8rem, 8vw, 2.4rem); }
-  .capability-card__description { font-size: 0.8rem; }
   .project-grid { column-gap: 0.75rem; }
   .featured-product__copy { grid-template-columns: minmax(0, 1fr); }
-  .toolkit-carousel__track { gap: 1.35rem; }
-  .toolkit-carousel__item { width: 4.6rem; min-height: 4.75rem; }
 }
 
 @media (max-width: 360px) {
@@ -152,25 +133,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .toolkit-carousel__viewport { scroll-behavior: auto; }
-  .toolkit-carousel--enhanced .toolkit-carousel__track { animation: none; transform: none; will-change: auto; }
-  .toolkit-carousel--reveal-ready .toolkit-carousel__item,
-  .toolkit-carousel--reveal-ready.toolkit-carousel--revealed .toolkit-carousel__item { animation: none; opacity: 1; filter: none; transform: none; will-change: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition: none !important; }
   a.project-card:hover,
   a.project-card:focus-visible,
-  a.project-card:active,
-  .toolkit-carousel__item:hover { transform: none; }
-  .capabilities--reveal-ready .capabilities__intro .eyebrow,
-  .capabilities--reveal-ready .capabilities__intro h2 span,
-  .capabilities--reveal-ready .capabilities__intro h2 em,
-  .capabilities--reveal-ready .capabilities__lede,
-  .capabilities--reveal-ready .capabilities__cta,
-  .capabilities--reveal-ready .location-study,
-  .capabilities--reveal-ready .capability-card__visual,
-  .capabilities--reveal-ready .capability-card__index span,
-  .capabilities--reveal-ready .capability-card h3,
-  .capabilities--reveal-ready .capability-card__description,
+  a.project-card:active { transform: none; }
   .codex-activity .activity-panel__identity,
   .codex-activity .activity-panel__brand,
   .codex-activity .activity-panel__stats > div {
@@ -179,5 +145,4 @@
     filter: none !important;
     transform: none !important;
   }
-  .capabilities--reveal-ready .capabilities__cta::after { transform: scale(1) !important; }
 }

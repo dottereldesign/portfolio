@@ -8,8 +8,6 @@ html[data-theme="light"] {
   --frame-opacity: 0.16;
   --hero-frame-line: rgb(25 26 23 / var(--frame-opacity));
   --supporting-copy: #42463f;
-  --surface: #f7f3ea;
-  --surface-alt: #efebe2;
   --surface-raised: #e5e0d5;
   --on-accent: #fffdf7;
 }
@@ -34,14 +32,6 @@ html[data-theme="light"] .github-activity__legend i {
   border-color: rgba(18, 75, 42, 0.22);
 }
 
-html[data-theme="light"] .toolkit-carousel--after-study {
-  background: color-mix(in srgb, var(--surface) 88%, var(--background));
-}
-
-html[data-theme="light"] .toolkit-carousel__icon {
-  background: rgba(255, 253, 248, 0.6);
-}
-
 /* The root view transition already fades both themes. Only animate the
    sections separately on desktops without that API. */
 @supports not selector(::view-transition-old(root)) {
@@ -50,8 +40,7 @@ html[data-theme="light"] .toolkit-carousel__icon {
     .hero,
     .capabilities,
     .work-placeholder,
-    .site-footer-section,
-    .site-credits {
+    .site-footer-section {
       transition: color 500ms ease, background-color 500ms ease, border-color 500ms ease;
     }
 
@@ -82,31 +71,6 @@ html[data-theme="light"] .hero__side-rail {
 
 html[data-theme="light"] .hero__content .eyebrow--availability { color: #2e773b; }
 html[data-theme="light"] .hero__content .eyebrow--availability .status-dot { background: #57b85c; }
-
-html[data-theme="light"] .location-study img { mix-blend-mode: multiply; }
-
-html[data-theme="dark"] .location-study img {
-  opacity: 0.82;
-  filter: grayscale(1) invert(0.94) hue-rotate(180deg) brightness(0.72) contrast(1.08);
-}
-
-html[data-theme="light"] .project-card__visual--line {
-  border-color: rgba(25, 26, 23, 0.2);
-  background: repeating-linear-gradient(135deg, rgba(25, 26, 23, 0.02) 0 2rem, rgba(25, 26, 23, 0.1) 2rem 2.05rem);
-}
-
-html[data-theme="light"] .project-card__visual--dark {
-  background: #ded8cc;
-}
-
-html[data-theme="light"] .project-card__visual--lime {
-  color: var(--on-accent);
-}
-
-html[data-theme="light"] .site-credits {
-  background-color: transparent;
-  background-image: none;
-}
 
 
 /* Both themes fill the viewport. Fading the old snapshot over the opaque

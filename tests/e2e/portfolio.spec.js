@@ -1,6 +1,5 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { pages } from "../pages.js";
 
 const heroIntro = "Jamie Wilson Christchurch, NZ";
 const heroRoles = ["DESIGNER", "Developer"];
@@ -26,6 +25,8 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await page.goto("/");
 
   await expect(page).toHaveTitle("Jamie Wilson | Christchurch Web Developer");
+  await expect(page.locator(".site-header .logo img")).toHaveAttribute("src", /^assets\/jamie-wilson-mark\.svg(?:\?v=.+)?$/);
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"][sizes="any"]')).toHaveAttribute("href", "assets/favicons/jw.svg");
   const title = page.getByRole("heading", { level: 1, name: "Designer and Developer", exact: true });
   await expect(title).toBeVisible();
   const ampersand = title.locator(":scope > svg.hero__ampersand");
@@ -44,8 +45,6 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.locator(".hero__location")).toHaveText("Christchurch, NZ");
   await expect(page.locator(".hero__intro")).toHaveText(heroIntro);
   await expect(page.locator(".hero__intro strong")).toHaveCSS("opacity", "1");
-  await expect(page.locator(".hero__role, .lettering-picker, .intro-picker, #hero-intro, .hero__content .cta")).toHaveCount(0);
-  await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
   await expect(page.locator(".site-footer nav a")).toHaveText([/Email/, /Phone/, /LinkedIn/, /GitHub/]);
 });
 
@@ -317,6 +316,7 @@ test("the work intro is static and the projects lead into activity above the foo
       };
     });
     expect(Math.abs(gaps.aboveDivider - gaps.belowDivider)).toBeLessThanOrEqual(1);
+    expect(gaps.aboveNote).toBeGreaterThan(0);
     expect(Math.abs(gaps.belowNote - gaps.aboveNote)).toBeLessThanOrEqual(1);
     const last = await page.locator(".project-card").last().boundingBox();
     const footer = await page.locator(".site-footer").boundingBox();
@@ -328,7 +328,7 @@ test("the work intro is static and the projects lead into activity above the foo
   }
 });
 
-test("the short About section alternates the certificate, diploma and degree around one roller", async ({ page }) => {
+test("the About section alternates the certificate, diploma and degree around one roller", async ({ page }) => {
   const scenes = new Set();
   page.on("request", request => {
     const { pathname } = new URL(request.url());
@@ -340,6 +340,10 @@ test("the short About section alternates the certificate, diploma and degree aro
   const diploma = section.locator(".story__copy--diploma");
   const degree = section.locator("#about-degree");
   await expect(degree.locator("h3")).toHaveText("Class of 2025");
+  await expect(degree.locator("p")).toHaveText([
+    "At Ara, I specialised in software development as part of my Bachelor of ICT. For my final-year capstone, I built a mobile app prototype at Hail.",
+    "The team later offered me a job.",
+  ]);
   await expect(diploma.locator("h3")).toHaveText("A full timetable");
   await expect(diploma.locator("p")).toHaveText([
     /Diploma in Web Development and Design at Ara/,
@@ -354,6 +358,11 @@ test("the short About section alternates the certificate, diploma and degree aro
   await expect(section.locator("p strong, p b")).toHaveCount(0);
   for (const paragraph of await section.locator("p:visible").all()) {
     await expect(paragraph).toHaveCSS("font-weight", "400");
+    const lineSpacing = await paragraph.evaluate(el => {
+      const style = getComputedStyle(el);
+      return parseFloat(style.lineHeight) / parseFloat(style.fontSize);
+    });
+    expect(lineSpacing).toBeGreaterThanOrEqual(1.5);
   }
   await expect(section.locator("figure")).toHaveCount(1);
   const image = section.locator("figure img");
@@ -363,7 +372,6 @@ test("the short About section alternates the certificate, diploma and degree aro
   const height = await section.evaluate(el => el.offsetHeight);
   await section.locator("figure").scrollIntoViewIfNeeded();
   await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road-still$/);
-  await expect(diploma.locator(".draft-picker, select, button")).toHaveCount(0);
   await image.evaluate(img => img.decode());
   expect(await section.evaluate(el => el.offsetHeight)).toBe(height);
   const replay = section.getByRole("button", { name: "Replay road roller animation" });
@@ -371,7 +379,6 @@ test("the short About section alternates the certificate, diploma and degree aro
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road$/);
   await expect(replay).toBeEnabled();
-  await expect(section.locator("figure select, figcaption, ol")).toHaveCount(0);
   await expect(section.locator("figure").getByRole("button")).toHaveCount(1);
   await expect(image).toHaveAttribute("alt", /yellow enclosed-cab roller/);
   await image.evaluate(async img => {
@@ -413,29 +420,7 @@ test("the short About section alternates the certificate, diploma and degree aro
   }
 });
 
-test("the short About diploma story stays fixed on old preview links", async ({ page }) => {
-  await page.goto("/?diploma=8#about-diploma");
-  const diploma = page.locator("#about-diploma");
-  await expect(diploma.locator("h3")).toHaveText("A full timetable");
-  await expect(diploma.locator("p")).toHaveText([
-    /By the time I got my certificate.*Web Development and Design at Ara/,
-    /planned my shifts around classes.*Top Student Award and the Top Project Award/,
-  ]);
-  await expect(diploma.locator("select, button")).toHaveCount(0);
-});
-
-test("the short About degree story stays fixed on old preview links", async ({ page }) => {
-  await page.goto("/?degree=4#about-degree");
-  const degree = page.locator("#about-degree");
-  await expect(degree.locator("h3")).toHaveText("Class of 2025");
-  await expect(degree.locator("p")).toHaveText([
-    "At Ara, I specialised in software development as part of my Bachelor of ICT. For my final-year capstone, I built a mobile app prototype at Hail.",
-    "The team later offered me a job.",
-  ]);
-  await expect(degree.locator("select, button")).toHaveCount(0);
-});
-
-test("the short About road carries the landscape in before the sign, cones and roller", async ({ page }) => {
+test("the Lewis Pass animation carries the landscape in before the sign, cones and roller", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/assets/story/pass-3.svg#road");
   const scene = page.locator(".scene");
@@ -463,10 +448,10 @@ test("the short About road carries the landscape in before the sign, cones and r
   expect(await scene.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 });
 
-test("the About link opens the sole three-part story below the header without timeline controls", async ({ page }) => {
-  for (const [width, url] of [[390, "/#about"], [1440, "/?chapters=3&line=5#about"]]) {
+test("the About link opens the three-part story below the header", async ({ page }) => {
+  for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto(url);
+    await page.goto("/#about");
     const heading = page.getByRole("heading", { name: "About me.", exact: true });
     await expect(heading).toHaveCount(1);
     await expect(heading).toBeInViewport({ ratio: 1 });
@@ -475,8 +460,6 @@ test("the About link opens the sole three-part story below the header without ti
     await expect.poll(async () => (await heading.boundingBox()).y -
       await header.evaluate(el => el.getBoundingClientRect().bottom)).toBeGreaterThan(0);
     await expect(page.locator("#about-flashcards .story__copy")).toHaveCount(3);
-    await expect(page.locator(".story__timeline, .story__preview, #story-illustration")).toHaveCount(0);
-    await expect(page.locator("#about-flashcards button, #about-flashcards select")).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Replay road roller animation" })).toBeVisible();
   }
 });
@@ -808,7 +791,6 @@ test("GitHub activity updates saved data and retains it when the live refresh fa
   await expect(activity.locator("[data-github-peak]")).toHaveText("12");
   await expect(activity.locator("[data-github-status]")).toHaveText("Saved GitHub activity · live update unavailable");
   await expect(activity.locator(".github-calendar__cell")).toHaveCount(178);
-  await expect(activity.locator(".github-calendar__fallback")).toHaveCount(0);
 });
 
 test("GitHub activity keeps the calendar shell when no saved or live data is available", async ({ page }) => {
@@ -826,7 +808,6 @@ test("GitHub activity keeps the calendar shell when no saved or live data is ava
   await expect(activity.locator(".github-activity__stats dd")).toHaveText(["—", "—", "—", "—", "—"]);
   await expect(activity.locator(".github-calendar__cell")).toHaveCount(182);
   await expect(activity.locator(".github-calendar__cell.is-loading")).toHaveCount(0);
-  await expect(activity.locator(".github-calendar__fallback")).toHaveCount(0);
 });
 
 test("GitHub contribution greens scatter in from newest to oldest", async ({ page }) => {
@@ -988,7 +969,7 @@ test("the portfolio uses variable Inter for text, italics and Māori macrons", a
 test("education pins fit with double spacing after the contact links and stay visible with reduced motion", async ({ page }) => {
   await page.goto("/");
   const study = page.locator(".hero__study");
-  await expect(study.locator("button, select")).toHaveCount(0);
+  await expect(study.locator("time").first()).toHaveCSS("background-color", "rgb(247, 181, 38)");
   await expect(study.locator(".hero__study-item p")).toContainText(["Certificate", "Diploma", "Bachelor of ICT"]);
   await expect(study.locator(".hero__study-item time")).toHaveText(["2021", "2022", "2025"]);
   await expect(study.locator(".hero__study-item time").first()).toHaveAttribute("datetime", "2021");
@@ -1096,13 +1077,6 @@ for (const [width, direction] of [[1366, "left to right"], [390, "top to bottom"
   });
 }
 
-test("old preview links keep the final intro and education pins", async ({ page }) => {
-  await page.goto("/?preview=intro&intro=1&study=2");
-  await expect(page.locator(".hero__intro")).toHaveText(heroIntro);
-  await expect(page.locator("#hero-intro, .intro-picker, .study-picker")).toHaveCount(0);
-  await expect(page.locator(".hero__study time").first()).toHaveCSS("background-color", "rgb(247, 181, 38)");
-});
-
 test("the header leaves 16px above and below the controls and 8px at the sides", async ({ page }) => {
   await page.goto("/");
   for (const width of [320, 390, 1440]) {
@@ -1167,7 +1141,6 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       await expect(page.locator(selector)).toHaveCSS("box-shadow", "none");
       await expect(page.locator(selector)).toHaveCSS("backdrop-filter", "none");
     }
-    await expect(page.locator(".hero__model, .hero__dock-item")).toHaveCount(0);
     for (const [width, height] of [[1920, 1080], [1920, 844], [1440, 844], [1366, 768], [1024, 844], [801, 660]]) {
       await resizeHero(page, width, height);
       const mark = await artwork.boundingBox();
@@ -1179,7 +1152,6 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       }
       const content = await page.locator(".hero__content").boundingBox();
       expect(mark.x).toBeCloseTo(content.x + content.width / 2, 0);
-      await expect(page.locator(".hero__controls")).toHaveCount(0);
       const header = await page.locator(".site-header").boundingBox();
       const study = await page.locator(".hero__study").boundingBox();
       // The qualifications can continue below the fold, but the JW must fit.
@@ -1209,22 +1181,18 @@ async function expectSoundLogin(art) {
   await expect(art.locator('[data-part="login"] text')).toHaveText(["J", "Jamie", "Sign in"]);
 }
 
-test("the JW stays Ivory even on old palette links", async ({ page }) => {
+test("the JW desk uses the Ivory palette on small screens", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  for (const url of ["/", "/?palette=4"]) {
-    await page.goto(url);
-    const art = page.locator("svg.hero__art");
-    await expect(art).toBeVisible();
-    await expect(page.locator(".palette-picker, #jw-colours")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /JW colours/ })).toHaveCount(0);
-    await expect(art.locator('#plate polygon:not([fill^="url"])').first()).toHaveCSS("fill", "rgb(255, 254, 249)");
-    await expect(art.locator("#plate stop").first()).toHaveCSS("stop-color", "rgb(226, 225, 222)");
-    await expect(art.locator('[data-part="pad"] rect')).toHaveCSS("fill", "rgb(197, 197, 195)");
-    const lights = art.locator('[data-part="power-light"] circle');
-    await expect(lights).toHaveCount(2);
-    for (const light of await lights.all()) await expect(light).toHaveCSS("fill", "rgb(250, 188, 28)");
-    await expect(art.locator('[data-part="chair"] ellipse').first()).toHaveCSS("fill", "rgb(142, 143, 144)");
-  }
+  await page.goto("/");
+  const art = page.locator("svg.hero__art");
+  await expect(art).toBeVisible();
+  await expect(art.locator('#plate polygon:not([fill^="url"])').first()).toHaveCSS("fill", "rgb(255, 254, 249)");
+  await expect(art.locator("#plate stop").first()).toHaveCSS("stop-color", "rgb(226, 225, 222)");
+  await expect(art.locator('[data-part="pad"] rect')).toHaveCSS("fill", "rgb(197, 197, 195)");
+  const lights = art.locator('[data-part="power-light"] circle');
+  await expect(lights).toHaveCount(2);
+  for (const light of await lights.all()) await expect(light).toHaveCSS("fill", "rgb(250, 188, 28)");
+  await expect(art.locator('[data-part="chair"] ellipse').first()).toHaveCSS("fill", "rgb(142, 143, 144)");
 });
 
 test("hover hints follow the Moogle and tower without switching theme or PC power", async ({ page }) => {
@@ -1253,7 +1221,7 @@ test("hover hints follow the Moogle and tower without switching theme or PC powe
 
 test("the Moogle glow and header toggle share the saved theme independently of PC power", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/?moogle=11");
+  await page.goto("/");
   const art = page.locator("svg.hero__art");
   const figure = art.locator('[data-part="moogle"]');
   const glow = art.locator('[data-part="glow"]');
@@ -1266,7 +1234,6 @@ test("the Moogle glow and header toggle share the saved theme independently of P
     await expect(button).toHaveAttribute("aria-pressed", String(dark));
     await expect(glow).toHaveCSS("opacity", dark ? "1" : "0");
   }
-  await expect(page.locator(".moogle-picker, #hero-moogle")).toHaveCount(0);
   await expect(figure).toBeVisible();
   await expectTheme("light");
 
@@ -1288,22 +1255,19 @@ test("the Moogle glow and header toggle share the saved theme independently of P
   await expectSoundLogin(art);
 });
 
-test("reduced motion and old screen links keep the single Form workstation off", async ({ page }) => {
-  for (const url of ["/", "/?concept=1&view=empty&motion=3&screen=7&setup=9&light=5"]) {
-    await page.goto(url);
-    const image = page.locator(".hero__stage > img.hero__mark");
-    await expect(image).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
-    await expect(image).toHaveAttribute("alt", /office chair.*curved ultrawide monitor.*on the J of a single JW logo/i);
-    await expect(page.locator(".hero__controls, .hero__motion, .lamp-rig, .light-picker, [data-lamp-pull]")).toHaveCount(0);
-    await expect(page.locator(".desk-picker, .screen-picker, #screen-viewer, .screen-expand")).toHaveCount(0);
-    await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
-    const art = page.locator("svg.hero__art");
-    await expect(art).toHaveAttribute("role", "img");
-    await expect(art).toHaveAccessibleName(await image.getAttribute("alt"));
-    await expect(art).toBeVisible();
-    await expect(image).toBeHidden();
-    await expectPcOff(art);
-  }
+test("reduced motion shows the accessible desk with the PC off", async ({ page }) => {
+  await page.goto("/");
+  const image = page.locator(".hero__stage > img.hero__mark");
+  await expect(image).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?|$)/);
+  await expect(image).toHaveAttribute("alt", /office chair.*curved ultrawide monitor.*on the J of a single JW logo/i);
+  await expect(page.locator(".hero__motion")).toHaveCount(0);
+  await expect(page.locator(".hero__stage")).toHaveClass(/is-ready/);
+  const art = page.locator("svg.hero__art");
+  await expect(art).toHaveAttribute("role", "img");
+  await expect(art).toHaveAccessibleName(await image.getAttribute("alt"));
+  await expect(art).toBeVisible();
+  await expect(image).toBeHidden();
+  await expectPcOff(art);
 });
 
 test("the theme toggle has a flat light blue sky, yellow sun and ivory moon", async ({ page }) => {
@@ -1328,20 +1292,15 @@ test("the standalone Sound artwork also starts with the monitor and tower off", 
   const art = page.locator("svg").first();
   await expect(page.locator("svg > title")).toHaveText("JW · Form · Sound");
   await expectPcOff(art);
-  await expect(art.locator('[data-part="chrome"], [data-part="desktop"], [data-part="github"], #flat-preview')).toHaveCount(0);
 });
 
-test("old chair links keep the default chair grounded without a mat or chair controls", async ({ page }) => {
-  await page.goto("/?chair=5");
-  await expect(page.locator(".chair-picker, .hero__chair")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /previous chair|next chair/i })).toHaveCount(0);
+test("the chair sits on the floor of the workstation", async ({ page }) => {
+  await page.goto("/");
 
   // Inspect the final image in its own coordinate system, independent of Assembly timing.
   await page.goto(await page.locator(".hero__mark").evaluate(image => image.src));
   const chair = page.locator('[data-part="chair"]');
   await expect(chair).toBeVisible();
-  await expect(page.locator('[data-part="mat"]')).toHaveCount(0);
-  await expect(chair.locator('path[d="M-6 -62Q1 -65 8 -61L24 -52"]')).toHaveCount(0); // Old seat highlight.
   const { height, bottom } = await chair.evaluate(element => {
     const seat = element.getBBox();
     return { height: seat.height, bottom: seat.y + seat.height };
@@ -1352,22 +1311,18 @@ test("old chair links keep the default chair grounded without a mat or chair con
   expect(Math.abs(bottom - 433.79)).toBeLessThan(1);
 });
 
-test("legacy motion links use Cascade and work links skip the assembly", async ({ page }) => {
+test("the homepage plays the desk assembly and direct work links skip it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const now = Date.now();
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 60_000);
-  await page.goto("/?intro=4&eclipse=5&screen=20&motion=5&lettering=3", { waitUntil: "domcontentloaded" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
   const stage = page.locator(".hero__stage");
   await expect(stage.locator("svg.hero__art.hero__motion")).toBeVisible();
-  await expect(page.locator(".eclipse-motion, .eclipse-picker, .motion-picker, .hero [data-replay]")).toHaveCount(0);
   await expect(page.locator(".hero__intro")).toHaveText(heroIntro);
-  await expect(page.getByRole("combobox", { name: "Introduction" })).toHaveCount(0);
-  await expect(stage.locator('[data-part="mat"]')).toHaveCount(0);
   await expect(stage.locator('[data-part="chair"]')).toHaveCount(1);
   const faces = stage.locator('[data-part="lower"] [data-face]');
   await expect(faces).toHaveCount(3);
-  await expect(stage.locator('[data-part="upper"], [data-part="leg"], [data-part="top"]')).toHaveCount(0);
   const equipment = await stage.locator('[data-part="studio"] > [data-part]').evaluateAll(
     parts => parts.map(part => part.dataset.part).sort(),
   );
@@ -1400,12 +1355,12 @@ test("legacy motion links use Cascade and work links skip the assembly", async (
   await page.clock.fastForward(100);
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
   await expect(stage.locator("svg.hero__art")).toBeVisible();
-  await page.clock.fastForward(5500); // Waiting past the old automatic boot must leave the PC off.
+  await page.clock.fastForward(5500); // The PC should remain off until the tower is activated.
   await expectPcOff(stage);
   await expect(stage.locator("img.hero__mark")).toBeHidden();
   await expect(stage.locator("img.hero__mark")).toHaveAttribute("src", /^assets\/jw-desks\/03-pc\.svg(?:\?[^#]*)?$/);
 
-  await page.goto("/?intro=2#work");
+  await page.goto("/#work");
   await expect(stage).toHaveClass(/is-ready/);
   await expect(page.locator(".hero__intro strong")).toHaveCSS("opacity", "1");
   await expect(stage.locator("svg.hero__motion")).toHaveCount(0);
@@ -1468,7 +1423,6 @@ test("the tower boots from Acer to Jamie and can shut down or restart at any poi
   expect(await layer("wallpaper").boundingBox()).toEqual(size);
   await expectSoundLogin(art);
   for (const part of ["wallpaper", "login"]) await expect(layer(part)).toHaveCSS("filter", "none");
-  for (const part of ["desktop", "password", "launcher", "chrome", "github"]) await expect(layer(part)).toHaveCount(0);
   const tower = await art.locator('[data-part="tower"]').boundingBox();
   await page.mouse.click(tower.x + tower.width / 2, tower.y + tower.height / 2);
   await expectPcOff(art);
@@ -1490,7 +1444,7 @@ test("the tower boots from Acer to Jamie and can shut down or restart at any poi
   await page.clock.fastForward(2200);
   await expectSoundLogin(art);
   await expect(power).toHaveAccessibleName("Turn off the PC");
-  await expect(page.locator(".hero__motion, .hero__github")).toHaveCount(0);
+  await expect(page.locator(".hero__motion")).toHaveCount(0);
 });
 
 test("the hero stacks the JW, availability, roles and introduction on phones and tablets", async ({ page }) => {
@@ -1523,8 +1477,7 @@ test("the hero stacks the JW, availability, roles and introduction on phones and
 });
 
 test("the JW keeps its static 74% disc and 80% ring across themes and screen sizes", async ({ page }) => {
-  await page.goto("/?layout=5");
-  await expect(page.locator(".hero__controls")).toHaveCount(0);
+  await page.goto("/");
   const stage = page.locator(".hero__stage");
   const waves = stage.locator("svg.hero__waves");
   await expect(waves).toHaveAttribute("aria-hidden", "true");
@@ -1572,7 +1525,7 @@ test("only the tower toggles the PC on mobile and reduced motion skips boot", as
   const now = Date.now();
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 60_000);
-  await page.goto("/?screen=10");
+  await page.goto("/");
   const art = page.locator("svg.hero__art");
   await expect(art).toBeVisible();
   await expect(page.getByRole("button", { name: "Turn on the PC" })).toBeVisible();
@@ -1616,12 +1569,11 @@ test("mobile quick links support keyboard dismissal without page overflow", asyn
   expect(widths.scroll).toBe(widths.client);
 });
 
-test("crawl files are publicly reachable from the local build", async ({ request }) => {
-  const [robots, sitemap, actionPlan, reviewCv, favicon, adaptiveFavicon, lightFavicon, darkFavicon, touchIcon] = await Promise.all([
+test("crawl files, the current CV and favicons are publicly reachable from the local build", async ({ request }) => {
+  const [robots, sitemap, cv, favicon, adaptiveFavicon, lightFavicon, darkFavicon, touchIcon] = await Promise.all([
     request.get("/robots.txt"),
     request.get("/sitemap.xml"),
-    request.get("/action-plan/"),
-    request.get("/assets/Jamie-Wilson-CV-v2.pdf"),
+    request.get("/assets/Jamie-Wilson-CV.pdf"),
     request.get("/favicon.ico"),
     request.get("/assets/favicons/jw.svg"),
     request.get("/assets/favicons/favicon-light.png"),
@@ -1633,9 +1585,8 @@ test("crawl files are publicly reachable from the local build", async ({ request
   expect(await robots.text()).toContain("Sitemap: https://dottereldesign.github.io/portfolio/sitemap.xml");
   expect(sitemap.ok()).toBeTruthy();
   expect(await sitemap.text()).toContain("<loc>https://dottereldesign.github.io/portfolio/</loc>");
-  expect(actionPlan.ok()).toBeTruthy();
-  expect(reviewCv.ok()).toBeTruthy();
-  expect(reviewCv.headers()["content-type"]).toContain("application/pdf");
+  expect(cv.ok()).toBeTruthy();
+  expect(cv.headers()["content-type"]).toContain("application/pdf");
   expect(favicon.ok()).toBeTruthy();
   expect(adaptiveFavicon.ok()).toBeTruthy();
   expect(adaptiveFavicon.headers()["content-type"]).toContain("image/svg+xml");
@@ -1645,69 +1596,12 @@ test("crawl files are publicly reachable from the local build", async ({ request
   }
 });
 
-test("action plan is static and organised", async ({ page }) => {
-  await page.goto("/action-plan/");
-  await expect(page).toHaveURL(/\/action-plan\/$/);
-  await expect(page).toHaveTitle("Portfolio Action Plan | Jamie Wilson");
-  await expect(page.getByRole("heading", { level: 1, name: "Portfolio & job-search action plan" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Start here" })).toBeVisible();
-  await expect(page.locator('input[type="checkbox"]')).toHaveCount(0);
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex,follow");
-});
-
-test("action plan remains readable without mobile overflow", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/action-plan/");
-
-  const widths = await page.evaluate(() => ({
-    client: document.documentElement.clientWidth,
-    scroll: document.documentElement.scrollWidth,
-  }));
-
-  expect(widths.scroll).toBe(widths.client);
-  await expect(page.getByRole("heading", { level: 2, name: "Start here" })).toBeVisible();
-  await expect(page.getByText("Jade Software", { exact: true })).toBeVisible();
-});
-
-test("Jamie Wilson mark is active and logo options shows three responsive 3x3 studies", async ({ page }) => {
+test("@accessibility the homepage has no serious WCAG regressions", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".site-header .logo img")).toHaveAttribute("src", /^assets\/jamie-wilson-mark\.svg(?:\?v=.+)?$/);
-  await expect(page.locator('link[rel="icon"][type="image/svg+xml"][sizes="any"]')).toHaveAttribute("href", "assets/favicons/jw.svg");
-  await page.goto("/logo-options/");
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  const seriousViolations = results.violations.filter(({ impact }) => ["critical", "serious"].includes(impact));
 
-  await expect(page).toHaveURL(/\/logo-options\/$/);
-  await expect(page).toHaveTitle("Logo Options | Jamie Wilson");
-  await expect(page.getByRole("heading", { level: 1, name: /Twenty-seven ways to sign the work/ })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Nine new directions" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Nine variations of 02" })).toBeVisible();
-  const sheets = page.locator(".concept-sheet img");
-  await expect(sheets).toHaveCount(3);
-  await expect(page.locator(".concept-sheet__numbers span")).toHaveCount(27);
-  for (let index = 0; index < 3; index += 1) {
-    const sheet = sheets.nth(index);
-    await sheet.scrollIntoViewIfNeeded();
-    await expect(sheet).toBeVisible();
-    await expect.poll(() => sheet.evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
-  }
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.reload();
-  const widths = await page.evaluate(() => ({
-    client: document.documentElement.clientWidth,
-    scroll: document.documentElement.scrollWidth,
-  }));
-  expect(widths.scroll).toBe(widths.client);
-  await expect(page.locator(".concept-sheet img").first()).toBeVisible();
+  expect(seriousViolations, JSON.stringify(seriousViolations, null, 2)).toEqual([]);
 });
-
-for (const { route } of pages) {
-  test(`@accessibility ${route} has no serious WCAG regressions`, async ({ page }) => {
-    await page.goto(route);
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .analyze();
-    const seriousViolations = results.violations.filter(({ impact }) => ["critical", "serious"].includes(impact));
-
-    expect(seriousViolations, JSON.stringify(seriousViolations, null, 2)).toEqual([]);
-  });
-}

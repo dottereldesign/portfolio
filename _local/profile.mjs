@@ -16,7 +16,7 @@ const cpuSlowdown = mobile ? 4 : 1;
 const mime = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
   ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2",
-  ".png": "image/png", ".avif": "image/avif", ".jpg": "image/jpeg",
+  ".png": "image/png", ".jpg": "image/jpeg",
 };
 const contributions = Array.from({ length: 365 }, (_, i) => ({
   date: new Date(Date.UTC(2025, 0, i + 1)).toISOString().slice(0, 10),
