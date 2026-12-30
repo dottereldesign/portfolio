@@ -430,8 +430,8 @@ test("the short About degree story stays fixed on old preview links", async ({ p
   const degree = page.locator("#about-degree");
   await expect(degree.locator("h3")).toHaveText("Class of 2025");
   await expect(degree.locator("p")).toHaveText([
-    "I graduated from Ara with a Bachelor of ICT, specialising in software development. For my final-year capstone, I built a mobile app prototype at Hail.",
-    "After graduation, Hail offered me a job.",
+    "At Ara, I specialised in software development as part of my Bachelor of ICT. For my final-year capstone, I built a mobile app prototype at Hail.",
+    "The team later offered me a job.",
   ]);
   await expect(degree.locator("select, button")).toHaveCount(0);
 });
