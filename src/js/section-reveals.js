@@ -118,9 +118,6 @@ function wordingPicker(param, selector, load) {
     whenVisible(document.querySelector(selector), load, "0px 0px 80px");
   }
 }
-if (new URLSearchParams(location.search).has("diploma")) {
-  import("./diploma-preview.js?v=off-the-tools");
-}
 
 function showWork() {
   if (!work || work.classList.contains("is-ready")) return;

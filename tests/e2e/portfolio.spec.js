@@ -337,7 +337,7 @@ test("the short About section pairs the certificate with the roller and places t
   const section = page.locator("#about-flashcards");
   const certificate = section.locator(".story__copy").first();
   const diploma = section.locator(".story__copy--diploma");
-  await expect(diploma.locator("h3")).toHaveText("Off the tools");
+  await expect(diploma.locator("h3")).toHaveText("A full timetable");
   await expect(diploma.locator("p")).toHaveText([
     /Diploma in Web Development and Design at Ara/,
     /planned my shifts around classes.*Top Student Award and the Top Project Award/,
@@ -358,7 +358,7 @@ test("the short About section pairs the certificate with the roller and places t
   const height = await section.evaluate(el => el.offsetHeight);
   await section.scrollIntoViewIfNeeded();
   await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road-still$/);
-  await expect(diploma.locator(".draft-picker")).toBeHidden();
+  await expect(diploma.locator(".draft-picker, select, button")).toHaveCount(0);
   await image.evaluate(img => img.decode());
   expect(await section.evaluate(el => el.offsetHeight)).toBe(height);
   const replay = section.getByRole("button", { name: "Replay road roller animation" });
@@ -401,49 +401,15 @@ test("the short About section pairs the certificate with the roller and places t
   }
 });
 
-test("the short About diploma preview cycles ten drafts and restores the selected version", async ({ page }) => {
-  await page.goto("/?work=2&diploma=1");
-  const section = page.locator("#about-flashcards");
-  const certificate = section.locator(".story__copy").first();
-  const original = await certificate.innerText();
-  const diploma = section.locator(".story__copy--diploma");
-  const picker = diploma.getByRole("combobox", { name: "Diploma version" });
-  await diploma.scrollIntoViewIfNeeded();
-  await expect(picker).toHaveValue("1");
-  await expect(picker.locator("option")).toHaveCount(10);
-  await page.evaluate(() => document.fonts.ready);
-
-  for (const width of [1250, 320]) {
-    await resizeHero(page, width, 900);
-    const height = await diploma.evaluate(el => el.offsetHeight);
-    const drafts = new Set();
-    for (let i = 1; i <= 10; ++i) {
-      await expect(picker).toHaveValue(String(i));
-      await expect(diploma.locator("#diploma-title")).toBeVisible();
-      await expect(diploma.locator("p:visible")).toHaveCount(2);
-      const text = (await diploma.locator("h3:visible, p:visible").allTextContents()).join(" ");
-      expect(text).toContain("Diploma in Web Development and Design");
-      expect(text).toContain("Top Student Award");
-      expect(text).toContain("Top Project Award");
-      drafts.add(text);
-      expect(await diploma.evaluate(el => el.offsetHeight)).toBe(height);
-      await diploma.getByRole("button", { name: "Next diploma version" }).click();
-    }
-    expect(drafts.size).toBe(10);
-    await expect(picker).toHaveValue("1");
-    expect(await certificate.innerText()).toBe(original);
-  }
-
-  await diploma.getByRole("button", { name: "Previous diploma version" }).press("Enter");
-  await expect(picker).toHaveValue("10");
-  await picker.selectOption("4");
-  await expect(page).toHaveURL(/\?work=2&diploma=4#about-diploma$/);
-  await expect(diploma.locator("#diploma-title")).toHaveText("Off the tools");
-  await expect(diploma.locator("p:visible").last()).toContainText("planned my shifts around classes");
-  const selected = await diploma.locator("p:visible").allTextContents();
-  await page.reload();
-  await expect(picker).toHaveValue("4");
-  await expect(diploma.locator("p:visible")).toHaveText(selected);
+test("the short About diploma story stays fixed on old preview links", async ({ page }) => {
+  await page.goto("/?diploma=8#about-diploma");
+  const diploma = page.locator("#about-diploma");
+  await expect(diploma.locator("h3")).toHaveText("A full timetable");
+  await expect(diploma.locator("p")).toHaveText([
+    /By the time I got my certificate.*Web Development and Design at Ara/,
+    /planned my shifts around classes.*Top Student Award and the Top Project Award/,
+  ]);
+  await expect(diploma.locator("select, button")).toHaveCount(0);
 });
 
 test("the short About road carries the landscape in before the sign, cones and roller", async ({ page }) => {
