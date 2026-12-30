@@ -431,6 +431,11 @@ test("About alternates the three illustrations and places them above the text on
     const frameRight = await page.locator(".page-frame").evaluate(frame =>
       frame.getBoundingClientRect().right - parseFloat(getComputedStyle(frame).borderRightWidth));
     expect(frameRight - (art.x + art.width), "Road inset at " + width + "px").toBeCloseTo(8, 1);
+    const innerLeft = width > 1024
+      ? await page.locator(".hero__side-rail").evaluate(rail => rail.getBoundingClientRect().right)
+      : await page.locator(".page-frame").evaluate(frame =>
+        frame.getBoundingClientRect().left + parseFloat(getComputedStyle(frame).borderLeftWidth));
+    expect(timetable.x - innerLeft, "Timetable inset at " + width + "px").toBeCloseTo(8, 1);
     if (width > 800) {
       expect(awards.x).toBeGreaterThanOrEqual(width / 2);
       expect(timetable.x + timetable.width).toBeLessThan(awards.x);
@@ -447,55 +452,105 @@ test("About alternates the three illustrations and places them above the text on
   }
 });
 
-test("both About pickers cycle through ten stills and remember choices independently", async ({ page }) => {
+test("the timetable loads on scroll, respects reduced motion and replays on request", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const timetable = page.locator("#timetable-art");
+  const image = timetable.locator("img");
+  await expect(image).toHaveCount(0);
+  await expect(timetable.locator("select, .draft-picker")).toHaveCount(0);
+  await timetable.scrollIntoViewIfNeeded();
+  const replay = timetable.getByRole("button", { name: "Replay timetable animation" });
+  await expect(replay).toBeDisabled();
+  await expect(image).toHaveAttribute("src", /^assets\/story\/timetable\.svg(?:\?[^#]+)?#timetable-still$/);
+  await image.evaluate(el => el.decode());
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(replay).toBeEnabled();
+  await expect(image).toHaveAttribute("src", /^assets\/story\/timetable\.svg(?:\?[^#]+)?#timetable$/);
+  await image.evaluate(async img => {
+    await img.decode();
+    img.addEventListener("load", () => img.dataset.replays = String(Number(img.dataset.replays || 0) + 1));
+  });
+  await replay.click();
+  await expect(image).toHaveAttribute("data-replays", "1");
+  await replay.press("Enter");
+  await expect(image).toHaveAttribute("data-replays", "2");
+});
+
+test("the planner slides in from the left before the events drop into place", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/assets/story/timetable.svg#timetable");
+  const planner = page.locator(".planner");
+  const { slide, drops } = await planner.evaluate(group => {
+    // Seek the actual tracks so the measurements don't depend on the device frame rate.
+    function travel(element) {
+      const [animation] = element.getAnimations();
+      const { delay, duration } = animation.effect.getTiming();
+      animation.pause();
+      animation.currentTime = delay;
+      const start = element.getBoundingClientRect();
+      animation.currentTime = delay + duration;
+      const end = element.getBoundingClientRect();
+      return { start: delay, end: delay + duration, dx: end.x - start.x, dy: end.y - start.y };
+    }
+    return { slide: travel(group), drops: [...group.querySelectorAll(".event")].map(travel) };
+  });
+  expect(slide.dx).toBeGreaterThan(0);
+  expect(drops).toHaveLength(12);
+  expect(new Set(drops.map(drop => drop.start)).size).toBeGreaterThan(1);
+  for (const drop of drops) {
+    expect(drop.start).toBeGreaterThanOrEqual(slide.end);
+    expect(drop.dx).toBeCloseTo(0, 1);
+    expect(drop.dy).toBeGreaterThan(0);
+  }
+  await page.goto("/assets/story/timetable.svg#timetable-still");
+  expect(await planner.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
+test("the capstone picker cycles through ten stills and remembers the selection", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const requests = new Set();
   page.on("request", request => {
     const { pathname } = new URL(request.url());
-    if (/\/story\/(timetable|capstone)\//.test(pathname)) requests.add(pathname);
+    if (pathname.startsWith("/assets/story/capstone/")) requests.add(pathname);
   });
-  await page.goto("/?art#timetable-art");
-  for (const name of ["timetable", "capstone"]) {
-    const figure = page.locator("#" + name + "-art");
-    await figure.scrollIntoViewIfNeeded();
-    const select = figure.locator("select");
-    await expect(select.locator("option")).toHaveCount(10);
-    await expect(select).toHaveValue("1");
-    const img = figure.locator("img");
-    const imagePath = () => img.evaluate(el => new URL(el.src).pathname);
-    await expect(img).toBeInViewport();
+  await page.goto("/?art#capstone-art");
+  const figure = page.locator("#capstone-art");
+  const select = figure.locator("select");
+  await expect(select.locator("option")).toHaveCount(10);
+  await expect(select).toHaveValue("1");
+  const img = figure.locator("img");
+  const imagePath = () => img.evaluate(el => new URL(el.src).pathname);
+  await expect(img).toBeInViewport();
+  await img.evaluate(el => el.decode());
+  expect(requests.size).toBe(1);
+  const labels = new Set();
+  for (let i = 10; i >= 1; --i) {
+    await figure.getByRole("button", { name: /Previous/ }).click();
+    await expect(select).toHaveValue(String(i));
+    expect(await imagePath()).toBe("/assets/story/capstone/" + String(i).padStart(2, "0") + ".svg");
     await img.evaluate(el => el.decode());
-    expect([...requests].filter(file => file.includes("/" + name + "/"))).toHaveLength(1);
-    const labels = new Set();
-    for (let i = 10; i >= 1; --i) {
-      await figure.getByRole("button", { name: /Previous/ }).click();
-      await expect(select).toHaveValue(String(i));
-      expect(await imagePath()).toBe("/assets/story/" + name + "/" + String(i).padStart(2, "0") + ".svg");
-      await img.evaluate(el => el.decode());
-      labels.add(await img.getAttribute("alt"));
-    }
-    expect(labels.size).toBe(10);
-    await figure.getByRole("button", { name: /Next/ }).click();
-    await expect(select).toHaveValue("2");
-    const compare = figure.getByRole("button", { name: /Original/ });
-    const active = await imagePath();
-    await compare.click();
-    await expect(compare).toHaveAttribute("aria-pressed", "true");
-    await img.evaluate(el => el.decode());
-    expect(await imagePath()).toBe("/assets/story/" + name + "/original.svg");
-    await expect(select).toHaveValue("2");
-    await compare.click();
-    await expect(compare).toHaveAttribute("aria-pressed", "false");
-    expect(await imagePath()).toBe(active);
-    await compare.click();
-    await select.selectOption(name === "timetable" ? "8" : "7");
-    await expect(compare).toHaveAttribute("aria-pressed", "false");
+    labels.add(await img.getAttribute("alt"));
   }
-  expect(requests.size).toBe(22);
+  expect(labels.size).toBe(10);
+  await figure.getByRole("button", { name: /Next/ }).click();
+  await expect(select).toHaveValue("2");
+  const compare = figure.getByRole("button", { name: /Original/ });
+  const active = await imagePath();
+  await compare.click();
+  await expect(compare).toHaveAttribute("aria-pressed", "true");
+  await img.evaluate(el => el.decode());
+  expect(await imagePath()).toBe("/assets/story/capstone/original.svg");
+  await expect(select).toHaveValue("2");
+  await compare.click();
+  await expect(compare).toHaveAttribute("aria-pressed", "false");
+  expect(await imagePath()).toBe(active);
+  await compare.click();
+  await select.selectOption("7");
+  await expect(compare).toHaveAttribute("aria-pressed", "false");
+  expect(requests.size).toBe(11);
   await page.reload();
-  await expect(page.locator("#capstone-art select")).toHaveValue("7");
-  await page.locator("#timetable-art").scrollIntoViewIfNeeded();
-  await expect(page.locator("#timetable-art select")).toHaveValue("8");
+  await expect(select).toHaveValue("7");
 });
 
 test("the Lewis Pass animation carries the landscape in before the sign, cones and roller", async ({ page }) => {

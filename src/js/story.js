@@ -1,11 +1,16 @@
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-const replay = document.querySelector(".story__road-replay");
-const figure = replay.closest("figure");
+const scenes = {
+  road: { file: "pass-3.svg?v=drum", alt: "A yellow enclosed-cab roller compacting the road beside a concrete kerb" },
+  timetable: { file: "timetable.svg?v=on-call", alt: "A weekly planner filled with classes and support shifts" },
+};
 
-function mountRoad() {
+function mountScene(figure) {
+  const scene = figure.dataset.scene;
+  const { file, alt } = scenes[scene];
+  const replay = figure.querySelector(".story__replay");
   const image = new Image(342, 308);
   image.draggable = false;
-  image.alt = "A yellow enclosed-cab roller compacting the road beside a concrete kerb";
+  image.alt = alt;
   replay.append(image);
 
   let observer;
@@ -14,15 +19,15 @@ function mountRoad() {
     replay.hidden = false;
     replay.disabled = motion.matches;
     // Separate cache keys keep Chromium from resuming the animation in still mode.
-    const pose = motion.matches ? "road-still" : "road";
-    image.src = `assets/story/pass-3.svg?v=drum-${pose}#${pose}`;
+    const pose = motion.matches ? scene + "-still" : scene;
+    image.src = `assets/story/${file}-${pose}#${pose}`;
   }
 
   replay.addEventListener("click", play);
   motion.addEventListener("change", play);
   if (motion.matches || !("IntersectionObserver" in window)) return play();
 
-  // Wait until enough of the platform is in view to see the entrance.
+  // Wait until enough of the illustration is in view to see the entrance.
   const threshold = Math.min(0.4, window.innerHeight / (2 * figure.offsetHeight));
   observer = new IntersectionObserver(([entry]) => {
     if (entry.intersectionRatio >= threshold) play();
@@ -30,15 +35,13 @@ function mountRoad() {
   observer.observe(figure);
 }
 
-const studies = document.querySelectorAll(".story__art");
+const study = document.querySelector("#capstone-art");
 const query = new URLSearchParams(location.search);
 const preview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
-  || ["art", "timetable", "capstone"].some(key => query.has(key));
+  || query.has("art") || query.has("capstone");
 
-async function mountStudy(study) {
-  const param = study.dataset.art;
-  const options = await import("./story-options.js?v=planner-layers");
-  const original = options[param + "Original"];
+async function mountCapstone() {
+  const { capstone, capstoneOriginal } = await import("./story-options.js?v=app-layers");
   const image = new Image(342, 250);
   image.decoding = "async";
   study.querySelector(".story__still").append(image);
@@ -46,7 +49,7 @@ async function mountStudy(study) {
     image.alt = alt;
     image.src = file + "?v=planner-layers";
   }
-  if (!preview) return display(original);
+  if (!preview) return display(capstoneOriginal);
   const compare = study.querySelector(".story__original");
   let selected;
   function render(version) {
@@ -57,31 +60,33 @@ async function mountStudy(study) {
   const { setupCopyPicker } = await import("./copy-picker.js");
   setupCopyPicker({
     picker: study.querySelector("figcaption"),
-    hash: study.id, param, versions: options[param], render,
+    hash: study.id, param: "capstone", versions: capstone, render,
   });
   compare.addEventListener("click", () => {
     const showOriginal = compare.getAttribute("aria-pressed") !== "true";
     compare.setAttribute("aria-pressed", String(showOriginal));
-    display(showOriginal ? original : selected);
+    display(showOriginal ? capstoneOriginal : selected);
   });
 }
 
 // Reserve the controls before scrolling to a shared preview link.
-if (preview) studies.forEach(study => study.classList.add("is-preview"));
+if (preview) study.classList.add("is-preview");
 
 // Only load the selected illustration when its chapter comes into view.
+const figures = document.querySelectorAll(".story [data-scene], #capstone-art");
+function mount(figure) {
+  if (figure === study) mountCapstone();
+  else mountScene(figure);
+}
 if ("IntersectionObserver" in window) {
   const observer = new IntersectionObserver(entries => {
     for (const { isIntersecting, target } of entries) {
       if (!isIntersecting) continue;
       observer.unobserve(target);
-      if (target === figure) mountRoad();
-      else mountStudy(target);
+      mount(target);
     }
   });
-  observer.observe(figure);
-  studies.forEach(study => observer.observe(study));
+  figures.forEach(figure => observer.observe(figure));
 } else {
-  mountRoad();
-  studies.forEach(mountStudy);
+  figures.forEach(mount);
 }

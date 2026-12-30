@@ -26,13 +26,12 @@ test("links and assets resolve under the GitHub Pages project path", async () =>
 test("About illustrations use the JW neutral and accent swatches", async () => {
   const colours = new Set([...html.matchAll(/data-colours="([^"]+)"/g)]
     .flatMap(match => match[1].toLowerCase().split(" ")));
-  const { timetableOriginal, timetable, capstoneOriginal, capstone } = await import("../../src/js/story-options.js");
-  const stills = [timetableOriginal, ...timetable, capstoneOriginal, ...capstone].map(entry => entry[2]);
-  assert.equal(new Set(stills).size, 22);
-  const roller = "assets/story/pass-3.svg";
-  for (const file of [roller, ...stills]) {
+  const { capstoneOriginal, capstone } = await import("../../src/js/story-options.js");
+  const stills = [capstoneOriginal, ...capstone].map(entry => entry[2]);
+  assert.equal(new Set(stills).size, 11);
+  for (const file of ["assets/story/pass-3.svg", "assets/story/timetable.svg", ...stills]) {
     const scene = await read(file);
-    if (file !== roller) assert.doesNotMatch(scene, /<(?:animate\w*|script|set)\b|@keyframes/i);
+    if (stills.includes(file)) assert.doesNotMatch(scene, /<(?:animate\w*|script|set)\b|@keyframes/i);
     for (const hex of new Set(scene.match(/#[a-f\d]{6}\b/gi))) {
       assert.ok(colours.has(hex.toLowerCase()), `${file} uses ${hex} outside the footer palette`);
     }
