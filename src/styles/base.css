@@ -260,8 +260,8 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transf
   container-type: inline-size;
   grid-area: 1 / 2 / -1;
   place-self: center stretch;
-  /* Start at the midpoint and stop 8px inside the right frame line. */
-  margin-inline-end: calc(1px + 8px - var(--hero-gutter));
+  /* Start at the midpoint and meet the inside of the right frame line. */
+  margin-inline-end: calc(1px - var(--hero-gutter));
   aspect-ratio: 5 / 4;
   display: grid;
   align-items: center;
@@ -295,8 +295,8 @@ html[data-theme="dark"] .hero__art [data-part="glow"] { opacity: 1; }
 .hero__art:not(.is-powered) [data-part="login"] { display: none; }
 /* Centres and bounds of the tower and plush in 03-pc.svg, relative to
    the viewBox width. Avoid a synchronous SVG layout on every visit. */
-.hero__power { left: 50.287%; top: calc(50% + 14.893cqi); width: 11.81%; height: 16.45cqi; }
-.hero__moogle { left: 10.01%; top: calc(50% + 3.541cqi); width: 6.327%; height: 9.307cqi; }
+.hero__power { left: 50.389%; top: calc(50% + 14.923cqi); width: 11.834%; height: 16.483cqi; }
+.hero__moogle { left: 10.03%; top: calc(50% + 3.548cqi); width: 6.34%; height: 9.326cqi; }
 .hero__power, .hero__moogle {
   position: absolute;
   translate: -50% -50%;

@@ -97,7 +97,8 @@ function buildMark({ source, palette }) {
   const size = bounds.getSize(new THREE.Vector3());
   // Keep the same origin for the desk, its accessories and the assembly animation.
   const floor = +(-new THREE.Vector3(0, 0, 380).applyMatrix4(tilt).y).toFixed(2);
-  const viewBox = [bounds.min.x - 2, floor - bounds.max.y - 2, size.x + 4, size.y + 4]
+  // Crop the right side to the outer edge of the 1.6-unit outline.
+  const viewBox = [bounds.min.x - 2, floor - bounds.max.y - 2, size.x + 2 + 0.8, size.y + 4]
     .map(n => +n.toFixed(2)).join(" ");
   return { floor, viewBox, plate: layers.join("\n") };
 }

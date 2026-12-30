@@ -1328,6 +1328,13 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
   await page.goto("/");
   const artwork = page.locator("svg.hero__art");
   await expect(artwork).toBeVisible();
+  // The SVG box can line up with the frame while the W still has blank padding.
+  const rightPadding = await artwork.evaluate(svg => {
+    const view = svg.viewBox.baseVal;
+    const mark = svg.querySelector('[data-part="lower"]').getBBox();
+    return view.x + view.width - (mark.x + mark.width + parseFloat(getComputedStyle(svg).strokeWidth) / 2);
+  });
+  expect(rightPadding).toBeCloseTo(0, 1);
   await expect(page.locator(".hero__name")).toBeVisible();
   await expect(page.locator(".site-header")).toHaveCSS("background-image", "none");
   for (const theme of ["light", "dark"]) {
@@ -1364,7 +1371,7 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       expect(content.y + content.height).toBeLessThan(height);
       const frame = await page.locator(".page-frame").boundingBox();
       const innerRight = frame.x + frame.width - 1; // Exclude the 1px border.
-      expect(innerRight - (mark.x + mark.width)).toBeCloseTo(8, 0);
+      expect(mark.x + mark.width).toBeCloseTo(innerRight, 1);
       expect(mark.y).toBeGreaterThan(header.y + header.height);
       expect(mark.y + mark.height).toBeLessThan(study.y);
       await expectHeroCopy(page, { left: content.x, right: mark.x, top: header.y + header.height, bottom: study.y });
@@ -1669,7 +1676,7 @@ test("the hero stacks the JW, availability, roles and introduction on phones and
         };
       });
       expect(gaps.left, `left JW gap at ${width}px`).toBeCloseTo(8, 2);
-      expect(gaps.right, `right JW gap at ${width}px`).toBeCloseTo(8, 2);
+      expect(gaps.right, `right JW gap at ${width}px`).toBeCloseTo(0, 2);
     }
     const header = await page.locator(".site-header").boundingBox();
     const study = await page.locator(".hero__study").boundingBox();

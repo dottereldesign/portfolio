@@ -74,9 +74,9 @@
     --space: clamp(0.5rem, 1.45svh, 1.25rem);
   }
   .hero__stage {
-    /* Extend into the text gutters, leaving 8px inside each 1px frame line. */
+    /* Keep the 8px left inset and extend to the inside of the right frame. */
     align-self: stretch;
     width: auto;
-    margin-inline: calc(1px + 8px - var(--gutter));
+    margin-inline: calc(1px + 8px - var(--gutter)) calc(1px - var(--gutter));
   }
 }
