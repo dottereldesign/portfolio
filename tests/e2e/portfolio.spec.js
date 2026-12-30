@@ -333,11 +333,15 @@ test("the work intro is static and the story leads into activity above the foote
 });
 
 test("the short About section pairs the certificate with the roller and places the diploma below", async ({ page }) => {
-  await page.goto("/?diploma=1");
+  await page.goto("/");
   const section = page.locator("#about-flashcards");
   const certificate = section.locator(".story__copy").first();
   const diploma = section.locator(".story__copy--diploma");
-  await expect(diploma.getByRole("combobox", { name: "Diploma version" })).toHaveValue("1");
+  await expect(diploma.locator("h3")).toHaveText("Off the tools");
+  await expect(diploma.locator("p")).toHaveText([
+    /Diploma in Web Development and Design at Ara/,
+    /planned my shifts around classes.*Top Student Award and the Top Project Award/,
+  ]);
   await expect(section.locator("h2")).toHaveText("About me.");
   await expect(certificate.locator("h3")).toHaveText("Before I built websites");
   await expect(certificate.locator("p")).toHaveText([
@@ -354,6 +358,7 @@ test("the short About section pairs the certificate with the roller and places t
   const height = await section.evaluate(el => el.offsetHeight);
   await section.scrollIntoViewIfNeeded();
   await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road-still$/);
+  await expect(diploma.locator(".draft-picker")).toBeHidden();
   await image.evaluate(img => img.decode());
   expect(await section.evaluate(el => el.offsetHeight)).toBe(height);
   const replay = section.getByRole("button", { name: "Replay road roller animation" });
@@ -397,7 +402,7 @@ test("the short About section pairs the certificate with the roller and places t
 });
 
 test("the short About diploma preview cycles ten drafts and restores the selected version", async ({ page }) => {
-  await page.goto("/?work=2");
+  await page.goto("/?work=2&diploma=1");
   const section = page.locator("#about-flashcards");
   const certificate = section.locator(".story__copy").first();
   const original = await certificate.innerText();
@@ -433,6 +438,8 @@ test("the short About diploma preview cycles ten drafts and restores the selecte
   await expect(picker).toHaveValue("10");
   await picker.selectOption("4");
   await expect(page).toHaveURL(/\?work=2&diploma=4#about-diploma$/);
+  await expect(diploma.locator("#diploma-title")).toHaveText("Off the tools");
+  await expect(diploma.locator("p:visible").last()).toContainText("planned my shifts around classes");
   const selected = await diploma.locator("p:visible").allTextContents();
   await page.reload();
   await expect(picker).toHaveValue("4");

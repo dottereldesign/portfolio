@@ -118,7 +118,9 @@ function wordingPicker(param, selector, load) {
     whenVisible(document.querySelector(selector), load, "0px 0px 80px");
   }
 }
-wordingPicker("diploma", "#about-flashcards", () => import("./diploma-preview.js"));
+if (new URLSearchParams(location.search).has("diploma")) {
+  import("./diploma-preview.js?v=off-the-tools");
+}
 
 function showWork() {
   if (!work || work.classList.contains("is-ready")) return;

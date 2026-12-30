@@ -7,7 +7,7 @@ const versions = [
   [
     "The switch",
     "Classes came first",
-    "For my certificate, I’d fitted study around work. For my Diploma in Web Development and Design at Ara, I did it the other way round.",
+    "For my certificate, I’d planned my study around work. For my Diploma in Web Development and Design at Ara, I did it the other way round.",
     "I left construction and took a full-time job as a support worker, choosing shifts around my classes. I finished the year with the Top Student Award and the Top Project Award.",
   ],
   [
@@ -20,14 +20,9 @@ const versions = [
     "Awards first",
     "Top marks at Ara",
     "I won the Top Student Award and the Top Project Award in 2022, the year I completed my Diploma in Web Development and Design.",
-    "I’d left the road crew to study full-time at Ara. I still worked a full week, this time as a support worker on shifts that fitted around classes.",
+    "I’d left the road crew to study full-time at Ara. I still worked a full week, this time as a support worker on shifts arranged around my classes.",
   ],
-  [
-    "Leaving the crew",
-    "Off the tools",
-    "By the time I got my certificate, I knew I wanted to keep studying. I left civil construction and enrolled in the Diploma in Web Development and Design at Ara.",
-    "I took on full-time support work and fitted my shifts around classes. That year I won the Top Student Award and the Top Project Award.",
-  ],
+  ["Leaving the crew", ...Array.from(wording.children, element => element.textContent)],
   [
     "Confidence",
     "Someone in my corner",
