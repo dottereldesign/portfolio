@@ -1,20 +1,20 @@
 // On call. Dimensions are in page space, with the week split across the spine.
 import {
   g, part, at, side, front, top, box, line, rect, disc, repeat,
-  paper, silver, trim, alloy, steel, slate, graphite, ink, yellow, orange, ivory, dark
+  paper, silver, trim, alloy, steel, slate, ink, yellow, orange, pink, blue, ivory, dark
 } from "./story-iso.mjs";
 
 const days = "MTWTFSS";
 const pageX = day => day < 4 ? 9 + 21 * day : 114 + 21 * (day - 4);
 const schedule = [
   // Day, starting row, duration in rows, fill
-  [0, 0, 3, yellow],   [0, 3, 3, graphite],
-  [1, 1, 3, graphite], [1, 4, 2, orange],
-  [2, 0, 2, orange],   [2, 2, 4, yellow],
-  [3, 0, 3, graphite], [3, 4, 2, yellow],
-  [4, 0, 4, graphite], [4, 4, 2, orange],
+  [0, 0, 3, yellow], [0, 3, 3, blue],
+  [1, 1, 3, pink],   [1, 4, 2, orange],
+  [2, 0, 2, orange], [2, 2, 4, yellow],
+  [3, 0, 3, blue],   [3, 4, 2, yellow],
+  [4, 0, 4, pink],   [4, 4, 2, orange],
   [5, 0, 5, yellow],
-  [6, 1, 5, graphite],
+  [6, 1, 5, blue],
 ];
 
 function page(start, count) {
@@ -44,7 +44,7 @@ function diary() {
 function event([day, slot, span, fill], i) {
   const height = span * 11 - 3;
   const block = rect(0, 0, 18, height, 1.8, fill, ink, .55) +
-    line(`M2.5 ${height - 3.5}h9.45`, fill === graphite ? paper : ink, 1.05);
+    line(`M2.5 ${height - 3.5}h9.45`, fill === blue ? paper : ink, 1.05);
   const projected = top(pageX(day) + 1.5, 77.5 - (slot + span) * 11, 12, block);
   return `<g class="event" style="--delay:${740 + i * 110}ms">${projected}</g>`;
 }
