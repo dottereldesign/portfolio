@@ -333,22 +333,19 @@ test("the work intro is static and the story leads into activity above the foote
 });
 
 test("the short About section pairs the certificate with the roller and places the diploma below", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?diploma=1");
   const section = page.locator("#about-flashcards");
   const certificate = section.locator(".story__copy").first();
   const diploma = section.locator(".story__copy--diploma");
+  await expect(diploma.getByRole("combobox", { name: "Diploma version" })).toHaveValue("1");
   await expect(section.locator("h2")).toHaveText("About me.");
   await expect(certificate.locator("h3")).toHaveText("Before I built websites");
   await expect(certificate.locator("p")).toHaveText([
     /I used to work in civil construction, building roads, kerbs and channels.*Lewis Pass.*Certificate in Information Technology Essentials/,
     /Fitting a course around a 70-hour week.*flashcards at the motel/,
   ]);
-  await expect(diploma.locator("p")).toHaveText([
-    /Diploma in Web Development and Design/,
-    /Top Student Award and the Top Project Award/,
-  ]);
   await expect(section.locator("p strong, p b")).toHaveCount(0);
-  for (const paragraph of await section.locator("p").all()) {
+  for (const paragraph of await section.locator("p:visible").all()) {
     await expect(paragraph).toHaveCSS("font-weight", "400");
   }
   await expect(section.locator("figure")).toHaveCount(1);
@@ -364,8 +361,8 @@ test("the short About section pairs the certificate with the roller and places t
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road$/);
   await expect(replay).toBeEnabled();
-  await expect(section.locator("select, figcaption, ol")).toHaveCount(0);
-  await expect(section.getByRole("button")).toHaveCount(1);
+  await expect(section.locator("figure select, figcaption, ol")).toHaveCount(0);
+  await expect(section.locator("figure").getByRole("button")).toHaveCount(1);
   await expect(image).toHaveAttribute("alt", /yellow enclosed-cab roller/);
   await image.evaluate(async img => {
     await img.decode();
@@ -397,6 +394,49 @@ test("the short About section pairs the certificate with the roller and places t
       expect(art.y).toBeGreaterThan(text.y + text.height);
     }
   }
+});
+
+test("the short About diploma preview cycles ten drafts and restores the selected version", async ({ page }) => {
+  await page.goto("/?work=2");
+  const section = page.locator("#about-flashcards");
+  const certificate = section.locator(".story__copy").first();
+  const original = await certificate.innerText();
+  const diploma = section.locator(".story__copy--diploma");
+  const picker = diploma.getByRole("combobox", { name: "Diploma version" });
+  await diploma.scrollIntoViewIfNeeded();
+  await expect(picker).toHaveValue("1");
+  await expect(picker.locator("option")).toHaveCount(10);
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const width of [1250, 320]) {
+    await resizeHero(page, width, 900);
+    const height = await diploma.evaluate(el => el.offsetHeight);
+    const drafts = new Set();
+    for (let i = 1; i <= 10; ++i) {
+      await expect(picker).toHaveValue(String(i));
+      await expect(diploma.locator("#diploma-title")).toBeVisible();
+      await expect(diploma.locator("p:visible")).toHaveCount(2);
+      const text = (await diploma.locator("h3:visible, p:visible").allTextContents()).join(" ");
+      expect(text).toContain("Diploma in Web Development and Design");
+      expect(text).toContain("Top Student Award");
+      expect(text).toContain("Top Project Award");
+      drafts.add(text);
+      expect(await diploma.evaluate(el => el.offsetHeight)).toBe(height);
+      await diploma.getByRole("button", { name: "Next diploma version" }).click();
+    }
+    expect(drafts.size).toBe(10);
+    await expect(picker).toHaveValue("1");
+    expect(await certificate.innerText()).toBe(original);
+  }
+
+  await diploma.getByRole("button", { name: "Previous diploma version" }).press("Enter");
+  await expect(picker).toHaveValue("10");
+  await picker.selectOption("4");
+  await expect(page).toHaveURL(/\?work=2&diploma=4#about-diploma$/);
+  const selected = await diploma.locator("p:visible").allTextContents();
+  await page.reload();
+  await expect(picker).toHaveValue("4");
+  await expect(diploma.locator("p:visible")).toHaveText(selected);
 });
 
 test("the short About road carries the landscape in before the sign, cones and roller", async ({ page }) => {
