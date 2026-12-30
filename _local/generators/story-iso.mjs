@@ -46,7 +46,7 @@ export function box(x,y,z,w,d,h,colors = ivory,r = 0) {
 // The planner and school app enter from opposite edges. The taller viewBox
 // gives their falling pieces headroom without changing the page layout.
 export const slideDuration = 740;
-export function slideScene({ id, title, base, drop, from, fall = 78, art }) {
+export function slideScene({ id, title, base, drop, from, fall, art }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -58 342 308" fill="none" stroke="${ink}" stroke-width=".78" stroke-linejoin="round" stroke-linecap="round">
 <title>${title}</title>
 <view id="${id}" viewBox="0 -58 342 308"/>
@@ -60,7 +60,7 @@ export function slideScene({ id, title, base, drop, from, fall = 78, art }) {
     to { transform: translateX(0) }
   }
   @keyframes land {
-    0% { opacity: 0; transform: translateY(-${fall}px); animation-timing-function: ease-in }
+    0% { opacity: 0; transform: translateY(var(--drop-start, -${fall}px)); animation-timing-function: ease-in }
     25% { opacity: 1 }
     60% { transform: translateY(0); animation-timing-function: ease-out }
     76% { transform: translateY(-7px); animation-timing-function: ease-in }

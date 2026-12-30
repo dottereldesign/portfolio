@@ -27,7 +27,8 @@
   align-items: center;
   column-gap: clamp(5rem, 10vw, 9rem);
   margin: 1.25rem calc(-1 * var(--road-offset)) 0 0;
-  row-gap: var(--section-gap);
+  /* Taller illustrations already leave more room beside the centred copy. */
+  row-gap: clamp(0.75rem, 10rem - 10vw, 3rem);
 }
 .story__feature .story__copy {
   justify-self: center;
@@ -41,10 +42,17 @@
   margin: 0;
   width: min(100%, 42rem);
 }
-.story [data-scene] { aspect-ratio: 342 / 250; }
+/* Size rows to the visible artwork, excluding transparent SVG margins. */
+.story [data-scene] { aspect-ratio: 342 / var(--art-height, 250); }
+#capstone-art {
+  --art-height: 236;
+  --bottom-inset: 6;
+}
 #capstone-art, #timetable-art { scroll-margin-top: calc(var(--site-header-height) + 1.5rem); }
 /* Mirror the road at the inner left frame, just clear of the desktop rail. */
 #timetable-art {
+  --art-height: 218;
+  --bottom-inset: 16;
   justify-self: start;
   margin-left: calc(var(--page-frame-inset) + var(--page-rail-width) + 8px - var(--page-section-left));
 }
@@ -54,13 +62,15 @@
 /* Leave room above the resting height for the entrance. */
 .story [data-scene] img {
   position: absolute;
-  bottom: 0;
+  bottom: calc(-100% * var(--bottom-inset, 0) / var(--art-height, 250));
   left: 0;
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 342 / 308;
 }
+/* Only the replay button should take clicks, not the air above the artwork. */
+#timetable-art img, #capstone-art img { pointer-events: none; }
 .story__replay {
   position: absolute;
   inset: 0;
@@ -101,7 +111,7 @@
   .story h2 { font-size: clamp(2.65rem, 11vw, 5.4rem); }
   .story__feature { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
   .story__feature .story__copy { margin-right: var(--road-offset); }
-  #capstone-art, #timetable-art { margin-top: var(--section-gap); }
+  #capstone-art, #timetable-art { margin-top: clamp(2.5rem, 10vw, 3.5rem); }
   /* Leave clearance for the cab as it enters beside the centred heading. */
   .story__feature figure { margin-bottom: 1rem; width: min(100%, 32rem); }
   .story .story__road { aspect-ratio: 342 / 266; }

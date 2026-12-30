@@ -39,7 +39,7 @@ test("the school app shows Newsletters and School events with a flagless schoolh
   assert.match(scene, />Newsletters<\/text>/);
   assert.match(scene, />School events<\/text>/);
   assert.match(scene, /data-part="school-building"/);
-  assert.doesNotMatch(scene, /Merrin School|\bflag\b/i);
+  assert.doesNotMatch(scene, /Merrin School|\bflag\b|stroke-dasharray/i);
 });
 
 test("homepage retains its recruiter-focused SEO and project content", () => {

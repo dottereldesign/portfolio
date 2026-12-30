@@ -11,7 +11,7 @@
     to { transform: translateX(0) }
   }
   @keyframes land {
-    0% { opacity: 0; transform: translateY(-78px); animation-timing-function: ease-in }
+    0% { opacity: 0; transform: translateY(var(--drop-start, -48px)); animation-timing-function: ease-in }
     25% { opacity: 1 }
     60% { transform: translateY(0); animation-timing-function: ease-out }
     76% { transform: translateY(-7px); animation-timing-function: ease-in }

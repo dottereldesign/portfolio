@@ -422,8 +422,13 @@ test("About alternates the three illustrations and places them above the text on
     const sectionGap = title.y - (await section.boundingBox()).y;
     const firstBottom = Math.max(art.y + art.height, text.y + text.height);
     const secondBottom = Math.max(awards.y + awards.height, timetable.y + timetable.height);
-    expect(Math.min(timetable.y, awards.y) - firstBottom, "Gap before diploma at " + width + "px").toBeCloseTo(sectionGap, 1);
-    expect(Math.min(capstone.y, bachelor.y) - secondBottom, "Gap before degree at " + width + "px").toBeCloseTo(sectionGap, 1);
+    const chapterGap = Math.min(timetable.y, awards.y) - firstBottom;
+    expect(chapterGap).toBeLessThan(sectionGap);
+    expect(chapterGap).toBeGreaterThanOrEqual(width > 800 ? 12 : 40);
+    expect(Math.min(capstone.y, bachelor.y) - secondBottom, "Gap before degree at " + width + "px").toBeCloseTo(chapterGap, 1);
+    // The highest moving elements must also clear the copy in the same column.
+    expect(timetable.y - (text.y + text.height)).toBeGreaterThan(timetable.width * 34 / 342);
+    expect(capstone.y - (awards.y + awards.height)).toBeGreaterThan(capstone.width * 35 / 342);
     expect(bachelor.x).toBeCloseTo(text.x, 1);
     expect(bachelor.x + bachelor.width).toBeLessThanOrEqual(width > 800 ? width / 2 : width);
     const gap = Math.min(text.y, art.y) - (title.y + title.height);

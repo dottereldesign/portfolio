@@ -1,6 +1,6 @@
 // Class of 2025. The phone slides in with the School events button on the glass.
 import {
-  g, part, at, side, front, top, box, path, line, rect, disc, repeat, project,
+  g, part, side, front, top, box, path, line, rect, disc, repeat, project,
   paper, shell, silver, trim, alloy, steel, slate, graphite, ink, black, blue, cyan, yellow, orange, ivory, slideScene, slideDuration
 } from "./story-iso.mjs";
 
@@ -8,7 +8,6 @@ import {
 const flat = (x,y,z,art) => top(x,y,z,g("scale(1 -1)",art));
 const upright = (x,y,z,art) => side(x,y,z,g("scale(1 -1)",art));
 const move = (x,y,art) => g(`translate(${x} ${y})`,art);
-const dotted = d => `<path d="${d}" stroke="${steel}" stroke-dasharray="2 3"/>`;
 
 function label(x, y, text, size, fill) {
   const value = text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
@@ -73,12 +72,9 @@ function atopRoof() {
     + upright(36,114,60,path("M-3 9L18.5-7 40 9V12L18.5-4-3 12Z",blue));
 }
 
-// Keep the slots and their short dotted guides on the glass. The school and
-// newsletter each drop as a unit, outside the angled projection of the screen.
-function slot(y, depth, z) {
-  const guides = [12, 98].flatMap(x => [y+4, y+depth-4].map(row =>
-    at(x,row,8,dotted(`M0 0V-${((z-8)*1.155).toFixed(1)}`))));
-  return top(8,y,8,rect(0,0,94,depth,5,shell,trim)) + guides.join("");
+// The slots stay on the glass as the school and newsletter drop into place.
+function slot(y, depth) {
+  return top(8,y,8,rect(0,0,94,depth,5,shell,trim));
 }
 
 const events = flat(8,67,8,rect(0,0,94,27,4,blue)
@@ -87,8 +83,8 @@ const newsletters = box(8,75,15,94,24,3,ivory,5)
   +flat(8,99,18,move(14,12,newspaper)+label(29,15.5,"Newsletters",10,black));
 const school = box(8,105,17,94,56,3,[shell,shell,trim],5) + schoolhouse();
 
-// Crop only the far corner of the handset. Keep the whole roof inside the
-// extended viewBox even at the highest point of the drop.
+// Crop only the far corner. The roof starts closer to its landing position
+// so it never drops through the previous paragraph on a stacked layout.
 export const capstone = slideScene({
   id: "capstone",
   title: "A miniature school above a phone showing Newsletters and School events",
@@ -98,8 +94,8 @@ export const capstone = slideScene({
   fall: 54,
   art: `<g transform="translate(1 176) scale(1.16)">
 ${handset()}${nav()}${toolbar}${events}
-${slot(105,56,20)}${slot(75,24,18)}
-<g class="school drop" style="--delay:${slideDuration + 220}ms">${school}</g>
+${slot(105,56)}${slot(75,24)}
+<g class="school drop" style="--delay:${slideDuration + 220}ms;--drop-start:-30px">${school}</g>
 <g class="newsletters drop" style="--delay:${slideDuration}ms">${newsletters}</g>
 </g>`,
 });

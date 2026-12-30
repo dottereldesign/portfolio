@@ -63,6 +63,7 @@ export const timetable = slideScene({
   base: "planner",
   drop: "event",
   from: -344,
+  fall: 48,
   art: `<g transform="translate(-24 101) scale(1.2)">
 ${diary()}${schedule.map(event).join("\n")}
 </g>`,
