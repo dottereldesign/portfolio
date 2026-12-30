@@ -4,7 +4,8 @@
   container: contacts / inline-size;
   /* Education contributes the second gap below the links. */
   margin: calc(2 * var(--section-gap)) var(--section-gutter) var(--section-gap);
-  scroll-margin-top: calc(var(--site-header-height) + 2rem);
+  /* Keep the top divider and the end of the hero in view on a direct link. */
+  scroll-margin-top: calc(var(--site-header-height) + var(--section-gap) + min(16svh, 12rem));
 }
 @media (max-width: 1024px) {
   .contact-cards { grid-column: 1 / -1; }

@@ -131,21 +131,23 @@ function loadProjectImage(image) {
   image.removeAttribute("data-src");
 }
 
-// Keep wording controls local unless the URL explicitly requests a preview.
-function wordingPicker(param, selector, load) {
+// Keep controls local unless the URL explicitly requests a preview.
+function loadPreview(param, selector, load) {
   if (new URLSearchParams(location.search).has(param)) load();
   else if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
     whenVisible(document.querySelector(selector), load, "0px 0px 80px");
   }
 }
 
+loadPreview("social", "#connect", () => import("./social-preview.js"));
+
 function showWork() {
   if (!work || work.classList.contains("is-ready")) return;
   work.classList.add("is-ready");
 
   // Even on a tall screen, leave work previews out of the initial JW assembly.
-  wordingPicker("work", ".work-heading", () => import("./work-intro-preview.js"));
-  wordingPicker("draft", "#first-draft", () => import("./first-draft-preview.js?v=shared-picker"));
+  loadPreview("work", ".work-heading", () => import("./work-intro-preview.js"));
+  loadPreview("draft", "#first-draft", () => import("./first-draft-preview.js?v=shared-picker"));
 
   const projectImages = work.querySelectorAll(".project-grid img[data-src]");
   if (!("IntersectionObserver" in window)) return projectImages.forEach(loadProjectImage);
