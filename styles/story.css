@@ -44,11 +44,28 @@
   margin: 1.25rem calc(-1 * var(--road-offset)) 0 0;
   row-gap: clamp(2.25rem, 4vw, 4rem);
 }
-.story__feature .story__copy { justify-self: center; }
-.story__copy--diploma {
-  margin-right: var(--road-offset);
+.story__feature .story__copy {
+  justify-self: center;
   scroll-margin-top: calc(var(--site-header-height) + 1.5rem);
 }
+.story__copy--diploma { margin-right: var(--road-offset); }
+.story__feature .draft-picker {
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+.story__feature .draft-picker :is(button, select) {
+  height: 2.75rem;
+  touch-action: manipulation;
+}
+.story__feature .draft-picker button { width: 2.75rem; }
+.story__feature .draft-picker select { min-width: 0; font-size: 0.875rem; }
+/* Let the longest draft set the height so the page stays put while comparing. */
+.draft-picker:not([hidden]) + .story__wording {
+  display: grid;
+  touch-action: pan-y pinch-zoom;
+}
+.story__wording > div { grid-area: 1 / 1; }
+.story__wording > [inert] { visibility: hidden; }
 .story__feature figure {
   position: relative;
   justify-self: end;
@@ -168,6 +185,7 @@
 }
 @media (min-width: 801px) {
   .story__copy--diploma { grid-column: 2; }
+  .story__copy--degree { grid-column: 1; }
   /* Keep the final node centred on its content without trailing padding. */
   .story__timeline li:last-child { --node-y: calc(50% + var(--chapter-padding) / 2); }
   .story__timeline li:nth-child(odd) figure { grid-area: 1 / 1; }
@@ -182,7 +200,7 @@
     gap: 1rem;
   }
   .story__feature .story__copy { margin-right: var(--road-offset); }
-  .story__copy--diploma { margin-top: 1.25rem; }
+  .story__copy--diploma, .story__copy--degree { margin-top: 1.25rem; }
   .story__feature figure { width: min(100%, 32rem); aspect-ratio: 342 / 308; }
   .story__timeline li { padding: 0 0 3rem clamp(1.4rem, 6vw, 2.25rem); }
   .story__timeline figure { width: min(100%, 20rem); }

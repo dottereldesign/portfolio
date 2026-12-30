@@ -332,11 +332,13 @@ test("the work intro is static and the story leads into activity above the foote
   }
 });
 
-test("the short About section pairs the certificate with the roller and places the diploma below", async ({ page }) => {
-  await page.goto("/");
+test("the short About section alternates the certificate, diploma and degree around one roller", async ({ page }) => {
+  await page.goto("/?degree=1");
   const section = page.locator("#about-flashcards");
   const certificate = section.locator(".story__copy").first();
   const diploma = section.locator(".story__copy--diploma");
+  const degree = section.locator("#about-degree");
+  await expect(degree.getByRole("combobox", { name: "Degree version" })).toHaveValue("1");
   await expect(diploma.locator("h3")).toHaveText("A full timetable");
   await expect(diploma.locator("p")).toHaveText([
     /Diploma in Web Development and Design at Ara/,
@@ -355,8 +357,9 @@ test("the short About section pairs the certificate with the roller and places t
   await expect(section.locator("figure")).toHaveCount(1);
   const image = section.locator("figure img");
   await expect(image).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
   const height = await section.evaluate(el => el.offsetHeight);
-  await section.scrollIntoViewIfNeeded();
+  await section.locator("figure").scrollIntoViewIfNeeded();
   await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road-still$/);
   await expect(diploma.locator(".draft-picker, select, button")).toHaveCount(0);
   await image.evaluate(img => img.decode());
@@ -383,7 +386,11 @@ test("the short About section pairs the certificate with the roller and places t
     const text = await certificate.boundingBox();
     const art = await section.locator("figure").boundingBox();
     const awards = await diploma.boundingBox();
+    const bachelor = await degree.boundingBox();
     expect(awards.y).toBeGreaterThan(Math.max(art.y + art.height, text.y + text.height));
+    expect(bachelor.y).toBeGreaterThan(awards.y + awards.height);
+    expect(bachelor.x).toBeCloseTo(text.x, 1);
+    expect(bachelor.x + bachelor.width).toBeLessThanOrEqual(width > 800 ? width / 2 : width);
     const gap = Math.min(text.y, art.y) - (title.y + title.height);
     expect(gap, "Gap below About me at " + width + "px").toBeCloseTo(20, 1);
     const frameRight = await page.locator(".page-frame").evaluate(frame =>
@@ -410,6 +417,48 @@ test("the short About diploma story stays fixed on old preview links", async ({ 
     /planned my shifts around classes.*Top Student Award and the Top Project Award/,
   ]);
   await expect(diploma.locator("select, button")).toHaveCount(0);
+});
+
+test("the short About degree preview cycles ten drafts and restores the selected version", async ({ page }) => {
+  await page.goto("/?work=2");
+  const degree = page.locator("#about-degree");
+  const picker = degree.getByRole("combobox", { name: "Degree version" });
+  const paragraphs = degree.locator("p:visible");
+  const earlier = page.locator("#about-flashcards .story__copy:not(#about-degree)");
+  const original = await earlier.allTextContents();
+  await degree.scrollIntoViewIfNeeded();
+  await expect(picker).toHaveValue("1");
+  await expect(picker.locator("option")).toHaveCount(10);
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const width of [1250, 320]) {
+    await resizeHero(page, width, 900);
+    const height = await degree.evaluate(el => el.offsetHeight);
+    const drafts = new Set();
+    for (let i = 1; i <= 10; ++i) {
+      await expect(picker).toHaveValue(String(i));
+      await expect(degree.locator("#degree-title")).toBeVisible();
+      await expect(paragraphs).toHaveCount(2);
+      const text = (await degree.locator("h3:visible, p:visible").allTextContents()).join(" ");
+      expect(text).toContain("Hail");
+      expect(text).toMatch(/Bachelor/i);
+      drafts.add(text);
+      expect(await degree.evaluate(el => el.offsetHeight)).toBe(height);
+      await degree.getByRole("button", { name: "Next degree version" }).click();
+    }
+    expect(drafts.size).toBe(10);
+    await expect(picker).toHaveValue("1");
+    expect(await earlier.allTextContents()).toEqual(original);
+  }
+
+  await degree.getByRole("button", { name: "Previous degree version" }).press("Enter");
+  await expect(picker).toHaveValue("10");
+  await picker.selectOption("4");
+  await expect(page).toHaveURL(/\?work=2&degree=4#about-degree$/);
+  const selected = await paragraphs.allTextContents();
+  await page.reload();
+  await expect(picker).toHaveValue("4");
+  await expect(paragraphs).toHaveText(selected);
 });
 
 test("the short About road carries the landscape in before the sign, cones and roller", async ({ page }) => {

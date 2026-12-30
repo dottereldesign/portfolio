@@ -119,6 +119,8 @@ function wordingPicker(param, selector, load) {
   }
 }
 
+wordingPicker("degree", "#about-flashcards", () => import("./degree-preview.js"));
+
 function showWork() {
   if (!work || work.classList.contains("is-ready")) return;
   work.classList.add("is-ready");

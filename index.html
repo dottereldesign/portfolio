@@ -97,11 +97,11 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=full-timetable" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=degree-story" />
     <link rel="preload" as="fetch" href="assets/jw-desks/03-pc.svg?v=motion" crossorigin media="(scripting: enabled)" />
     <script type="module" src="src/js/frame-motion.js?v=trace-2"></script>
     <script type="module" src="src/js/jw-motion.js?v=chair-slide" onerror="document.documentElement.classList.add('static-desk')"></script>
-    <script type="module" src="script.js?v=full-timetable" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
+    <script type="module" src="script.js?v=degree-story" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
   </head>
   <body id="top">
     <div class="page-frame" aria-hidden="true"></div>
@@ -367,7 +367,7 @@
       </div>
     </section>
 
-    <section class="story" id="about-flashcards" aria-labelledby="flashcards-about-title flashcards-title diploma-title">
+    <section class="story" id="about-flashcards" aria-labelledby="flashcards-about-title flashcards-title diploma-title degree-title">
       <h2 id="flashcards-about-title">About <em>me.</em></h2>
       <div class="story__feature">
         <div class="story__copy">
@@ -383,6 +383,18 @@
           <h3 id="diploma-title">A full timetable</h3>
           <p>By the time I got my certificate, I knew I wanted to keep studying. I left civil construction and enrolled in the Diploma in Web Development and Design at Ara.</p>
           <p>I took on full-time support work and planned my shifts around classes. That year I won the Top Student Award and the Top Project Award.</p>
+        </div>
+        <div class="story__copy story__copy--degree" id="about-degree">
+          <div class="draft-picker" role="group" aria-label="Degree wording" hidden>
+            <button type="button" aria-label="Previous degree version" data-step="-1">←</button>
+            <select aria-label="Degree version"></select>
+            <button type="button" aria-label="Next degree version" data-step="1">→</button>
+          </div>
+          <div class="story__wording">
+            <h3 id="degree-title">They asked me back</h3>
+            <p>I stayed on at Ara for a Bachelor of ICT, specialising in software development. I kept working full-time as a support worker until my final year.</p>
+            <p>During my six-month internship at Hail, I built a prototype for their mobile app. After I graduated, they asked me back to join the team.</p>
+          </div>
         </div>
       </div>
     </section>
