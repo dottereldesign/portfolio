@@ -535,12 +535,13 @@ test("the capstone picker cycles through ten stills and remembers the selection"
   expect(labels.size).toBe(10);
   await figure.getByRole("button", { name: /Next/ }).click();
   await expect(select).toHaveValue("2");
-  const compare = figure.getByRole("button", { name: /Original/ });
+  const compare = figure.getByRole("button", { name: "Flat school home screen" });
   const active = await imagePath();
   await compare.click();
   await expect(compare).toHaveAttribute("aria-pressed", "true");
   await img.evaluate(el => el.decode());
   expect(await imagePath()).toBe("/assets/story/capstone/original.svg");
+  await expect(img).toHaveAttribute("alt", /Merrin School/);
   await expect(select).toHaveValue("2");
   await compare.click();
   await expect(compare).toHaveAttribute("aria-pressed", "false");

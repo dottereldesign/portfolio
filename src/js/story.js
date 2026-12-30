@@ -41,13 +41,13 @@ const preview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
   || query.has("art") || query.has("capstone");
 
 async function mountCapstone() {
-  const { capstone, capstoneOriginal } = await import("./story-options.js?v=app-layers");
+  const { capstone, capstoneOriginal } = await import("./story-options.js?v=school-app");
   const image = new Image(342, 250);
   image.decoding = "async";
   study.querySelector(".story__still").append(image);
   function display([, alt, file]) {
     image.alt = alt;
-    image.src = file + "?v=planner-layers";
+    image.src = file + "?v=school-app";
   }
   if (!preview) return display(capstoneOriginal);
   const compare = study.querySelector(".story__original");

@@ -38,6 +38,17 @@ test("About illustrations use the JW neutral and accent swatches", async () => {
   }
 });
 
+test("the flat and layered HatchLink dashboards share the school shortcuts", async () => {
+  const { capstoneOriginal, capstone } = await import("../../src/js/story-options.js");
+  for (const [, , file] of [capstoneOriginal, capstone[0]]) {
+    const scene = await read(file);
+    for (const label of ["Merrin School", "Upcoming Events", "Latest Newsletter", "Newsletters", "Events",
+      "Payments", "Resources", "Absence", "Forms", "Information", "Volunteer", "Our People"]) {
+      assert.ok(scene.includes(`>${label}</text>`), `${file} is missing ${label}`);
+    }
+  }
+});
+
 test("homepage retains its recruiter-focused SEO and project content", () => {
   const projectCards = html.match(/<a class="project-card(?:\s[^\"]*)?"/g) || [];
 

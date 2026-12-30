@@ -2,11 +2,13 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { wrap } from "./story-iso.mjs";
 import { timetable } from "./timetable-art.mjs";
-import { originalApp, capstone } from "./capstone-art.mjs";
-import { screenStudies } from "./screen-studies.mjs";
+import { schoolHome, schoolDashboard, schoolIdentity } from "./screen-studies.mjs";
+import { schoolEvents } from "./school-events.mjs";
+import { schoolAlerts } from "./school-alerts.mjs";
+import { schoolServices } from "./school-services.mjs";
 
 const root = new URL("../../", import.meta.url);
-const scenes = [originalApp, ...capstone, ...screenStudies];
+const scenes = [schoolHome, ...schoolDashboard, ...schoolEvents, ...schoolAlerts, ...schoolIdentity, ...schoolServices];
 if (scenes.length !== 11) throw new Error("Expected an original and ten capstone variations");
 await mkdir(new URL("assets/story/capstone/", root), { recursive: true });
 await writeFile(new URL("assets/story/timetable.svg", root), timetable);

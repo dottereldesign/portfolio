@@ -1,123 +1,146 @@
-// Additional prototype studies. Keep the deck, guides and floating objects separate.
+// HatchLink home, school switcher and onboarding, based on the prototype screens.
 import {
-  g, part, at, side, top, box, cylinder, path, line, rect, disc, repeat,
-  paper, shell, silver, trim, steel, graphite, ink, black, blue, cyan, ivory, yellow,
+  part, g, at, box, front, project, path, line, rect, disc, repeat,
+  paper, shell, silver, trim, graphite, ink, black, blue, cyan, orange, yellow, pink, ivory
 } from "./story-iso.mjs";
-import { handset, toolbar, mountains } from "./capstone-art.mjs";
+import { handset, nav, flat, upright, move, panel, recess, label } from "./capstone-art.mjs";
 
-const move = (x,y,art,scale=1) => g(`translate(${x} ${y}) scale(${scale})`, art);
-const face = (x,y,z,art) => top(x,y,z,g("scale(1 -1)",art));
-const dots = d => `<path d="${d}" stroke="${steel}" stroke-dasharray="2.3 3"/>`;
-const guides = (x,y,w,d,z) => [[x,y],[x+w,y],[x+w,y+d],[x,y+d]]
-  .map(([u,v])=>at(u,v,8,dots(`M0 0v-${(z-8)*1.155}`))).join("");
-const bars = (lengths,colour=steel,space=5,width=1.6) =>
-  lengths.map((l,i)=>line(`M0 ${i*space}h${l}`,colour,width)).join("");
-const tick = (x,y,colour=paper) => move(x,y,line("M-5 .1l3.3 3.3L5 -3.5",colour,2.4));
-const azure = [blue, blue, graphite];
-const layer = (x,y,z,w,h,art,colors=ivory,r=5) =>
-  box(x,y,z-3,w,h,3,colors,r)+face(x,y+h,z,art);
+const centre = (x, y, text, size, colour) => label(x, y, text, size, colour, "middle");
+const scale = (amount, art) => g(`scale(${amount})`, art);
+const tick = (colour = paper) => line("M-4 0l3 3 5-6", colour, 2);
+const star = path("M0-12 3-4 12-4 5 2 8 11 0 6-8 11-5 2-12-4-3-4Z", blue)
+  + disc(0,0,5.6,cyan) + path("M-5 0Q2 3 5-2Q3 8-5 0Z",paper,"none") + disc(1,-2,1.6,paper,"none");
+const shield = path("M-9-9L0-11 9-9V0Q9 7 0 12Q-9 7-9 0Z",graphite)
+  + path("M-7-6L0-3 7-6V3L0 6-7 3Z",paper) + line("M0-3v9") + disc(0,-6,2,yellow);
+const bell = path("M-4 3L-3 1V-1A3 3 0 0 1 3-1V1L4 3Z",paper) + disc(0,4,1,ink)
+  + disc(3,-3,2.2,orange);
+const calendar = rect(-6,-5,12,11,1.5,paper) + rect(-6,-5,12,3,1,orange)
+  + line("M-3-6V-4M3-6V-4M-3 1h1m3 0h1m-5 2h1m3 0h1",ink,1.1);
+const news = rect(-6,-5,12,10,1,paper) + rect(-4,-3,4,4,.4,blue)
+  + line("M2-3h2M2-.8h2M-4 3H4",ink,1);
+const people = disc(-4,0,2.3,silver) + disc(4,0,2.3,silver) + path("M-7 5V4Q-5-1 0 4Q5-1 7 4V5Z",silver)
+  + disc(0,-3,3,paper) + path("M-4 6Q-4-2 0 1Q4-2 4 6Z",cyan);
 
-function directions() {
-  const map = rect(0,0,94,108,5,shell) +
-    path("M2 37L21 26L33 39L14 51Z M61 75H92V104H61Z M47 3H75V14H47Z",silver,"none")+
-    line("M2 68H92M2 75H48M20 3V32M40 3V65M55 3V105M73 18V67M2 22H92M32 80V105M66 88H93M30 46L49 26M47 67L4 25",paper,3.7)+
-    path("M.5 82C18 88 19 53 44 52S69 35 93.5 43V54C68 45 66 63 46 62S19 99 .5 93Z",cyan)+
-    line("M17 81V69H40V38H56V21H72",paper,5)+
-    line("M17 81V69H40V38H56V21H72",blue,3.7)+
-    disc(17,81,5,paper)+disc(17,81,2.6,blue,"none")+
-    disc(72,21,6.2,blue)+disc(72,21,2,paper,"none")+
-    rect(69,83,17,17,4,paper)+path("M73 91L82 87L78 97L77 92Z",blue);
-  const pin = path("M0 0C-3 -8 -16 -21 -16 -30A16 16 0 1 1 16 -30C16 -20 4 -9 0 0Z",blue)+
-    disc(0,-30,8.6,paper)+disc(0,-30,5,cyan,ink)+line("M-11 -35Q-9 -40 -4 -41",paper,1.8);
-  const route = layer(8,21,21,94,33,
-    rect(5,5,23,23,4,blue)+line("M13 23V14H22M18 10L22 14L18 18",paper,2.2)+
-    line("M36 11H67",ink,3.4)+line("M36 20H58",steel,2)+
-    disc(81,16,8,cyan)+tick(81,16,black));
-    return move(13,165,handset()+
-    top(0,0,8,rect(8,64,94,108,5,shell,trim)+rect(8,21,94,33,5,shell,trim))+
-    part("route-card",guides(13,26,84,23,18)+route)+
-    part("street-map",guides(14,70,82,96,32)+layer(8,64,35,94,108,map))+
-    part("destination",at(80,151,35,pin))+
-      part("zoom",cylinder(125,121,43,9,3,ivory)+top(125,121,46,line("M-4 0H4M0 -4V4",ink,1.8))+
-        cylinder(125,96,43,9,3,ivory)+top(125,96,46,line("M-4 0H4",ink,1.8))));
+const tiles = [
+  ["Newsletters", news], ["Events", calendar],
+  ["Payments", disc(0,0,6,yellow) + centre(0,3,"$",8,ink)],
+  ["Resources", path("M-6-5H-1L1-3H6V5H-6Z",paper)+path("M-6 5L-5-2H7L6 5Z",yellow)],
+  ["Absence", disc(-2,-3,2.7,silver)+path("M-7 5Q-7-2-2 0Q2-1 2 5Z",paper)+line("M3-4L7 0M7-4L3 0",ink,1.3)],
+  ["Forms", rect(-6,-5,9,11,1,paper)+path("M-2 3L-1 0 5-6 7-4 1 2Z",orange)],
+  ["Information", disc(0,0,6,blue)+centre(0,3.5,"i",10,paper)],
+  ["Volunteer", path("M0 6L-6 0C-10-6-2-9 0-4C3-9 10-6 6 0Z",pink)],
+  ["Our People", people],
+];
+
+// Tile coordinates stay fixed between the home screen and the exploded view.
+function grid(count, raised) {
+  return repeat(count, i => {
+    const x = 8 + (i % 3) * 32;
+    const y = 37 + Math.floor((count - 1 - i) / 3) * 24;
+    const [name, icon] = tiles[i];
+    const art = move(15,8,icon) + centre(15,19,name,4.55,black);
+    if (!raised) return flat(x,y+22,8,rect(0,0,30,22,2,paper,trim,.55)+art);
+    const height = 16 + Math.floor((count - i - 1) / 3) * 6;
+    return part(name.toLowerCase(),box(x,y,height-3,30,22,3,ivory,2)+flat(x,y+22,height,art));
+  });
 }
 
-const avatar = (x,y,fill) => move(x,y,disc(0,0,11,fill)+disc(0,-3,3.8,paper)+
-  path("M-6 6Q-6 1 0 1Q6 1 6 6Q0 11 -6 6Z",paper));
-function conversation() {
-  const input = face(9,35,8,rect(0,0,92,19,9,shell)+disc(81.5,9,7.4,blue)+
-    line("M81.5 12V5M78 8L81.5 5L85 8",paper,1.6)+line("M11 6V13M7 9.5H15",ink,1.5)+line("M23 10H50",trim,1.5));
-  const thread = top(0,0,8,rect(11,130,83,40,6,shell,trim)+rect(28,84,70,32,6,shell,trim)+
-    rect(12,44,56,28,7,shell,trim));
-  const topMessage = layer(-5,129,43,114,48,
-    avatar(17,16,yellow)+move(35,11,bars([61,48],ink,6,2.6))+
-    move(35,24,bars([70,52,61],steel,5)),ivory,9);
-  const reply = layer(51,79,32,104,39,
-    move(9,11,bars([47,56,33],paper,7,2.4))+avatar(87,19,cyan),azure,9)+
-    top(105,87,32,line("M0 3l3 -3l6 6M6 3l3 -3l6 6",paper,1.5));
-  const typing = layer(0,44,24,58,25,
-    repeat(3,i=>disc(17+i*12,12.5,3.3,blue)),ivory,11);
-  return move(14,174,handset()+thread+input+
-    part("brief",guides(16,137,72,24,40)+topMessage)+
-    part("reply",guides(59,86,35,24,29)+reply)+
-    part("typing",guides(18,50,28,14,21)+typing)+
-    part("reaction",at(0,135,60,
-      disc(0,0,14,paper)+path("M0 7C-2 5-11-.8-7-5Q-3-9 0-4Q3-9 7-5C11-.8 2 5 0 7Z",blue))));
+const toolbar = flat(12,188,8,line("M0-2h8M0 1h8M0 4h8",ink,1.3)+move(83,1,bell));
+const schoolName = move(13,12,scale(.87,star)) + label(26,12,"Merrin School",9.3,black)
+  + label(26,20,"HatchLink",6,graphite);
+
+// The weather banner displaces the lower two rows of school shortcuts.
+export function dashboardContent(raised, rows) {
+  const bannerY = 39 + rows * 24;
+  const card = (name, y, h, z, fill, art) => raised
+    ? panel(name,8,y,94,h,z,art,fill)
+    : flat(8,y+h,8,rect(0,0,94,h,3,fill,trim,.5)+art);
+  return (raised ? recess(37,rows*24-2)+recess(bannerY,45)+recess(bannerY+48,24) : "")
+    + card("school",bannerY+48,24,53,paper,schoolName)
+    + card("upcoming",bannerY+24,20,43,cyan,move(11,10,calendar) + label(21,13,"Upcoming Events",8.1,black))
+    + card("newsletter",bannerY,20,36,blue,move(11,10,news) + label(21,13,"Latest Newsletter",8.05,paper))
+    + grid(rows*3,raised);
 }
 
-function components() {
-  const handle = (x,y) => rect(x-2,y-2,4,4,0,paper,blue,.9);
-  const bounds = rect(-4,-4,102,58,.5,"none",blue,.9)+
-    handle(-4,-4)+handle(-4,54)+handle(98,-4)+handle(98,54);
-  const draft = face(8,173,8,
-    rect(0,0,94,50,4,shell,trim)+line("M3 3L91 47M3 47L91 3",trim)+
-    rect(0,60,94,35,5,shell,trim)+move(8,68,bars([66,50,61],trim))+
-    rect(0,105,94,25,5,shell,trim)+line("M1 140H93",silver));
-  const palette = layer(12,43,19,86,23,
-    [paper,silver,graphite,blue,cyan].map((fill,i)=>disc(11+16*i,11.5,6.1,fill)).join(""),ivory,11);
-  const code = layer(-32,78,30,100,36,
-    line("M14 11L7 18L14 25M27 11L34 18L27 25M23 9L18 27",cyan,2.6)+
-    line("M43 10H70M74 10H86M48 25H65",paper,1.8)+line("M48 15H74M53 20H92",cyan,1.8),
-    [ink,graphite,black],4);
-  const pointer = "M0 0L7 38L14 26L26 40L33 34L21 20L34 16Z";
-  const slider = layer(92,83,27,59,28,
-    rect(7,6,45,16,8,blue)+disc(43,14,7,paper)+tick(20,14),ivory,5);
-  return move(13,176,handset()+draft+face(22,21,8,toolbar())+
-    part("swatches",guides(20,48,69,12,16)+palette)+
-    part("source",guides(16,85,47,20,27)+code)+
-    part("switch",slider)+
-    part("selection",guides(11,126,88,44,44)+layer(8,123,47,94,50,mountains()+bounds))+
-    part("cursor",at(85,131,62,move(3,1,path(pointer,ink,ink,2))+path(pointer,blue,paper,1.1))));
+const home = raised => move(12,178,handset()+nav()+toolbar+dashboardContent(raised,3));
+
+function switcher() {
+  const switchIcon = path("M-30-4C-30-19-13-25 9-24V-33L31-17 9-2V-11Q-13-14-30-4Z",blue)
+    + path("M30 4C30 19 13 25-9 24V33L-31 17-9 2V11Q13 14 30 4Z",cyan);
+  const arrows = part("switch-arrows",upright(38,157,53,scale(.78,move(3,-2,switchIcon)+switchIcon)));
+  const first = panel("current",8,111,94,37,37,
+    move(16,17,star)+label(32,16,"Merrin School",7.5,black)+label(32,26,"Current school",6.1,graphite));
+  const second = panel("selected",8,67,94,37,24,
+    move(16,18,shield)+label(31,16,"Canterbury",7.8,black)+label(31,26,"High School",7.8,black)
+      +move(84,18,disc(0,0,7,orange)+tick(black)));
+  const button = flat(8,60,8,rect(0,0,94,20,3,orange)+centre(47,13,"Switch",9,black));
+  return move(12,179,handset()+nav(3)+toolbar+recess(67,37)+recess(111,37)+button+first+second+arrows);
 }
 
-function inbox() {
-  const row = unread => rect(0,0,90,27,5,paper,trim)+
-    disc(14,13.5,8.6,unread?blue:shell)+
-    path("M9 10L14 14L19 10V17H9Z",paper,unread?paper:graphite,.85)+
-    move(29,9,bars([43,52],unread?graphite:steel,7,unread?2.3:1.7))+
-    (unread ? disc(83,7,2.3,blue,"none") : "");
-  const base = face(10,176,8,rect(0,0,90,69,7,shell,trim)+
-    move(0,75,row(true))+move(0,109,row(false))+line("M0 143H90",silver));
-  const tab = layer(7,103,22,96,76,rect(4,5,88,66,4,shell,silver)+
-    line("M9 67H47",trim,1.4)+line("M65 67H85",trim,1.4));
-  const envelope = path("M0 0L48 -37L96 0V58H0Z",blue)+
-    path("M0 0H96L48 33Z",graphite)+
-    part("letter",rect(10,-31,76,80,4,paper)+rect(18,-22,14,14,3,blue)+
-      line("M22 -19v8M28 -19v8M22 -15h6",paper,1.65)+
-      move(39,-18,bars([32,24],ink,6,2.6))+move(18,0,bars([58,62,47,56],steel,5.5,1.6)))+
-    part("folds",path("M0 0L48 34L96 0V58H0Z",cyan)+path("M0 58L37 27L48 34L59 27L96 58Z",blue))+
-    part("seal",disc(48,33,11,paper)+disc(48,33,8,cyan)+tick(48,33,black));
-  const spark = path("M0 -9Q1 -1 7 0Q1 1 0 9Q-1 1 -7 0Q-1 -1 0 -9Z",yellow);
-    return move(35,191,handset()+base+face(22,21,8,toolbar())+
-    part("inbox",guides(12,110,85,60,19)+tab)+
-    part("offer",side(7,132,83,g("scale(1 -1)",envelope)))+
-    part("unread",at(101,136,89,disc(0,0,12,paper)+disc(0,0,9,blue)+line("M-2 -2L1 -5V5",paper,2)))+
-      part("sparkles",move(115,-102,spark)+move(108,-128,spark,.6)+move(263,-142,spark,.7)),.86);
+// A school miniature grows out of the header, leaving shortcuts at the front.
+function campus() {
+  const windows = (n) => repeat(n, i => move(i * 11,0,rect(0,0,7,13,.6,paper)
+    +rect(1,1,5,10,.4,cyan)+line("M1 6H6M3.5 1V11",ink,.55)));
+  const wing = box(11,125,20,88,29,29,ivory,1)
+    + upright(15,125,40,windows(7)) + front(99,151,40,g("scale(-1 -1)",windows(2)))
+    + box(9,123,49,92,33,3,[blue,graphite,ink],1);
+  const portico = box(36,114,20,37,12,30,ivory,1)
+    + upright(36,114,60,
+      rect(11,17,15,23,.6,blue)+line("M18.5 17V40M15.5 29v2M21 29v2",paper,1)
+      +repeat(2,i=>move(3+i*27,13,rect(0,0,4,26,.4,paper)+rect(-1,-1,6,3,.3,silver)))
+      +rect(-1,10,39,3,.4,shell)
+      +path("M-2 10L18.5-5 39 10Z",paper)
+      +disc(18.5,5,4.2,yellow)+line("M18.5 2.5V5L21 6",black,1))
+    + front(73,116,40,g("scale(1 -1)",windows(1)))
+    + atopRoof()
+    + box(40,109,20,29,5,2,ivory,1)+box(43,106,20,23,3,1,ivory,1);
+  const flag = upright(54.5,124,90,line("M0 23V0",ink,1.6)+disc(0,-1,1.3,yellow)
+    +path("M0 0Q6-4 11 0T22 0V11Q17 15 11 11T0 11Z",orange));
+  const entrance = panel("school-entrance",8,75,94,24,18,
+    move(12,12,scale(.76,star))+label(24,15,"Merrin School",9.6,black));
+  return move(12,179,handset()+nav()+toolbar+recess(105,56)+recess(75,24)
+    + panel("school-yard",8,105,94,56,20,"",shell)
+    + part("school-building",wing+portico)+part("flag",flag)
+    + entrance+flat(8,67,8,rect(0,0,94,27,4,blue)
+      +move(14,13,calendar)+label(26,16,"School events",8.5,paper)));
 }
 
-export const screenStudies = [
-  ["Wayfinder", "A route winds across a raised street map towards a blue pin, with a directions card below.", directions()],
-  ["Team thread", "A conversation lifts off the handset in three layers with a heart and a typing indicator.", conversation()],
-  ["Component kit", "A pointer selects the alpine image above a code tile, a switch and a row of colour swatches.", components()],
-  ["Offer inbox", "An envelope opens above the mobile inbox, with a letter and a blue tick.", inbox()],
+function atopRoof() {
+  const ridge = `M${project(54.5,114,67)}L${project(54.5,137,67)}L${project(76,137,51)}L${project(76,114,51)}Z`;
+  return path(ridge,blue) + front(76,114,48,rect(0,0,23,3,0,graphite))
+    + upright(36,114,60,path("M-3 9L18.5-7 40 9V12L18.5-4-3 12Z",blue));
+}
+
+function hatchling() {
+  const crack = "M-34-1L-23 6-12-1-1 7 10-1 20 5 33-2";
+  const bird = part("chick",
+    path("M-26 5Q-38 5-37-10Q-31-12-24-5M26 5Q38 6 39-12Q30-13 23-4",yellow)
+    + path("M-27 7V-8C-27-37 25-41 27-9V8Z",yellow)
+    + path("M-25-11Q-1-18 25-9Q20-26-4-26Z",orange,"none")
+    + disc(-12,-6,2.4,ink)+disc(10,-6,2.4,ink)
+    + path("M-8-2Q-1-7 5-2L-1 3Z",orange)
+    + disc(-19,-2,2.5,pink,"none")+disc(17,-2,2.5,pink,"none"))
+    + part("eggshell",path(crack+"Q30 31 0 32Q-30 32-34-1Z",paper)
+      + path("M30 3Q24 30-11 29Q25 39 33 0Z",shell,"none")
+      + path("M-24-14C-24-34 15-43 24-14L17-11 9-16 0-10-10-16-17-11Z",paper)
+      + path("M15-23Q22-20 23-14L17-12 13-15Z",shell,"none")
+      + line("M-19 12Q-16 20-9 21M-6-26L-3-22-5-18",trim,1.35));
+  const sparkle = path("M0-6Q1-1 5 0Q1 1 0 6Q-1 1-5 0Q-1-1 0-6Z",yellow);
+  const title = panel("hatchlink",8,102,94,28,32,centre(47,19,"HatchLink",15.5,black));
+  const schools = panel("subscribe",8,63,94,32,21,
+    move(13,16,scale(.8,star))+label(26,19,"Merrin School",7.3,ink)
+    +move(84,16,disc(0,0,6.7,blue)+tick()));
+  return move(12,179,handset()+recess(102,28)+recess(63,32)+title+schools
+    +flat(8,53,8,label(1,0,"My schools",8)+rect(0,10,94,21,4,blue)+centre(47,24,"Subscribe (1)",8.6,paper))
+    +part("mascot",at(57,156,55,move(1,0,bird)+move(-37,-24,sparkle)+move(35,11,sparkle))));
+}
+
+export const schoolHome = ["Home screen", "Merrin School’s HatchLink home screen with upcoming events, the latest newsletter and nine school shortcuts.", home(false)];
+export const schoolDashboard = [
+  ["Dashboard", "Merrin School’s event and newsletter banners and nine shortcut tiles lift off the home screen.", home(true)],
+  ["Switch", "Switching schools in HatchLink, with Merrin School and Canterbury High School on separate cards.", switcher()],
+];
+export const schoolIdentity = [
+  ["Schoolhouse", "A miniature school with a clock and a waving flag rises above Merrin School’s events.", campus()],
+  ["Subscribe", "The hatching HatchLink chick above a selected school and the Subscribe button.", hatchling()],
 ];
