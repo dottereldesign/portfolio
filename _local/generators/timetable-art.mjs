@@ -1,7 +1,7 @@
 // On call. Dimensions are in page space, with the week split across the spine.
 import {
   g, part, at, side, front, top, box, path, line, rect, disc, repeat,
-  paper, silver, trim, alloy, steel, ink, yellow, orange, pink, blue, ivory, dark
+  paper, silver, trim, alloy, steel, ink, yellow, orange, pink, blue, ivory, dark, slideDuration, slideScene
 } from "./story-iso.mjs";
 
 const days = "MTWTFSS";
@@ -54,37 +54,16 @@ function event([day, slot, span, fill], i) {
   const block = rect(0, 0, 18, height, 1.8, fill, ink, .55) +
     line(`M2.5 ${height - 3.5}h9.45`, fill === blue ? paper : ink, 1.05);
   const projected = top(pageX(day) + 1.5, 77.5 - (slot + span) * 11, 12, block);
-  return `<g class="event" style="--delay:${740 + i * 110}ms">${projected}</g>`;
+  return `<g class="event" style="--delay:${slideDuration + i * 110}ms">${projected}</g>`;
 }
 
-// Clip only the blank left corner. The extra space above the page is for the drops.
-export const timetable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -58 342 308" fill="none" stroke="${ink}" stroke-width=".78" stroke-linejoin="round" stroke-linecap="round">
-<title>A weekly planner filled with classes and support shifts</title>
-<view id="timetable" viewBox="0 -58 342 308"/>
-<view id="timetable-still" viewBox="0 -58 342 308"/>
-<style>
-@media (prefers-reduced-motion:no-preference) {
-  #timetable:target ~ .planner { animation: slide 740ms cubic-bezier(.29,.46,.24,1) both }
-  #timetable:target ~ .planner .event { animation: land 480ms var(--delay) both }
-  @keyframes slide {
-    from { transform: translateX(-344px) }
-    to { transform: translateX(0) }
-  }
-  @keyframes land {
-    0% { opacity: 0; transform: translateY(-78px); animation-timing-function: ease-in }
-    25% { opacity: 1 }
-    60% { transform: translateY(0); animation-timing-function: ease-out }
-    76% { transform: translateY(-7px); animation-timing-function: ease-in }
-    91% { transform: translateY(0); animation-timing-function: ease-out }
-    96% { transform: translateY(-1px) }
-    100% { transform: translateY(0) }
-  }
-}
-</style>
-<g class="planner">
-<g transform="translate(-24 101) scale(1.2)">
+export const timetable = slideScene({
+  id: "timetable",
+  title: "A weekly planner filled with classes and support shifts",
+  base: "planner",
+  drop: "event",
+  from: -344,
+  art: `<g transform="translate(-24 101) scale(1.2)">
 ${diary()}${schedule.map(event).join("\n")}
-</g>
-</g>
-</svg>
-`;
+</g>`,
+});

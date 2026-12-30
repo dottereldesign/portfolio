@@ -26,27 +26,20 @@ test("links and assets resolve under the GitHub Pages project path", async () =>
 test("About illustrations use the JW neutral and accent swatches", async () => {
   const colours = new Set([...html.matchAll(/data-colours="([^"]+)"/g)]
     .flatMap(match => match[1].toLowerCase().split(" ")));
-  const { capstoneOriginal, capstone } = await import("../../src/js/story-options.js");
-  const stills = [capstoneOriginal, ...capstone].map(entry => entry[2]);
-  assert.equal(new Set(stills).size, 11);
-  for (const file of ["assets/story/pass-3.svg", "assets/story/timetable.svg", ...stills]) {
+  for (const file of ["assets/story/pass-3.svg", "assets/story/timetable.svg", "assets/story/capstone.svg"]) {
     const scene = await read(file);
-    if (stills.includes(file)) assert.doesNotMatch(scene, /<(?:animate\w*|script|set)\b|@keyframes/i);
     for (const hex of new Set(scene.match(/#[a-f\d]{6}\b/gi))) {
       assert.ok(colours.has(hex.toLowerCase()), `${file} uses ${hex} outside the footer palette`);
     }
   }
 });
 
-test("the flat and layered HatchLink dashboards share the school shortcuts", async () => {
-  const { capstoneOriginal, capstone } = await import("../../src/js/story-options.js");
-  for (const [, , file] of [capstoneOriginal, capstone[0]]) {
-    const scene = await read(file);
-    for (const label of ["Merrin School", "Upcoming Events", "Latest Newsletter", "Newsletters", "Events",
-      "Payments", "Resources", "Absence", "Forms", "Information", "Volunteer", "Our People"]) {
-      assert.ok(scene.includes(`>${label}</text>`), `${file} is missing ${label}`);
-    }
-  }
+test("the school app shows Newsletters and School events with a flagless schoolhouse", async () => {
+  const scene = await read("assets/story/capstone.svg");
+  assert.match(scene, />Newsletters<\/text>/);
+  assert.match(scene, />School events<\/text>/);
+  assert.match(scene, /data-part="school-building"/);
+  assert.doesNotMatch(scene, /Merrin School|\bflag\b/i);
 });
 
 test("homepage retains its recruiter-focused SEO and project content", () => {

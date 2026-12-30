@@ -2,6 +2,7 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const scenes = {
   road: { file: "pass-3.svg?v=drum", alt: "A yellow enclosed-cab roller compacting the road beside a concrete kerb" },
   timetable: { file: "timetable.svg?v=page-tabs", alt: "A weekly planner filled with classes and support shifts" },
+  capstone: { file: "capstone.svg?v=schoolhouse", alt: "A miniature school above a phone showing Newsletters and School events" },
 };
 
 function mountScene(figure) {
@@ -35,58 +36,17 @@ function mountScene(figure) {
   observer.observe(figure);
 }
 
-const study = document.querySelector("#capstone-art");
-const query = new URLSearchParams(location.search);
-const preview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
-  || query.has("art") || query.has("capstone");
-
-async function mountCapstone() {
-  const { capstone, capstoneOriginal } = await import("./story-options.js?v=school-app");
-  const image = new Image(342, 250);
-  image.decoding = "async";
-  study.querySelector(".story__still").append(image);
-  function display([, alt, file]) {
-    image.alt = alt;
-    image.src = file + "?v=school-app";
-  }
-  if (!preview) return display(capstoneOriginal);
-  const compare = study.querySelector(".story__original");
-  let selected;
-  function render(version) {
-    selected = version;
-    compare.setAttribute("aria-pressed", "false");
-    display(selected);
-  }
-  const { setupCopyPicker } = await import("./copy-picker.js");
-  setupCopyPicker({
-    picker: study.querySelector("figcaption"),
-    hash: study.id, param: "capstone", versions: capstone, render,
-  });
-  compare.addEventListener("click", () => {
-    const showOriginal = compare.getAttribute("aria-pressed") !== "true";
-    compare.setAttribute("aria-pressed", String(showOriginal));
-    display(showOriginal ? capstoneOriginal : selected);
-  });
-}
-
-// Reserve the controls before scrolling to a shared preview link.
-if (preview) study.classList.add("is-preview");
-
-// Only load the selected illustration when its chapter comes into view.
-const figures = document.querySelectorAll(".story [data-scene], #capstone-art");
-function mount(figure) {
-  if (figure === study) mountCapstone();
-  else mountScene(figure);
-}
+// Defer image creation until each chapter enters the viewport.
+const figures = document.querySelectorAll(".story [data-scene]");
 if ("IntersectionObserver" in window) {
   const observer = new IntersectionObserver(entries => {
     for (const { isIntersecting, target } of entries) {
       if (!isIntersecting) continue;
       observer.unobserve(target);
-      mount(target);
+      mountScene(target);
     }
   });
   figures.forEach(figure => observer.observe(figure));
 } else {
-  figures.forEach(mount);
+  figures.forEach(mountScene);
 }

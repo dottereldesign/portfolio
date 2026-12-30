@@ -43,14 +43,36 @@ export function box(x,y,z,w,d,h,colors = ivory,r = 0) {
   return at(x,y,z, (h ? walls : "") + top(0,0,h, rect(0,0,w,d,r,lid,ink,.72)));
 }
 
-export function cylinder(x,y,z,r,h,colors = ivory) {
-  const [lid, near, far] = faces(colors);
-  const rx = n(r*Math.SQRT2), ry = n(rx*k), height = n(h*2*k);
-  const wall = `M-${rx} -${height}V0A${rx} ${ry} 0 0 0 ${rx} 0V-${height}`;
-  return at(x,y,z, (h ? path(wall,near) +
-    path(`M${n(rx*.5)} ${n(ry*Math.sqrt(.75))}A${rx} ${ry} 0 0 0 ${rx} 0V-${height}H${n(rx*.5)}Z`,far,"none") +
-    line(wall) : "") + `<ellipse cy="-${height}" rx="${rx}" ry="${ry}" fill="${lid}" stroke-width=".72"/>`);
+// The planner and school app enter from opposite edges. The taller viewBox
+// gives their falling pieces headroom without changing the page layout.
+export const slideDuration = 740;
+export function slideScene({ id, title, base, drop, from, fall = 78, art }) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -58 342 308" fill="none" stroke="${ink}" stroke-width=".78" stroke-linejoin="round" stroke-linecap="round">
+<title>${title}</title>
+<view id="${id}" viewBox="0 -58 342 308"/>
+<view id="${id}-still" viewBox="0 -58 342 308"/>
+<style>
+@media (prefers-reduced-motion:no-preference) {
+  #${id}:target ~ .${base} { animation: slide ${slideDuration}ms cubic-bezier(.29,.46,.24,1) both }
+  #${id}:target ~ .${base} .${drop} { animation: land 480ms var(--delay) both }
+  @keyframes slide {
+    from { transform: translateX(${from}px) }
+    to { transform: translateX(0) }
+  }
+  @keyframes land {
+    0% { opacity: 0; transform: translateY(-${fall}px); animation-timing-function: ease-in }
+    25% { opacity: 1 }
+    60% { transform: translateY(0); animation-timing-function: ease-out }
+    76% { transform: translateY(-7px); animation-timing-function: ease-in }
+    91% { transform: translateY(0); animation-timing-function: ease-out }
+    96% { transform: translateY(-1px) }
+    100% { transform: translateY(0) }
+  }
 }
-
-export const wrap = (title,art) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 342 250" fill="none" stroke="#2c2f2f" stroke-width=".78" stroke-linejoin="round" stroke-linecap="round">\n<title>${title.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</title>\n${art}</svg>\n`;
+</style>
+<g class="${base}">
+${art}
+</g>
+</svg>
+`;
+}

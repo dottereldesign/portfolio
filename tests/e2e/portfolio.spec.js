@@ -431,6 +431,7 @@ test("About alternates the three illustrations and places them above the text on
     const frameRight = await page.locator(".page-frame").evaluate(frame =>
       frame.getBoundingClientRect().right - parseFloat(getComputedStyle(frame).borderRightWidth));
     expect(frameRight - (art.x + art.width), "Road inset at " + width + "px").toBeCloseTo(8, 1);
+    expect(frameRight - (capstone.x + capstone.width), "School app inset at " + width + "px").toBeCloseTo(8, 1);
     const innerLeft = width > 1024
       ? await page.locator(".hero__side-rail").evaluate(rail => rail.getBoundingClientRect().right)
       : await page.locator(".page-frame").evaluate(frame =>
@@ -452,36 +453,37 @@ test("About alternates the three illustrations and places them above the text on
   }
 });
 
-test("the timetable loads on scroll, respects reduced motion and replays on request", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const timetable = page.locator("#timetable-art");
-  const image = timetable.locator("img");
-  await expect(image).toHaveCount(0);
-  await expect(timetable.locator("select, .draft-picker")).toHaveCount(0);
-  await timetable.scrollIntoViewIfNeeded();
-  const replay = timetable.getByRole("button", { name: "Replay timetable animation" });
-  await expect(replay).toBeDisabled();
-  await expect(image).toHaveAttribute("src", /^assets\/story\/timetable\.svg(?:\?[^#]+)?#timetable-still$/);
-  await image.evaluate(el => el.decode());
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(replay).toBeEnabled();
-  await expect(image).toHaveAttribute("src", /^assets\/story\/timetable\.svg(?:\?[^#]+)?#timetable$/);
-  await image.evaluate(async img => {
-    await img.decode();
-    img.addEventListener("load", () => img.dataset.replays = String(Number(img.dataset.replays || 0) + 1));
+for (const [scene, name] of [["timetable", "timetable"], ["capstone", "school app"]]) {
+  test(`the ${name} loads on scroll, respects reduced motion and replays on request`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const figure = page.locator(`#${scene}-art`);
+    const image = figure.locator("img");
+    const source = pose => new RegExp(`^assets/story/${scene}\\.svg(?:\\?[^#]+)?#${pose}$`);
+    await expect(image).toHaveCount(0);
+    await figure.scrollIntoViewIfNeeded();
+    const replay = figure.getByRole("button", { name: `Replay ${name} animation` });
+    await expect(replay).toBeDisabled();
+    await expect(figure.locator("select, .draft-picker")).toHaveCount(0);
+    await expect(figure.getByRole("button")).toHaveCount(1);
+    await expect(image).toHaveAttribute("src", source(scene + "-still"));
+    await image.evaluate(el => el.decode());
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(replay).toBeEnabled();
+    await expect(image).toHaveAttribute("src", source(scene));
+    await image.evaluate(async img => {
+      await img.decode();
+      img.addEventListener("load", () => img.dataset.replays = String(Number(img.dataset.replays || 0) + 1));
+    });
+    await replay.click();
+    await expect(image).toHaveAttribute("data-replays", "1");
+    await replay.press("Enter");
+    await expect(image).toHaveAttribute("data-replays", "2");
   });
-  await replay.click();
-  await expect(image).toHaveAttribute("data-replays", "1");
-  await replay.press("Enter");
-  await expect(image).toHaveAttribute("data-replays", "2");
-});
+}
 
-test("the planner slides in from the left before the events drop into place", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/assets/story/timetable.svg#timetable");
-  const planner = page.locator(".planner");
-  const { slide, drops } = await planner.evaluate(group => {
+async function measureEntrance(illustration, dropSelector) {
+  const { slide, drops } = await illustration.evaluate((group, selector) => {
     // Seek the actual tracks so the measurements don't depend on the device frame rate.
     function travel(element) {
       const [animation] = element.getAnimations();
@@ -493,65 +495,51 @@ test("the planner slides in from the left before the events drop into place", as
       const end = element.getBoundingClientRect();
       return { start: delay, end: delay + duration, dx: end.x - start.x, dy: end.y - start.y };
     }
-    return { slide: travel(group), drops: [...group.querySelectorAll(".event")].map(travel) };
-  });
-  expect(slide.dx).toBeGreaterThan(0);
-  expect(drops).toHaveLength(12);
+    const slide = travel(group);
+    const drops = [...group.querySelectorAll(selector)].map(el => ({ ...travel(el), parts: [...el.classList] }));
+    return { slide, drops };
+  }, dropSelector);
   expect(new Set(drops.map(drop => drop.start)).size).toBeGreaterThan(1);
   for (const drop of drops) {
     expect(drop.start).toBeGreaterThanOrEqual(slide.end);
     expect(drop.dx).toBeCloseTo(0, 1);
     expect(drop.dy).toBeGreaterThan(0);
   }
+  return { slide, drops };
+}
+
+test("the planner slides in from the left before the events drop into place", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/assets/story/timetable.svg#timetable");
+  const planner = page.locator(".planner");
+  const { slide, drops } = await measureEntrance(planner, ".event");
+  expect(slide.dx).toBeGreaterThan(0);
+  expect(drops).toHaveLength(12);
   await page.goto("/assets/story/timetable.svg#timetable-still");
   expect(await planner.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 });
 
-test("the capstone picker cycles through ten stills and remembers the selection", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const requests = new Set();
-  page.on("request", request => {
-    const { pathname } = new URL(request.url());
-    if (pathname.startsWith("/assets/story/capstone/")) requests.add(pathname);
+test("the phone slides in from the right before Newsletters and then the schoolhouse drop", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/assets/story/capstone.svg#capstone");
+  const phone = page.locator(".phone");
+  const { slide, drops } = await measureEntrance(phone, ".newsletters, .school");
+  expect(slide.dx).toBeLessThan(0);
+  expect(drops).toHaveLength(2);
+  const newsletters = drops.find(drop => drop.parts.includes("newsletters"));
+  const school = drops.find(drop => drop.parts.includes("school"));
+  expect(school.start).toBeGreaterThan(newsletters.start);
+
+  await page.goto("/assets/story/capstone.svg#capstone-still");
+  expect(await phone.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+  // Only the far corner of the phone should extend past the right edge.
+  const crop = await page.locator("svg").evaluate(svg => {
+    const art = svg.getBBox();
+    const frame = svg.viewBox.baseVal;
+    return (art.x + art.width - frame.x - frame.width) / frame.width;
   });
-  await page.goto("/?art#capstone-art");
-  const figure = page.locator("#capstone-art");
-  const select = figure.locator("select");
-  await expect(select.locator("option")).toHaveCount(10);
-  await expect(select).toHaveValue("1");
-  const img = figure.locator("img");
-  const imagePath = () => img.evaluate(el => new URL(el.src).pathname);
-  await expect(img).toBeInViewport();
-  await img.evaluate(el => el.decode());
-  expect(requests.size).toBe(1);
-  const labels = new Set();
-  for (let i = 10; i >= 1; --i) {
-    await figure.getByRole("button", { name: /Previous/ }).click();
-    await expect(select).toHaveValue(String(i));
-    expect(await imagePath()).toBe("/assets/story/capstone/" + String(i).padStart(2, "0") + ".svg");
-    await img.evaluate(el => el.decode());
-    labels.add(await img.getAttribute("alt"));
-  }
-  expect(labels.size).toBe(10);
-  await figure.getByRole("button", { name: /Next/ }).click();
-  await expect(select).toHaveValue("2");
-  const compare = figure.getByRole("button", { name: "Flat school home screen" });
-  const active = await imagePath();
-  await compare.click();
-  await expect(compare).toHaveAttribute("aria-pressed", "true");
-  await img.evaluate(el => el.decode());
-  expect(await imagePath()).toBe("/assets/story/capstone/original.svg");
-  await expect(img).toHaveAttribute("alt", /Merrin School/);
-  await expect(select).toHaveValue("2");
-  await compare.click();
-  await expect(compare).toHaveAttribute("aria-pressed", "false");
-  expect(await imagePath()).toBe(active);
-  await compare.click();
-  await select.selectOption("7");
-  await expect(compare).toHaveAttribute("aria-pressed", "false");
-  expect(requests.size).toBe(11);
-  await page.reload();
-  await expect(select).toHaveValue("7");
+  expect(crop).toBeGreaterThan(0);
+  expect(crop).toBeLessThan(0.1);
 });
 
 test("the Lewis Pass animation carries the landscape in before the sign, cones and roller", async ({ page }) => {

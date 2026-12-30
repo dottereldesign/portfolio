@@ -97,11 +97,11 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=a0006a69" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=c17eede3" />
     <link rel="preload" as="fetch" href="assets/jw-desks/03-pc.svg?v=motion" crossorigin media="(scripting: enabled)" />
     <script type="module" src="src/js/frame-motion.js?v=trace-2"></script>
     <script type="module" src="src/js/jw-motion.js?v=chair-slide" onerror="document.documentElement.classList.add('static-desk')"></script>
-    <script type="module" src="src/js/main.js?v=school-app" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
+    <script type="module" src="src/js/main.js?v=schoolhouse" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
   </head>
   <body id="top">
     <div class="page-frame" aria-hidden="true"></div>
@@ -305,16 +305,9 @@
           <p>By the time I got my certificate, I knew I wanted to keep studying. I left civil construction and enrolled in the Diploma in Web Development and Design at Ara.</p>
           <p>I took on full-time support work and planned my shifts around classes. That year I won the Top Student Award and the Top Project Award.</p>
         </div>
-        <figure class="story__art" id="capstone-art">
-          <div class="story__still">
-            <noscript><img src="assets/story/capstone/original.svg?v=school-app" loading="lazy" alt="Merrin School’s HatchLink home screen with upcoming events, the latest newsletter and nine school shortcuts." /></noscript>
-          </div>
-          <figcaption class="draft-picker" hidden>
-            <button type="button" aria-label="Previous capstone illustration" data-step="-1">←</button>
-            <select aria-label="Capstone illustration"></select>
-            <button type="button" aria-label="Next capstone illustration" data-step="1">→</button>
-            <button type="button" class="story__original" aria-pressed="false" aria-label="Flat school home screen">Flat</button>
-          </figcaption>
+        <figure id="capstone-art" data-scene="capstone">
+          <button type="button" class="story__replay" aria-label="Replay school app animation" hidden></button>
+          <noscript><img src="assets/story/capstone.svg?v=schoolhouse#capstone-still" loading="lazy" alt="A miniature school above a phone showing Newsletters and School events" /></noscript>
         </figure>
         <div class="story__copy story__copy--degree" id="about-degree">
           <h3 id="degree-title">Class of 2025</h3>
