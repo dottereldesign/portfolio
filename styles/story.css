@@ -82,14 +82,15 @@
 }
 
 @media (min-width: 801px) {
+  .story__feature figure { grid-area: 1 / 2; }
   .story__copy--diploma { grid-column: 2; }
   .story__copy--degree { grid-column: 1; }
 }
 @media (max-width: 800px) {
   .story h2 { font-size: clamp(2.65rem, 11vw, 5.4rem); }
-  /* Keep the roller close to the first story when it stacks below the text. */
   .story__feature { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
   .story__feature .story__copy { margin-right: var(--road-offset); }
   .story__copy--diploma, .story__copy--degree { margin-top: var(--section-gap); }
-  .story__feature figure { margin-top: 1rem; width: min(100%, 32rem); aspect-ratio: 342 / 308; }
+  /* Leave clearance for the cab as it enters beside the centred heading. */
+  .story__feature figure { margin-bottom: 1rem; width: min(100%, 32rem); aspect-ratio: 342 / 266; }
 }

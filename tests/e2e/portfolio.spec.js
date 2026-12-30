@@ -409,7 +409,7 @@ test("the short About section alternates the certificate, diploma and degree aro
       expect(text.y).toBeLessThan(art.y + art.height);
     } else {
       expect(awards.x).toBeCloseTo(text.x, 1);
-      expect(art.y - (text.y + text.height), "Gap before roller at " + width + "px").toBeCloseTo(16, 1);
+      expect(text.y - (art.y + art.height), "Gap below roller at " + width + "px").toBeCloseTo(16, 1);
     }
   }
 });
