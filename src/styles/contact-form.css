@@ -58,6 +58,7 @@
   clip-path: inset(50%);
 }
 .contact-form__topics label {
+  --tint: #f7b526;
   display: flex;
   align-items: center;
   gap: .55rem;
@@ -69,8 +70,10 @@
   font-size: .9rem;
   font-weight: 550;
 }
+.contact-form__topics label:has([value="project"]) { --tint: #0fbceb; }
+.contact-form__topics label:has([value="other"]) { --tint: #d360c5; }
 .contact-form__topics label:has(:checked) {
-  background: #f7b526;
+  background: var(--tint);
   color: var(--charcoal);
   border-color: var(--charcoal);
 }

@@ -293,9 +293,15 @@ test("the contact brief allows topic selection but leaves sending disabled", asy
   await expect(contact.getByRole("heading")).toHaveText("What’s on your mind?");
   await expect(contact.locator("select, .draft-picker")).toHaveCount(0);
   await expect(contact.getByRole("radio", { name: "A role" })).toBeChecked();
-  await contact.getByRole("radio", { name: "A project" }).check();
-  await expect(contact.getByRole("radio", { name: "A role" })).not.toBeChecked();
-  await contact.getByRole("radio", { name: "Something else" }).check();
+  for (const [name, tint] of [
+    ["A role", "rgb(247, 181, 38)"],
+    ["A project", "rgb(15, 188, 235)"],
+    ["Something else", "rgb(211, 96, 197)"],
+  ]) {
+    await contact.getByRole("radio", { name }).check();
+    await expect(contact.locator("label:has(:checked)")).toHaveCSS("background-color", tint);
+    await expect(contact.getByRole("radio", { checked: true })).toHaveAccessibleName(name);
+  }
   await contact.getByLabel("Your name").fill("Sam Example");
   await contact.getByLabel("Your email").fill("sam@example.org");
   await contact.getByLabel("Message", { exact: true }).fill("Hello Jamie");
