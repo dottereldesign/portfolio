@@ -443,6 +443,7 @@ test("both About pickers cycle through ten stills and remember choices independe
     await expect(select.locator("option")).toHaveCount(10);
     await expect(select).toHaveValue("1");
     const img = figure.locator("img");
+    const imagePath = () => img.evaluate(el => new URL(el.src).pathname);
     await expect(img).toBeInViewport();
     await img.evaluate(el => el.decode());
     expect([...requests].filter(file => file.includes("/" + name + "/"))).toHaveLength(1);
@@ -450,16 +451,28 @@ test("both About pickers cycle through ten stills and remember choices independe
     for (let i = 10; i >= 1; --i) {
       await figure.getByRole("button", { name: /Previous/ }).click();
       await expect(select).toHaveValue(String(i));
-      await expect(img).toHaveAttribute("src", "assets/story/" + name + "/" + String(i).padStart(2, "0") + ".svg");
+      expect(await imagePath()).toBe("/assets/story/" + name + "/" + String(i).padStart(2, "0") + ".svg");
       await img.evaluate(el => el.decode());
       labels.add(await img.getAttribute("alt"));
     }
     expect(labels.size).toBe(10);
     await figure.getByRole("button", { name: /Next/ }).click();
     await expect(select).toHaveValue("2");
+    const compare = figure.getByRole("button", { name: /Original/ });
+    const active = await imagePath();
+    await compare.click();
+    await expect(compare).toHaveAttribute("aria-pressed", "true");
+    await img.evaluate(el => el.decode());
+    expect(await imagePath()).toBe("/assets/story/" + name + "/original.svg");
+    await expect(select).toHaveValue("2");
+    await compare.click();
+    await expect(compare).toHaveAttribute("aria-pressed", "false");
+    expect(await imagePath()).toBe(active);
+    await compare.click();
     await select.selectOption(name === "timetable" ? "8" : "7");
+    await expect(compare).toHaveAttribute("aria-pressed", "false");
   }
-  expect(requests.size).toBe(20);
+  expect(requests.size).toBe(22);
   await page.reload();
   await expect(page.locator("#capstone-art select")).toHaveValue("7");
   await page.locator("#timetable-art").scrollIntoViewIfNeeded();

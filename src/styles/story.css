@@ -46,8 +46,20 @@
 .story__still img { display: block; width: 100%; height: auto; }
 .story__art .draft-picker { justify-content: center; margin-top: 0.75rem; }
 .story__art.is-preview .draft-picker[hidden] { display: block; visibility: hidden; height: 2.75rem; }
-.story__art .draft-picker button { height: 2.75rem; width: 2.75rem; }
-.story__art .draft-picker select { height: 2.75rem; max-width: calc(100% - 6rem); }
+.story__art .draft-picker button { flex-shrink: 0; height: 2.75rem; width: 2.75rem; }
+.story__art .draft-picker select { height: 2.75rem; min-width: 0; }
+.story__art .draft-picker .story__original {
+  width: auto;
+  padding-inline: 0.65rem;
+  margin-left: 0.25rem;
+  border-radius: 2rem;
+  font-size: 0.75rem;
+}
+.story__original[aria-pressed="true"] { background: var(--ink); color: var(--background); }
+@media (max-width: 360px) {
+  .story__art .draft-picker { gap: 0.125rem; }
+  .story__art .draft-picker .story__original { padding-inline: 0.4rem; margin-left: 0; }
+}
 /* Reserve the resting scene's height. The extra sky lets the cab enter intact. */
 .story__road img {
   position: absolute;

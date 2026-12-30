@@ -37,19 +37,32 @@ const preview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
 
 async function mountStudy(study) {
   const param = study.dataset.art;
-  const versions = (await import("./story-options.js"))[param];
+  const options = await import("./story-options.js?v=planner-layers");
+  const original = options[param + "Original"];
   const image = new Image(342, 250);
   image.decoding = "async";
   study.querySelector(".story__still").append(image);
-  function render([, alt, file]) {
+  function display([, alt, file]) {
     image.alt = alt;
-    image.src = file;
+    image.src = file + "?v=planner-layers";
   }
-  if (!preview) return render(versions[0]);
+  if (!preview) return display(original);
+  const compare = study.querySelector(".story__original");
+  let selected;
+  function render(version) {
+    selected = version;
+    compare.setAttribute("aria-pressed", "false");
+    display(selected);
+  }
   const { setupCopyPicker } = await import("./copy-picker.js");
   setupCopyPicker({
     picker: study.querySelector("figcaption"),
-    hash: study.id, param, versions, render,
+    hash: study.id, param, versions: options[param], render,
+  });
+  compare.addEventListener("click", () => {
+    const showOriginal = compare.getAttribute("aria-pressed") !== "true";
+    compare.setAttribute("aria-pressed", String(showOriginal));
+    display(showOriginal ? original : selected);
   });
 }
 

@@ -1,11 +1,10 @@
-// Static illustration studies for the mobile capstone at Hail.
+// App layer sketches for the Hail capstone.
 // Regenerate through the story builder. Each moving piece has its own local plane.
 import {
-  g, part, at, side, front, top, box, cylinder, path, line, rect, disc, repeat,
-  n, paper, shell, silver, trim, alloy, steel, slate, graphite, ink, black, yellow,
-  blue, cyan, ivory, dark
+  g, part, at, side, front, top, box, path, line, rect, disc, repeat,
+  paper, shell, silver, trim, alloy, steel, slate, graphite, ink, black, yellow,
+  blue, cyan, ivory
 } from "./story-iso.mjs";
-
 
 // On-screen coordinates are measured down from the upper left of the glass.
 const flat = (x,y,z,art) => top(x,y,z,g("scale(1 -1)",art));
@@ -15,9 +14,8 @@ const dotted = d => `<path d="${d}" stroke="${steel}" stroke-dasharray="2 3"/>`;
 const check = (colour=paper,w=2.4) => line("M-4 0l3 3 6-6",colour,w);
 const lines = (lengths,spacing=4,c=alloy,w=1.7) =>
   lengths.map((length,i)=>line(`M0 ${i*spacing}h${length}`,c,w)).join("");
-const blueEdge = [blue,blue,graphite];
 
-function mountains() {
+export function mountains() {
   // A small view back to Lewis Pass.
   return rect(0,0,94,50,4,shell)
     + disc(70,13,6,yellow)
@@ -29,7 +27,7 @@ function mountains() {
 }
 
 // A machined chassis with a separate bezel, cut-outs and buttons.
-function handset() {
+export function handset() {
   return part("handset",
     box(0,0,0,110,206,6,[silver,silver,alloy],17)
     + box(0,0,6,110,206,2,[ink,shell,trim],17)
@@ -41,7 +39,7 @@ function handset() {
       + line("M39 7H71",ink,1.8)));
 }
 
-function toolbar() {
+export function toolbar() {
   return disc(0,0,8,blue)+line("M-4 0L0 -4L4 0M-3 -1V3H3V-1",paper,1.3)
     + move(22,0,rect(-4,-4,8,8,1,shell)+line("M-4 -1H4M-2 -5V-3M2 -5V-3"))
     + move(44,0,rect(-4,-4,9,7,1,shell)+line("M-4 -3L.5 0L5 -3"))
@@ -70,229 +68,165 @@ function layers() {
       + repeat(3,i=>disc(14+i*10,15,2.25,paper,"none")))));
 }
 
-function plant(x,y,z) {
-  return part("plant",at(x,y,z,
-    path("M-8 -13L-6 -1Q0 4 6 -1L8 -13Z",paper)
-    + path("M3 -10L2 0L6 -1L8 -13Z",silver,"none")
-    + `<ellipse cy="-13" rx="8" ry="4.6" fill="${silver}"/>`
-    + `<ellipse cy="-13" rx="6.8" ry="3.5" fill="${slate}"/>`
-    + path("M0 -12Q-9 -29 -4 -38Q3 -33 0 -12Z",shell)
-    + path("M0 -12Q2 -32 13 -30Q11 -22 0 -12Z",silver)
-    + path("M0 -12Q-4 -26 -15 -24Q-14 -16 0 -12Z",trim)
-    + path("M0 -12Q-3 -32 5 -35Q10 -27 0 -12Z",paper)
-    + line("M0 -12L4 -28M0 -12L-10 -21M0 -12L9 -26",slate,.5)
-    + path("M-8 -13L-8 -10Q0 -2 8 -10V-13Q0 -5 -8 -13Z",shell)));
+
+export const originalApp = ["App layers", "A phone with an alpine news feed and message bubble lifted above its screen.", layers()];
+
+// Coordinates start at the handset's USB port end. Leave the guides on the
+// screen, so each raised panel can close back down to its matching recess.
+function panel(name,x,y,w,d,z,art,colour=paper) {
+  const anchors=[[x+4,y+4],[x+w-4,y+4],[x+w-4,y+d-4],[x+4,y+d-4]];
+  return part(`${name}-guides`,anchors
+    .map(([i,j])=>at(i,j,8,dotted(`M0 0V-${((z-8)*1.155).toFixed(1)}`))).join(""))
+    + part(name,box(x,y,z-3,w,d,3,[colour,shell,trim],5)+flat(x,y+d,z,art));
+}
+const recess = (y,h) => top(8,y,8,rect(0,0,94,h,5,shell,trim));
+const nav = () => flat(22,21,8,toolbar())+top(10,33,8,line("M0 0h90",silver));
+const badge = () => rect(0,0,24,24,4,blue)
+  + line("M7 5V19M17 5V19M7 12H17",paper,2.8);
+const cloud = () => path("M-12 0A6 6 0 1 1 -10 -12A9 9 0 0 1 7 -14A7 7 0 1 1 11 0Z",paper);
+const sun = () => disc(0,0,12,yellow)
+  + repeat(12,i=>g(`rotate(${i*30})`,line("M0 -16V-20",ink,1.4)));
+const pine = (x,y) => upright(x,y,49,
+  path("M0 0L-7 13H-4L-10 23H10L4 13H7Z",paper)
+  + path("M0 0L0 23H10L4 13H7Z",silver)
+  + line("M0 23v4",graphite,2));
+
+function panorama() {
+  const back = part("sun",upright(72,183,64,sun()))
+    + part("clouds",upright(-8,164,44,g("scale(.75)",cloud()))
+      + upright(86,182,54,g("scale(.6)",cloud())));
+  const peaks = part("peaks",upright(8,155,68,
+    path("M0 46L17 12L27 22L44 -9L67 26L78 13L94 46Z",silver)
+    + path("M28 20L44 -9L60 15L50 12L43 16L38 12Z",paper)
+    + path("M8 30L17 12L27 22L20 21L16 25L13 23Z",paper)
+    + path("M68 25L78 13L87 31L77 25L74 30Z",paper)
+    + line("M17 26L14 46M44 18L49 46M78 26L83 46",alloy)));
+  const lake = part("lake",box(8,94,20,94,62,2,ivory,4)
+    + top(8,94,22,rect(0,0,94,62,4,cyan)
+      + path("M0 45L18 43L41 32L66 30L94 19V4Q94 0 90 0H4Q0 0 0 4Z",blue,"none")
+      + line("M30 28h12M34 44h17M44 39h12M47 13h11M54 17h10",paper,1.5)
+      + path("M0 4Q0 0 4 0H31L24 8L16 11L18 16L11 28L0 37Z",silver)
+      + path("M94 40V4Q94 0 90 0H61L70 10L64 12L78 27L75 31Z",shell)));
+  const edges = part("shore",upright(8,135,49,
+    path("M0 27V4L14 15L30 19L46 27Z",trim)+path("M51 27L80 18L94 6V27Z",shell))
+    + pine(14,107)+pine(91,121)+pine(84,101));
+  const headline = panel("headline",8,44,94,35,17,
+    move(6,5,badge())+line("M37 9H81",ink,3)+move(37,17,lines([49,39,24],4)));
+  return move(12,180,handset()+nav()+recess(44,35)+recess(94,62)
+    + back+peaks+lake+edges+headline);
 }
 
-function keyboard(x,y,z,w=44,d=16) {
-  const key=(a,b,c)=>rect(a,b,c,2.2,.55,graphite,"none");
-  return box(x,y,z,w,d,1.4,ivory,2)
-    + top(x,y,z+1.4,g(`scale(${n(w/44)} ${n(d/16)})`,
-      repeat(4,j=>repeat(13,i=>j===0&&i>2&&i<10?"":key(1.4+i*3.2,1.8+j*3.2,2.75)))+key(11,1.8,21.9)));
+function stages() {
+  const skeleton = panel("layout",8,40,94,38,20,
+    rect(6,6,30,26,2,shell,alloy)+line("M6 6l30 26M6 32L36 6",alloy)
+    + move(43,9,lines([33,41,35],6,trim,2))
+    + rect(43,26,20,5,2,silver,"none"));
+  const code = panel("source",8,86,94,44,37,
+    repeat(3,i=>disc(8+i*5,6,1.2,i===0?cyan:trim,"none"))
+    + line("M5 10H89",slate)
+    + move(8,15,lines([19,29,22,12],6,cyan,2))
+    + move(33,15,lines([16],6,silver))+move(42,21,lines([13],6,paper))
+    + move(36,27,lines([18],6,blue,2))
+    + line("M68 19L63 24L68 29M80 19L85 24L80 29M77 15L71 33",paper,2.3),ink);
+  const photo = panel("result",8,140,94,50,52,mountains());
+  return move(12,177,handset()+nav()+recess(40,38)+recess(86,44)+recess(140,50)
+    + photo+code+skeleton);
 }
 
-function code() {
-  return [[24,blue],[17,cyan],[37,shell],[28,trim],[18,cyan],[30,paper],[12,blue]]
-    .map(([len,c],i)=>line(`M${[0,3,7,10,7,3,0][i]} ${i*4.6}h${len}`,c,1.65)).join("");
+function forecast() {
+  const evening = panel("forecast",8,130,94,52,25,
+    repeat(6,i=>disc([9,26,39,59,76,83][i],[6,11,4,7,5,23][i],1,paper,"none"))
+    + path("M0 32L14 19L22 27L29 21L53 37L72 19L94 29V47Q94 52 89 52H5Q0 52 0 47Z",slate)
+    + path("M0 40L19 31L47 41L77 30L94 35V47Q94 52 89 52H5Q0 52 0 47Z",blue)
+    + line("M40 46H51M20 40H33M66 39H74",cyan,1.6),ink);
+  const night = part("moon",upright(69,172,65,
+    path("M2 -18A18 18 0 1 0 18 9Q-8 14 2 -18Z",paper)
+    + path("M19 -14l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z",cyan)
+    + line("M-28 0h9M-23 -4v8",steel,1.2)));
+  const day = panel("today",8,72,94,44,17,
+    line("M9 13H44",ink,3.3)+move(9,22,lines([43,30],6,alloy,2.2))
+    + move(68,22,disc(0,0,12,cyan)+line("M0 7V-7M-6 0L0 -7L6 0",paper,2)));
+  const sunburst = part("sun",upright(23,97,63,sun()))
+    + part("cloud",upright(30,85,50,g("scale(1.25)",cloud())))
+    + part("rain",upright(30,85,46,line("M-10 0l-2 6M0 0l-2 6M10 0l-2 6",blue,2.5)));
+  return move(12,181,handset()+nav()+recess(130,52)+recess(72,44)
+    + flat(14,55,8,repeat(5,i=>move(i*17,0,disc(5,0,5,i===0?yellow:shell)
+      + line("M1 9h8",alloy,1.6))))
+    + evening+night+day+sunburst);
+}
+function events() {
+  const page = panel("event",8,47,94,36,20,move(6,6,badge())
+    + line("M37 9H71",ink,3.4)+move(37,16,lines([49,39,32],5)));
+  const calendar = part("calendar",box(8,119,22,94,5,63,[paper,paper,trim],1.5)
+    + upright(8,119,85,rect(0,0,94,63,3,paper)
+      + path("M0 3Q0 0 3 0H91Q94 0 94 3V17H0Z",blue)
+      + repeat(3,i=>move(14+33*i,6,disc(0,0,2.5,ink)
+        + path("M-1.6 0V-8C-1.6-15 7-15 7-9V-7L4-5V-9C4-11 1.6-11 1.6-8V0Q0 2-1.6 0Z",silver)))
+      + path("M11 34Q11 26 20 26Q29 26 29 34C29 42 11 46 11 55H30M55 26H39L37 40C54 33 63 54 47 55Q41 56 37 50","none",ink,4.8)
+      + repeat(4,j=>repeat(3,i=>rect(65+i*8,25+j*8,5,5,1,(i===1&&j===2)?blue:silver,"none")))));
+  const platform = panel("reminder",8,104,94,53,22,rect(7,40,80,5,2.5,silver,trim));
+  const bell = part("bell",at(98,165,73,
+    disc(0,-15,3.1,silver)+disc(0,12,5,graphite)
+    + path("M-18 10Q-12 7-12-2A12 12 0 0 1 12-2Q12 7 18 10Q18 13 0 13Q-18 13-18 10Z",yellow)
+    + line("M-7 -3Q-7 -7 -3 -9",paper,2.4)
+    + path("M-17 11Q-3 8 17 11Q19 13 0 13Q-19 13-17 11Z",silver)
+    + line("M-18 -9l-6 -4M-20 -1h-6M18 -9l6 -4M20 -1h6",ink,1.5)));
+  return move(12,182,handset()+nav()+recess(47,36)+recess(104,53)
+    + flat(10,184,8,lines([63,86],6,alloy,2.1))
+    + platform+calendar+bell+page);
 }
 
-function office() {
-  const windowView=part("window",box(7,178,8,96,2,67,ivory,2)
-    + upright(7,178,75,rect(1,1,94,65,2,shell)
-      + g("translate(3 4) scale(.96 1.15)",mountains())
-      + rect(45,3,3,59,0,paper)+rect(2,30,92,2.8,0,paper))
-    + box(6,172,8,98,9,3,ivory,1));
-  const desk = part("worktop",box(74,92,8,21,36,30,ivory,1.5)
-    + side(74,92,8,repeat(3,i=>rect(1.6,1.2+i*9.5,17.8,8,1,paper)+line(`M7 ${6.5+i*9.5}h7`,alloy,1.25)))
-    + box(14,93,8,3,34,30,dark,1)+box(10,89,38,89,45,3,ivory,3));
-  const computer = part("workstation",cylinder(52,124,41,9,1.4)
-    + box(49,122,42,6,3,15,ivory,1)
-    + box(22,117,52,60,2,33,dark,1)
-    + upright(22,117,85,rect(0,0,60,33,2,ink)+rect(2,2,56,28,1,black)
-      + g("translate(6 5) scale(.81 .72)",code())+disc(30,31.5,.4,trim,"none"))
-    + keyboard(28,94,41,37,13)
-    + top(68,95,41,rect(0,0,13,12,2,trim)+rect(4,2,5,8,2.4,paper)+line("M6.5 7v2"))
-    + cylinder(88,119,41,4.7,9,blueEdge)+top(88,119,50,disc(0,0,3.7,ink)));
-  const chair = part("swivel",at(49,65,11,
-    repeat(5,i=>{
-      const a=i*Math.PI*.4;
-      const x=n(17*Math.cos(a)),y=n(10*Math.sin(a));
-      return line(`M0 -2L${x} ${y}`,graphite,2.4)+disc(x,y+1,2.3,graphite);
-    })) + cylinder(49,65,12,2.5,16,dark)+box(35,50,28,28,26,4,[slate,silver,trim],7)
-    + upright(34,50,52,path("M2 0C-4 -1 3 11 2 19Q11 26 26 22L29 20Q28 10 31 3Q27 -4 2 0Z",trim)
-      + path("M2 0C-4 -1 3 11 2 19Q11 23 26 22Q24 12 29 3Q22 -2 2 0Z",paper)));
-  return move(25,183,g("scale(.925)",handset()+windowView+desk+computer+at(0,7,0,chair)+plant(88,31,8)));
+function news() {
+  const icons=[
+    path("M0 0H74V42H0Z",cyan)+path("M9 28L36 7L64 28Z",paper)
+      + rect(15,28,43,14,0,silver)+repeat(4,i=>rect(17+i*12,28,3,14,0,paper))
+      + disc(36,20,4,paper)+line("M36 20v-3M36 20l2 2"),
+    rect(0,0,74,42,0,blue)+path("M28 20Q10 8 29 8M46 20Q64 8 45 8","none",paper,1.7)
+      + path("M25 5H49Q50 19 39 23V31H45V35H29V31H35V23Q24 19 25 5Z",yellow)
+      + line("M28 9l1 5",paper,1.7),
+    g("scale(.787 .84)",mountains())
+  ];
+  const card = (x,y,angle,i) => part("post-"+i,move(x,y,
+    g("matrix(1 .57735 -1 .57735 0 0) rotate("+angle+") translate(-43 -60)",
+      rect(1,2,86,112,6,silver)
+      + rect(0,0,86,112,6,paper)
+      + move(6,7,icons[i])+line("M9 58H63",ink,3.5)
+      + move(9,67,lines([68,62,40],5.1,alloy,2))
+      + line("M7 88H79",silver)
+      + path("M65 94H75V105L70 102L65 105Z",i===2?blue:shell)
+      + g("translate(7 93) scale(.5)",badge())
+      + line("M25 99H40",graphite,2))));
+  return move(12,177,handset()+nav()+recess(57,118)
+    + flat(10,48,8,line("M0 0H63M0 6H83",alloy,1.9)))
+    + part("post-guides",dotted("M113 159V126M184 185V145M271 136V88"))
+    + card(224,66,17,1)+card(90,82,-38,0)+card(168,110,-10,2);
 }
 
-function laptop() {
-  const editor = upright(0,80,80,
-    rect(0,0,130,76,3,graphite)
-    + rect(3,3,124,69,1,black,ink)
-    + rect(3,3,124,7,1,slate)
-    + repeat(3,i=>disc(7+5*i,6.5,1.2,i===0?cyan:paper,"none"))
-    + line("M54 6.5H76",trim,1.1)
-    + rect(3,10,27,62,0,graphite)
-    + rect(6,23,21,5,1,slate,"none")
-    + repeat(10,i=>move(7+i%4*1.5,15+i*5.3,
-      disc(0,0,.9,i===2?cyan:trim,"none")+line(`M3 0h${[10,7,13,8][i%4]}`,i===2?paper:trim,1.3)))
-    + repeat(13,i=>line(`M34 ${16+i*4}h2`,steel,1))
-    + move(41,16,code())
-    + move(45,48,lines([21,13],4,blue,1.8))
-    + move(49,56,lines([32,27,15],4,shell,1.8))
-    + line("M67 62V66",cyan,1.5)
-    + part("run",rect(94,16,27,27,5,blue)
-      + line("M102 25l-4 4 4 4M113 25l4 4-4 4M110 23l-5 13",paper,1.9)));
-  const deck = box(0,0,0,130,83,4,[shell,silver,alloy],4)
-    + top(0,0,4,rect(42,4,46,24,1.5,silver,alloy)
-      + repeat(3,i=>line(`M${5+i*2} 35v33M${121+i*2} 35v33`,alloy,.72)))
-    + keyboard(14,33,4,102,37)+side(0,0,0,line("M53 3H77",alloy,1.8))
-    + front(130,0,0,rect(51,1.3,6,1.7,.85,graphite)+rect(62,1.3,12,1.7,.5,graphite));
-  const tether = at(130,53,2,tube("M0 0C38 19 3 33 26 47C49 61 53 43 70 34",paper,2.8)
-    + path("M-2 1L2 -1L11 4V7L7 9L-2 4Z",silver)+path("M-2 1L2 -1L11 4L7 6Z",paper)+path("M68 32L78 26L82 28V31L72 37L68 35Z",silver)+path("M68 32L78 26L82 28L72 34Z",paper));
-  const dock = box(161,64,0,63,31,7,ivory,5)
-    + box(169,76,7,47,4,90,dark,1)
-    + upright(169,76,97,rect(0,0,47,90,5,ink)
-      + rect(2,2,43,86,4,paper)
-      + rect(17,4,13,2.7,1.3,ink)
-      + line("M6 11H18",ink,2.5)
-      + g("translate(5 16) scale(.394 .43)",mountains())
-      + line("M6 42H29",ink,2.4)
-      + move(6,47,lines([31,34,26],3.4,trim,1.1))
-      + disc(23,69,9,blue)
-      + move(23,69,check())
-      + line("M18 85H29",ink,1.4))
-    + box(167,72,7,51,4,6,ivory,1.4);
-  return g("translate(17 147) scale(.95)",
-    part("laptop",deck+box(0,80,4,130,3,76,ivory,1)+editor)
-    + part("dock",dock)+part("cable",tether));
+function cinema() {
+  const frame=part("handset",box(0,0,0,206,110,6,[silver,silver,alloy],17)
+    + box(0,0,6,206,110,2,[ink,shell,trim],17)
+    + side(0,0,0,rect(55,2,28,2.5,1.1,shell)+line("M35 0V6M176 0V6",silver,1.1))
+    + front(206,0,0,rect(48,1.8,14,3,1.5,ink)+line("M51 3H59",steel,.7)
+      + repeat(6,i=>disc(25+i*3,3,.72,graphite)+disc(70+i*3,3,.72,graphite)))
+    + top(0,0,8,rect(3,3,200,104,14,paper)
+      + rect(6,42,6,26,3,black)+disc(9,63,1.4,graphite,slate)
+      + line("M87 7H119",ink,1.8)
+      + rect(18,34,170,64,4,shell,trim)+rect(18,13,170,14,3,shell,trim)));
+  const video=panel("movie",18,34,170,64,46,
+    g("scale(1.807 1.28)",mountains()));
+  const play=part("play",flat(102,66,89,
+    disc(2,2,23,graphite)+disc(0,0,23,blue)+path("M-6 -11L13 0L-6 11Z",paper)));
+  const strip=panel("controls",18,13,170,14,26,
+    path("M6 3L13 7L6 11Z",paper,"none")+line("M19 7H142",steel,2.2)+line("M19 7H74",cyan,2.2)
+    + disc(74,7,3,paper,"none")+line("M150 5v4M154 3v8M158 4v6M162 6v2",paper,1.8),ink);
+  return move(13,120,frame+video+play+strip);
 }
-
-function tube(d,c,w) {
-  return line(d,ink,w+1.4)+line(d,c,w);
-}
-
-function offer() {
-  const back = upright(0,3,81,
-    path("M0 0L54 -41Q66 -53 78 -41L132 0V81H0Z",silver)
-    + rect(0,0,132,81,2,shell));
-  const letter = upright(7,1,120,
-    path("M0 0H103L118 15V111H0Z",paper)
-    + path("M103 0L118 15H103Z",silver)
-    + disc(19,19,10,blue)+move(19,19,line('M-4 -2L-6 0L-4 2M4 -2L6 0L4 2M2 -5L-2 5',paper,1.65))
-    + line("M37 15H75",ink,3.6)+line("M37 22H65",alloy,2.2)
-    + move(10,37,lines([89,96,88,74],5.7,alloy,1.9))
-    + line("M52 66Q66 48 60 60T55 64T69 62Q65 66 78 62",blue,1.4));
-  const sleeve = upright(0,0,81,
-    path("M0 0L64 40L132 0V81H0Z",shell)
-    + path("M0 81L57 36Q66 26 75 36L132 81Z",paper)
-    + repeat(5,i=>path(`M${15+i*8} 75l2 -4h3l-2 4Z`,i%2?cyan:blue,"none")));
-  const seal = upright(66,0,39,part("seal",
-    path("M-12 4L-18 28L-10 24L-5 30L0 8L5 30L11 24L18 28L12 4Z",blue)
-    + disc(1,-1,15,graphite)+disc(0,0,15,blue)+disc(0,0,12,blue,paper)
-    + g("scale(1.6)",check())));
-  const strap = "M295 163C270 152 187 104 218 61C249 16 362 74 303 126Q286 141 295 163";
-  const lanyard = tube(strap,blue,8)+line(strap,cyan,1.1);
-  const badge = at(-27,10,0,box(146,16,0,62,94,1.8,ivory,6)
-    + flat(146,110,1.8,rect(0,0,62,94,6,paper)
-      + rect(5,5,52,14,3,blue)+rect(23,8,16,4,2,shell)
-      + disc(31,39,14,shell,alloy)
-      + disc(31,35,5.6,slate)+path("M21 47Q31 35 41 47Q31 57 21 47Z",slate)
-      + line("M12 62H50",ink,3.2)+line("M17 68H45",alloy,1.7)
-      + repeat(19,i=>line(`M${11+i*2.2} 77v8`,graphite,[1.8,1,1.4][i%3])))
-    + flat(169,121,2,rect(1,0,14,14,2,trim)
-      + rect(3,3,10,8,1,paper)+rect(4,8,8,14,2,slate)+line("M8 18V12",silver,1.2)));
-  return part("lanyard",lanyard)
-    + move(16,154,part("flap",back)+part("letter",letter)+part("envelope",sleeve)+seal+part("badge",badge));
-}
-
-function book(x,y,z,j) {
-  const w=112,d=96,h=13;
-  const bindings = [graphite,paper,blue,shell,paper];
-  const cover = bindings[j], detail = cover===graphite||cover===blue?paper:slate;
-  const ribbon = j===1||j===4?part("bookmark-"+j,
-    front(w,52,0,path("M-7 6H7V-13L0 -7L-7 -13Z",j===1?yellow:cyan))
-    + top(w,52,6,path("M0 -7h-2v14h2Z",j===1?yellow:cyan))):"";
-  return part("volume-"+j,at(x,y,z,
-    box(0,0,0,w,d,1.5,[cover,cover,cover],2)
-    + box(2,2,1.5,w-4,d-4,h-3,[paper,paper,shell],.9)
-    + front(w-2,3,0,line("M4 4H76M19 6H88M11 9H55",trim,.5))
-    + box(0,0,h-1.5,w,d,1.5,[cover,cover,cover],2)
-    + side(0,0,0,rect(1,0,w-2,h,1.25,cover)
-      + line("M9 0V13M12 0V13M100 0V13M103 0V13",detail,.75)
-      + line(`M20 6.5h${[25,45,35,19,40][j]}`,detail,2.5)
-      + repeat(j+1,i=>line(`M${94-i*4} 5v3`,detail,1.65)))
-    + top(0,0,h,rect(4,4,w-8,d-8,1,"none",detail,.5)
-      + line("M48 9L56 15L64 9",detail,1.55))
-    + ribbon));
-}
-
-function steps() {
-  const books = repeat(5,i=>book(i%2===0?0:3,i*23,i*13,i));
-  const mast = part("mast",cylinder(51,138,65,11,2,dark)+cylinder(51,138,67,8,2,ivory)
-    + cylinder(51,138,69,1.7,53,ivory)+at(51,138,122,disc(0,0,2.7,yellow)));
-  const cloth = upright(53,138,119,
-    path("M0 0Q12 -6 25 -1T53 -1L45 12L53 25Q38 32 25 25T0 26Z",blue)
-    + path("M25 -1Q38 4 53 -1L45 12L53 25Q38 32 25 25Z",cyan,"none")
-    + line("M25 -1Q38 4 53 -1L45 12L53 25Q38 32 25 25",ink)
-    + line("M16 6L10 11L16 17M32 8L38 15L32 19M27 5L21 20",paper,2.7));
-  return g("translate(35 183) scale(.905)",books+mast+part("flag",cloth));
-}
-
-function pen() {
-  const barrel = flat(134,131,8,
-    path("M6 0L10 6V101L3 117L0 120L6 98Z",slate)
-    +
-    path("M-6 0H6V98L0 120L-6 98Z",blue)
-    + path("M-6 98L0 120L6 98L3 95L0 98L-3 95Z",paper)
-    + path("M-2 113L0 120L2 113Z",ink)
-    + path("M-6 0L-3 -3H3L6 0L3 3H-3Z",silver)
-    + path("M3 3L6 0V98L3 95Z",graphite)
-    + path("M-6 0L-3 3V95L-6 98Z",cyan)
-    + rect(-6,10,12,6,0,shell)
-    + line("M-3 10V16M3 10V16",slate,.6));
-  return part("pencil",barrel);
-}
-
-function wireframe() {
-  const pad = box(0,0,0,113,170,2,dark,4)
-    + box(1,1,2,111,168,6,ivory,3)
-    + box(0,0,8,113,170,1,ivory,4)
-    + front(112,5,0,line("M0 4H125M80 6H158",trim,.5))
-    + repeat(10,i=>at(11+i*10.2,164,9,
-      disc(0,0,1.4,ink)+tube("M0 0C-3 -11 14 -13 10 0",silver,1.7)));
-  const layout=flat(17,147,9,
-    rect(0,0,68,114,8,paper)+rect(3,3,62,108,6,shell)
-    + line("M26 7H42",ink,2)+line("M8 16H32",graphite,3.6)
-    + line("M53 14H60M53 17H60M53 20H60",graphite,1.1)
-    + rect(8,25,52,30,0,paper,blue,1.2)
-    + line("M8 25L60 55M8 55L60 25",blue)
-    + [8,60].map(x=>rect(x-2,23,4,4,0,paper,blue)+rect(x-2,53,4,4,0,paper,blue)).join("")
-    + line("M9 65H47",ink,3.4)+move(9,71,lines([43,49,26],4))
-    + rect(8,87,20,11,3,cyan)+line("M14 92H22",paper,2.2)
-    + line("M25 106H43",ink,1.75));
-  const marks=flat(0,170,9,
-    line("M8 45H12V120H8M10 48V116M21 149V153H81V149",steel)
-    + line("M80 62H94M90 58L94 62L90 66",blue,1.2)
-    + line("M93 104l3 3 7 -8",blue,1.8)
-    + line("M92 114H104M92 119H102M92 124H97",slate,1.1));
-  const flight = dotted("M103 135C62 163 19 126 30 91C39 57 86 18 128 23C164 27 162 48 148 48C124 48 139 6 205 34L260 62");
-  const plane=g("translate(231 8) scale(.82)",
-    path("M0 30L119 0L56 69L42 47L31 71L27 39Z",paper)
-    + path("M27 39L119 0L42 47L31 71Z",silver)
-    + path("M31 71L42 47L51 61Z",graphite)
-    + line("M42 47L119 0",ink,1.1)
-    + path("M6 28.5L0 30L27 39L35 36Z",blue)
-    + path("M45 45L42 47L56 69L62 62Z",blue));
-  return move(0,8,move(13,157,part("notebook",pad)+part("wireframe",layout+marks)+pen())
-    + part("trajectory",flight)+part("plane",plane));
-}
-
 
 export const capstone = [
-  ["App layers", "A phone with an alpine news feed and message bubble lifted above its screen.", layers()],
-  ["Pocket office", "A tiny workstation and mountain window stand on a phone screen.", office()],
-  ["Live preview", "A laptop showing code connects by cable to a working app prototype.", laptop()],
-  ["The offer", "A signed job offer in an open envelope beside a work pass and blue lanyard.", offer()],
-  ["Step by step", "Five books form a staircase up to a blue flag bearing a code symbol.", steps()],
-  ["First flight", "A paper plane takes off from a hand-drawn mobile app design.", wireframe()],
+  ["Alpine pop-up", "A miniature alpine lake, peaks and pines rise out of a phone’s news feed.", panorama()],
+  ["From code", "A wireframe, source code and finished alpine photograph float over a phone.", stages()],
+  ["Day and night", "The app’s forecast lifts into a daytime shower and moonlit mountains.", forecast()],
+  ["On the 25th", "A calendar opens above a phone with a gold alert bell and an event notice.", events()],
+  ["News feed", "Three illustrated news stories fan out above a phone screen.", news()],
+  ["Press play", "A video, play button and playback controls separate above a phone in landscape mode.", cinema()],
 ];
