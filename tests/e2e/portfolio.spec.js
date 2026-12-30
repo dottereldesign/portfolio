@@ -266,7 +266,7 @@ test("section dividers match the social card spacing and the footer aligns with 
   await expect(footer.locator(".site-footer__copyright")).toHaveText(`© ${date.getFullYear()} Jamie Wilson`);
   await expect(footer.getByRole("link", { name: "Command Centre" })).toBeVisible();
 
-  for (const width of [1920, 1025, 1024, 390, 320]) {
+  for (const width of [1920, 1440, 1025, 1024, 768, 390, 320]) {
     await resizeHero(page, width, 844);
     const layout = await footer.evaluate(element => {
       const bounds = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
@@ -292,6 +292,9 @@ test("section dividers match the social card spacing and the footer aligns with 
         ],
         header: bounds(".site-header"), rail: bounds(".hero__side-rail"),
         frame: bounds(".page-frame"),
+        cards: bounds(".contact-cards__grid"),
+        sections: [bounds(".story h2"), bounds(".work-heading"), bounds(".project-grid"), activity, stats],
+        form: bounds("#contact form"),
         study: bounds(".hero__study-grid"), footer: bounds(".site-footer"),
         copyright: copyright.getBoundingClientRect().toJSON(),
         linksBottom: Math.max(...Array.from(element.querySelectorAll("a"), a => a.getBoundingClientRect().bottom)),
@@ -309,6 +312,11 @@ test("section dividers match the social card spacing and the footer aligns with 
       expect(Math.abs(box.right - layout.header.right)).toBeLessThanOrEqual(1);
     }
     const center = box => box.left + box.width / 2;
+    for (const box of layout.sections) {
+      expect(box.left, `Left gutter at ${width}px`).toBeCloseTo(layout.cards.left, 1);
+      expect(box.right, `Right gutter at ${width}px`).toBeCloseTo(layout.cards.right, 1);
+    }
+    expect(center(layout.form)).toBeCloseTo(center(layout.cards), 1);
     expect(Math.abs(center(layout.copyright) - center(layout.footer))).toBeLessThanOrEqual(1);
     expect(layout.copyright.top).toBeGreaterThanOrEqual(layout.linksBottom);
     expect(layout.copyright.bottom).toBeLessThanOrEqual(layout.footer.bottom);

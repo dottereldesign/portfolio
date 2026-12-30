@@ -1,10 +1,9 @@
 .contact-cards {
   --paper: #fffef9;
-  --card-inset: clamp(0.625rem, 3.5vw, 4rem);
   grid-area: 3 / 2;
   container: contacts / inline-size;
   /* Education contributes the second gap below the links. */
-  margin: calc(2 * var(--section-gap)) var(--card-inset) var(--section-gap);
+  margin: calc(2 * var(--section-gap)) var(--section-gutter) var(--section-gap);
   scroll-margin-top: calc(var(--site-header-height) + 2rem);
 }
 @media (max-width: 1024px) {
@@ -21,7 +20,7 @@
 .contact-cards__grid::after {
   content: "";
   position: absolute;
-  inset-inline: calc(-1 * var(--card-inset));
+  inset-inline: calc(-1 * var(--section-gutter));
   border-top: 1px solid var(--hero-frame-line);
 }
 .contact-cards__grid::before { top: calc(-1 * var(--section-gap)); }
