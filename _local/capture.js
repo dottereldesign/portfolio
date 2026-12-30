@@ -3,7 +3,7 @@
   const endpoint = "/command-centre/reports";
   const link = document.querySelector('a[href="/command-centre/"]');
   if (!link || !crypto.randomUUID) return;
-  const pages = { "/": "Portfolio", "/logo-options/": "Logo options", "/projects/bewriteback/": "BeWriteBack", "/action-plan/": "Action plan" };
+  const pages = { "/": "Portfolio", "/logo-options/": "Logo options", "/action-plan/": "Action plan" };
   const page = pages[location.pathname.replace(/index\.html$/, "")] || "Preview";
   const round = Math.round;
   const now = () => round(performance.now());

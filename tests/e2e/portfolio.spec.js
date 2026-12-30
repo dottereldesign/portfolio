@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { pages } from "../pages.js";
 
 const heroIntro = "Jamie Wilson Christchurch, NZ";
 const heroRoles = ["DESIGNER", "Developer"];
@@ -46,8 +47,6 @@ test("homepage renders its positioning and selected work", async ({ page }) => {
   await expect(page.locator(".hero__role, .lettering-picker, .intro-picker, #hero-intro, .hero__content .cta")).toHaveCount(0);
   await expect(page.locator("#toolkit, .capabilities__intro, .location-study, .capability-showcase")).toHaveCount(0);
   await expect(page.locator(".site-footer nav a")).toHaveText([/Email/, /Phone/, /LinkedIn/, /GitHub/]);
-
-  await expect(page.getByRole("link", { name: /bewriteback/i })).toHaveCount(0);
 });
 
 test("all ten work intros fit on one line on mobile and desktop", async ({ page }) => {
@@ -986,17 +985,6 @@ test("the portfolio uses variable Inter for text, italics and Māori macrons", a
   await expect(page.locator(".work-heading em")).toHaveCSS("font-style", "italic");
 });
 
-test("the Inter case study heading fits its column on tablets and phones", async ({ page }) => {
-  await page.goto("/projects/bewriteback/");
-  await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator("#case-title span")).toHaveCSS("font-family", /^"?Inter"?(,|$)/);
-  for (const width of [1024, 761, 390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    const title = page.locator("#case-title");
-    await expect.poll(() => title.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-  }
-});
-
 test("education pins fit with double spacing after the contact links and stay visible with reduced motion", async ({ page }) => {
   await page.goto("/");
   const study = page.locator(".hero__study");
@@ -1629,10 +1617,9 @@ test("mobile quick links support keyboard dismissal without page overflow", asyn
 });
 
 test("crawl files are publicly reachable from the local build", async ({ request }) => {
-  const [robots, sitemap, caseStudy, actionPlan, reviewCv, favicon, adaptiveFavicon, lightFavicon, darkFavicon, touchIcon] = await Promise.all([
+  const [robots, sitemap, actionPlan, reviewCv, favicon, adaptiveFavicon, lightFavicon, darkFavicon, touchIcon] = await Promise.all([
     request.get("/robots.txt"),
     request.get("/sitemap.xml"),
-    request.get("/projects/bewriteback/"),
     request.get("/action-plan/"),
     request.get("/assets/Jamie-Wilson-CV-v2.pdf"),
     request.get("/favicon.ico"),
@@ -1645,8 +1632,7 @@ test("crawl files are publicly reachable from the local build", async ({ request
   expect(robots.ok()).toBeTruthy();
   expect(await robots.text()).toContain("Sitemap: https://dottereldesign.github.io/portfolio/sitemap.xml");
   expect(sitemap.ok()).toBeTruthy();
-  expect(await sitemap.text()).toContain("projects/bewriteback/");
-  expect(caseStudy.ok()).toBeTruthy();
+  expect(await sitemap.text()).toContain("<loc>https://dottereldesign.github.io/portfolio/</loc>");
   expect(actionPlan.ok()).toBeTruthy();
   expect(reviewCv.ok()).toBeTruthy();
   expect(reviewCv.headers()["content-type"]).toContain("application/pdf");
@@ -1714,7 +1700,7 @@ test("Jamie Wilson mark is active and logo options shows three responsive 3x3 st
   await expect(page.locator(".concept-sheet img").first()).toBeVisible();
 });
 
-for (const route of ["/", "/projects/bewriteback/", "/action-plan/", "/logo-options/"]) {
+for (const { route } of pages) {
   test(`@accessibility ${route} has no serious WCAG regressions`, async ({ page }) => {
     await page.goto(route);
     const results = await new AxeBuilder({ page })

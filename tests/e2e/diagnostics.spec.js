@@ -1,12 +1,13 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
+import { pages } from "../pages.js";
 
 test("diagnostics are absent from static pages and need a local request header", async ({ request }) => {
-  for (const path of ["index.html", "action-plan/index.html", "projects/bewriteback/index.html", "logo-options/index.html"]) {
-    const html = await readFile(path, "utf8");
+  for (const { route, file } of pages) {
+    const html = await readFile(file, "utf8");
     expect(html).not.toContain("command-centre");
-    const response = await request.get("/" + path);
+    const response = await request.get(route);
     expect(await response.text()).toContain("/command-centre/capture.js");
   }
   expect((await request.get("/command-centre/reports")).status()).toBe(403);
@@ -42,7 +43,7 @@ test("the footer opens the current recording with motion, sanitised logs and a m
   await expect(centre.locator("#animations")).toContainText("JW assembly");
   await expect(centre.locator("#events")).toContainText("Slowdown marked");
   await expect(centre.locator("#events")).toContainText("Diagnostic check example.test");
-  await expect(centre.locator("#resources")).toContainText("script.js");
+  await expect(centre.locator("#resources")).toContainText("main.js");
   await expect(centre.locator("#report")).not.toContainText("hiddenValue");
   await centre.selectOption("#filter", "flags");
   await expect(centre.locator("#events .flag")).toHaveCount(1);

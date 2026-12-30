@@ -1,4 +1,4 @@
-// Regenerate the Form workstation and Sound login with node scripts/build-jw-desks.mjs.
+// Regenerate the Form workstation and Sound login with node _local/generators/build-jw-desks.mjs.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { renderSound } from "./jw-wallpapers.mjs";
 import { display } from "./jw-displays.mjs";
@@ -7,7 +7,7 @@ import { tower } from "./jw-towers.mjs";
 import { chair } from "./jw-chairs.mjs";
 import { moogle } from "./jw-moogle.mjs";
 
-const assets = new URL("../assets/", import.meta.url);
+const assets = new URL("../../assets/", import.meta.url);
 const source = await readFile(new URL("jw-isometric.svg", assets), "utf8");
 // Both the static image and the animated workstation use the Ivory finish.
 const ivory = {

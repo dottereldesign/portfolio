@@ -20,7 +20,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "node tests/server.mjs",
+    command: "node _local/preview.mjs",
     url: "http://127.0.0.1:4174",
     reuseExistingServer: false,
     timeout: 30_000,

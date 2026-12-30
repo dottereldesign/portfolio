@@ -20,7 +20,7 @@ from reportlab.platypus import (
 )
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "assets" / "Jamie-Wilson-CV-v2.pdf"
 
 INK = colors.HexColor("#171717")
@@ -352,10 +352,10 @@ story.append(
 story.extend(section("Selected projects"))
 story.append(
     project(
-        "BeWriteBack - privacy-first clipboard PWA",
-        "<link href='https://dottereldesign.github.io/portfolio/projects/bewriteback/' color='#D8491E'>Case study</link> | <link href='https://github.com/dottereldesign/be_write_back' color='#D8491E'>Source</link>",
-        "Designed and developed a responsive React and TypeScript application for saving and recalling reusable text without accounts, analytics or a back end.",
-        "Local persistence, folders, favourites, search, sorting, drag-and-drop, keyboard interaction, installation and offline PWA support.",
+        "First Draft - Windows and Android recording apps",
+        "<link href='https://github.com/dottereldesign/first-draft' color='#D8491E'>Source</link>",
+        "Built a Windows recording app and an Android companion so musicians and poets can record ideas on their phones and pick up where they left off on their PCs.",
+        "Record offline, sync takes in time with the beat, compare recordings and export a demo.",
     )
 )
 story.append(Spacer(1, 4 * mm))

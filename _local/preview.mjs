@@ -1,10 +1,11 @@
 import { createReadStream } from "node:fs";
 import { access, readFile, stat } from "node:fs/promises";
-import { instrument, reports } from "../_local/server.mjs";
+import { instrument, reports } from "./server.mjs";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = resolve(new URL("../", import.meta.url).pathname.replace(/^\/(?:([A-Za-z]:))/, "$1"));
+const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const port = Number(process.env.PORT) || 4174;
 const mimeTypes = {
   ".avif": "image/avif",

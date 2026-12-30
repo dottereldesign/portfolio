@@ -1,12 +1,12 @@
 /**
  * Extrude the header mark once, then export a reusable GLB and a lightweight
- * orthographic SVG for the homepage. Run with node scripts/build-jw-mark.mjs.
+ * orthographic SVG for the homepage. Run with node _local/generators/build-jw-mark.mjs.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { build } from "esbuild";
 import { chromium } from "playwright";
 
-const assets = new URL("../assets/", import.meta.url);
+const assets = new URL("../../assets/", import.meta.url);
 const source = await readFile(new URL("jamie-wilson-mark.svg", assets), "utf8");
 
 // SVGLoader and GLTFExporter use the browser's DOM and binary file APIs.

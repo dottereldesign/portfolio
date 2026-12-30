@@ -9,7 +9,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.svgLib.path import parse_path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 STYLES = json.loads(Path(__file__).with_name("jw-lettering.json").read_text())
 NAME = "JamieWilson"
 SPACE = 335

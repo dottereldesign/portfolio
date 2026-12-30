@@ -1,10 +1,10 @@
 /**
  * Render the furniture studies between the two existing JW plates.
- * Run node scripts/build-jw-shelves.mjs after changing a layout or the mark.
+ * Run node _local/generators/build-jw-shelves.mjs after changing a layout or the mark.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
-const assets = new URL("../assets/", import.meta.url);
+const assets = new URL("../../assets/", import.meta.url);
 const output = new URL("jw-concepts/", assets);
 await mkdir(output, { recursive: true });
 const stack = await readFile(new URL("jw-isometric.svg", assets), "utf8");

@@ -3,8 +3,27 @@ import assert from "node:assert/strict";
 import { readFile, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pages } from "../pages.js";
 
 const read = (file) => readFile(new URL(`../../${file}`, import.meta.url), "utf8");
+const site = new URL("https://dottereldesign.github.io/portfolio/");
+
+test("links and assets resolve under the GitHub Pages project path", async () => {
+  for (const { route, file } of pages) {
+    const html = await read(file);
+    const base = new URL(route.slice(1), site);
+    for (const [, reference] of html.matchAll(/\b(?:href|src|data-src)="([^"]+)"/g)) {
+      const url = new URL(reference, base);
+      if (url.origin !== site.origin) continue;
+      const context = file + " links to " + reference;
+      assert.ok(url.pathname.startsWith(site.pathname), context);
+      const localPath = url.pathname.slice(site.pathname.length);
+      const target = localPath.endsWith("/") || !localPath ? localPath + "index.html" : localPath;
+      const info = await stat(new URL("../../" + target, import.meta.url));
+      assert.ok(info.isFile(), context);
+    }
+  }
+});
 
 test("the Lewis Pass illustration uses the JW neutral and accent swatches", async () => {
   const html = await read("index.html");
@@ -24,7 +43,6 @@ test("homepage retains its recruiter-focused SEO and project content", async () 
   assert.match(html, /<link rel="canonical" href="https:\/\/dottereldesign\.github\.io\/portfolio\/"/);
   assert.match(html, /"@type": "ProfilePage"/);
   assert.match(html, /"@type": "Person"/);
-  assert.doesNotMatch(html, /href="projects\/bewriteback\/"/);
   const hero = html.split('<section class="hero__content">')[1].split("</section>")[0];
   assert.doesNotMatch(hero, /Creative Design|Part designer, part developer|Explore my work/i);
   assert.equal(projectCards.length, 6);
@@ -42,7 +60,7 @@ test("the adaptive favicon uses the header JW paths and browser colour scheme", 
 });
 
 test("every portfolio page links to the same adaptive favicon and PNG fallbacks", async () => {
-  for (const file of ["index.html", "action-plan/index.html", "logo-options/index.html", "projects/bewriteback/index.html"]) {
+  for (const { file } of pages) {
     const html = await read(file);
     const prefix = "../".repeat(file.split("/").length - 1) + "assets/favicons/";
     const links = html.match(/<link\b[^>]*rel="(?:icon|apple-touch-icon)"[^>]*>/g) || [];
@@ -64,18 +82,26 @@ test("the legacy favicon includes small and high-resolution JW icons", async () 
   for (const size of [16, 32, 48, 64]) assert.ok(sizes.includes(size));
 });
 
-test("crawl files and the first-party case study remain present", async () => {
-  const [robots, sitemap, caseStudy, actionPlan] = await Promise.all([
+test("the sitemap lists only indexable pages", async () => {
+  const sitemap = await read("sitemap.xml");
+  const indexable = [];
+  for (const { route, file } of pages) {
+    const html = await read(file);
+    if (!/<meta name="robots" content="[^"]*noindex/i.test(html)) {
+      indexable.push(new URL(route.slice(1), site).href);
+    }
+  }
+  const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  assert.deepEqual(locations.sort(), indexable.sort());
+});
+
+test("robots.txt points to the sitemap and the action plan requests no indexing", async () => {
+  const [robots, actionPlan] = await Promise.all([
     read("robots.txt"),
-    read("sitemap.xml"),
-    read("projects/bewriteback/index.html"),
     read("action-plan/index.html"),
   ]);
 
   assert.match(robots, /Sitemap: https:\/\/dottereldesign\.github\.io\/portfolio\/sitemap\.xml/);
-  assert.match(sitemap, /projects\/bewriteback\//);
-  assert.match(caseStudy, /<title>BeWriteBack Case Study \| Jamie Wilson<\/title>/);
-  assert.match(caseStudy, /href="\.\.\/\.\.\/action-plan\//);
   assert.match(actionPlan, /<title>Portfolio Action Plan \| Jamie Wilson<\/title>/);
   assert.match(actionPlan, /<meta name="robots" content="noindex,follow"/);
   assert.match(actionPlan, /No boxes are interactive/);
@@ -95,11 +121,10 @@ test("homepage footer keeps four contact links and a separate logo linking to th
 });
 
 test("logo options page presents three generated 3x3 navbar concept sheets", async () => {
-  const [html, homepage, actionPlan, caseStudy] = await Promise.all([
+  const [html, homepage, actionPlan] = await Promise.all([
     read("logo-options/index.html"),
     read("index.html"),
     read("action-plan/index.html"),
-    read("projects/bewriteback/index.html"),
   ]);
   const sheets = html.match(/class="concept-sheet__numbers"/g) || [];
   const labels = html.match(/<span(?: class="is-active")?>(?:0[1-9]|1[0-8]|02[A-I])<\/span>/g) || [];
@@ -116,7 +141,6 @@ test("logo options page presents three generated 3x3 navbar concept sheets", asy
 
   assert.match(homepage, /src="assets\/jamie-wilson-mark\.svg(?:\?v=[^"]+)?"/);
   assert.match(actionPlan, /src="\.\.\/assets\/jamie-wilson-mark\.svg(?:\?v=[^"]+)?"/);
-  assert.match(caseStudy, /src="\.\.\/\.\.\/assets\/jamie-wilson-mark\.svg(?:\?v=[^"]+)?"/);
   assert.match(html, /src="\.\.\/assets\/jamie-wilson-mark\.svg(?:\?v=[^"]+)?"/);
 });
 
@@ -143,7 +167,7 @@ test("the homepage omits the laptop artwork, dock and preload", async () => {
 });
 
 test("homepage display headings and body copy have safe vertical spacing", async () => {
-  const sectionStyles = await read("styles/sections.css");
+  const sectionStyles = await read("src/styles/sections.css");
 
   assert.match(sectionStyles, /\.capabilities h2 \{[^}]*line-height: 0\.98;/);
   assert.match(sectionStyles, /padding-block: 0\.06em 0\.13em/);
@@ -151,7 +175,7 @@ test("homepage display headings and body copy have safe vertical spacing", async
 });
 
 test("source files stay divided by responsibility", async () => {
-  const rootEntry = await read("script.js");
+  const rootEntry = await read("src/js/main.js");
   const sourceRoot = fileURLToPath(new URL("../../src/js/", import.meta.url));
   const sourceFiles = [];
   const stylesheetFiles = ["base.css", "sections.css", "themes.css", "responsive.css"];
@@ -165,7 +189,7 @@ test("source files stay divided by responsibility", async () => {
   };
 
   await collect(sourceRoot);
-  assert.ok(rootEntry.trim().split(/\r?\n/).length <= 12, "script.js should remain a small module manifest");
+  assert.ok(rootEntry.trim().split(/\r?\n/).length <= 12, "main.js should remain a small module manifest");
 
   for (const file of sourceFiles) {
     const contents = await readFile(file, "utf8");
@@ -174,7 +198,7 @@ test("source files stay divided by responsibility", async () => {
   }
 
   for (const file of stylesheetFiles) {
-    const contents = await read(`styles/${file}`);
+    const contents = await read(`src/styles/${file}`);
     const lineCount = contents.split(/\r?\n/).length;
     assert.ok(lineCount <= 900, `${file} has grown beyond the 900-line stylesheet limit`);
   }
@@ -186,6 +210,6 @@ test("source files stay divided by responsibility", async () => {
 test("README describes the live work instead of promising future projects", async () => {
   const readme = await read("README.md");
   assert.doesNotMatch(readme, /Projects and case studies will be added/i);
-  assert.match(readme, /BeWriteBack/i);
+  assert.match(readme, /First Draft/);
   assert.match(readme, /npm run test/i);
 });

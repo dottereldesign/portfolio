@@ -1,4 +1,4 @@
-// node scripts/profile.mjs [static site directory] [runs] [--mobile-hero] > tmp/profile.json
+// npm run --silent profile -- [static site directory] [runs] [--mobile-hero] > tmp/profile.json
 // A repeatable lab comparison, not a real network or field measurement.
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";

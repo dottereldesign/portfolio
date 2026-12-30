@@ -1,8 +1,8 @@
-// Rebuild all browser and home-screen icons from the header with node scripts/build-favicons.mjs.
+// Rebuild all browser and home-screen icons from the header with node _local/generators/build-favicons.mjs.
 import { readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
-const icons = new URL("../assets/favicons/", import.meta.url);
+const icons = new URL("../../assets/favicons/", import.meta.url);
 const mark = await readFile(new URL("../jamie-wilson-mark.svg", icons), "utf8");
 const light = "#fffef9";
 const dark = "#191a17";
