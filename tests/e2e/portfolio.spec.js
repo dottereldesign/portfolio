@@ -466,7 +466,7 @@ test("About alternates the three illustrations and places them above the text on
   await replay.press("Enter");
   await expect(image).toHaveAttribute("data-replays", "2");
   expect([...scenes].filter(file => file.includes("pass-"))).toEqual(["/assets/story/pass-3.svg"]);
-  for (const width of [1920, 1440, 1025, 1024, 801, 800, 600, 390, 320]) {
+  for (const width of [3440, 1920, 1440, 1025, 1024, 801, 800, 600, 390, 320]) {
     await resizeHero(page, width, 844);
     const title = await section.locator("h2").boundingBox();
     const text = await certificate.boundingBox();
@@ -491,13 +491,13 @@ test("About alternates the three illustrations and places them above the text on
     expect(gap, "Gap below About me at " + width + "px").toBeCloseTo(20, 1);
     const frameRight = await page.locator(".page-frame").evaluate(frame =>
       frame.getBoundingClientRect().right - parseFloat(getComputedStyle(frame).borderRightWidth));
-    expect(frameRight - (art.x + art.width), "Road inset at " + width + "px").toBeCloseTo(8, 1);
-    expect(frameRight - (capstone.x + capstone.width), "School app inset at " + width + "px").toBeCloseTo(8, 1);
+    expect(art.x + art.width, "Road edge at " + width + "px").toBeCloseTo(frameRight, 1);
+    expect(capstone.x + capstone.width, "School app edge at " + width + "px").toBeCloseTo(frameRight, 1);
     const innerLeft = width > 1024
       ? await page.locator(".hero__side-rail").evaluate(rail => rail.getBoundingClientRect().right)
       : await page.locator(".page-frame").evaluate(frame =>
         frame.getBoundingClientRect().left + parseFloat(getComputedStyle(frame).borderLeftWidth));
-    expect(timetable.x - innerLeft, "Timetable inset at " + width + "px").toBeCloseTo(8, 1);
+    expect(timetable.x, "Timetable edge at " + width + "px").toBeCloseTo(innerLeft, 1);
     if (width > 800) {
       expect(awards.x).toBeGreaterThanOrEqual(width / 2);
       expect(timetable.x + timetable.width).toBeLessThan(awards.x);
