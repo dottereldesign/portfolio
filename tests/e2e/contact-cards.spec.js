@@ -37,7 +37,7 @@ test("old card links keep the static ribbon on desktop and mobile with reduced m
       return {
         before: top - box(".hero__content").bottom,
         after: box("#education").top - bottom,
-        section: box("#work").top - box("#education").bottom,
+        section: box("#about-flashcards").top - box("#education").bottom,
       };
     });
     expect(gaps.section).toBeGreaterThan(0);
@@ -65,7 +65,8 @@ test("a direct contact link skips the assembly and shows the ribbon immediately"
 
 test("contacts start about half a second before the chair settles while education and work wait for scroll", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.setViewportSize({ width: 1440, height: 1650 });
+  // Include the work heading below the three About stories before the first scroll.
+  await page.setViewportSize({ width: 1440, height: 3000 });
   const requests = [];
   const projects = [];
   page.on("request", req => {

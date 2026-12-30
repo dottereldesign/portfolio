@@ -1092,16 +1092,18 @@ test("education pins fit with double spacing after the contact links and stay vi
     "Information Technology Essentials", "Web Development & Design", "Software Development",
   ]);
   await page.evaluate(() => document.fonts.ready);
-  for (const [width, theme] of [[1366, "light"], [768, "light"], [320, "dark"]]) {
+  for (const [width, theme] of [[1366, "light"], [768, "light"], [744, "light"], [743, "light"], [390, "light"], [320, "dark"]]) {
     if (theme === "dark") await page.locator("[data-theme-toggle]").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await resizeHero(page, width, 844);
     const layout = await study.evaluate(section => {
       const grid = section.querySelector(".hero__study-grid").getBoundingClientRect();
       const labels = section.querySelectorAll(".hero__study-item :is(p, h2)");
+      // Measure the actual year and text edges so extra row padding can't mask a mismatch.
+      const boxes = [...section.querySelectorAll("time, p, h2")].map(el => el.getBoundingClientRect());
       return {
-        above: grid.top - document.querySelector("#connect").getBoundingClientRect().bottom,
-        below: document.querySelector("#about-flashcards").getBoundingClientRect().top - grid.bottom,
+        above: Math.min(...boxes.map(box => box.top)) - document.querySelector("#connect").getBoundingClientRect().bottom,
+        below: document.querySelector("#about-flashcards").getBoundingClientRect().top - Math.max(...boxes.map(box => box.bottom)),
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         labelsFit: [...labels].every(label => {
           const box = label.getBoundingClientRect();

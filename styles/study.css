@@ -113,7 +113,11 @@ html[data-theme="dark"] .hero__study {
   .hero__study-item:last-of-type .study-line { width: 50%; justify-self: start; }
 }
 @container study (width < 45rem) {
-  .hero__study-grid { grid-template-columns: 1fr; }
+  .hero__study-grid {
+    --study-row-gap: 2rem;
+    grid-template-columns: 1fr;
+    row-gap: var(--study-row-gap);
+  }
   .hero__study-item {
     display: grid;
     grid-template-columns: auto 2rem 1fr;
@@ -123,8 +127,15 @@ html[data-theme="dark"] .hero__study {
   }
   .study-track { height: 100%; margin: 0; }
   .hero__study time::after { right: -0.2rem; bottom: auto; }
-  .study-line { width: 1px; height: 100%; }
-  .hero__study-item:first-of-type .study-line { height: 50%; align-self: end; }
-  .hero__study-item:last-of-type .study-line { height: 50%; align-self: start; }
-  .study-copy { padding: 1rem 0; gap: 0.25rem; }
+  /* Join lines halfway across each gap, stopping at the first and last pins. */
+  .study-line {
+    position: absolute;
+    inset-block: calc(var(--study-row-gap) / -2);
+    align-self: stretch;
+    width: 1px;
+    height: auto;
+  }
+  .hero__study-item:first-of-type .study-line { top: 50%; }
+  .hero__study-item:last-of-type .study-line { bottom: 50%; }
+  .study-copy { padding: 0; gap: 0.25rem; }
 }
