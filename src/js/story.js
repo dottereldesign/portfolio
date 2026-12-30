@@ -30,14 +30,45 @@ function mountRoad() {
   observer.observe(figure);
 }
 
-// Defer creating the image and measuring the scene until the road comes into view.
+const studies = document.querySelectorAll(".story__art");
+const query = new URLSearchParams(location.search);
+const preview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)
+  || ["art", "timetable", "capstone"].some(key => query.has(key));
+
+async function mountStudy(study) {
+  const param = study.dataset.art;
+  const versions = (await import("./story-options.js"))[param];
+  const image = new Image(342, 250);
+  image.decoding = "async";
+  study.querySelector(".story__still").append(image);
+  function render([, alt, file]) {
+    image.alt = alt;
+    image.src = file;
+  }
+  if (!preview) return render(versions[0]);
+  const { setupCopyPicker } = await import("./copy-picker.js");
+  setupCopyPicker({
+    picker: study.querySelector("figcaption"),
+    hash: study.id, param, versions, render,
+  });
+}
+
+// Reserve the controls before scrolling to a shared preview link.
+if (preview) studies.forEach(study => study.classList.add("is-preview"));
+
+// Only load the selected illustration when its chapter comes into view.
 if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    mountRoad();
+  const observer = new IntersectionObserver(entries => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      if (target === figure) mountRoad();
+      else mountStudy(target);
+    }
   });
   observer.observe(figure);
+  studies.forEach(study => observer.observe(study));
 } else {
   mountRoad();
+  studies.forEach(mountStudy);
 }

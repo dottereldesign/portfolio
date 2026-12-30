@@ -328,7 +328,7 @@ test("the work intro is static and the projects lead into activity above the foo
   }
 });
 
-test("the About section alternates the certificate, diploma and degree around one roller", async ({ page }) => {
+test("About alternates the three illustrations and places them above the text on mobile", async ({ page }) => {
   const scenes = new Set();
   page.on("request", request => {
     const { pathname } = new URL(request.url());
@@ -364,13 +364,14 @@ test("the About section alternates the certificate, diploma and degree around on
     });
     expect(lineSpacing).toBeGreaterThanOrEqual(1.5);
   }
-  await expect(section.locator("figure")).toHaveCount(1);
-  const image = section.locator("figure img");
+  await expect(section.locator("figure")).toHaveCount(3);
+  const road = section.locator(".story__road");
+  const image = road.locator("img");
   await expect(image).toHaveCount(0);
   expect(scenes.size).toBe(0);
   await page.evaluate(() => document.fonts.ready);
   const height = await section.evaluate(el => el.offsetHeight);
-  await section.locator("figure").scrollIntoViewIfNeeded();
+  await road.scrollIntoViewIfNeeded();
   await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road-still$/);
   await image.evaluate(img => img.decode());
   expect(await section.evaluate(el => el.offsetHeight)).toBe(height);
@@ -379,7 +380,7 @@ test("the About section alternates the certificate, diploma and degree around on
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(image).toHaveAttribute("src", /^assets\/story\/pass-3\.svg(?:\?[^#]+)?#road$/);
   await expect(replay).toBeEnabled();
-  await expect(section.locator("figure").getByRole("button")).toHaveCount(1);
+  await expect(road.getByRole("button")).toHaveCount(1);
   await expect(image).toHaveAttribute("alt", /yellow enclosed-cab roller/);
   await image.evaluate(async img => {
     await img.decode();
@@ -389,18 +390,21 @@ test("the About section alternates the certificate, diploma and degree around on
   await expect(image).toHaveAttribute("data-replays", "1");
   await replay.press("Enter");
   await expect(image).toHaveAttribute("data-replays", "2");
-  expect([...scenes]).toEqual(["/assets/story/pass-3.svg"]);
+  expect([...scenes].filter(file => file.includes("pass-"))).toEqual(["/assets/story/pass-3.svg"]);
   for (const width of [1920, 1440, 1025, 1024, 801, 800, 600, 390, 320]) {
     await resizeHero(page, width, 844);
     const title = await section.locator("h2").boundingBox();
     const text = await certificate.boundingBox();
-    const art = await section.locator("figure").boundingBox();
+    const art = await road.boundingBox();
+    const timetable = await section.locator("#timetable-art").boundingBox();
+    const capstone = await section.locator("#capstone-art").boundingBox();
     const awards = await diploma.boundingBox();
     const bachelor = await degree.boundingBox();
     const sectionGap = title.y - (await section.boundingBox()).y;
     const firstBottom = Math.max(art.y + art.height, text.y + text.height);
-    expect(awards.y - firstBottom, "Gap before diploma at " + width + "px").toBeCloseTo(sectionGap, 1);
-    expect(bachelor.y - (awards.y + awards.height), "Gap before degree at " + width + "px").toBeCloseTo(sectionGap, 1);
+    const secondBottom = Math.max(awards.y + awards.height, timetable.y + timetable.height);
+    expect(Math.min(timetable.y, awards.y) - firstBottom, "Gap before diploma at " + width + "px").toBeCloseTo(sectionGap, 1);
+    expect(Math.min(capstone.y, bachelor.y) - secondBottom, "Gap before degree at " + width + "px").toBeCloseTo(sectionGap, 1);
     expect(bachelor.x).toBeCloseTo(text.x, 1);
     expect(bachelor.x + bachelor.width).toBeLessThanOrEqual(width > 800 ? width / 2 : width);
     const gap = Math.min(text.y, art.y) - (title.y + title.height);
@@ -410,14 +414,56 @@ test("the About section alternates the certificate, diploma and degree around on
     expect(frameRight - (art.x + art.width), "Road inset at " + width + "px").toBeCloseTo(8, 1);
     if (width > 800) {
       expect(awards.x).toBeGreaterThanOrEqual(width / 2);
+      expect(timetable.x + timetable.width).toBeLessThan(awards.x);
+      expect(bachelor.x + bachelor.width).toBeLessThan(capstone.x);
       expect(text.x + text.width).toBeLessThan(art.x);
       expect(art.y).toBeLessThan(text.y + text.height);
       expect(text.y).toBeLessThan(art.y + art.height);
     } else {
       expect(awards.x).toBeCloseTo(text.x, 1);
       expect(text.y - (art.y + art.height), "Gap below roller at " + width + "px").toBeCloseTo(16, 1);
+      expect(awards.y - (timetable.y + timetable.height)).toBeCloseTo(16, 1);
+      expect(bachelor.y - (capstone.y + capstone.height)).toBeCloseTo(16, 1);
     }
   }
+});
+
+test("both About pickers cycle through ten stills and remember choices independently", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const requests = new Set();
+  page.on("request", request => {
+    const { pathname } = new URL(request.url());
+    if (/\/story\/(timetable|capstone)\//.test(pathname)) requests.add(pathname);
+  });
+  await page.goto("/?art#timetable-art");
+  for (const name of ["timetable", "capstone"]) {
+    const figure = page.locator("#" + name + "-art");
+    await figure.scrollIntoViewIfNeeded();
+    const select = figure.locator("select");
+    await expect(select.locator("option")).toHaveCount(10);
+    await expect(select).toHaveValue("1");
+    const img = figure.locator("img");
+    await expect(img).toBeInViewport();
+    await img.evaluate(el => el.decode());
+    expect([...requests].filter(file => file.includes("/" + name + "/"))).toHaveLength(1);
+    const labels = new Set();
+    for (let i = 10; i >= 1; --i) {
+      await figure.getByRole("button", { name: /Previous/ }).click();
+      await expect(select).toHaveValue(String(i));
+      await expect(img).toHaveAttribute("src", "assets/story/" + name + "/" + String(i).padStart(2, "0") + ".svg");
+      await img.evaluate(el => el.decode());
+      labels.add(await img.getAttribute("alt"));
+    }
+    expect(labels.size).toBe(10);
+    await figure.getByRole("button", { name: /Next/ }).click();
+    await expect(select).toHaveValue("2");
+    await select.selectOption(name === "timetable" ? "8" : "7");
+  }
+  expect(requests.size).toBe(20);
+  await page.reload();
+  await expect(page.locator("#capstone-art select")).toHaveValue("7");
+  await page.locator("#timetable-art").scrollIntoViewIfNeeded();
+  await expect(page.locator("#timetable-art select")).toHaveValue("8");
 });
 
 test("the Lewis Pass animation carries the landscape in before the sign, cones and roller", async ({ page }) => {

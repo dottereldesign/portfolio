@@ -23,12 +23,15 @@ test("links and assets resolve under the GitHub Pages project path", async () =>
   }
 });
 
-test("the Lewis Pass illustration uses the JW neutral and accent swatches", async () => {
+test("About illustrations use the JW neutral and accent swatches", async () => {
   const colours = new Set([...html.matchAll(/data-colours="([^"]+)"/g)]
     .flatMap(match => match[1].toLowerCase().split(" ")));
-  const scene = await read("assets/story/pass-3.svg");
-  for (const hex of new Set(scene.match(/#[a-f\d]{6}\b/gi))) {
-    assert.ok(colours.has(hex.toLowerCase()), `${hex} is missing from the footer palette`);
+  const { timetable, capstone } = await import("../../src/js/story-options.js");
+  for (const file of ["assets/story/pass-3.svg", ...[...timetable, ...capstone].map(entry => entry[2])]) {
+    const scene = await read(file);
+    for (const hex of new Set(scene.match(/#[a-f\d]{6}\b/gi))) {
+      assert.ok(colours.has(hex.toLowerCase()), `${file} uses ${hex} outside the footer palette`);
+    }
   }
 });
 

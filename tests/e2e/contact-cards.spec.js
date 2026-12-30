@@ -64,8 +64,8 @@ test("a direct contact link skips the assembly and shows the ribbon immediately"
 
 test("contacts start about half a second before the chair settles while education and work wait for scroll", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  // Include the work heading below the three About stories before the first scroll.
-  await page.setViewportSize({ width: 1440, height: 3000 });
+  // Include the work heading below all three illustrated stories before scrolling.
+  await page.setViewportSize({ width: 1440, height: 3650 });
   const requests = [];
   const projects = [];
   page.on("request", req => {
