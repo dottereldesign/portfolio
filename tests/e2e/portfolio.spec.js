@@ -346,7 +346,7 @@ test("the short About section alternates the certificate, diploma and degree aro
     /planned my shifts around classes.*Top Student Award and the Top Project Award/,
   ]);
   await expect(section.locator("h2")).toHaveText("About me.");
-  await expect(certificate.locator("h3")).toHaveText("Before I built websites");
+  await expect(certificate.locator("h3")).toHaveText("Before tech");
   await expect(certificate.locator("p")).toHaveText([
     /I used to work in civil construction, building roads, kerbs and channels.*Lewis Pass.*Certificate in Information Technology Essentials/,
     /Fitting a course around a 70-hour week.*flashcards at the motel/,
