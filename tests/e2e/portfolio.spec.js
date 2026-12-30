@@ -211,18 +211,25 @@ test("the 2025 AI badges show the three recap stats above contact", async ({ pag
     "MESSAGES", "SENT", "FIRST", "OF USERS", "TOP", "BY MESSAGES SENT",
   ]);
   await page.evaluate(() => document.fonts.ready);
-  for (const width of [320, 1440]) {
+  for (const width of [320, 390, 1024, 1025, 1440]) {
     await resizeHero(page, width, 844);
     const layout = await badges.evaluateAll(items => {
       const boxes = items.map(item => item.getBoundingClientRect());
-      const section = items[0].closest("#chat-stats");
+      const section = items[0].closest("#chat-stats").getBoundingClientRect();
       return {
-        fits: section.scrollWidth <= section.clientWidth + 1,
+        fits: boxes.every(box => box.left >= section.left && box.right <= section.right),
         rows: new Set(items.map(item => item.offsetTop)).size,
         round: boxes.every(box => Math.abs(box.width - box.height) < 1),
       };
     });
-    expect(layout).toEqual({ fits: true, rows: width === 320 ? 2 : 1, round: true });
+    expect(layout).toEqual({ fits: true, rows: width <= 390 ? 2 : 1, round: true });
+    const ribbon = await stats.locator(".chat-recap__ribbon").boundingBox();
+    const frame = await page.locator(".page-frame").boundingBox();
+    const left = width > 1024
+      ? await page.locator(".hero__side-rail").evaluate(rail => rail.getBoundingClientRect().right)
+      : frame.x + 1;
+    expect(ribbon.x - left, `Left wave inset at ${width}px`).toBeCloseTo(8, 1);
+    expect(frame.x + frame.width - 1 - ribbon.x - ribbon.width, `Right wave inset at ${width}px`).toBeCloseTo(8, 1);
   }
 });
 

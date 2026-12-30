@@ -29,10 +29,17 @@
 
 .chat-recap__badges { position: relative; }
 .chat-recap__ribbon {
+  /* Leave 8px inside the frame. The desktop rail already includes its 1px border. */
+  --right-edge: calc(9px - var(--section-gutter));
+  --left-edge: calc(8px - var(--section-gutter));
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  left: var(--left-edge);
+  width: calc(100% - var(--left-edge) - var(--right-edge));
   height: 100%;
+}
+@media (max-width: 1024px) {
+  .chat-recap__ribbon { --left-edge: var(--right-edge); }
 }
 
 .chat-recap ul {
