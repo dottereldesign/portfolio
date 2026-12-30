@@ -211,7 +211,7 @@ test("the 2025 AI badges show the three recap stats above contact", async ({ pag
     "MESSAGES", "SENT", "FIRST", "OF USERS", "TOP", "BY MESSAGES SENT",
   ]);
   await page.evaluate(() => document.fonts.ready);
-  for (const width of [320, 390, 1024, 1025, 1440]) {
+  for (const width of [320, 390, 1024, 1025, 1440, 3440]) {
     await resizeHero(page, width, 844);
     const layout = await badges.evaluateAll(items => {
       const boxes = items.map(item => item.getBoundingClientRect());
@@ -273,7 +273,7 @@ test("section dividers match the social card spacing and the footer aligns with 
   await expect(footer.locator(".site-footer__copyright")).toHaveText(`© ${date.getFullYear()} Jamie Wilson`);
   await expect(footer.getByRole("link", { name: "Command Centre" })).toBeVisible();
 
-  for (const width of [1920, 1440, 1025, 1024, 768, 390, 320]) {
+  for (const width of [3440, 1920, 1660, 1440, 1025, 1024, 768, 390, 320]) {
     await resizeHero(page, width, 844);
     const layout = await footer.evaluate(element => {
       const bounds = selector => document.querySelector(selector).getBoundingClientRect().toJSON();
@@ -298,6 +298,8 @@ test("section dividers match the social card spacing and the footer aligns with 
           bounds(".site-footer .logo").top - bounds(".site-footer").top - element.clientTop,
         ],
         header: bounds(".site-header"), rail: bounds(".hero__side-rail"),
+        viewport: document.documentElement.clientWidth,
+        frameInset: parseFloat(getComputedStyle(document.querySelector(".page-frame")).top),
         frame: bounds(".page-frame"),
         cards: bounds(".contact-cards__grid"),
         sections: [bounds(".story h2"), bounds(".work-heading"), bounds(".project-grid"), activity, stats],
@@ -313,6 +315,10 @@ test("section dividers match the social card spacing and the footer aligns with 
       expect(Math.abs(gap - layout.gap), `Divider spacing at ${width}px`).toBeLessThanOrEqual(1);
     }
     expect(Math.abs(layout.frame.bottom - layout.footer.bottom)).toBeLessThanOrEqual(1);
+    expect(layout.frame.width).toBeCloseTo(Math.min(1584, layout.viewport - 2 * layout.frameInset), 1);
+    expect(layout.frame.left).toBeCloseTo(layout.viewport - layout.frame.right, 1);
+    expect(layout.header.left).toBeCloseTo(layout.frame.left, 1);
+    if (width > 1024) expect(layout.rail.left).toBeCloseTo(layout.frame.left, 1);
     expect(Math.abs(layout.frame.right - layout.header.right)).toBeLessThanOrEqual(1);
     for (const box of [layout.study, layout.footer]) {
       expect(Math.abs(box.left - left)).toBeLessThanOrEqual(1);
@@ -933,7 +939,11 @@ for (const [width, height] of [[1366, 768], [1716, 1270], [390, 640]]) {
       };
     }));
     expect(panels[0].overflow).toBe(false);
-    expect(panels[0]).toEqual(panels[1]);
+    // Equal grid tracks can differ by a fraction of a pixel after layout.
+    expect(panels[0]).toEqual({
+      ...panels[1],
+      size: panels[1].size.map(value => expect.closeTo(value, 1)),
+    });
     expect(contributionRequests).toBe(1);
     expect(modules.sort()).toEqual(["codex", "github"]);
   });
@@ -1336,7 +1346,7 @@ test("the hero fits and matches the solid header in both themes", async ({ page 
       await expect(page.locator(selector)).toHaveCSS("box-shadow", "none");
       await expect(page.locator(selector)).toHaveCSS("backdrop-filter", "none");
     }
-    for (const [width, height] of [[1920, 1080], [1920, 844], [1440, 844], [1366, 768], [1024, 844], [801, 660]]) {
+    for (const [width, height] of [[3440, 1440], [1920, 1080], [1920, 844], [1440, 844], [1366, 768], [1024, 844], [801, 660]]) {
       await resizeHero(page, width, height);
       const mark = await artwork.boundingBox();
       for (const [button, part] of [["power", "tower"], ["moogle", "plush"]]) {

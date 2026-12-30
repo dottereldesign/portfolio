@@ -18,7 +18,10 @@
   --cloud-color: #fffdf2;
   --toggle-border-day: var(--charcoal);
   --toggle-border-night: #f0f0e8;
+  --page-frame-limit: 1584px;
   --page-frame-inset: clamp(0.75rem, 1.15vw, 1.25rem);
+  /* Fixed elements measure from the viewport, including the space outside the centred frame. */
+  --page-fixed-inset: max(var(--page-frame-inset), (100% - var(--page-frame-limit)) / 2);
   --page-rail-width: clamp(3.4rem, 4.8vw, 4.75rem);
   --section-gap: clamp(4rem, 6vw, 6rem);
   --card-radius: 3px;
@@ -40,7 +43,8 @@ html[data-theme="light"] { color-scheme: light; }
 
 body {
   position: relative;
-  margin: 0;
+  max-width: calc(var(--page-frame-limit) + 2 * var(--page-frame-inset));
+  margin: 0 auto;
   color: var(--ink);
   background: var(--background);
 }
@@ -79,7 +83,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .site-header { display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
-.site-header { position: fixed; z-index: 1000; top: var(--page-frame-inset); right: var(--page-frame-inset); left: var(--page-frame-inset); height: var(--site-header-height); padding: var(--header-padding-block) var(--header-padding-inline); border: 1px solid var(--hero-frame-line); background: var(--background); isolation: isolate; transform: translateY(0); transition: transform 260ms var(--hero-ease); will-change: transform; }
+.site-header { position: fixed; z-index: 1000; top: var(--page-frame-inset); inset-inline: var(--page-fixed-inset); height: var(--site-header-height); padding: var(--header-padding-block) var(--header-padding-inline); border: 1px solid var(--hero-frame-line); background: var(--background); isolation: isolate; transform: translateY(0); transition: transform 260ms var(--hero-ease); will-change: transform; }
 .site-header.site-header--docked { transform: translateY(calc(-1 * var(--page-frame-inset))); }
 .site-header__actions { display: flex; align-items: center; height: 100%; gap: 12px; }
 .logo { display: block; height: 100%; animation: hero-header-in 720ms var(--hero-ease) 100ms backwards; }
@@ -153,7 +157,7 @@ html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-2 { transf
 html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-3 { transform: scale(1); }
 html[data-theme="dark"] .theme-switcher-grid[data-theme-toggle] .star-4 { transform: scale(1); }
 
-.hero__side-rail { position: fixed; z-index: 28; top: calc(var(--page-frame-inset) + var(--site-header-height) - 1px); bottom: var(--page-frame-inset); left: var(--page-frame-inset); display: flex; width: var(--page-rail-width); flex-direction: column; align-items: center; justify-content: center; gap: clamp(3rem, 8vh, 5rem); padding: clamp(1.25rem, 2.5vh, 2rem) 0; border-right: 1px solid var(--hero-frame-line); border-bottom: 1px solid var(--hero-frame-line); border-left: 1px solid var(--hero-frame-line); background: var(--background); color: rgba(232, 231, 225, 0.58); font-size: 0.61rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.hero__side-rail { position: fixed; z-index: 28; top: calc(var(--page-frame-inset) + var(--site-header-height) - 1px); bottom: var(--page-frame-inset); left: var(--page-fixed-inset); display: flex; width: var(--page-rail-width); flex-direction: column; align-items: center; justify-content: center; gap: clamp(3rem, 8vh, 5rem); padding: clamp(1.25rem, 2.5vh, 2rem) 0; border-right: 1px solid var(--hero-frame-line); border-bottom: 1px solid var(--hero-frame-line); border-left: 1px solid var(--hero-frame-line); background: var(--background); color: rgba(232, 231, 225, 0.58); font-size: 0.61rem; letter-spacing: 0.12em; text-transform: uppercase; }
 @media (min-width: 1025px) {
   /* Dock with the header. Keep the frame pinned behind it and move the
      links half the distance so they stay centred in the visible rail. */
