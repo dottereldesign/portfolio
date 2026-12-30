@@ -1,6 +1,6 @@
 import "./theme.js?v=charcoal";
 import "./navigation.js?v=dock-2";
-import "./section-reveals.js?v=split-page";
+import "./section-reveals.js?v=about-20";
 import "./story.js?v=clean-kerb";
 import "./footer-palette.js";
 

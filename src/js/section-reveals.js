@@ -139,6 +139,8 @@ function loadPreview(param, selector, load) {
   }
 }
 
+loadPreview("about", ".story", () => import("./about-preview.js?v=20"));
+
 function showWork() {
   if (!work || work.classList.contains("is-ready")) return;
   work.classList.add("is-ready");

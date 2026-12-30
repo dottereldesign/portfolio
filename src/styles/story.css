@@ -38,18 +38,14 @@
   width: min(38rem, 100% - 2 * var(--copy-inset));
   scroll-margin-top: calc(var(--site-header-height) + 1.5rem);
 }
-/* Let the coloured halves meet at each row boundary without moving the artwork. */
+/* Keep the illustration panels aligned with the chapter boundaries. */
 .story__field {
   display: grid;
   align-self: stretch;
   align-items: center;
   margin-block: calc(var(--chapter-gap) / -2);
   padding-block: calc(var(--chapter-gap) / 2);
-  background: color-mix(in srgb, var(--tone) 13%, var(--background));
 }
-.story__field--road { --tone: #f7b526; }
-.story__field--timetable { --tone: #d360c5; }
-.story__field--capstone { --tone: #2975f4; }
 .story__field figure {
   position: relative;
   justify-self: end;

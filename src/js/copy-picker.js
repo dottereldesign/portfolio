@@ -1,5 +1,5 @@
 // Each preview owns its query parameter so both selections survive a reload.
-export function setupCopyPicker({ picker, param, hash, versions, render }) {
+export function setupCopyPicker({ picker, param, hash, versions, render, initial = 1 }) {
   const select = picker.querySelector("select");
   versions.forEach(([label], index) => {
     const number = String(index + 1);
@@ -19,7 +19,7 @@ export function setupCopyPicker({ picker, param, hash, versions, render }) {
     history.replaceState(history.state, "", url);
   }
 
-  select.value = new URLSearchParams(location.search).get(param) ?? "1";
+  select.value = new URLSearchParams(location.search).get(param) ?? String(initial);
   show(Math.max(0, select.selectedIndex));
   select.addEventListener("change", () => choose(select.selectedIndex));
   for (const button of picker.querySelectorAll("[data-step]")) {

@@ -97,11 +97,11 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=cb0e33c0" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=be20d6c4" />
     <link rel="preload" as="fetch" href="assets/jw-desks/03-pc.svg?v=flush" crossorigin media="(scripting: enabled)" />
     <script type="module" src="src/js/frame-motion.js?v=trace-2"></script>
     <script type="module" src="src/js/jw-motion.js?v=chair-slide" onerror="document.documentElement.classList.add('static-desk')"></script>
-    <script type="module" src="src/js/main.js?v=split-page" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
+    <script type="module" src="src/js/main.js?v=about-20" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
   </head>
   <body id="top">
     <div class="page-frame" aria-hidden="true"></div>
@@ -285,6 +285,11 @@
     </main>
 
     <section class="story" id="about-flashcards" aria-labelledby="about">
+      <div class="draft-picker" role="group" aria-label="About background preview" hidden>
+        <button type="button" aria-label="Previous About background" data-step="-1">←</button>
+        <select aria-label="About background"></select>
+        <button type="button" aria-label="Next About background" data-step="1">→</button>
+      </div>
       <h2 id="about">About <em>me.</em></h2>
       <div class="story__feature">
         <div class="story__field story__field--road">

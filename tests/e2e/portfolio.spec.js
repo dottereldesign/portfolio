@@ -440,7 +440,6 @@ test("About alternates the three illustrations and places them above the text on
     expect(lineSpacing).toBeGreaterThanOrEqual(1.5);
   }
   await expect(section.locator("figure")).toHaveCount(3);
-  await expect(section.locator(".draft-picker")).toHaveCount(0);
   const fields = section.locator(".story__field");
   await expect(fields).toHaveCount(3);
   const road = section.locator(".story__road");
@@ -681,8 +680,35 @@ test("the About link opens the three-part story below the header", async ({ page
     await expect.poll(async () => (await heading.boundingBox()).y -
       await header.evaluate(el => el.getBoundingClientRect().bottom)).toBeGreaterThan(0);
     await expect(page.locator("#about-flashcards .story__copy")).toHaveCount(3);
+    await expect(page.getByRole("combobox", { name: "About background" })).toHaveValue("11");
+    await expect(page.locator("#about-flashcards")).toHaveAttribute("data-backdrop", "gallery");
     await expect(page.getByRole("button", { name: "Replay road roller animation" })).toBeVisible();
   }
+});
+
+test("the About picker previews twenty backgrounds and restores the selection on reload", async ({ page }) => {
+  await page.goto("/?about=1#about");
+  const story = page.locator("#about-flashcards");
+  const picker = story.locator(".draft-picker");
+  const select = picker.getByRole("combobox", { name: "About background" });
+  await expect(select.locator("option")).toHaveCount(20);
+  await picker.getByRole("button", { name: "Previous About background" }).click();
+  await expect(select).toHaveValue("20");
+  await picker.getByRole("button", { name: "Next About background" }).click();
+  await expect(select).toHaveValue("1");
+
+  const backgrounds = [];
+  for (let i = 1; i <= 20; i++) {
+    await select.selectOption(String(i));
+    await expect(page).toHaveURL(url => url.searchParams.get("about") === String(i) && url.hash === "#about");
+    await expect(story).toHaveAttribute("data-backdrop", /\S/);
+    backgrounds.push(await story.getAttribute("data-backdrop"));
+  }
+  expect(backgrounds.slice(0, 2)).toEqual(["fields", "split"]);
+  expect(new Set(backgrounds).size).toBe(20);
+  await page.reload();
+  await expect(select).toHaveValue("20");
+  await expect(story).toHaveAttribute("data-backdrop", backgrounds.at(-1));
 });
 
 test("selected work lands below the header and the desktop rail stays connected", async ({ page }) => {
