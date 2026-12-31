@@ -18,6 +18,11 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
     },
+    {
+      name: "mobile-webkit",
+      testMatch: "**/mobile-hero.spec.js",
+      use: { ...devices["iPhone 13"] },
+    },
   ],
   webServer: {
     command: "node _local/preview.mjs",

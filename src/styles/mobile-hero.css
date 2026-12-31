@@ -74,9 +74,11 @@
     --space: clamp(0.5rem, 1.45svh, 1.25rem);
   }
   .hero__stage {
-    /* Keep the 8px left inset and extend to the inside of the right frame. */
-    align-self: stretch;
-    width: auto;
-    margin-inline: calc(1px + 8px - var(--gutter)) calc(1px - var(--gutter));
+    /* WebKit can shrink auto-sized flex items when the desk controls appear.
+       Size the stage itself, keeping 8px on the left and both 1px borders. */
+    align-self: flex-start;
+    width: calc(100% + 2 * var(--gutter) - 10px);
+    width: stretch;
+    margin-inline: calc(9px - var(--gutter)) calc(1px - var(--gutter));
   }
 }

@@ -39,8 +39,8 @@ jobs:
           npm run build:css
           git diff --exit-code -- assets/portfolio.min.css
 
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Chromium and WebKit
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Run browser and accessibility tests
         run: npm run test:e2e
