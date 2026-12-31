@@ -117,9 +117,11 @@ html[data-theme="dark"] .logo img { filter: brightness(0) invert(1); }
   background: #0dbdf6;
   transition: opacity 0.8s ease;
 }
-.theme-switcher-grid--compact { --unit: calc((var(--header-control-height) - 2px) / 24); height: 100%; }
+.theme-switcher-grid--compact { --unit: calc((var(--header-control-height) - 2px) / 24); height: var(--header-control-height); }
 .theme-switcher-grid:focus-visible { outline: calc(2 * var(--unit)) solid var(--ink); outline-offset: calc(4 * var(--unit)); }
-.theme-switcher-grid:hover { box-shadow: 0 0 0 4px rgba(140, 207, 227, 0.12); }
+@media (hover: hover) {
+  .theme-switcher-grid:hover { box-shadow: 0 0 0 4px rgba(140, 207, 227, 0.12); }
+}
 .theme-switcher-grid .orb { position: absolute; z-index: 1; top: calc(2 * var(--unit)); left: calc(2 * var(--unit)); width: calc(20 * var(--unit)); height: calc(20 * var(--unit)); filter: none; transform: translateX(0) rotate(0deg); transform-origin: 50% 50%; transition: transform 0.9s cubic-bezier(0.45, 0, 0.2, 1); will-change: transform; }
 .theme-switcher-grid .orb > circle { transition: fill 0.9s ease; }
 .theme-switcher-grid .orb-cutout { transform: translateX(-22px); transform-box: fill-box; transform-origin: center; transition: transform 0.9s cubic-bezier(0.45, 0, 0.2, 1); }

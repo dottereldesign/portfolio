@@ -1,7 +1,7 @@
 import "./theme.js?v=charcoal";
 import "./navigation.js?v=dock-2";
-import "./section-reveals.js?rev=full-orbit";
-import "./story.js?rev=scene-replay";
+import "./section-reveals.js?rev=preview-timing";
+import "./story.js?rev=rotate-before-play";
 import "./footer-palette.js";
 
 const year = new Date().getFullYear();

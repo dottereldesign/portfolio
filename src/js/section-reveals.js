@@ -131,21 +131,16 @@ function loadProjectImage(image) {
   image.removeAttribute("data-src");
 }
 
-// Keep controls local unless the URL explicitly requests a preview.
-function loadPreview(param, selector, load) {
-  if (new URLSearchParams(location.search).has(param)) load();
-  else if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
-    whenVisible(document.querySelector(selector), load, "0px 0px 80px");
-  }
-}
-
 function showWork() {
   if (!work || work.classList.contains("is-ready")) return;
   work.classList.add("is-ready");
 
-  // Even on a tall screen, leave work previews out of the initial JW assembly.
-  loadPreview("work", ".work-heading", () => import("./work-intro-preview.js"));
-  loadPreview("draft", "#first-draft", () => import("./first-draft-preview.js?v=shared-picker"));
+  // Set up local pickers after scrolling, before their rows are in view.
+  // Inserting the controls on arrival pushes the project grid down on phones.
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  const params = new URLSearchParams(location.search);
+  if (local || params.has("work")) import("./work-intro-preview.js");
+  if (local || params.has("draft")) import("./first-draft-preview.js?v=shared-picker");
 
   const projectImages = work.querySelectorAll(".project-grid img[data-src]");
   if (!("IntersectionObserver" in window)) return projectImages.forEach(loadProjectImage);

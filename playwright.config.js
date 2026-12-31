@@ -20,7 +20,7 @@ export default defineConfig({
     },
     {
       name: "mobile-webkit",
-      testMatch: "**/mobile-hero.spec.js",
+      testMatch: "**/mobile-*.spec.js",
       use: { ...devices["iPhone 13"] },
     },
   ],

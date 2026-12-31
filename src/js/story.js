@@ -24,6 +24,7 @@ function mountScene(figure) {
     objectURL = null;
   }
   async function play() {
+    window.removeEventListener("resize", watchForEntrance);
     observer?.disconnect();
     const blob = await artwork;
     // Reassigning the same src can fire load but keep the finished SVG timeline.
@@ -46,12 +47,18 @@ function mountScene(figure) {
   motion.addEventListener("change", play);
   if (motion.matches || !("IntersectionObserver" in window)) return play();
 
-  // Avoid playing the next chapter while most of it is still below the fold.
-  const threshold = Math.min(0.75, window.innerHeight / (2 * figure.offsetHeight));
-  observer = new IntersectionObserver(([entry]) => {
-    if (entry.intersectionRatio >= threshold) play();
-  }, { threshold });
-  observer.observe(figure);
+  // Rotating after the artwork preloads can make the portrait threshold
+  // unreachable. Recalculate only while this scene is waiting to play.
+  function watchForEntrance() {
+    observer?.disconnect();
+    const threshold = Math.min(0.75, window.innerHeight / (2 * figure.offsetHeight));
+    observer = new IntersectionObserver(([entry], current) => {
+      if (current === observer && entry.intersectionRatio >= threshold) play();
+    }, { threshold });
+    observer.observe(figure);
+  }
+  window.addEventListener("resize", watchForEntrance);
+  watchForEntrance();
 }
 
 // Defer image creation until each chapter enters the viewport.

@@ -97,17 +97,17 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=af423b3e" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=ebfb411b" />
     <link rel="preload" as="fetch" href="assets/jw-desks/03-pc.svg?v=flush" crossorigin media="(scripting: enabled)" />
     <script type="module" src="src/js/frame-motion.js?v=trace-2"></script>
     <script type="module" src="src/js/jw-motion.js?v=chair-slide" onerror="document.documentElement.classList.add('static-desk')"></script>
-    <script type="module" src="src/js/main.js?rev=scene-replay" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
+    <script type="module" src="src/js/main.js?rev=mobile-layout" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
   </head>
   <body id="top">
     <div class="page-frame" aria-hidden="true"></div>
     <header class="site-header">
       <a class="logo" href="https://dottereldesign.github.io/portfolio/" aria-label="Jamie Wilson home"><img src="assets/jamie-wilson-mark.svg?v=charcoal" width="574" height="370" alt="" /></a>
-      <div class="site-header__actions">
+      <label class="site-header__actions">
         <button
           class="theme-switcher-grid theme-switcher-grid--compact"
           type="button"
@@ -133,8 +133,7 @@
           <span class="star star-3" aria-hidden="true"></span>
           <span class="star star-4" aria-hidden="true"></span>
         </button>
-
-      </div>
+      </label>
     </header>
 
     <aside class="hero__side-rail" aria-labelledby="portfolio-label" data-quick-links>
