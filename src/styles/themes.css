@@ -13,23 +13,28 @@ html[data-theme="light"] {
 }
 
 html[data-theme="light"] .capabilities__github-activity {
-  --github-level-0: #cfd8cd;
-  --github-level-1: #72c184;
-  --github-level-2: #2c9c55;
-  --github-level-3: #14723e;
-  --github-level-4: #084c2f;
+  --level-0: #cfd8cd;
+  --level-1: #72c184;
+  --level-2: #2c9c55;
+  --level-3: #14723e;
+  --level-4: #084c2f;
 }
 
-html[data-theme="light"] .github-activity__panel {
-  --activity-muted: #465247;
-  --activity-line: rgba(34, 74, 47, 0.16);
-  border-color: rgba(34, 74, 47, 0.22);
-  background: rgba(255, 252, 244, 0.9);
+html[data-theme="light"] .codex-activity {
+  --level-0: #dce4ef;
+  --level-1: #98d9fa;
+  --level-2: #499ff6;
+  --level-3: #2975f4;
+  --level-4: #18428b;
 }
 
-html[data-theme="light"] .github-calendar__cell,
-html[data-theme="light"] .github-activity__legend i {
-  border-color: rgba(18, 75, 42, 0.22);
+html[data-theme="light"] .activity-panel {
+  --activity-muted: #595d60;
+  background-color: #fffef9;
+}
+
+html[data-theme="light"] .activity-panel :is(.github-calendar__cell, .codex-calendar__cell, .activity-panel__legend i) {
+  border-color: rgb(25 26 23 / 9%);
 }
 
 /* The root view transition already fades both themes. Only animate the

@@ -137,20 +137,20 @@ function showWork() {
 
   // Set up local pickers after scrolling, before their rows are in view.
   // Inserting the controls on arrival pushes the project grid down on phones.
-  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-  const params = new URLSearchParams(location.search);
-  if (local || params.has("work")) import("./work-intro-preview.js");
-  if (local || params.has("draft")) import("./first-draft-preview.js?v=shared-picker");
+  const previews = document.documentElement.classList;
+  if (previews.contains("preview-work")) import("./work-intro-preview.js");
+  if (previews.contains("preview-draft")) import("./first-draft-preview.js?v=shared-picker");
+  if (previews.contains("preview-activity")) import("./activity-preview.js");
 
   const projectImages = work.querySelectorAll(".project-grid img[data-src]");
   if (!("IntersectionObserver" in window)) return projectImages.forEach(loadProjectImage);
-  const previews = new IntersectionObserver(entries => {
+  const images = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      previews.unobserve(entry.target);
+      images.unobserve(entry.target);
       loadProjectImage(entry.target.querySelector("img[data-src]"));
     }
   }, { rootMargin: "450px 0px 120px" });
 
-  projectImages.forEach(image => previews.observe(image.parentElement));
+  projectImages.forEach(image => images.observe(image.parentElement));
 }

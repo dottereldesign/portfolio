@@ -88,6 +88,12 @@
     <script>
       (() => {
         document.documentElement.classList.add("js", "scroll-reveals");
+        // Reserve preview controls before the browser scrolls to a section link.
+        const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+        const params = new URLSearchParams(location.search);
+        for (const key of ["work", "draft", "activity"]) {
+          if (local || params.has(key)) document.documentElement.classList.add("preview-" + key);
+        }
         let theme = "light";
         try {
           const savedTheme = window.localStorage.getItem("jw-theme");
@@ -97,11 +103,11 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=ebfb411b" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=8458e349" />
     <link rel="preload" as="fetch" href="assets/jw-desks/03-pc.svg?v=flush" crossorigin media="(scripting: enabled)" />
     <script type="module" src="src/js/frame-motion.js?v=trace-2"></script>
     <script type="module" src="src/js/jw-motion.js?v=chair-slide" onerror="document.documentElement.classList.add('static-desk')"></script>
-    <script type="module" src="src/js/main.js?rev=mobile-layout" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
+    <script type="module" src="src/js/main.js?rev=activity-palettes" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
   </head>
   <body id="top">
     <div class="page-frame" aria-hidden="true"></div>
@@ -423,9 +429,16 @@
       </div>
     </section>
 
-    <section class="capabilities" aria-label="Development activity">
+    <section id="activity" class="capabilities" aria-label="Development activity">
 
       <div class="contribution-activity-grid">
+        <div class="activity-preview">
+          <div class="draft-picker" role="group" aria-label="Activity card colours" hidden>
+            <button type="button" aria-label="Previous activity palette" data-step="-1">←</button>
+            <select aria-label="Activity palette"></select>
+            <button type="button" aria-label="Next activity palette" data-step="1">→</button>
+          </div>
+        </div>
         <section class="capabilities__github-activity" data-github-activity aria-label="GitHub contribution activity">
           <div class="activity-panel github-activity__panel">
             <header class="activity-panel__header">

@@ -955,6 +955,10 @@ test("light mode uses a clean hero surface and a distinct contribution scale", a
   expect(new Set(palette.levelColours).size).toBe(5);
   expect(palette.levelColours[0]).not.toBe(palette.panelBackground);
   expect(palette.panelBorder).not.toBe("rgba(0, 0, 0, 0)");
+  await expect(page.locator(".codex-activity__panel")).toHaveCSS("background-color", "rgb(255, 254, 249)");
+  await expect(page.locator(".codex-activity__panel")).toHaveCSS("color", "rgb(25, 26, 23)");
+  await page.locator("[data-theme-toggle]").click();
+  await expect(page.locator(".codex-activity__panel")).toHaveCSS("background-color", "rgb(25, 26, 23)");
 });
 
 for (const [width, height] of [[1366, 768], [1716, 1270], [390, 640]]) {
@@ -1164,8 +1168,11 @@ test("Codex shows the final six months and stats without animation", async ({ pa
   expect(await months.evaluateAll(items => items.map(month => Number(month.style.gridColumnStart))))
     .toEqual([2, 6, 11, 15, 19, 24]);
   await expect(codex.locator(".codex-calendar__day")).toHaveText(["Mon", "Wed", "Fri"]);
-  await expect(codex.locator('.codex-calendar__cell[data-level="1"]').first()).toHaveCSS("background-color", "rgb(13, 42, 69)");
-  await expect(codex.locator('.codex-calendar__cell[data-level="4"]').first()).toHaveCSS("background-color", "rgb(1, 105, 204)");
+  for (const level of [1, 4]) {
+    const colour = await codex.locator(`.codex-activity__legend i[data-level="${level}"]`)
+      .evaluate(el => getComputedStyle(el).backgroundColor);
+    await expect(codex.locator(`.codex-calendar__cell[data-level="${level}"]`).first()).toHaveCSS("background-color", colour);
+  }
   await expect(codex.getByText("Jamie", { exact: true })).toBeVisible();
   await expect(codex.getByText("@dotterel", { exact: true })).toBeVisible();
   await expect(codex.getByText("Codex", { exact: true })).toBeVisible();
