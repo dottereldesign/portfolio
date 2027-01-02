@@ -139,7 +139,7 @@ function showWork() {
   // Inserting the controls on arrival pushes the project grid down on phones.
   const previews = document.documentElement.classList;
   if (previews.contains("preview-work")) import("./work-intro-preview.js");
-  if (previews.contains("preview-draft")) import("./first-draft-preview.js?v=shared-picker");
+  if (previews.contains("preview-draft")) import("./first-draft-preview.js?rev=writing");
 
   const projectImages = work.querySelectorAll(".project-grid img[data-src]");
   if (!("IntersectionObserver" in window)) return projectImages.forEach(loadProjectImage);

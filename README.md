@@ -41,11 +41,11 @@ The team later offered me a job.
 
 ### [First Draft](https://github.com/dottereldesign/first-draft)
 
-**Record an idea on your phone. Finish it on your PC.**
+**How did that first line go again?**
 
-I built this for musicians, poets and spoken word artists who write out loud. With First Draft Pocket on Android, you can sing a hook, try a verse or rehearse a poem wherever you are.
+I’d have every word of a verse in front of me and still forget how I’d said the first line. That’s why I built **First Draft**, a songwriting app for Windows and Android.
 
-Save a beat to your phone and record over it offline. When you reconnect to the Windows app, your takes sync to your PC in time with the beat. Compare recordings, revise the words and export a demo.
+I can loop four bars and try a different rhythm each time the beat comes round. The app saves each pass separately, so I can switch between the first take and the fifth.
 
 ### Websites
 
