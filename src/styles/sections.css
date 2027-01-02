@@ -1,6 +1,8 @@
-.capabilities { position: relative; overflow: hidden; scroll-margin-top: var(--site-header-height); padding: var(--section-gap) var(--page-section-inline) 0; padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
+.capabilities { position: relative; overflow: hidden; padding: var(--section-gap) var(--page-section-inline) 0; padding-left: var(--page-section-left); background: transparent; color: var(--ink); }
 
 .contribution-activity-grid {
+  margin-top: var(--section-gap);
+  scroll-margin-top: calc(var(--site-header-height) + 1.5rem);
   position: relative;
   z-index: 3;
   display: grid;
@@ -11,37 +13,40 @@
 }
 
 .capabilities__github-activity {
-  --level-0: #2c2f2f;
-  --level-1: #0e4429;
-  --level-2: #006d32;
-  --level-3: #26a641;
-  --level-4: #39d353;
+  --activity-start: #f7b526;
+  --activity-end: #ff8348;
   position: relative;
   z-index: 3;
   width: 100%;
   margin: 0;
 }
 
+.codex-activity {
+  --activity-start: #0fbceb;
+  --activity-end: #2975f4;
+  min-width: 0;
+}
+
+/* Daylight uses the same scale for the heatmap, legend and brand mark. */
 .activity-panel {
-  --activity-muted: var(--muted);
+  --activity-paper: var(--charcoal);
+  --activity-ink: #fffef9;
+  --activity-muted: #c5c5c3;
   --activity-line: var(--hero-frame-line);
+  --level-0: color-mix(in srgb, var(--activity-paper) 90%, var(--activity-ink));
+  --level-1: color-mix(in srgb, var(--activity-paper) 65%, var(--activity-end));
+  --level-2: color-mix(in srgb, var(--activity-paper) 32%, var(--activity-end));
+  --level-3: var(--activity-end);
+  --level-4: color-mix(in srgb, var(--activity-start) 64%, var(--activity-ink));
   position: relative;
   height: 100%;
   padding: clamp(1rem, 2.7vw, 2.5rem);
   overflow: hidden;
   border: 1px solid var(--activity-line);
   border-radius: var(--card-radius);
-  background-color: var(--charcoal);
+  background-color: var(--activity-paper);
+  color: var(--activity-ink);
   isolation: isolate;
-}
-
-.codex-activity {
-  --level-0: #292929;
-  --level-1: #0d2a45;
-  --level-2: #0a3965;
-  --level-3: #064d90;
-  --level-4: #0169cc;
-  min-width: 0;
 }
 
 .activity-panel__header {
@@ -80,6 +85,7 @@
 }
 
 .activity-panel__brand svg {
+  color: var(--activity-end);
   width: clamp(2.1rem, 3vw, 3.5rem);
   height: clamp(2.1rem, 3vw, 3.5rem);
   overflow: visible;

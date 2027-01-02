@@ -1,6 +1,6 @@
 import "./theme.js?v=charcoal";
 import "./navigation.js?v=dock-2";
-import "./section-reveals.js?rev=activity-palettes";
+import "./section-reveals.js?rev=daylight";
 import "./story.js?rev=rotate-before-play";
 import "./footer-palette.js";
 

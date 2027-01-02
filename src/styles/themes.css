@@ -12,25 +12,13 @@ html[data-theme="light"] {
   --on-accent: #fffdf7;
 }
 
-html[data-theme="light"] .capabilities__github-activity {
-  --level-0: #cfd8cd;
-  --level-1: #72c184;
-  --level-2: #2c9c55;
-  --level-3: #14723e;
-  --level-4: #084c2f;
-}
-
-html[data-theme="light"] .codex-activity {
-  --level-0: #dce4ef;
-  --level-1: #98d9fa;
-  --level-2: #499ff6;
-  --level-3: #2975f4;
-  --level-4: #18428b;
-}
-
 html[data-theme="light"] .activity-panel {
-  --activity-muted: #595d60;
-  background-color: #fffef9;
+  --activity-paper: #fffef9;
+  --activity-ink: var(--charcoal);
+  --activity-muted: #424548;
+  --level-1: color-mix(in srgb, var(--activity-paper) 64%, var(--activity-start));
+  --level-2: color-mix(in srgb, var(--activity-paper) 28%, var(--activity-start));
+  --level-4: color-mix(in srgb, var(--activity-end) 56%, var(--activity-ink));
 }
 
 html[data-theme="light"] .activity-panel :is(.github-calendar__cell, .codex-calendar__cell, .activity-panel__legend i) {

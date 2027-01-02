@@ -91,7 +91,7 @@
         // Reserve preview controls before the browser scrolls to a section link.
         const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
         const params = new URLSearchParams(location.search);
-        for (const key of ["work", "draft", "activity"]) {
+        for (const key of ["work", "draft"]) {
           if (local || params.has(key)) document.documentElement.classList.add("preview-" + key);
         }
         let theme = "light";
@@ -103,11 +103,11 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=8458e349" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=758f4884" />
     <link rel="preload" as="fetch" href="assets/jw-desks/03-pc.svg?v=flush" crossorigin media="(scripting: enabled)" />
     <script type="module" src="src/js/frame-motion.js?v=trace-2"></script>
     <script type="module" src="src/js/jw-motion.js?v=chair-slide" onerror="document.documentElement.classList.add('static-desk')"></script>
-    <script type="module" src="src/js/main.js?rev=activity-palettes" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
+    <script type="module" src="src/js/main.js?rev=daylight" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
   </head>
   <body id="top">
     <div class="page-frame" aria-hidden="true"></div>
@@ -429,16 +429,48 @@
       </div>
     </section>
 
-    <section id="activity" class="capabilities" aria-label="Development activity">
-
-      <div class="contribution-activity-grid">
-        <div class="activity-preview">
-          <div class="draft-picker" role="group" aria-label="Activity card colours" hidden>
-            <button type="button" aria-label="Previous activity palette" data-step="-1">←</button>
-            <select aria-label="Activity palette"></select>
-            <button type="button" aria-label="Next activity palette" data-step="1">→</button>
-          </div>
+    <section class="capabilities" aria-label="Development activity">
+      <section class="chat-recap" id="chat-stats" aria-labelledby="recap-title">
+        <h2 id="recap-title"><span>My year with <em>AI</em></span> <time datetime="2025">2025</time></h2>
+        <div class="chat-recap__badges">
+          <svg class="chat-recap__ribbon" viewBox="0 0 1000 240" preserveAspectRatio="none" fill="none" stroke-width="13" aria-hidden="true">
+            <defs>
+              <path id="recap-wave" d="M0 129C83 129 107 67 192 67S363 146 497 146 685 62 819 62 913 118 1000 118"/>
+              <path id="seal-top" d="M25 100a75 75 0 0 1 150 0"/>
+              <path id="seal-bottom" d="M16 100a84 84 0 0 0 168 0"/>
+            </defs>
+            <use href="#recap-wave" stroke="#f7b526"/>
+            <use href="#recap-wave" y="13" stroke="#ff8348"/>
+            <use href="#recap-wave" y="26" stroke="#2975f4"/>
+            <use href="#recap-wave" y="39" stroke="#0fbceb"/>
+          </svg>
+          <ul role="list">
+            <li>
+              <strong>21.23K</strong> <span>messages sent</span>
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <text><textPath href="#seal-top" startOffset="50%">MESSAGES</textPath></text>
+                <text><textPath href="#seal-bottom" startOffset="50%">SENT</textPath></text>
+              </svg>
+            </li>
+            <li>
+              <span>First</span> <strong>0.1%</strong> <span>of users</span>
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <text><textPath href="#seal-top" startOffset="50%">FIRST</textPath></text>
+                <text><textPath href="#seal-bottom" startOffset="50%">OF USERS</textPath></text>
+              </svg>
+            </li>
+            <li>
+              <span>Top</span> <strong>1%</strong> <span>by messages sent</span>
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <text><textPath href="#seal-top" startOffset="50%">TOP</textPath></text>
+                <text><textPath href="#seal-bottom" startOffset="50%">BY MESSAGES SENT</textPath></text>
+              </svg>
+            </li>
+          </ul>
         </div>
+      </section>
+
+      <div id="activity" class="contribution-activity-grid">
         <section class="capabilities__github-activity" data-github-activity aria-label="GitHub contribution activity">
           <div class="activity-panel github-activity__panel">
             <header class="activity-panel__header">
@@ -551,46 +583,6 @@
           </div>
         </section>
       </div>
-
-      <section class="chat-recap" id="chat-stats" aria-labelledby="recap-title">
-        <h2 id="recap-title"><span>My year with <em>AI</em></span> <time datetime="2025">2025</time></h2>
-        <div class="chat-recap__badges">
-          <svg class="chat-recap__ribbon" viewBox="0 0 1000 240" preserveAspectRatio="none" fill="none" stroke-width="13" aria-hidden="true">
-            <defs>
-              <path id="recap-wave" d="M0 129C83 129 107 67 192 67S363 146 497 146 685 62 819 62 913 118 1000 118"/>
-              <path id="seal-top" d="M25 100a75 75 0 0 1 150 0"/>
-              <path id="seal-bottom" d="M16 100a84 84 0 0 0 168 0"/>
-            </defs>
-            <use href="#recap-wave" stroke="#f7b526"/>
-            <use href="#recap-wave" y="13" stroke="#ff8348"/>
-            <use href="#recap-wave" y="26" stroke="#2975f4"/>
-            <use href="#recap-wave" y="39" stroke="#0fbceb"/>
-          </svg>
-          <ul role="list">
-            <li>
-              <strong>21.23K</strong> <span>messages sent</span>
-              <svg viewBox="0 0 200 200" aria-hidden="true">
-                <text><textPath href="#seal-top" startOffset="50%">MESSAGES</textPath></text>
-                <text><textPath href="#seal-bottom" startOffset="50%">SENT</textPath></text>
-              </svg>
-            </li>
-            <li>
-              <span>First</span> <strong>0.1%</strong> <span>of users</span>
-              <svg viewBox="0 0 200 200" aria-hidden="true">
-                <text><textPath href="#seal-top" startOffset="50%">FIRST</textPath></text>
-                <text><textPath href="#seal-bottom" startOffset="50%">OF USERS</textPath></text>
-              </svg>
-            </li>
-            <li>
-              <span>Top</span> <strong>1%</strong> <span>by messages sent</span>
-              <svg viewBox="0 0 200 200" aria-hidden="true">
-                <text><textPath href="#seal-top" startOffset="50%">TOP</textPath></text>
-                <text><textPath href="#seal-bottom" startOffset="50%">BY MESSAGES SENT</textPath></text>
-              </svg>
-            </li>
-          </ul>
-        </div>
-      </section>
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-title">

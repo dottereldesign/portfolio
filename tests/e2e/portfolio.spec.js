@@ -199,9 +199,10 @@ test("First Draft previews ten distinct versions with one repository link", asyn
   await expect(copy).toHaveText(versions[9]);
 });
 
-test("the 2025 AI badges show the three recap stats above contact", async ({ page }) => {
+test("the 2025 AI badges show the three recap stats above the activity cards", async ({ page }) => {
   await page.goto("/#chat-stats");
-  const stats = page.locator(".capabilities .contribution-activity-grid + #chat-stats");
+  const stats = page.locator(".capabilities > #chat-stats:first-child");
+  await expect(page.locator("#chat-stats + #activity.contribution-activity-grid")).toHaveCount(1);
   await expect(stats.getByRole("heading")).toHaveText("My year with AI 2025");
   await expect(stats.getByRole("button")).toHaveCount(0);
   const badges = stats.getByRole("listitem");
@@ -290,9 +291,9 @@ test("section dividers match the social card spacing and the footer aligns with 
           bounds("#work").top - bounds(".story__feature").bottom,
           bounds(".work-heading").top - bounds("#work").top,
           bounds(".capabilities").top - bounds(".project-grid").bottom,
-          activity.top - bounds(".capabilities").top,
-          stats.top - activity.bottom,
-          bounds("#contact").top - stats.bottom,
+          stats.top - bounds(".capabilities").top,
+          activity.top - stats.bottom,
+          bounds("#contact").top - activity.bottom,
           bounds("#contact form").top - bounds("#contact").top,
           bounds(".site-footer").top - bounds("#contact form").bottom,
           bounds(".site-footer .logo").top - bounds(".site-footer").top - element.clientTop,
@@ -302,7 +303,7 @@ test("section dividers match the social card spacing and the footer aligns with 
         frameInset: parseFloat(getComputedStyle(document.querySelector(".page-frame")).top),
         frame: bounds(".page-frame"),
         cards: bounds(".contact-cards__grid"),
-        sections: [bounds(".story h2"), bounds(".work-heading"), bounds(".project-grid"), activity, stats],
+        sections: [bounds(".story h2"), bounds(".work-heading"), bounds(".project-grid"), stats, activity],
         form: bounds("#contact form"),
         study: bounds(".hero__study-grid"), footer: bounds(".site-footer"),
         copyright: copyright.getBoundingClientRect().toJSON(),
@@ -359,7 +360,7 @@ test("the contact brief allows topic selection but leaves sending disabled", asy
   await expect(contact.getByRole("link", { name: "Email me directly" })).toHaveAttribute("href", "mailto:howemanning@gmail.com");
 });
 
-test("the work intro is static and the projects lead into activity above the footer", async ({ page }) => {
+test("the work intro is static and projects lead into AI badges, activity and contact", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const intro = page.locator(".work-heading");
@@ -394,11 +395,13 @@ test("the work intro is static and the projects lead into activity above the foo
     expect(gaps.aboveNote).toBeGreaterThan(0);
     expect(Math.abs(gaps.belowNote - gaps.aboveNote)).toBeLessThanOrEqual(1);
     const last = await page.locator(".project-card").last().boundingBox();
-    const footer = await page.locator(".site-footer").boundingBox();
+    const recap = await page.locator("#chat-stats").boundingBox();
+    const contact = await page.locator("#contact").boundingBox();
+    expect(recap.y).toBeGreaterThan(last.y + last.height);
     for (const id of ["github", "codex"]) {
       const box = await page.locator(`[data-${id}-activity]`).boundingBox();
-      expect(box.y).toBeGreaterThan(last.y + last.height);
-      expect(box.y + box.height).toBeLessThan(footer.y);
+      expect(box.y).toBeGreaterThan(recap.y + recap.height);
+      expect(box.y + box.height).toBeLessThan(contact.y);
     }
   }
 });

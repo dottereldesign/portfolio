@@ -140,7 +140,6 @@ function showWork() {
   const previews = document.documentElement.classList;
   if (previews.contains("preview-work")) import("./work-intro-preview.js");
   if (previews.contains("preview-draft")) import("./first-draft-preview.js?v=shared-picker");
-  if (previews.contains("preview-activity")) import("./activity-preview.js");
 
   const projectImages = work.querySelectorAll(".project-grid img[data-src]");
   if (!("IntersectionObserver" in window)) return projectImages.forEach(loadProjectImage);

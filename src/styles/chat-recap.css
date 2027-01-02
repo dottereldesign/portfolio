@@ -1,6 +1,5 @@
 .chat-recap {
   container: recap / inline-size;
-  margin-top: var(--section-gap);
   scroll-margin-top: calc(var(--site-header-height) + 1.5rem);
   text-align: center;
 }
