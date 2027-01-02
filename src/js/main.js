@@ -1,6 +1,6 @@
 import "./theme.js?v=charcoal";
 import "./navigation.js?v=dock-2";
-import "./section-reveals.js?rev=first-draft-writing";
+import "./section-reveals.js?rev=work-devices";
 import "./story.js?rev=rotate-before-play";
 import "./footer-palette.js";
 

@@ -45,12 +45,12 @@ test("Daylight matches both calendars to their keys even on old preview links", 
 test("mobile projects, AI badges and activity fit after scrolling and rotating", async ({ page }) => {
   await page.goto("/");
 
-  await page.locator(".featured-product__logo").scrollIntoViewIfNeeded();
+  await page.locator(".featured-product .project-visual").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Next version", exact: true }).tap();
   await expect(page.getByLabel("First Draft version")).toHaveValue("2");
   await page.locator(".project-card").first().scrollIntoViewIfNeeded();
   await page.locator(".project-card").last().scrollIntoViewIfNeeded();
-  await expect(page.locator(".project-grid img[src]:not([hidden])")).toHaveCount(7);
+  await expect(page.locator(".project-grid img[src]:not([hidden])")).toHaveCount(14);
 
   const badges = page.locator(".chat-recap li");
   await badges.last().scrollIntoViewIfNeeded();

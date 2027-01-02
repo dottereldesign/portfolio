@@ -79,19 +79,26 @@ test("all ten work intros fit on one line on mobile and desktop", async ({ page 
   }
 });
 
-test("six project cards show only screenshots and titles in two or three columns", async ({ page }) => {
+test("six site cards pair screens and titles in two or three columns", async ({ page }) => {
   await page.goto("/#work");
   const cards = page.locator("a.project-card");
   await expect(cards).toHaveCount(6);
   await expect(cards.locator("p")).toHaveCount(0);
   await cards.last().scrollIntoViewIfNeeded();
   const images = cards.locator("img[src]");
-  await expect(images).toHaveCount(6);
+  await expect(images).toHaveCount(12);
   await images.evaluateAll(items => Promise.all(items.map(img => img.decode())));
-  // Keep the dark loading fill out of the rounded edges once the images appear.
-  const visuals = cards.locator(".project-card__visual--image");
-  await expect.poll(() => visuals.evaluateAll(items => items.map(el => getComputedStyle(el).backgroundColor)))
-    .toEqual(Array(6).fill("rgba(0, 0, 0, 0)"));
+  const visuals = cards.locator(".project-visual");
+  await expect(visuals).toHaveCount(6);
+  await expect(visuals.first()).toHaveCSS("border-radius", "3px");
+  await expect(visuals.first()).toHaveCSS("overflow", "hidden");
+  expect(await visuals.evaluateAll(items => items.every(el => {
+    const desktop = el.querySelector(".project-desktop img");
+    const phone = el.querySelector(".project-phone img");
+    return desktop.naturalWidth > desktop.naturalHeight && phone.naturalWidth < phone.naturalHeight
+      && desktop.src.replace(".webp", "-mobile.webp") === phone.src
+      && el.querySelector(".project-pattern use").getBBox().width > 0;
+  }))).toBe(true);
   await page.evaluate(() => document.fonts.ready);
 
   for (const [width, columns] of [[1440, 3], [600, 2], [390, 2], [320, 2]]) {
@@ -114,28 +121,54 @@ test("six project cards show only screenshots and titles in two or three columns
   }
 });
 
-test("First Draft aligns its dark logo panel and two text columns with the work grid", async ({ page }) => {
+test("project hover moves only the devices and respects reduced motion", async ({ page }) => {
+  await page.goto("/#work");
+  const card = page.locator(".project-card").first();
+  const phone = card.locator(".project-phone");
+  const desktop = card.locator(".project-desktop");
+  await card.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.evaluate(() => document.fonts.ready);
+  await card.hover();
+  await expect(phone).toHaveCSS("translate", "none");
+  await expect(desktop).toHaveCSS("translate", "none");
+  await page.mouse.move(1, 1);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const atRest = await card.boundingBox();
+  await card.hover();
+  await expect.poll(() => card.evaluate(el => {
+    const movement = selector => getComputedStyle(el.querySelector(selector)).translate;
+    return parseFloat(movement(".project-phone")) > 0 && parseFloat(movement(".project-desktop")) < 0;
+  })).toBe(true);
+  expect(await card.boundingBox()).toEqual(atRest);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(phone).toHaveCSS("translate", "none");
+});
+
+test("First Draft aligns its paired app screens and text columns with the work grid", async ({ page }) => {
   await page.goto("/#work");
   const feature = page.getByRole("article", { name: "First Draft" });
-  const logo = feature.getByRole("img", { name: "First Draft" });
+  const panel = feature.getByRole("img", { name: /First Draft Studio/ });
   await expect(feature.locator("a")).toHaveCount(1);
   await expect(feature.getByRole("link")).toHaveAttribute("href", "https://github.com/dottereldesign/first-draft");
-  const panel = feature.locator(".featured-product__logo");
   const intro = feature.locator("[data-draft-intro]");
   const detail = feature.locator("[data-draft-detail]");
   await expect(feature.locator(".featured-product__label")).toHaveText("Featured");
-  await expect(panel).toHaveCSS("background-color", "rgb(25, 26, 23)");
-  await expect(panel).toHaveCSS("color-scheme", "dark");
+  await expect(panel.locator(".project-desktop img")).toHaveAttribute("src", "assets/projects/first-draft.webp");
+  await expect(panel.locator(".project-phone img")).toHaveAttribute("src", "assets/projects/first-draft-mobile.webp");
+  await panel.locator("img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+  await panel.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  expect(await panel.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+      ?.closest("a") === el.closest("article").querySelector(".featured-product__repo");
+  })).toBe(true);
   await expect(feature).toContainText("Android");
   await expect(feature).toContainText("Windows");
-  await expect(logo).toHaveAttribute("src", "assets/projects/first-draft.svg");
-  await logo.evaluate(img => img.decode());
   await page.evaluate(() => document.fonts.ready);
 
   for (const width of [1440, 1101, 1100, 768, 601, 600, 320]) {
     await page.setViewportSize({ width, height: 900 });
     const row = await feature.boundingBox();
-    const mark = await logo.boundingBox();
     const backdrop = await panel.boundingBox();
     const phoneText = await intro.boundingBox();
     const desktopText = await detail.boundingBox();
@@ -148,7 +181,13 @@ test("First Draft aligns its dark logo panel and two text columns with the work 
     expect(row.width).toBeCloseTo(grid.width, 1);
     expect(row.y + row.height).toBeLessThan(first.y);
     expect(backdrop.x).toBeCloseTo(first.x, 1);
-    expect(mark.x + mark.width / 2).toBeCloseTo(backdrop.x + backdrop.width / 2, 1);
+    for (const screen of await panel.locator("img").all()) {
+      const box = await screen.boundingBox();
+      expect(box.x).toBeGreaterThan(backdrop.x);
+      expect(box.y).toBeGreaterThan(backdrop.y);
+      expect(box.x + box.width).toBeLessThan(backdrop.x + backdrop.width);
+      expect(box.y + box.height).toBeLessThan(backdrop.y + backdrop.height);
+    }
     if (width > 1100) {
       const second = await cards.nth(1).boundingBox();
       expect(backdrop.width).toBeCloseTo(first.width, 1);
@@ -383,7 +422,7 @@ test("the work intro is static and projects lead into AI badges, activity and co
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const divider = box("#work").top;
       const note = box(".work-heading__note");
-      const feature = Math.min(box(".featured-product__logo").top, box(".featured-product__copy").top);
+      const feature = Math.min(box(".featured-product .project-visual").top, box(".featured-product__copy").top);
       return {
         aboveDivider: divider - box(".story__feature").bottom,
         belowDivider: el.getBoundingClientRect().top - divider,
@@ -763,7 +802,13 @@ test("selected work lands below the header and the desktop rail stays connected"
     await expect(page.locator("#work .eyebrow")).toHaveCount(0);
     const heading = page.locator("#work .work-heading h2");
     await expect.poll(async () => (await heading.boundingBox()).y - await headerBottom()).toBeGreaterThan(8);
-    const sectionGap = await page.locator("#work").evaluate(el => parseFloat(getComputedStyle(el).paddingTop));
+    // In local review the wording picker takes its own row below the design toolbar.
+    const sectionGap = await page.locator("#work").evaluate(el => {
+      const intro = el.querySelector(".work-heading");
+      const picker = intro.querySelector(".draft-picker");
+      const reviewRow = picker.hidden ? 0 : picker.offsetHeight + parseFloat(getComputedStyle(intro).rowGap);
+      return parseFloat(getComputedStyle(el).paddingTop) + reviewRow;
+    });
     await expect.poll(async () => Math.abs((await heading.boundingBox()).y - await headerBottom() - sectionGap)).toBeLessThanOrEqual(2);
 
     if (width > 1024) {

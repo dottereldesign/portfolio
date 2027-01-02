@@ -140,16 +140,19 @@ function showWork() {
   const previews = document.documentElement.classList;
   if (previews.contains("preview-work")) import("./work-intro-preview.js");
   if (previews.contains("preview-draft")) import("./first-draft-preview.js?rev=writing");
+  if (document.documentElement.dataset.cards) import("./work-preview.js?v=devices");
 
-  const projectImages = work.querySelectorAll(".project-grid img[data-src]");
-  if (!("IntersectionObserver" in window)) return projectImages.forEach(loadProjectImage);
+  // The cropped devices travel together. Observe the stable card, not either screen.
+  const scenes = work.querySelectorAll(".project-visual");
+  const loadScreens = scene => scene.querySelectorAll("img[data-src]").forEach(loadProjectImage);
+  if (!("IntersectionObserver" in window)) return scenes.forEach(loadScreens);
   const images = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       images.unobserve(entry.target);
-      loadProjectImage(entry.target.querySelector("img[data-src]"));
+      loadScreens(entry.target);
     }
   }, { rootMargin: "450px 0px 120px" });
 
-  projectImages.forEach(image => images.observe(image.parentElement));
+  scenes.forEach(scene => images.observe(scene));
 }

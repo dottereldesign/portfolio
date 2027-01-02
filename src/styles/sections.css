@@ -253,7 +253,7 @@
 .work-placeholder {
   --work-gap: clamp(1.5rem, 2.5vw, 2.25rem);
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   padding: var(--section-gap) var(--page-section-inline) 0 var(--page-section-left);
   scroll-margin-top: calc(var(--site-header-height) - 1px);
   background: transparent;
@@ -278,18 +278,6 @@
   column-gap: inherit;
   align-items: center;
 }
-.featured-product__logo {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  place-items: center;
-  text-align: center;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--card-radius);
-  background: var(--charcoal);
-  color-scheme: dark;
-}
-.featured-product__logo img { width: min(84%, 32rem); height: auto; vertical-align: middle; }
 .featured-product__copy {
   grid-column: 2 / -1;
   display: grid;
@@ -367,22 +355,6 @@
   .draft-picker button { width: 2rem; height: 2rem; }
   .draft-picker select { font-size: 0.75rem; }
 }
-.project-card { display: block; min-width: 0; color: inherit; text-decoration: none; transform-origin: 50% 72%; transition: color 180ms ease, transform 650ms cubic-bezier(0.16, 1, 0.3, 1); }
-.project-card:hover h3 { color: var(--accent); }
-.project-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 0.5rem; }
-.project-card__visual { display: flex; width: 100%; min-height: 0; aspect-ratio: 16 / 9; align-items: end; justify-content: space-between; margin-bottom: clamp(0.5rem, 2.4vw, 1rem); padding: 1rem; font-size: 0.75rem; }
-.project-card__visual--image { position: relative; overflow: hidden; border-radius: var(--card-radius); color: #fff; }
-/* A second fill behind the rounded image bleeds through its antialiased corners. */
-.js .project-card__visual--image:has(> img[hidden]) { background: var(--charcoal); }
-.project-card__visual--image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
-.project-card h3 { transition: color 180ms ease; margin: 0; font-size: clamp(0.875rem, 0.7rem + 0.7vw, 1.25rem); line-height: 1.2; letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: anywhere; }
-
-@media (hover: hover) and (pointer: fine) {
-  a.project-card:hover,
-  a.project-card:focus-visible { transform: translate3d(0, -0.55rem, 0) scale(1.006); }
-  a.project-card:active { transform: translate3d(0, -0.2rem, 0) scale(0.998); transition-duration: 180ms; }
-}
-
 .site-footer-section {
   position: relative;
   overflow: hidden;

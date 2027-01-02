@@ -1,0 +1,526 @@
+/* Loaded only for the local design review or an explicit preview URL. */
+/* Land directly on a shared comparison, before anyone starts switching. */
+html[data-layout]:has(#work:target, #first-draft:target) { scroll-behavior: auto; }
+.work-preview {
+  --height: 52px;
+  position: sticky;
+  z-index: 1001;
+  top: calc((var(--site-header-height) - var(--height)) / 2);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  width: min(100%, 28rem);
+  height: var(--height);
+  margin: calc((-1 * var(--section-gap) - var(--height)) / 2) auto calc((var(--section-gap) - var(--height)) / 2);
+  border: 1px solid var(--line);
+  border-radius: 4rem;
+  background: var(--background);
+  color: var(--ink);
+  box-shadow: 0 3px 12px rgb(25 26 23 / 7%);
+}
+.work-preview[hidden] { visibility: hidden; display: grid; }
+.work-preview__group {
+  display: grid;
+  grid-template-columns: clamp(2rem, 10vw, 2.75rem) 1fr clamp(2rem, 10vw, 2.75rem);
+  align-items: center;
+  padding: 0 .25rem;
+  position: relative;
+  min-width: 0;
+}
+.work-preview__group + .work-preview__group::before {
+  position: absolute;
+  content: "";
+  left: 0;
+  height: 65%;
+  border-left: 1px solid var(--line);
+}
+.work-preview button, .project-paging button {
+  display: grid;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: 50%;
+  border: 0;
+  font: 500 1.2rem var(--font-sans);
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+}
+.work-preview label {
+  position: relative;
+  display: grid;
+  height: 2.75rem;
+  align-content: center;
+  text-align: center;
+  min-width: 0;
+  line-height: 1.15;
+}
+.work-preview label span {
+  font: 600 .59rem var(--font-sans);
+  color: var(--supporting-copy);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.work-preview label::after {
+  content: attr(data-current);
+  font: 600 clamp(.73rem, 2.9vw, .875rem) var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.work-preview select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.work-preview :is(button:focus-visible, label:has(:focus-visible)), .project-paging button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -1px;
+}
+@media (hover: hover) {
+  .work-preview button:hover, .project-paging button:enabled:hover { background: var(--surface-raised); }
+  .work-preview label:hover::after { text-decoration: underline; text-underline-offset: .16em; }
+}
+.preview-work .work-heading .draft-picker { position: static; translate: none; }
+.preview-work .work-heading .draft-picker[hidden] { display: flex; visibility: hidden; }
+@media (max-width: 740px) {
+  .work-preview { top: calc(var(--site-header-height) + .25rem); }
+  .work-preview__group { padding: 0; }
+  #work :is(.featured-product, .project-card) { scroll-margin-block-start: calc(var(--site-header-height) + 4rem); }
+}
+.project-paging { display: none; }
+
+/* 01 Studio is the public treatment in work-devices.css. */
+:is([data-cards="2"], [data-cards="3"], [data-cards="6"], [data-cards="7"], [data-cards="9"]) .project-desktop::before,
+:is([data-cards="2"], [data-cards="3"], [data-cards="6"], [data-cards="7"], [data-cards="9"]) .project-desktop::after {
+  display: none;
+}
+:is([data-cards="4"], [data-cards="6"], [data-cards="7"], [data-cards="8"]) .project-visual {
+  --desk-shift: .6cqi;
+  --phone-shift: -.7cqi;
+}
+
+/* 02 Bleed — bring both screens right up to the edges. */
+[data-cards="2"] .project-visual {
+  --desk-x: 3%; --desk-w: 98%; --desk-y: 61%;
+  --phone-x: 74%; --phone-w: 23%; --phone-y: 68%;
+}
+[data-cards="2"] .project-desktop { border-radius: 1.95cqi; padding: 1.2cqi; }
+[data-cards="2"] .project-desktop img { border-radius: .85cqi; }
+[data-cards="2"] .project-phone { padding: 1cqi; }
+
+/* 03 Lift — two cards with a slight opposing cant. */
+[data-cards="3"] .project-visual {
+  --desk-x: 6%; --desk-w: 77%; --desk-y: 48%; --desk-angle: rotate(-5deg);
+  --phone-x: 70%; --phone-w: 21%; --phone-y: 57%; --phone-angle: rotate(9deg);
+}
+[data-cards="3"] .project-desktop {
+  background: #fffef9;
+  padding: 1cqi;
+  border-radius: 1.7cqi;
+  box-shadow: 0 0 0 1px rgb(25 26 23 / 12%), -.3cqi .45cqi #d5d6d7, 0 2.4cqi 5cqi -1.5cqi rgb(25 26 23 / .28);
+}
+
+/* 04 Silver — a larger aluminium lower bezel and forward phone. */
+[data-cards="4"] .project-visual {
+  --desk-x: 18%; --desk-w: 74%; --desk-y: 42%;
+  --phone-x: 7%; --phone-w: 21%; --phone-y: 58%;
+}
+[data-cards="4"] .project-desktop {
+  padding: .68cqi .68cqi 3.5cqi;
+  border-radius: 1.55cqi;
+  background: linear-gradient(145deg, #fffef9 30%, #d6d7d5 72%, #f9f9f7);
+}
+[data-cards="4"] .project-desktop img { border-radius: 1.05cqi 1.05cqi .18cqi .18cqi; }
+[data-cards="4"] .project-phone {
+  padding: .95cqi;
+  background: #fffef9;
+}
+
+/* 05 Laptop — hinged silver base with a shallow recess. */
+[data-cards="5"] .project-visual {
+  --desk-x: 12%; --desk-w: 72%; --desk-y: 47%;
+  --phone-x: 73%; --phone-w: 18.5%; --phone-y: 55%; --phone-angle: rotate(4deg);
+}
+[data-cards="5"] .project-desktop {
+  padding: .95cqi .95cqi 1.8cqi;
+  border-radius: 1.8cqi 1.8cqi .25cqi .25cqi;
+}
+[data-cards="5"] .project-desktop::after {
+  top: 100%;
+  left: -9%; width: 118%; height: 2.15cqi;
+  border-radius: .3cqi .3cqi 3.4cqi 3.4cqi / .3cqi .3cqi 1.7cqi 1.7cqi;
+  background:
+    linear-gradient(90deg, #8e9195, transparent 3%, #f9fafc 5%, transparent 8%, transparent 92%, #f9fafc 95%, transparent 97%, #8e9195),
+    linear-gradient(#f7f8fb, #cbced0 42%, #aaaeb2 50%, #797b7e 94%, #46484c);
+  box-shadow: 0 .85cqi .9cqi -.22cqi rgb(25 26 23 / .21);
+}
+[data-cards="5"] .project-desktop::before {
+  z-index: 1;
+  width: 17%; left: 41.5%; height: .72cqi;
+  border-radius: 0 0 1cqi 1cqi;
+  background: #a0a3a6;
+  clip-path: none;
+}
+
+/* 06 Angle — the same vanishing point for the two screens. */
+[data-cards="6"] .project-visual {
+  --desk-x: 17%; --desk-w: 76%; --desk-y: 48%;
+  --desk-angle: perspective(150cqi) rotateY(-20deg) rotateX(7deg) rotateZ(5deg);
+  --phone-x: 8%; --phone-w: 20%; --phone-y: 52%;
+  --phone-angle: perspective(150cqi) rotateY(-20deg) rotateX(7deg) rotateZ(5deg);
+}
+[data-cards="6"] .project-desktop, [data-cards="6"] .project-phone {
+  box-shadow: .26cqi .25cqi #c5c6c6, .7cqi .54cqi #7d8084, 1cqi .85cqi #424548, 1.55cqi 3.75cqi 4cqi -1.15cqi rgb(25 26 23 / .35);
+}
+
+/* 07 Poster — the pocket view leads, with the monitor running off the right. */
+[data-cards="7"] .project-visual {
+  --desk-x: 27%; --desk-w: 92%; --desk-y: 48%;
+  --phone-x: 5%; --phone-w: 28%; --phone-y: 61%;
+}
+[data-cards="7"] .project-desktop { padding: 1.15cqi; border-radius: 1.65cqi; }
+[data-cards="7"] .project-phone { padding: 1.06cqi; }
+
+/* 08 Pair — quiet, upright and side by side, with a shared baseline. */
+[data-cards="8"] .project-visual {
+  --desk-x: 29%; --desk-w: 65%; --desk-y: 43%;
+  --phone-x: 6%; --phone-w: 19.5%; --phone-y: 48%;
+}
+[data-cards="8"] .project-desktop { padding: .64cqi; border-radius: .92cqi; }
+[data-cards="8"] .project-desktop::before {
+  width: 7%; left: 46.5%; height: 16%; clip-path: none;
+  background: linear-gradient(90deg, #444747, #777b7c 72%, #333735);
+}
+[data-cards="8"] .project-desktop::after {
+  top: 115%; height: .8cqi; background: #434747;
+  border-radius: 1cqi;
+}
+
+/* 09 Float — almost frameless, suspended above the print. */
+[data-cards="9"] .project-visual {
+  --desk-x: 6%; --desk-w: 78%; --desk-y: 42%; --desk-angle: perspective(180cqi) rotateY(10deg) rotateZ(-3deg);
+  --phone-x: 68%; --phone-w: 22%; --phone-y: 59%; --phone-angle: rotate(-9deg);
+}
+[data-cards="9"] .project-desktop, [data-cards="9"] .project-phone {
+  padding: .38cqi;
+  background: #fffef9;
+  box-shadow: 0 .3cqi .4cqi rgb(25 26 23 / .09), .5cqi 3.4cqi 4.9cqi -1.2cqi rgb(25 26 23 / .34);
+}
+[data-cards="9"] .project-desktop img { border-radius: 1.05cqi; }
+[data-cards="9"] .project-phone img { border-radius: 14% / 6.8%; }
+[data-cards="9"] .project-phone::before, [data-cards="9"] .project-phone::after { display: none; }
+
+/* 10 Window — pale browser chrome and an edge-to-edge phone. */
+[data-cards="10"] .project-visual {
+  --desk-x: 5%; --desk-w: 81%; --desk-y: 46%;
+  --phone-x: 71%; --phone-w: 22%; --phone-y: 58%;
+}
+[data-cards="10"] .project-desktop {
+  background: #fffef9; padding: 3.8cqi 0 0;
+  box-shadow: 0 0 0 1px rgb(25 26 23 / .1), 0 2.4cqi 4.8cqi -.95cqi rgb(25 26 23 / .24);
+}
+[data-cards="10"] .project-desktop img { border-radius: 0 0 1.3cqi 1.3cqi; }
+[data-cards="10"] .project-desktop::before {
+  top: 1.36cqi; left: 1.52cqi;
+  width: 1.1cqi; height: 1.1cqi;
+  background: #ff8348;
+  box-shadow: 1.82cqi 0 #f7b526, 3.64cqi 0 #0fbceb;
+  border-radius: 50%;
+  clip-path: none;
+}
+[data-cards="10"] .project-desktop::after {
+  top: .9cqi; height: 2cqi; width: 42%; left: 29%;
+  background: #ecece7; box-shadow: none; border-radius: 5cqi;
+}
+
+/* 01 Classic uses the public section. Layouts only change presentation,
+   keeping the same seven projects, link order and screen downloads. */
+[data-layout] .project-grid { counter-reset: project; min-width: 0; }
+[data-layout] .project-card { counter-increment: project; }
+[data-layout] .featured-product, [data-layout] .featured-product__copy { min-width: 0; }
+
+:is([data-layout="2"], [data-layout="4"], [data-layout="8"]) .work-heading {
+  align-items: start;
+  text-align: left;
+  gap: 1rem;
+}
+:is([data-layout="2"], [data-layout="4"], [data-layout="8"]) .work-heading .draft-picker {
+  align-self: center;
+}
+:is([data-layout="2"], [data-layout="3"], [data-layout="7"], [data-layout="10"]) .project-grid {
+  column-gap: clamp(1rem, 2.6vw, 2.75rem);
+  row-gap: clamp(2rem, 4vw, 5rem);
+}
+:is([data-layout="2"], [data-layout="3"], [data-layout="5"], [data-layout="8"], [data-layout="10"]) .featured-product {
+  column-gap: clamp(1.5rem, 3.25vw, 3.75rem);
+}
+:is([data-layout="2"], [data-layout="3"], [data-layout="5"], [data-layout="8"], [data-layout="10"]) .featured-product__copy {
+  font-size: clamp(1rem, 1.16vw, 1.125rem);
+}
+
+@media (min-width: 801px) {
+  :is([data-layout="2"], [data-layout="4"], [data-layout="8"]) .work-heading {
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  :is([data-layout="2"], [data-layout="4"], [data-layout="8"]) .work-heading .draft-picker {
+    justify-content: center;
+    flex-basis: 100%;
+  }
+  :is([data-layout="2"], [data-layout="3"], [data-layout="5"], [data-layout="8"], [data-layout="10"]) .featured-product {
+    grid-template-columns: 1.12fr 1fr;
+  }
+  :is([data-layout="2"], [data-layout="3"], [data-layout="5"], [data-layout="8"], [data-layout="10"]) .featured-product__copy {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is([data-layout="3"], [data-layout="8"]) .featured-product {
+    grid-template-columns: 1fr 1.18fr;
+  }
+  :is([data-layout="3"], [data-layout="8"]) .featured-product__copy {
+    grid-area: 1 / 1;
+  }
+}
+
+/* 02 Spread. Wide pairs, with the heading and caption on one baseline. */
+[data-layout="2"] .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-layout="2"] .featured-product { padding-bottom: var(--work-gap); border-bottom: 1px solid var(--hero-frame-line); }
+[data-layout="2"] .project-card h3 { font-size: clamp(1.125rem, 1.65vw, 1.625rem); }
+@media (max-width: 600px) {
+  [data-layout="2"] .project-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 03 Offset. Large and small prints line up on an alternating centre line. */
+[data-layout="3"] .project-grid {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  column-gap: clamp(.75rem, 2.2vw, 2.5rem);
+}
+[data-layout="3"] .project-card { grid-column: span 5; }
+[data-layout="3"] .project-card:is(:nth-child(4n + 1), :nth-child(4n)) { grid-column: span 7; }
+[data-layout="3"] .project-card h3 { font-size: clamp(1rem, 1.6vw, 1.6rem); }
+[data-layout="3"] .work-heading { gap: 1rem; }
+@media (max-width: 600px) {
+  [data-layout="3"] .project-shelf .project-card { grid-column: span 6; }
+  [data-layout="3"] .project-shelf .project-card:nth-child(3n+1) { grid-column: span 12; }
+  [data-layout="3"] .project-grid { align-items: start; row-gap: 1.65rem; }
+}
+
+/* 04 Index. A compact, numbered directory. */
+[data-layout="4"] .project-grid { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+[data-layout="4"] .featured-product { margin-bottom: var(--work-gap); }
+[data-layout="4"] .project-card {
+  display: grid;
+  grid-template-columns: 24% minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 4rem);
+  align-items: center;
+  padding-block: clamp(1rem, 1.85vw, 2rem);
+  border-top: 1px solid var(--hero-frame-line);
+}
+[data-layout="4"] .project-card:last-child { border-bottom: 1px solid var(--hero-frame-line); }
+[data-layout="4"] .project-card h3 {
+  margin: 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  gap: clamp(.75rem, 2.5vw, 3rem);
+  font-size: clamp(1.125rem, 2.55vw, 2.8rem);
+  font-weight: 550;
+  letter-spacing: -.05em;
+}
+[data-layout="4"] .project-card h3::before {
+  content: counter(project, decimal-leading-zero);
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  color: var(--supporting-copy);
+}
+@media (max-width: 700px) {
+  [data-layout="4"] .project-card { grid-template-columns: 38% minmax(0, 1fr); }
+  [data-layout="4"] .project-card h3 { grid-template-columns: 1fr auto; gap: .4em; font-size: clamp(.94rem, 3.9vw, 1.4rem); }
+  [data-layout="4"] .project-card h3::before { grid-column: 1 / -1; font-size: .68rem; }
+}
+
+/* 05 Mosaic. Three projects share a row, with one taking two thirds. */
+[data-layout="5"] .project-grid { gap: clamp(.85rem, 2vw, 2rem); }
+[data-layout="5"] .featured-product {
+  background: var(--charcoal);
+  border-radius: var(--card-radius);
+  --ink: #fffef9;
+  --supporting-copy: #e5e6e2;
+  --line: #70736f;
+  --background: var(--charcoal);
+  padding: clamp(.85rem, 2.5vw, 2.5rem);
+}
+html[data-layout="5"][data-theme="dark"] .featured-product { background: #2c2f2f; --background: #2c2f2f; }
+[data-layout="5"] .featured-product .draft-picker { color-scheme: dark; }
+@media (min-width: 801px) {
+  [data-layout="5"] .project-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+  }
+  [data-layout="5"] .project-card:is(:first-child, :nth-child(4)) {
+    display: flex;
+    flex-direction: column;
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  [data-layout="5"] .project-card:nth-child(4) { grid-column: 2 / 4; }
+  [data-layout="5"] .project-card:is(:first-child, :nth-child(4)) .project-visual { flex: 1; }
+  [data-layout="5"] .project-card:is(:first-child, :nth-child(4)) h3 { font-size: clamp(1.35rem, 2.1vw, 2.15rem); }
+}
+@media (max-width: 800px) {
+  [data-layout="5"] .project-card:is(:first-child, :last-child) { grid-column: 1 / -1; }
+  [data-layout="5"] .project-card:is(:first-child, :last-child) h3 { font-size: 1.2rem; }
+}
+
+/* 06 Sidebar. The work title stays alongside the scrolling collection. */
+[data-layout="6"] .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-layout="6"] .work-heading { align-items: start; text-align: start; gap: 1rem; }
+[data-layout="6"] .featured-product { grid-template-columns: minmax(0, 1fr); row-gap: var(--work-gap); }
+[data-layout="6"] .featured-product__copy { grid-column: 1 / -1; }
+@media (min-width: 960px) {
+  [data-layout="6"] .work-placeholder {
+    display: grid;
+    grid-template-columns: 27% minmax(0, 1fr);
+    column-gap: 5%;
+    align-items: start;
+  }
+  [data-layout="6"] .work-preview { grid-column: 1 / -1; }
+  [data-layout="6"] .work-heading { position: sticky; top: calc(var(--site-header-height) + var(--work-gap)); }
+  [data-layout="6"] .work-heading h2 { font-size: clamp(3rem, 5.25vw, 5.5rem); white-space: normal; }
+  [data-layout="6"] .work-heading h2 em { display: block; }
+  [data-layout="6"] .work-heading__note { max-width: 21ch; }
+  [data-layout="6"] .project-grid { margin-top: 0; }
+}
+@media (max-width: 959px) {
+  [data-layout="6"] .work-heading { align-items: end; text-align: right; }
+  [data-layout="6"] .project-grid { grid-template-columns: minmax(0, 1fr); }
+  [data-layout="6"] .project-card { width: 86%; }
+  [data-layout="6"] .project-card:nth-child(odd) { justify-self: end; }
+}
+
+/* 07 Story. Alternate images and headlines like the three About chapters. */
+[data-layout="7"] .project-grid { grid-template-columns: minmax(0, 1fr); }
+[data-layout="7"] .project-card {
+  display: grid;
+  grid-template-columns: 53% minmax(0, 1fr);
+  align-items: center;
+  gap: 6%;
+  padding-top: var(--work-gap);
+  border-top: 1px solid var(--hero-frame-line);
+}
+[data-layout="7"] .project-card:nth-child(even) { grid-template-columns: minmax(0, 1fr) 53%; }
+[data-layout="7"] .project-card:nth-child(even) h3 { grid-area: 1 / 1; }
+[data-layout="7"] .project-card h3 {
+  display: block;
+  margin: 0;
+  font-size: clamp(1.4rem, 3.65vw, 4rem);
+  letter-spacing: -.055em;
+  line-height: 1.03;
+}
+[data-layout="7"] .project-card h3::after { display: inline-block; width: .52em; height: .52em; margin-left: .36em; }
+@media (max-width: 600px) {
+  [data-layout="7"] .project-shelf .project-card { grid-template-columns: 51% minmax(0, 1fr); gap: 4%; }
+  [data-layout="7"] .project-shelf .project-card:nth-child(even) { grid-template-columns: minmax(0, 1fr) 51%; }
+  [data-layout="7"] .project-card h3 { font-size: clamp(1rem, 4vw, 1.5rem); }
+}
+
+/* 08 Reel. A partial next card is a cue to drag or swipe. */
+[data-layout="8"] .project-grid { grid-template-columns: minmax(0, 1fr); }
+[data-layout="8"] .project-paging {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .5rem;
+  margin-bottom: calc(.875rem - var(--work-gap));
+}
+[data-layout="8"] .project-paging::before { content: ""; flex: 1; margin-right: 1rem; border-top: 1px solid var(--hero-frame-line); }
+[data-layout="8"] .project-paging button { width: 2.75rem; border: 1px solid var(--line); }
+[data-layout="8"] .project-paging button:disabled { opacity: .36; cursor: default; }
+[data-layout="8"] .project-shelf {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 42%;
+  grid-auto-flow: column;
+  gap: clamp(.85rem, 1.6vw, 1.625rem);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+  padding-bottom: 1rem;
+  scrollbar-color: var(--ink) var(--surface-raised);
+  scrollbar-width: thin;
+}
+[data-layout="8"] .project-card { scroll-snap-align: start; }
+[data-layout="8"] .project-card:focus-visible { outline-offset: -2px; }
+@media (max-width: 740px) {
+  [data-layout="8"] .project-shelf { grid-auto-columns: 83%; }
+  [data-layout="8"] .project-card h3 { font-size: 1rem; }
+}
+
+/* 09 Steps. An offset across each row with text set above the art. */
+[data-layout="9"] .project-grid {
+  --step: clamp(1.6rem, 4.6vw, 4.5rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-bottom: calc(2 * var(--step));
+  row-gap: calc(1.45 * var(--work-gap));
+}
+[data-layout="9"] .featured-product {
+  padding-block: var(--work-gap);
+  border-block: 1px solid var(--hero-frame-line);
+}
+[data-layout="9"] .project-card { display: flex; flex-direction: column-reverse; position: relative; }
+[data-layout="9"] .project-card h3 { margin: 0 0 .8rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+[data-layout="9"] .project-card:nth-child(3n+2) { top: var(--step); }
+[data-layout="9"] .project-card:nth-child(3n) { top: calc(2 * var(--step)); }
+@media (max-width: 880px) {
+  [data-layout="9"] .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-layout="9"] .project-card:nth-child(odd) { top: 0; }
+  [data-layout="9"] .project-card:nth-child(even) { top: calc(2 * var(--step)); }
+}
+
+/* 10 Prints. A quieter inset mat with compact numbered captions. */
+[data-layout="10"] .project-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.85rem, 2vw, 1.8rem);
+}
+[data-layout="10"] :is(.featured-product, .project-card) {
+  background: color-mix(in srgb, var(--background) 45%, var(--surface-raised));
+  border-radius: var(--card-radius);
+  padding: clamp(.55rem, 1.25vw, 1.35rem);
+}
+[data-layout="10"] .featured-product { padding: clamp(.85rem, 2vw, 2.5rem); }
+[data-layout="10"] .featured-product .draft-picker :is(select, button) { background: transparent; }
+[data-layout="10"] .project-card h3 {
+  display: grid;
+  grid-template-columns: 2.1em minmax(0, 1fr) auto;
+  align-items: center;
+  margin: clamp(.5rem, 1.25vw, 1.35rem) .25rem .2rem;
+  font-size: clamp(1rem, 1.6vw, 1.5rem);
+  font-weight: 550;
+}
+[data-layout="10"] .project-card h3::before {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 2.5em;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: .68em;
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  content: counter(project, decimal-leading-zero);
+}
+@media (max-width: 600px) {
+  [data-layout="10"] .project-grid { grid-template-columns: minmax(0, 1fr); }
+}

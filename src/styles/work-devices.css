@@ -1,0 +1,156 @@
+/* Shared artwork for the live grid and the layout previews. Device centres are
+   relative to the crop. Bezels, shadows and feet scale with the card width. */
+#work-prints { position: absolute; pointer-events: none; }
+.project-shelf { display: contents; }
+.project-card {
+  display: block;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.project-card:focus-visible { outline: 2px solid var(--ink); outline-offset: .3rem; }
+/* Share the single repository link with the featured image. Copy remains
+   selectable and the preview controls keep their own hit targets. */
+.featured-product { position: relative; isolation: isolate; }
+.featured-product__repo::after { position: absolute; inset: 0; z-index: 1; content: ""; }
+.featured-product__copy :is(p, h3, .draft-picker) { position: relative; z-index: 2; }
+.project-card h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .4em;
+  margin: clamp(.5rem, 1.1vw, 1rem) 0 0;
+  font-size: clamp(.875rem, .7rem + .7vw, 1.25rem);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.project-card h3::after {
+  content: "";
+  flex: 0 0 .78em;
+  width: .78em;
+  height: .78em;
+  background-color: currentColor;
+  clip-path: polygon(12% 0, 100% 0, 100% 88%, 89% 88%, 89% 19%, 8% 100%, 0 92%, 81% 11%, 12% 11%);
+}
+.project-visual {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--card-radius);
+  background-color: var(--surface-raised);
+}
+.project-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+html[data-theme="dark"] .project-pattern { opacity: .69; }
+.project-desktop,
+.project-phone {
+  position: absolute;
+  box-sizing: border-box;
+  /* Keep the screenshot inside the bezel in WebKit, including after rotation. */
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  color-scheme: dark;
+  background: linear-gradient(120deg, #383936, var(--charcoal) 30%, #111310);
+  box-shadow:
+    0 0 0 max(.4px, .12cqi) #a8aaab,
+    0 0 0 max(.7px, .24cqi) #565a5b,
+    0 .65cqi .9cqi rgb(25 26 23 / .13),
+    0 2.3cqi 4.4cqi -1.3cqi rgb(25 26 23 / .26);
+}
+.project-visual noscript:has(> img) { display: contents; }
+.project-visual img:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.project-desktop {
+  top: var(--desk-y, 43%);
+  left: var(--desk-x, 8%);
+  width: var(--desk-w, 75%);
+  aspect-ratio: 1.72;
+  padding: .86cqi .86cqi 1.03cqi;
+  border-radius: 1.35cqi;
+  transform: translateY(-50%) var(--desk-angle, rotate(0deg));
+}
+.featured-product .project-desktop { aspect-ratio: 1.56; }
+.featured-product .project-phone { top: var(--phone-y, 62%); }
+.project-desktop img { border-radius: .55cqi; }
+/* The Waikato capture has white page gutters inside the screen. */
+.project-desktop img[src$="/waikato-diocesan.webp"] {
+  transform-origin: center top;
+  transform: scale(1.03);
+  clip-path: inset(0 1.46% 2.92% round .55cqi);
+}
+/* A brushed aluminium neck and foot. */
+.project-desktop::before, .project-desktop::after {
+  position: absolute;
+  display: block;
+  content: "";
+}
+.project-desktop::before {
+  top: 100%;
+  left: 43%;
+  width: 14%;
+  height: 18%;
+  clip-path: polygon(7% 0, 93% 0, 97% 89%, 100% 100%, 0 100%, 3% 89%);
+  background: linear-gradient(#86888b, #acacaf 17%, #d5d6d7 72%, #e8e8e7 94%, #c5c6c8);
+}
+.project-desktop::after {
+  top: 117%;
+  left: 33%;
+  width: 34%;
+  height: 1.25cqi;
+  border-radius: 25% 25% .5cqi .5cqi;
+  background: linear-gradient(#fafaf9 15%, #c3c4c5 35%, #a8aaad 90%);
+  box-shadow: 0 .45cqi .65cqi -.12cqi rgb(25 26 23 / .28);
+}
+.project-phone {
+  top: var(--phone-y, 58%);
+  left: var(--phone-x, 72%);
+  width: var(--phone-w, 20%);
+  aspect-ratio: 1 / 2.06;
+  border-radius: 15% / 7.3%;
+  padding: max(1px, .8cqi);
+  transform: translateY(-50%) var(--phone-angle, rotate(0deg));
+  background: var(--charcoal);
+  box-shadow:
+    0 0 0 max(.35px, .15cqi) #dcdddf,
+    0 0 0 max(.7px, .33cqi) #5f6063,
+    -.45cqi .5cqi 1.05cqi rgb(25 26 23 / .14),
+    -.4cqi 1.9cqi 2.8cqi -.65cqi rgb(25 26 23 / .26);
+}
+.project-phone img { border-radius: 12% / 5.7%; }
+.project-phone::before, .project-phone::after {
+  position: absolute;
+  content: "";
+  background: linear-gradient(#858887, #bcbdbe, #777b7c);
+  border-radius: .2cqi;
+}
+.project-phone::before { top: 30%; right: -.55cqi; width: .25cqi; height: 12%; }
+.project-phone::after { top: 23%; left: -.55cqi; width: .25cqi; height: 7%; box-shadow: 0 3.45cqi #86898b; }
+
+/* Move the two planes independently. Nothing in the document flow moves. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-desktop, .project-phone, .project-card h3::after {
+    transition: translate 440ms cubic-bezier(.22, .7, .24, 1);
+  }
+  :is(.project-card:is(:hover, :focus-visible), .featured-product:has(.featured-product__repo:is(:hover, :focus-visible))) .project-desktop {
+    translate: var(--desk-shift, -.6cqi) -.4cqi;
+  }
+  :is(.project-card:is(:hover, :focus-visible), .featured-product:has(.featured-product__repo:is(:hover, :focus-visible))) .project-phone {
+    translate: var(--phone-shift, .75cqi) -1.45cqi;
+  }
+  .project-card:is(:hover, :focus-visible) h3::after { translate: 2px -2px; }
+}

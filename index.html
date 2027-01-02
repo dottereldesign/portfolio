@@ -94,6 +94,17 @@
         for (const key of ["work", "draft"]) {
           if (local || params.has(key)) document.documentElement.classList.add("preview-" + key);
         }
+        if (local || params.has("cards") || params.has("layout")) {
+          const page = document.documentElement;
+          for (const key of ["cards", "layout"]) {
+            const value = params.get(key);
+            page.dataset[key] = /^(?:[1-9]|10)$/.test(value) ? value : "1";
+          }
+          const styles = document.createElement("link");
+          styles.rel = "stylesheet";
+          styles.href = "src/styles/work-preview.css?v=devices";
+          document.head.append(styles);
+        }
         let theme = "light";
         try {
           const savedTheme = window.localStorage.getItem("jw-theme");
@@ -103,11 +114,11 @@
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <link rel="stylesheet" href="assets/portfolio.min.css?v=758f4884" />
+    <link rel="stylesheet" href="assets/portfolio.min.css?v=23921732" />
     <link rel="preload" as="fetch" href="assets/jw-desks/03-pc.svg?v=flush" crossorigin media="(scripting: enabled)" />
     <script type="module" src="src/js/frame-motion.js?v=trace-2"></script>
     <script type="module" src="src/js/jw-motion.js?v=chair-slide" onerror="document.documentElement.classList.add('static-desk')"></script>
-    <script type="module" src="src/js/main.js?rev=first-draft-writing" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
+    <script type="module" src="src/js/main.js?rev=work-devices" onerror="document.documentElement.classList.remove('scroll-reveals')"></script>
   </head>
   <body id="top">
     <div class="page-frame" aria-hidden="true"></div>
@@ -347,6 +358,18 @@
     </section>
 
     <section id="work" class="work-placeholder" aria-label="Selected work">
+      <div class="work-preview" role="group" aria-label="Compare project designs" hidden>
+        <div class="work-preview__group" data-picker="cards" role="group" aria-label="Cards">
+          <button type="button" data-step="-1" aria-label="Previous card design">←</button>
+          <label><span>Cards</span><select aria-label="Card design"></select></label>
+          <button type="button" data-step="1" aria-label="Next card design">→</button>
+        </div>
+        <div class="work-preview__group" data-picker="layout" role="group" aria-label="Layout">
+          <button type="button" data-step="-1" aria-label="Previous section layout">←</button>
+          <label><span>Layout</span><select aria-label="Section layout"></select></label>
+          <button type="button" data-step="1" aria-label="Next section layout">→</button>
+        </div>
+      </div>
       <div class="work-heading">
         <div class="draft-picker" role="group" aria-label="Work intro wording" hidden>
           <button type="button" aria-label="Previous work intro" data-step="-1">←</button>
@@ -356,11 +379,150 @@
         <h2><span>Made by</span> <em>me.</em></h2>
         <p class="work-heading__note">The work behind the job titles.</p>
       </div>
+      <svg id="work-prints" width="0" height="0" aria-hidden="true">
+        <defs>
+          <g id="print-tide">
+            <rect width="600" height="400" fill="#fffef9"/>
+            <g opacity=".24">
+              <rect width="600" height="400" fill="#f7b526"/>
+              <path fill="#ff8348" d="M178 0c-12 89-133 59-116 157S-32 229 5 400H600V0Z"/>
+              <path fill="#2975f4" d="M401 0c-28 100-171 42-167 143s-128 66-122 155c4 55-31 71-84 102h572V0Z"/>
+              <path fill="#0fbceb" d="M600 41c-84 39-35 110-129 131S401 290 289 283c-92-6-66 99-150 117h461Z"/>
+            </g>
+          </g>
+          <g id="print-ribbon">
+            <rect width="600" height="400" fill="#fffef9"/>
+            <g opacity=".24">
+              <rect width="600" height="400" fill="#ff8348" fill-opacity=".61"/>
+              <path fill="#d360c5" d="M288 0c0 198-254 151-254 350v50h186v-50C220 151 474 198 474 0Z"/>
+              <path fill="#2975f4" d="M350 0c0 198-254 151-254 350v50h124v-50C220 151 474 198 474 0Z"/>
+              <path fill="#f7b526" d="M412 0c0 198-254 151-254 350v50h62v-50C220 151 474 198 474 0Z"/>
+            </g>
+          </g>
+          <g id="print-arches">
+            <rect width="600" height="400" fill="#fffef9"/>
+            <g opacity=".23">
+              <rect width="600" height="400" fill="#f7b526" fill-opacity=".62"/>
+              <circle cx="236" cy="315" r="354" fill="#0fbceb"/>
+              <circle cx="236" cy="387" r="354" fill="#2975f4"/>
+              <circle cx="236" cy="459" r="354" fill="#ff8348"/>
+              <circle cx="236" cy="531" r="354" fill="#f7b526"/>
+              <circle cx="236" cy="603" r="354" fill="#fffef9"/>
+            </g>
+          </g>
+          <g id="print-fan">
+            <rect width="600" height="400" fill="#fffef9"/>
+            <g opacity=".24">
+              <rect width="600" height="400" fill="#d360c5" fill-opacity=".5"/>
+              <path d="M0 0h471L554 426 0 400Z" fill="#ff8348" fill-opacity=".58"/>
+              <path d="M0 0h260l294 426L0 400Z" fill="#f7b526"/>
+              <path d="M0 0h4l550 426L0 400Z" fill="#ff8348"/>
+              <path d="M0 171 554 426 0 400Z" fill="#fffef9"/>
+              <path d="M0 306 554 426 0 400Z" fill="#f7b526" fill-opacity=".56"/>
+            </g>
+          </g>
+          <g id="print-axonometric">
+            <rect width="600" height="400" fill="#fffef9"/>
+            <g opacity=".23">
+              <rect width="600" height="400" fill="#0fbceb" fill-opacity=".29"/>
+              <path d="m-44 117 216-125 216 125-216 125Z" fill="#0fbceb" fill-opacity=".41"/>
+              <path d="m-44 117 216 125v250L-44 367Z" fill="#2975f4" fill-opacity=".52"/>
+              <path d="m388 117 216-125v250L388 367Z" fill="#fffef9"/>
+              <path d="m388 367 216-125 216 125-216 125Z" fill="#f7b526" fill-opacity=".5"/>
+              <path d="m172-8 216 125 216-125M-44 117l216 125 216-125v250l216-125M172 242v250m0 0 216-125 216 125M-44 367l216 125M-44 117 172-8" fill="none" stroke="#191a17" stroke-width="1.3"/>
+            </g>
+          </g>
+          <g id="print-orbit">
+            <rect width="600" height="400" fill="#fffef9"/>
+            <g opacity=".21">
+              <rect width="600" height="400" fill="#2975f4" fill-opacity=".65"/>
+              <g transform="rotate(-32 298 213)">
+                <ellipse cx="298" cy="213" rx="392" ry="151" fill="#0fbceb"/>
+                <ellipse cx="298" cy="213" rx="324" ry="114" fill="#fffef9"/>
+                <g fill="none" stroke="#2975f4" stroke-width="2">
+                  <ellipse cx="298" cy="213" rx="433" ry="186"/>
+                  <ellipse cx="298" cy="213" rx="458" ry="211"/>
+                  <ellipse cx="298" cy="213" rx="483" ry="236"/>
+                </g>
+              </g>
+            </g>
+          </g>
+          <g id="print-tiles">
+            <rect width="600" height="400" fill="#fffef9"/>
+            <g opacity=".23">
+              <rect width="600" height="400" fill="#f7b526" fill-opacity=".38"/>
+              <path d="M0 0h150A150 150 0 0 1 0 150ZM300 300V150a150 150 0 0 1 150 150Z" fill="#ff8348"/>
+              <path d="M150 0h150v150A150 150 0 0 1 150 0ZM600 300v150H450a150 150 0 0 1 150-150Z" fill="#f7b526"/>
+              <path d="M450 0h150v150A150 150 0 0 1 450 0ZM150 300H0V150a150 150 0 0 1 150 150Z" fill="#0fbceb"/>
+              <path d="M600 150v150H450a150 150 0 0 1 150-150ZM0 300h150v150A150 150 0 0 1 0 300Z" fill="#2975f4"/>
+              <path d="M300 150V0h150a150 150 0 0 1-150 150ZM150 300V150h150a150 150 0 0 1-150 150ZM150 300h150a150 150 0 0 1-150 150Z" fill="#d360c5"/>
+              <path d="M300 300h150v150a150 150 0 0 1-150-150Z" fill="#0fbceb"/>
+            </g>
+          </g>
+          <g id="print-contours">
+            <rect width="600" height="400" fill="#fffef9"/>
+            <g opacity=".31">
+              <rect width="600" height="400" fill="#ff8348" fill-opacity=".38"/>
+              <path d="M-20 245C74 245 126 215 146 111S258 7 316-40H-20Z" fill="#f7b526" fill-opacity=".42"/>
+              <path d="M620 183C526 183 474 213 454 317S342 421 284 468H620Z" fill="#ff8348" fill-opacity=".54"/>
+              <g fill="none" stroke="#ff8348" stroke-width="2">
+                <path id="print-bend" d="M-120 245H-20C74 245 126 215 146 111S258 7 316-40L474-130"/>
+                <use href="#print-bend" x="-18" y="-17"/>
+                <use href="#print-bend" x="-36" y="-34"/>
+                <use href="#print-bend" x="-54" y="-51"/>
+                <use href="#print-bend" x="-72" y="-68"/>
+                <use href="#print-bend" x="-90" y="-85"/>
+                <g transform="translate(600 428) rotate(180)">
+                  <use href="#print-bend"/>
+                  <use href="#print-bend" x="-18" y="-17"/>
+                  <use href="#print-bend" x="-36" y="-34"/>
+                  <use href="#print-bend" x="-54" y="-51"/>
+                  <use href="#print-bend" x="-72" y="-68"/>
+                  <use href="#print-bend" x="-90" y="-85"/>
+                </g>
+              </g>
+            </g>
+          </g>
+          <g id="print-lenses">
+            <rect width="600" height="400" fill="#fffef9"/>
+            <g opacity=".23">
+              <rect width="600" height="400" fill="#d360c5" fill-opacity=".35"/>
+              <circle cx="88" cy="68" r="255" fill="#d360c5" fill-opacity=".67"/>
+              <circle cx="513" cy="319" r="303" fill="#2975f4" fill-opacity=".64"/>
+              <circle cx="309" cy="477" r="259" fill="#0fbceb" fill-opacity=".72"/>
+              <g fill="none" stroke-width="1.7">
+                <circle cx="88" cy="68" r="269" stroke="#d360c5"/>
+                <circle cx="513" cy="319" r="317" stroke="#2975f4"/>
+                <circle cx="309" cy="477" r="273" stroke="#0fbceb"/>
+              </g>
+            </g>
+          </g>
+          <g id="print-folds">
+            <rect width="600" height="400" fill="#fffef9"/>
+            <g opacity=".22">
+              <rect width="600" height="400" fill="#2975f4" fill-opacity=".46"/>
+              <path d="M0 0h270v108L0 378Z" fill="#fffef9"/>
+              <path d="M0 0h162v108L0 270Z" fill="#0fbceb"/>
+              <path d="M0 0h54v108L0 162Z" fill="#2975f4"/>
+              <path d="M600 400H330V292L600 22Z" fill="#fffef9"/>
+              <path d="M600 400H438V292L600 130Z" fill="#0fbceb"/>
+              <path d="M600 400h-54V292l54-54Z" fill="#2975f4"/>
+            </g>
+          </g>
+        </defs>
+      </svg>
       <div class="project-grid">
         <article class="featured-product" id="first-draft" aria-label="First Draft">
-          <div class="featured-product__logo">
-            <img hidden data-src="assets/projects/first-draft.svg" alt="First Draft" width="3339" height="800" decoding="async" />
-            <noscript><img src="assets/projects/first-draft.svg" alt="First Draft" width="3339" height="800" /></noscript>
+          <div class="project-visual" role="img" aria-label="First Draft Studio on Windows and the phone recorder showing the same song">
+            <svg class="project-pattern" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#print-tide" /></svg>
+            <span class="project-desktop">
+              <img hidden data-src="assets/projects/first-draft.webp" alt="" width="1440" height="900" decoding="async" />
+              <noscript><img src="assets/projects/first-draft.webp" alt="" width="1440" height="900" decoding="async" loading="lazy" /></noscript>
+            </span>
+            <span class="project-phone">
+              <img hidden data-src="assets/projects/first-draft-mobile.webp" alt="" width="780" height="1688" decoding="async" />
+              <noscript><img src="assets/projects/first-draft-mobile.webp" alt="" width="780" height="1688" decoding="async" loading="lazy" /></noscript>
+            </span>
           </div>
           <div class="featured-product__copy">
             <div class="featured-product__heading">
@@ -384,48 +546,92 @@
             </a>
           </div>
         </article>
-        <a class="project-card" href="https://www.waikatodiocesan.school.nz/" target="_blank" rel="noreferrer">
-          <div class="project-card__visual project-card__visual--image">
-            <img hidden data-src="assets/projects/waikato-diocesan.webp" alt="Waikato Diocesan School for Girls website homepage" width="1440" height="810" decoding="async" />
-            <noscript><img src="assets/projects/waikato-diocesan.webp" alt="Waikato Diocesan School for Girls website homepage" width="1440" height="810" decoding="async" /></noscript>
-          </div>
-          <h3>Waikato Diocesan School for Girls</h3>
-        </a>
-        <a class="project-card" href="https://www.electionpilot.nz/" target="_blank" rel="noreferrer">
-          <div class="project-card__visual project-card__visual--image">
-            <img hidden data-src="assets/projects/election-pilot.webp" alt="Schooled Election Pilot website homepage" width="1440" height="810" decoding="async" />
-            <noscript><img src="assets/projects/election-pilot.webp" alt="Schooled Election Pilot website homepage" width="1440" height="810" decoding="async" /></noscript>
-          </div>
-          <h3>Schooled’s Election Pilot</h3>
-        </a>
-        <a class="project-card" href="https://www.cobham.school.nz/" target="_blank" rel="noreferrer">
-          <div class="project-card__visual project-card__visual--image">
-            <img hidden data-src="assets/projects/wairarapa-cobham.webp" alt="Wairarapa Cobham Intermediate website homepage" width="1440" height="810" decoding="async" />
-            <noscript><img src="assets/projects/wairarapa-cobham.webp" alt="Wairarapa Cobham Intermediate website homepage" width="1440" height="810" decoding="async" /></noscript>
-          </div>
-          <h3>Wairarapa Cobham Intermediate</h3>
-        </a>
-        <a class="project-card" href="https://www.darfield.school.nz/" target="_blank" rel="noreferrer">
-          <div class="project-card__visual project-card__visual--image">
-            <img hidden data-src="assets/projects/darfield-high.webp" alt="Darfield High School website homepage" width="1440" height="810" decoding="async" />
-            <noscript><img src="assets/projects/darfield-high.webp" alt="Darfield High School website homepage" width="1440" height="810" decoding="async" /></noscript>
-          </div>
-          <h3>Darfield High School</h3>
-        </a>
-        <a class="project-card" href="https://www.southernhealth.school.nz/" target="_blank" rel="noreferrer">
-          <div class="project-card__visual project-card__visual--image">
-            <img hidden data-src="assets/projects/southern-health-school.webp" alt="Southern Health School website homepage" width="1440" height="810" decoding="async" />
-            <noscript><img src="assets/projects/southern-health-school.webp" alt="Southern Health School website homepage" width="1440" height="810" decoding="async" /></noscript>
-          </div>
-          <h3>Southern Health School</h3>
-        </a>
-        <a class="project-card" href="https://www.cghs.school.nz/past-present-future/" target="_blank" rel="noreferrer">
-          <div class="project-card__visual project-card__visual--image">
-            <img hidden data-src="assets/projects/cghs-past-present-future.webp" alt="Christchurch Girls’ High School Past, Present, Future webpage" width="1440" height="810" decoding="async" />
-            <noscript><img src="assets/projects/cghs-past-present-future.webp" alt="Christchurch Girls’ High School Past, Present, Future webpage" width="1440" height="810" decoding="async" /></noscript>
-          </div>
-          <h3>CGHS - Past, Present, Future</h3>
-        </a>
+        <div class="project-shelf">
+          <a class="project-card" href="https://www.waikatodiocesan.school.nz/" target="_blank" rel="noreferrer">
+            <div class="project-visual" aria-hidden="true">
+              <svg class="project-pattern" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#print-ribbon" /></svg>
+              <span class="project-desktop">
+                <img hidden data-src="assets/projects/waikato-diocesan.webp" alt="" width="1440" height="810" decoding="async" />
+                <noscript><img src="assets/projects/waikato-diocesan.webp" alt="" width="1440" height="810" decoding="async" loading="lazy" /></noscript>
+              </span>
+              <span class="project-phone">
+                <img hidden data-src="assets/projects/waikato-diocesan-mobile.webp" alt="" width="624" height="1350" decoding="async" />
+                <noscript><img src="assets/projects/waikato-diocesan-mobile.webp" alt="" width="624" height="1350" decoding="async" loading="lazy" /></noscript>
+              </span>
+            </div>
+            <h3>Waikato Diocesan School for Girls</h3>
+          </a>
+          <a class="project-card" href="https://www.electionpilot.nz/" target="_blank" rel="noreferrer">
+            <div class="project-visual" aria-hidden="true">
+              <svg class="project-pattern" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#print-tiles" /></svg>
+              <span class="project-desktop">
+                <img hidden data-src="assets/projects/election-pilot.webp" alt="" width="1440" height="810" decoding="async" />
+                <noscript><img src="assets/projects/election-pilot.webp" alt="" width="1440" height="810" decoding="async" loading="lazy" /></noscript>
+              </span>
+              <span class="project-phone">
+                <img hidden data-src="assets/projects/election-pilot-mobile.webp" alt="" width="624" height="1350" decoding="async" />
+                <noscript><img src="assets/projects/election-pilot-mobile.webp" alt="" width="624" height="1350" decoding="async" loading="lazy" /></noscript>
+              </span>
+            </div>
+            <h3>Schooled’s Election Pilot</h3>
+          </a>
+          <a class="project-card" href="https://www.cobham.school.nz/" target="_blank" rel="noreferrer">
+            <div class="project-visual" aria-hidden="true">
+              <svg class="project-pattern" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#print-arches" /></svg>
+              <span class="project-desktop">
+                <img hidden data-src="assets/projects/wairarapa-cobham.webp" alt="" width="1440" height="810" decoding="async" />
+                <noscript><img src="assets/projects/wairarapa-cobham.webp" alt="" width="1440" height="810" decoding="async" loading="lazy" /></noscript>
+              </span>
+              <span class="project-phone">
+                <img hidden data-src="assets/projects/wairarapa-cobham-mobile.webp" alt="" width="624" height="1350" decoding="async" />
+                <noscript><img src="assets/projects/wairarapa-cobham-mobile.webp" alt="" width="624" height="1350" decoding="async" loading="lazy" /></noscript>
+              </span>
+            </div>
+            <h3>Wairarapa Cobham Intermediate</h3>
+          </a>
+          <a class="project-card" href="https://www.darfield.school.nz/" target="_blank" rel="noreferrer">
+            <div class="project-visual" aria-hidden="true">
+              <svg class="project-pattern" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#print-fan" /></svg>
+              <span class="project-desktop">
+                <img hidden data-src="assets/projects/darfield-high.webp" alt="" width="1440" height="810" decoding="async" />
+                <noscript><img src="assets/projects/darfield-high.webp" alt="" width="1440" height="810" decoding="async" loading="lazy" /></noscript>
+              </span>
+              <span class="project-phone">
+                <img hidden data-src="assets/projects/darfield-high-mobile.webp" alt="" width="624" height="1350" decoding="async" />
+                <noscript><img src="assets/projects/darfield-high-mobile.webp" alt="" width="624" height="1350" decoding="async" loading="lazy" /></noscript>
+              </span>
+            </div>
+            <h3>Darfield High School</h3>
+          </a>
+          <a class="project-card" href="https://www.southernhealth.school.nz/" target="_blank" rel="noreferrer">
+            <div class="project-visual" aria-hidden="true">
+              <svg class="project-pattern" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#print-orbit" /></svg>
+              <span class="project-desktop">
+                <img hidden data-src="assets/projects/southern-health-school.webp" alt="" width="1440" height="810" decoding="async" />
+                <noscript><img src="assets/projects/southern-health-school.webp" alt="" width="1440" height="810" decoding="async" loading="lazy" /></noscript>
+              </span>
+              <span class="project-phone">
+                <img hidden data-src="assets/projects/southern-health-school-mobile.webp" alt="" width="624" height="1350" decoding="async" />
+                <noscript><img src="assets/projects/southern-health-school-mobile.webp" alt="" width="624" height="1350" decoding="async" loading="lazy" /></noscript>
+              </span>
+            </div>
+            <h3>Southern Health School</h3>
+          </a>
+          <a class="project-card" href="https://www.cghs.school.nz/past-present-future/" target="_blank" rel="noreferrer">
+            <div class="project-visual" aria-hidden="true">
+              <svg class="project-pattern" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#print-lenses" /></svg>
+              <span class="project-desktop">
+                <img hidden data-src="assets/projects/cghs-past-present-future.webp" alt="" width="1440" height="810" decoding="async" />
+                <noscript><img src="assets/projects/cghs-past-present-future.webp" alt="" width="1440" height="810" decoding="async" loading="lazy" /></noscript>
+              </span>
+              <span class="project-phone">
+                <img hidden data-src="assets/projects/cghs-past-present-future-mobile.webp" alt="" width="624" height="1350" decoding="async" />
+                <noscript><img src="assets/projects/cghs-past-present-future-mobile.webp" alt="" width="624" height="1350" decoding="async" loading="lazy" /></noscript>
+              </span>
+            </div>
+            <h3>CGHS - Past, Present, Future</h3>
+          </a>
+        </div>
       </div>
     </section>
 

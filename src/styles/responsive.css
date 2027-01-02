@@ -14,7 +14,6 @@
   .contribution-activity-grid { grid-template-columns: minmax(0, 1fr); }
   .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .featured-product { grid-template-columns: minmax(0, 1fr); row-gap: var(--work-gap); }
-  .featured-product__logo { max-height: 16rem; }
   .featured-product__copy { grid-column: 1; }
 }
 
@@ -92,7 +91,9 @@
     position: absolute;
     right: 0;
     bottom: calc(100% + 0.75rem);
-    display: flex;
+    /* The in-page social cards remain available without scripting. The
+       duplicate flyout should never sit open over projects on a phone. */
+    display: none;
     width: min(20rem, calc(100vw - 3rem));
     align-items: stretch;
     flex-direction: column;
@@ -103,7 +104,6 @@
     background: var(--surface-raised);
     transform-origin: right bottom;
   }
-  html.js .hero__side-rail .social-rail { display: none; }
   html.js .hero__side-rail.is-open .social-rail { display: flex; animation: quick-links-menu-in 260ms var(--hero-ease) both; }
   .hero__side-rail .social-rail::before { display: none; }
   .hero__side-rail .social-rail a {
@@ -170,7 +170,4 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition: none !important; }
-  a.project-card:hover,
-  a.project-card:focus-visible,
-  a.project-card:active { transform: none; }
 }

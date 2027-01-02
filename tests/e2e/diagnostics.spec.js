@@ -29,9 +29,11 @@ test("the footer opens the current recording with motion, sanitised logs and a m
   await page.keyboard.press("Alt+Shift+KeyM");
   await expect(page.getByRole("status").filter({ hasText: "Marked in Command Centre" })).toBeVisible();
   await page.locator("#work").evaluate(el => el.scrollIntoView({ behavior: "instant" }));
-  await expect.poll(() => projects.some(url => url.endsWith("/first-draft.svg"))).toBe(true);
+  await expect.poll(() => projects.some(url => url.endsWith("/first-draft.webp"))).toBe(true);
+  await expect.poll(() => projects.some(url => url.endsWith("/first-draft-mobile.webp"))).toBe(true);
   await page.locator(".project-card").last().scrollIntoViewIfNeeded();
-  await expect.poll(() => projects.length).toBe(7);
+  await expect.poll(() => projects.length).toBe(14);
+  expect(new Set(projects).size).toBe(14);
   const [centre] = await Promise.all([page.waitForEvent("popup"), link.click()]);
   await expect(centre.locator("#animations")).toContainText("Hero frame");
   await expect(centre.locator("#animations")).toContainText("JW turn");
